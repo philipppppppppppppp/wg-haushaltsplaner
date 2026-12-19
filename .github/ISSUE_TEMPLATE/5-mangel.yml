@@ -1,0 +1,48 @@
+name: "5 · Mangel"
+description: "Rücksprung: Ein Fehler oder eine nicht erfüllte Q-Regel wird nachgebessert (zurück zu Schritt 5)."
+title: "[Mangel] "
+labels: ["typ:mangel", "status:nachbessern"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Roter Rücksprung im Schaubild: „nicht bestanden, Agent bessert nach“.** Kleine Mängel in einem offenen Pull Request reichen als PR-Kommentar. Diese Vorlage ist für Mängel, die eigene Arbeit brauchen oder erst nach dem Merge auffallen.
+
+        Mängel brauchen keine neue Freigabe: Der Orchestrator zieht sie direkt nach **4 Bereit**. **Bitte rechts setzen:** das `rolle:`-Label der Rolle, die nachbessert.
+  - type: dropdown
+    id: wo
+    attributes:
+      label: Wo ist der Mangel aufgefallen?
+      options:
+        - "Schritt 7: Automatische Prüfung"
+        - "Schritt 8: Agenten-Review"
+        - "Schritt 9: Review durch Philipp"
+        - "Nach dem Merge, in der laufenden App"
+    validations:
+      required: true
+  - type: input
+    id: bezug
+    attributes:
+      label: Gehört zu
+      description: Pull Request oder Issue, in dem der Mangel steckt.
+      placeholder: "#12"
+  - type: textarea
+    id: ist
+    attributes:
+      label: Was ist falsch?
+    validations:
+      required: true
+  - type: textarea
+    id: soll
+    attributes:
+      label: Was wird erwartet?
+      description: Akzeptanzkriterium oder Q-Regel, die nicht erfüllt ist.
+    validations:
+      required: true
+  - type: textarea
+    id: nachstellen
+    attributes:
+      label: So lässt es sich nachstellen (optional)
+      placeholder: |
+        1. …
+        2. …
