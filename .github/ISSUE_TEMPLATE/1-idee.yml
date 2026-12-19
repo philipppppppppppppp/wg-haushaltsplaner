@@ -1,0 +1,47 @@
+name: "1 · Idee"
+description: "Schritt 1: Philipp hält eine Idee oder ein Feature mit Kriterien fest. Der PM-Agent plant daraus Aufgaben (Schritt 2)."
+title: "[Idee] "
+labels: ["typ:idee", "rolle:pm"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Schritt 1 im Schaubild.** Beschreibe, *was* entstehen soll und *woran* du erkennst, dass es gut ist. *Wie* es gebaut wird, plant danach der PM-Agent (Schritt 2). Die Aufgaben, die daraus entstehen, gibst du anschließend frei (Schritt 3).
+  - type: textarea
+    id: ziel
+    attributes:
+      label: Was soll entstehen?
+      description: Ein bis drei Sätze aus Sicht eines Mitbewohners.
+      placeholder: "Als Mitbewohner möchte ich …, damit …"
+    validations:
+      required: true
+  - type: textarea
+    id: kriterien
+    attributes:
+      label: Woran erkenne ich, dass es fertig ist?
+      description: Stichpunkte reichen. Der PM-Agent macht daraus prüfbare Kriterien (Given/When/Then).
+      placeholder: |
+        - Ich sehe …
+        - Wenn …, dann …
+    validations:
+      required: true
+  - type: checkboxes
+    id: qualitaet
+    attributes:
+      label: Welche Qualitätsmerkmale sind hier besonders wichtig?
+      description: Nach ISO/IEC 25010:2023. Die Bedeutung steht in docs/qualitaet/iso25010.md.
+      options:
+        - label: "Funktionale Eignung: macht genau das Richtige"
+        - label: "Leistungseffizienz: schnell und sparsam"
+        - label: "Kompatibilität: passt zu Geräten, Browsern und Schnittstellen"
+        - label: "Interaktionsfähigkeit: leicht und barrierearm bedienbar"
+        - label: "Zuverlässigkeit: stabil, auch wenn etwas schiefgeht"
+        - label: "Security: Daten bleiben geschützt"
+        - label: "Wartbarkeit: leicht verständlich und änderbar"
+        - label: "Flexibilität: leicht installierbar und anpassbar"
+        - label: "Safety: schützt vor Schaden, zum Beispiel bei Geld oder Löschen"
+  - type: textarea
+    id: notizen
+    attributes:
+      label: Sonstiges (optional)
+      description: Skizzen, Links oder Beispiele aus anderen Apps.
