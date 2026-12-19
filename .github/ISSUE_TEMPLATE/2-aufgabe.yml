@@ -1,0 +1,61 @@
+name: "2 · Aufgabe"
+description: "Schritt 4: eine umsetzbare Aufgabe für genau einen Fach-Agenten. Startet mit status:braucht-freigabe (Schritt 3)."
+title: "[Aufgabe] "
+labels: ["typ:aufgabe", "status:braucht-freigabe"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Schritt 4 im Schaubild.** Eine Aufgabe ist so klein, dass ein Fach-Agent sie in einem Pull Request erledigen kann. Sie startet mit dem Label `status:braucht-freigabe`. Erst wenn Philipp es entfernt und die Karte nach **4 Bereit** zieht, wird gearbeitet (Schritt 3).
+
+        **Bitte rechts zusätzlich setzen:** genau ein `rolle:`-Label, den Meilenstein und die passenden `iso:`-Labels.
+  - type: dropdown
+    id: rolle
+    attributes:
+      label: Welche Rolle setzt um?
+      description: Genau eine. Bitte zusätzlich als Label rolle:… setzen, denn Formulare können Labels nicht aus einer Auswahl übernehmen.
+      options:
+        - "PM: Produkt & Projekt"
+        - "UX: Design"
+        - "FE: Frontend & Mobile"
+        - "BE: Backend & Datenbank"
+        - "API: Schnittstellen"
+        - "QA: Qualität & Tests"
+        - "SEC: Sicherheit & Datenschutz"
+        - "OPS: DevOps & Release"
+        - "MAINT: Wartung & Monitoring"
+    validations:
+      required: true
+  - type: input
+    id: herkunft
+    attributes:
+      label: Gehört zu
+      description: Nummer der Idee oder Story, aus der die Aufgabe stammt.
+      placeholder: "#1"
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Was ist zu tun?
+      description: Kurz und konkret. Welche Bereiche oder Dateien sind betroffen?
+    validations:
+      required: true
+  - type: textarea
+    id: kriterien
+    attributes:
+      label: Akzeptanzkriterien
+      description: Prüfbar formuliert. Jedes Kriterium bekommt mindestens einen automatischen Test (Q-FE-2).
+      value: |
+        - Given … When … Then …
+    validations:
+      required: true
+  - type: textarea
+    id: qregeln
+    attributes:
+      label: Betroffene Q-Regeln
+      description: Nummern aus docs/qualitaet/iso25010.md, zum Beispiel Q-IA-1 oder Q-SE-3.
+      placeholder: "Q-…"
+  - type: textarea
+    id: abhaengigkeiten
+    attributes:
+      label: Abhängigkeiten (optional)
+      description: Was muss vorher fertig sein? Welche Verträge (openapi.yaml, Datenbank-Schema, Design-Tokens) werden gebraucht?
