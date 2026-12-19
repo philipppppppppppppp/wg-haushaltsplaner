@@ -1,0 +1,55 @@
+# Schritt 7 im Schaubild (✓ QK): automatische Tests bei jedem Pull Request.
+# Solange es noch keinen Code gibt (kein package.json), ist der Check grün mit Hinweis,
+# damit der Ablauf schon jetzt funktioniert. Lint, Typprüfung und Tests laufen,
+# sobald das Grundgerüst da ist. Zuständig: OPS-Agent.
+# Wichtig: Der Job heißt "tests". Die Schutzregel für main verlangt genau diesen Namen.
+name: "Schritt 7 · Tests"
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v7
+
+      - name: Gibt es schon Code?
+        id: code
+        run: |
+          if [ -f package.json ]; then
+            echo "vorhanden=ja" >> "$GITHUB_OUTPUT"
+          else
+            echo "vorhanden=nein" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Noch kein Code::Kein package.json gefunden. Die Tests starten automatisch, sobald das Grundgerüst (M0) da ist."
+          fi
+
+      - name: Node.js einrichten
+        if: steps.code.outputs.vorhanden == 'ja'
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        if: steps.code.outputs.vorhanden == 'ja'
+        run: npm ci
+
+      - name: Lint (Q-WA-1)
+        if: steps.code.outputs.vorhanden == 'ja'
+        run: npm run lint --if-present
+
+      - name: Typprüfung
+        if: steps.code.outputs.vorhanden == 'ja'
+        run: npm run typecheck --if-present
+
+      - name: Tests (Q-FE-2)
+        if: steps.code.outputs.vorhanden == 'ja'
+        run: npm run test --if-present
