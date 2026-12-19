@@ -1,0 +1,53 @@
+name: "3 · Übergabe"
+description: "Schritt 5: Ein Agent übergibt Arbeit an eine andere Rolle, statt deren Dateien selbst zu ändern."
+title: "[Übergabe] "
+labels: ["typ:uebergabe"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Schritt 5 im Schaubild, Abstimmung zwischen Agenten.** Jede Rolle ändert nur ihre eigenen Pfade (siehe AGENTS.md). Braucht sie etwas aus einem anderen Bereich, übergibt sie es mit dieser Vorlage.
+
+        **Bitte rechts setzen:** das `rolle:`-Label der Rolle, die übernimmt. Gehört die Übergabe zu einer bereits freigegebenen Aufgabe, zieht der Orchestrator sie direkt nach **4 Bereit**. Sonst gibt Philipp frei.
+  - type: dropdown
+    id: von
+    attributes:
+      label: Von Rolle
+      options: ["PM", "UX", "FE", "BE", "API", "QA", "SEC", "OPS", "MAINT"]
+    validations:
+      required: true
+  - type: dropdown
+    id: an
+    attributes:
+      label: An Rolle
+      options: ["PM", "UX", "FE", "BE", "API", "QA", "SEC", "OPS", "MAINT"]
+    validations:
+      required: true
+  - type: input
+    id: bezug
+    attributes:
+      label: Gehört zu
+      description: Issue oder Pull Request, aus dem die Übergabe kommt.
+      placeholder: "#12"
+    validations:
+      required: true
+  - type: textarea
+    id: fertig
+    attributes:
+      label: Was ist schon fertig?
+    validations:
+      required: true
+  - type: textarea
+    id: gebraucht
+    attributes:
+      label: Was wird von der anderen Rolle gebraucht?
+      description: So konkret, dass die Rolle ohne Rückfrage starten kann.
+    validations:
+      required: true
+  - type: textarea
+    id: dateien
+    attributes:
+      label: Betroffene Dateien und Q-Regeln (optional)
+      placeholder: |
+        - docs/api/openapi.yaml
+        - Q-KO-1
