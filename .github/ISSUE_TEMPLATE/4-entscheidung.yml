@@ -1,0 +1,44 @@
+name: "4 · Entscheidung"
+description: "Schritt !: Agenten widersprechen sich oder ein Vertrag soll geändert werden. Philipp entscheidet."
+title: "[Entscheidung] "
+labels: ["typ:entscheidung", "status:konflikt"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Schritt „Bei Konflikt entscheiden“ im Schaubild.** Der Orchestrator legt dieses Issue an, wenn sich zwei Agenten widersprechen oder ein Vertrag (openapi.yaml, Datenbank-Schema, Design-Tokens) geändert werden soll. Die betroffene Arbeit ruht so lange.
+
+        **So entscheidet Philipp:** einen Kommentar „Entscheidung: …“ schreiben und das Label `status:konflikt` entfernen. Der PM-Agent hält das Ergebnis danach in `docs/entscheidungen/` fest.
+  - type: textarea
+    id: frage
+    attributes:
+      label: Worum geht es?
+      description: Die Frage in ein bis zwei Sätzen und warum sie jetzt entschieden werden muss.
+    validations:
+      required: true
+  - type: textarea
+    id: option-a
+    attributes:
+      label: Option A
+      description: Was spricht dafür, was dagegen? Welche Rolle vertritt sie?
+    validations:
+      required: true
+  - type: textarea
+    id: option-b
+    attributes:
+      label: Option B
+      description: Was spricht dafür, was dagegen? Welche Rolle vertritt sie?
+    validations:
+      required: true
+  - type: textarea
+    id: empfehlung
+    attributes:
+      label: Empfehlung
+      description: Welche Option empfiehlt der Orchestrator oder PM, und warum?
+    validations:
+      required: true
+  - type: input
+    id: betroffen
+    attributes:
+      label: Betroffene Issues und Pull Requests
+      placeholder: "#12, #15"
