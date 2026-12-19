@@ -1,0 +1,42 @@
+<!--
+Schritt 6 im Schaubild: Ein Fach-Agent reicht seine Änderung zur Prüfung ein.
+Bitte jeden Abschnitt ausfüllen. Das Quality-Gate prüft automatisch, ob "Closes #…", "Modell" und "Learning" ausgefüllt sind.
+-->
+
+## Worum geht es?
+
+Closes #
+
+- **Rolle:** <!-- z. B. rolle:fe -->
+- **Kurz:** <!-- 1 bis 3 Sätze: Was ändert sich für Mitbewohner oder Entwickler? -->
+
+## Was wurde geändert?
+
+- 
+
+## Betroffene Q-Regeln (ISO 25010)
+
+<!-- Nur abhaken, was ein Test oder Check belegt. Die Regeln stehen in docs/qualitaet/iso25010.md. -->
+- [ ] Q-… , Nachweis: …
+
+## Schritt 7 · Automatische Prüfung ✓ QK
+
+Läuft von selbst: Die Checks `tests` und `quality-gate` erscheinen unten im Pull Request. Rot heißt: Der Agent bessert nach (zurück zu Schritt 5).
+
+## Schritt 8 · Agenten-Review ✓ QK
+
+- [ ] QA-Agent hat geprüft (Kommentar „✓ bestanden“ im PR)
+- [ ] SEC-Agent hat geprüft, nötig bei `iso:security`, Login, Berechtigungen oder persönlichen Daten
+
+## Schritt 10 · Doku & Logbuch (wird hier vorbereitet)
+
+- **Modell:** <!-- Welches KI-Modell hat gearbeitet? -->
+- **Learning:** <!-- Ein Satz: Was lief gut, wo musste eingegriffen werden? -->
+- [ ] Eintrag in `docs/logbuch.md` ergänzt
+
+## Schritt 9 · Review & Merge durch Philipp ✓ QK
+
+- [ ] Ich verstehe, was sich ändert, und es passt zum Issue
+- [ ] Checks sind grün, die Reviews haben keine offenen Punkte
+
+Dann: **Squash and merge**. Das Issue schließt sich, die Karte springt auf „10 Fertig & dokumentiert“.
