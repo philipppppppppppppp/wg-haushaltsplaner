@@ -1,0 +1,70 @@
+# Schritt 7 im Schaubild (✓ QK): ISO-25010-Quality-Gate.
+# Prüft die Q-Regeln aus docs/qualitaet/iso25010.md, die sich automatisch prüfen lassen,
+# und ob der Pull Request die Pflichtangaben für den Ablauf enthält.
+# Zuständig: OPS-Agent. Weitere Q-Regeln kommen in Meilenstein M0 dazu.
+# Wichtig: Der Job heißt "quality-gate". Die Schutzregel für main verlangt genau diesen Namen.
+name: "Schritt 7 · ISO-25010-Quality-Gate"
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    name: quality-gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v7
+
+      - name: Qualitätsmodell vorhanden
+        run: |
+          if [ ! -f docs/qualitaet/iso25010.md ]; then
+            echo "::error::docs/qualitaet/iso25010.md fehlt. Diese Datei ist die Grundlage aller Q-Regeln."
+            exit 1
+          fi
+          echo "Qualitätsmodell gefunden."
+
+      - name: Pull Request gehört zu einem Issue (Schritt 4 bis 6)
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+        env:
+          PR_TEXT: ${{ github.event.pull_request.body }}
+        run: |
+          if printf '%s' "$PR_TEXT" | grep -Eiq '(close[sd]?|fix(e[sd])?|resolve[sd]?) +#[0-9]+'; then
+            echo "Issue ist verknüpft."
+          else
+            echo "::error::In der PR-Beschreibung fehlt 'Closes #<Issue-Nummer>'. Jede Änderung gehört zu genau einem Issue."
+            exit 1
+          fi
+
+      - name: Pull Request nennt Modell und Learning (Schritt 10)
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+        env:
+          PR_TEXT: ${{ github.event.pull_request.body }}
+        run: |
+          fehlt=""
+          for feld in Modell Learning; do
+            wert=$(printf '%s\n' "$PR_TEXT" | grep -m1 "\*\*$feld:\*\*" | sed -E 's/<!--.*-->//g; s/.*\*\*'"$feld"':\*\*//; s/[[:space:]]//g' || true)
+            if [ -z "$wert" ]; then fehlt="$fehlt $feld"; fi
+          done
+          if [ -n "$fehlt" ]; then
+            echo "::error::Bitte in der PR-Beschreibung ausfüllen:$fehlt. Das ist Pflicht für die Kursdokumentation (Schritt 10)."
+            exit 1
+          fi
+          echo "Modell und Learning sind angegeben."
+
+      - name: "Q-SE-1: keine Pakete mit hohen Sicherheitslücken"
+        run: |
+          if [ -f package-lock.json ]; then
+            npm audit --audit-level=high
+          else
+            echo "::notice::Noch kein package-lock.json. Q-SE-1 wird geprüft, sobald es Code gibt."
+          fi
+
+      - name: Ausbaustand
+        run: echo "Q-WA-3 (Testabdeckung), Q-LE-2 (Bundle-Größe) und Q-IA-1 (Barrierefreiheit) ergänzt der OPS-Agent in M0, sobald es Code gibt."
