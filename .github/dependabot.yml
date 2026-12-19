@@ -1,0 +1,13 @@
+# Wartung: Dependabot hält Abhängigkeiten aktuell und öffnet dafür Pull Requests.
+# Auch diese PRs laufen durch Schritt 7 bis 9 (Prüfung, Review, Merge durch Philipp).
+# Zuständig: MAINT-Agent. Den Block für npm ergänzt er, sobald es ein package.json gibt (M0).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels:
+      - rolle:ops
+    commit-message:
+      prefix: "ops"
