@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:2000px;height:880px;background:#fff;font-family:Inter,sans-serif;color:#0f172a;position:relative;overflow:hidden}
+  h1{position:absolute;left:28px;top:22px;font-size:30px;font-weight:700;letter-spacing:-.3px}
+  .sub{position:absolute;left:28px;top:62px;font-size:16px;color:#475569}
+  .lane{position:absolute;left:24px;right:24px;border-radius:14px}
+  .lane-label{position:absolute;left:18px;top:0;bottom:0;width:150px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+  .lane-label .name{font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .lane-label .hint{font-size:13px;color:#475569;line-height:1.3}
+  .box{position:absolute;border-radius:12px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:5px}
+  .box .t{font-size:15.5px;font-weight:700;line-height:1.22}
+  .box .d{font-size:12.8px;line-height:1.32}
+  .num{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;margin-bottom:2px}
+  .mensch{background:#1e3a8a;color:#fff;border:2px solid #1e3a8a}
+  .mensch .d{color:#dbe4ff}
+  .mensch .num{background:#fff;color:#1e3a8a}
+  .mensch-soll{background:#fff;color:#1e3a8a;border:2.5px dashed #1e3a8a}
+  .mensch-soll .d{color:#334155}
+  .mensch-soll .num{background:#1e3a8a;color:#fff}
+  .ki{background:#f1ecff;border:2px solid #7c3aed}
+  .ki .d{color:#3b3355}
+  .ki .num{background:#7c3aed;color:#fff}
+  .gh{background:#f1f5f9;border:2px solid #64748b}
+  .gh .d{color:#334155}
+  .gh .num{background:#475569;color:#fff}
+  .qk{border:4px solid #16a34a !important}
+  .qk-badge{position:absolute;top:-17px;right:-14px;background:#16a34a;color:#fff;font-size:13px;font-weight:800;padding:4px 9px;border-radius:999px;display:flex;align-items:center;gap:4px;border:2px solid #fff;letter-spacing:.3px}
+  svg{position:absolute;left:0;top:0}
+  .lbl{position:absolute;font-size:13px;font-weight:600;background:#fff;padding:2px 8px;border-radius:6px;white-space:nowrap}
+  .legend{position:absolute;left:28px;right:28px;bottom:22px;display:flex;flex-wrap:wrap;gap:12px 30px;align-items:center;font-size:14px;color:#1e293b;border-top:1px solid #e2e8f0;padding-top:16px}
+  .lg{display:flex;align-items:center;gap:9px}
+  .sw{width:34px;height:22px;border-radius:6px}
+</style></head>
+<body>
+<h1>Mein Entwicklungsvorgehen: WG-Haushaltsplaner mit 9 KI-Agenten</h1>
+<div class="sub">Ablauf je Aufgabe von der Idee bis zum Merge. Markiert ist, wo ich als Mensch eingreife und wo Qualität geprüft wird (QK).</div>
+<div id="root"></div>
+<svg id="svg" width="2000" height="880"></svg>
+<div class="legend">
+  <div class="lg"><div class="sw" style="background:#1e3a8a"></div>Mensch muss eingreifen</div>
+  <div class="lg"><div class="sw" style="border:2.5px dashed #1e3a8a"></div>Mensch soll bei Bedarf eingreifen</div>
+  <div class="lg"><div class="sw" style="background:#f1ecff;border:2px solid #7c3aed"></div>KI-Agent arbeitet</div>
+  <div class="lg"><div class="sw" style="background:#f1f5f9;border:2px solid #64748b"></div>GitHub / automatisch</div>
+  <div class="lg"><span class="qk-badge" style="position:static">✓ QK</span>+ grüner Rahmen: Schritt zur Qualitätskontrolle</div>
+  <div class="lg"><svg width="44" height="14" style="position:static"><line x1="2" y1="7" x2="34" y2="7" stroke="#334155" stroke-width="2.5"/><path d="M34 2 L42 7 L34 12 Z" fill="#334155"/></svg>Ablauf</div>
+  <div class="lg"><svg width="44" height="14" style="position:static"><line x1="2" y1="7" x2="34" y2="7" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M34 2 L42 7 L34 12 Z" fill="#dc2626"/></svg>Rücksprung bei Mängeln</div>
+</div>
+<script>
+const W=2000;
+const COL0=200, BW=150, GAP=28, PITCH=BW+GAP;
+const lanes={
+  mensch:{y:150,h:188,bg:'#eaf0fc',name:'Mensch (ich)',icon:'👤',hint:'gibt Ziele vor, gibt frei, entscheidet'},
+  ki:{y:350,h:188,bg:'#f6f3ff',name:'KI-Agenten',icon:'🤖',hint:'9 Fach-Agenten + Orchestrator'},
+  gh:{y:550,h:188,bg:'#f4f6f9',name:'GitHub',icon:'⚙️',hint:'Board, Branches, Pull Requests, automatische Checks'}
+};
+const BH=156;
+const steps=[
+  {id:1,lane:'mensch',col:0,cls:'mensch',t:'Idee & Kriterien festlegen',d:'Vorhaben, Features und Qualitätsziele nach ISO 25010'},
+  {id:2,lane:'ki',col:1,cls:'ki',t:'Klickprototyp & Plan',d:'KI erstellt Plan und gemeinsames Zielbild'},
+  {id:3,lane:'mensch',col:2,cls:'mensch',t:'Freigabe',d:'Plan und Prototyp prüfen und abnehmen'},
+  {id:4,lane:'gh',col:3,cls:'gh',t:'Issue im Board',d:'jede Aufgabe wird ein Issue'},
+  {id:5,lane:'ki',col:4,cls:'ki',t:'Fach-Agent setzt um',d:'1 von 9 Rollen, eigener Branch, Abstimmung über Orchestrator'},
+  {id:6,lane:'gh',col:5,cls:'gh',t:'Pull Request',d:'Änderung wird zur Prüfung eingereicht'},
+  {id:7,lane:'gh',col:6,cls:'gh',qk:true,t:'Automatische Prüfung',d:'Tests + ISO-25010-Quality-Gate'},
+  {id:8,lane:'ki',col:7,cls:'ki',qk:true,t:'Agenten-Review',d:'QA- und Sicherheits-Agent prüfen den Code'},
+  {id:9,lane:'mensch',col:8,cls:'mensch',qk:true,t:'Review & Merge',d:'finale Abnahme durch mich'},
+  {id:10,lane:'ki',col:9,cls:'ki',t:'Doku & Logbuch',d:'Ergebnis und Learnings festhalten'},
+];
+const extra={id:'!',lane:'mensch',col:4,cls:'mensch-soll',t:'Bei Konflikt entscheiden',d:'Orchestrator meldet Widersprüche zwischen Agenten'};
+const root=document.getElementById('root');
+for(const k in lanes){const L=lanes[k];
+  const el=document.createElement('div');el.className='lane';el.style.top=L.y+'px';el.style.height=L.h+'px';el.style.background=L.bg;
+  el.innerHTML=`<div class="lane-label"><div class="name"><span>${L.icon}</span>${L.name}</div><div class="hint">${L.hint}</div></div>`;
+  root.appendChild(el);}
+const pos={};
+function place(s){const L=lanes[s.lane];const x=COL0+s.col*PITCH, y=L.y+(L.h-BH)/2;
+  const el=document.createElement('div');el.className='box '+s.cls+(s.qk?' qk':'');
+  Object.assign(el.style,{left:x+'px',top:y+'px',width:BW+'px',height:BH+'px'});
+  el.innerHTML=`<span class="num">${s.id}</span><div class="t">${s.t}</div><div class="d">${s.d}</div>`+(s.qk?'<span class="qk-badge">✓ QK</span>':'');
+  root.appendChild(el);pos[s.id]={x,y,cx:x+BW/2,cy:y+BH/2,r:x+BW,b:y+BH};}
+steps.forEach(place);place(extra);
+const svg=document.getElementById('svg');
+svg.innerHTML=`<defs>
+ <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#334155"/></marker>
+ <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#dc2626"/></marker>
+ <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/></marker>
+ <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1e3a8a"/></marker></defs>`;
+function path(d,stroke,mk,dash,extraAttr=''){svg.insertAdjacentHTML('beforeend',`<path d="${d}" fill="none" stroke="${stroke}" stroke-width="2.5" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linejoin="round" marker-end="url(#${mk})" ${extraAttr}/>`);}
+for(let i=1;i<10;i++){const a={...pos[i]},b={...pos[i+1]};
+  if(Math.abs(a.cy-b.cy)<1) path(`M${a.r} ${a.cy} H${b.x-2}`,'#334155','a');
+  else {const xm=pos[i].r+GAP/2; const r=8, dir=b.cy>a.cy?1:-1;
+    path(`M${a.r} ${a.cy} H${xm-r} Q${xm} ${a.cy} ${xm} ${a.cy+dir*r} V${b.cy-dir*r} Q${xm} ${b.cy} ${xm+r} ${b.cy} H${b.x-2}`,'#334155','a');}
+}
+// Eskalation (Mensch soll)
+const e=pos['!'],f=pos[5];
+path(`M${f.cx-18} ${f.y-2} V${e.b+4}`,'#1e3a8a','b','6 5');
+path(`M${f.cx+18} ${e.b+2} V${f.y-4}`,'#1e3a8a','b','6 5');
+// Rücksprung Nachbessern (unten)
+const yb=770;
+const fails=[7,8,9];
+fails.forEach(i=>{const p=pos[i];path(`M${p.cx} ${p.b+2} V${yb}`,'#dc2626',null,'7 5','marker-end=""');});
+path(`M${pos[9].cx} ${yb} H${pos[5].cx}  V${pos[5].b+4}`,'#dc2626','r','7 5');
+// nächstes Issue (oben)
+const yt=126;
+path(`M${pos[10].cx} ${pos[10].y-2} V${yt} H${pos[4].cx} V${pos[4].y-4}`,'#64748b','g','7 5');
+function label(x,y,txt,color){const el=document.createElement('div');el.className='lbl';el.textContent=txt;el.style.color=color;el.style.left=x+'px';el.style.top=y+'px';el.style.transform='translate(-50%,-50%)';document.body.appendChild(el);}
+label((pos[5].cx+pos[7].cx)/2,yb,'✗ nicht bestanden → Agent bessert nach','#dc2626');
+label((pos[4].cx+pos[10].cx)/2,yt,'↻ nächstes Issue','#64748b');
+</script>
+</body></html>
