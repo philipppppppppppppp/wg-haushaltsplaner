@@ -4,14 +4,29 @@ Verantwortlich: OPS-Agent. Stand: Meilenstein M0. Docker-Image und native Apps (
 
 ## Lokal entwickeln
 
-Voraussetzung: Node.js 24 oder neuer (siehe `.nvmrc`).
+Gilt für Windows, macOS und Linux. Voraussetzung: Git und Node.js 24 oder neuer (siehe `.nvmrc`, Download auf https://nodejs.org). Ein Compiler ist nicht nötig.
+
+In VS Code: Repository klonen, Terminal öffnen (unter Windows PowerShell oder Eingabeaufforderung) und im Projektordner ausführen:
 
 ```bash
-npm ci
+npm install
+npm run db:seed
 npm run dev
 ```
 
-Die Web-App läuft dann auf http://localhost:5173, der Server auf Port 3000. Vite leitet `/api` an den Server weiter.
+Die Web-App läuft dann auf http://localhost:5173, der Server auf Port 3000. Vite leitet `/api` an den Server weiter. Anmelden mit der erfundenen Demo-WG: `anna@wg.local` / `passwort123`. Beenden mit Strg+C.
+
+Die Meldung `.env not found. Continuing without it.` ist normal: Ohne `server/.env` gelten die Standardwerte. In CI und wenn sich nichts ändern soll, `npm ci` statt `npm install` nehmen.
+
+### Wenn etwas nicht klappt
+
+| Meldung | Was tun |
+|---|---|
+| `Node.js … ist zu alt` | Node.js 24 installieren, Terminal (auch in VS Code) neu öffnen, Befehl wiederholen. |
+| `Port 3000 ist schon belegt` | Anderes WG-Planer-Terminal beenden. Oder anderen Port wählen: PowerShell `$env:PORT=3001; npm run dev`, macOS/Linux `PORT=3001 npm run dev`. Den Port als Umgebungsvariable setzen, nicht in `server/.env`, sonst erfährt Vite ihn nicht. |
+| `Port 5173 ist schon belegt` | Das Programm auf diesem Port beenden. Vite weicht absichtlich nicht auf einen anderen Port aus, weil der Server Anfragen nur von 5173 annimmt. |
+
+Die Prüfungen dazu stehen in `scripts/pruefe-voraussetzungen.mjs` und laufen vor `npm install`, `npm run db:seed` und `npm run dev` von selbst.
 
 ## Produktion
 
@@ -39,6 +54,7 @@ Konfiguration nur über Umgebungsvariablen (Q-FL-2). Alle Variablen mit Standard
 | `npm run depcheck` | keine Importe zwischen Feature-Ordnern, keine Zyklen (Q-WA-4) |
 | `npm run size` | Client-JS und -CSS höchstens 250 KB gzip (Q-LE-2) |
 | `npm run api:lint`, `npm run api:types` | `openapi.yaml` prüfen und Client-Typen erzeugen |
+| `npm run api:check` | bricht ab, wenn die Client-Typen nicht zu `openapi.yaml` passen |
 | `npm run db:migrate`, `npm run db:seed` | Datenbank anlegen, erfundene Demo-Daten laden |
 
 Vor dem ersten `test:e2e` einmal `npx playwright install chromium` ausführen. Ein eigener Browser lässt sich über `CHROME_PATH` angeben.
@@ -48,9 +64,15 @@ Vor dem ersten `test:e2e` einmal `npx playwright install chromium` ausführen. E
 | Check | Prüft |
 |---|---|
 | `tests` | Lint, Typprüfung, Unit-Tests |
-| `quality-gate` | Pflichtangaben im PR, `npm audit` (Q-SE-1), Feature-Grenzen (Q-WA-4), Testabdeckung (Q-WA-3), Build, Bundle-Größe (Q-LE-2), API-Vertrag (Redocly), End-to-End mit axe (Q-IA-1) |
+| `quality-gate` | Pflichtangaben im PR, `npm audit` (Q-SE-1), Feature-Grenzen (Q-WA-4), Testabdeckung (Q-WA-3), Build, Bundle-Größe (Q-LE-2), API-Vertrag (Redocly, `api:check`), End-to-End mit axe (Q-IA-1) |
 
-Beide Workflows haben nur Leserechte. Schritte, deren Grundlage noch fehlt, werden mit einem Hinweis übersprungen.
+### Frischer Rechner (kein Pflicht-Check)
+
+`frischer-rechner.yml` führt auf Windows, macOS und Linux `npm install`, `npm run db:seed` und `npm run dev` aus und prüft mit `scripts/warte-auf-start.mjs`, ob `http://localhost:5173/` und `/api/health` antworten (Q-FL-1). Die Dauer steht in der Zusammenfassung des Laufs. Er startet bei Pull Requests, die Pakete, Server, Start-Konfiguration oder den Workflow ändern, wöchentlich und von Hand (**Actions** → „Frischer Rechner“ → **Run workflow**). Lokal: `node scripts/warte-auf-start.mjs` (Ports vorher frei).
+
+Ein späteres Dockerfile (M4) muss `scripts/` vor `npm ci` kopieren, weil `preinstall` das Prüfskript aufruft.
+
+Alle Workflows haben nur Leserechte. Schritte, deren Grundlage noch fehlt, werden mit einem Hinweis übersprungen.
 
 ## Technische Festlegungen
 
