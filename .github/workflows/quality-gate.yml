@@ -2,7 +2,7 @@
 # Prüft die Q-Regeln aus docs/qualitaet/iso25010.md, die sich automatisch prüfen lassen,
 # und ob der Pull Request die Pflichtangaben für den Ablauf enthält.
 # Zuständig: OPS-Agent.
-# Automatisch geprüft: Q-SE-1, Q-WA-3, Q-LE-2, Q-WA-4, Q-IA-1 und der API-Vertrag (Redocly).
+# Automatisch geprüft: Q-SE-1, Q-WA-3, Q-LE-2, Q-WA-4, Q-IA-1 und der API-Vertrag (Redocly, Client-Typen aktuell).
 # Wichtig: Der Job heißt "quality-gate". Die Schutzregel für main verlangt genau diesen Namen.
 name: "Schritt 7 · ISO-25010-Quality-Gate"
 
@@ -101,11 +101,13 @@ jobs:
         if: steps.code.outputs.vorhanden == 'ja'
         run: npm run size
 
-      - name: "Q-KO-1: API-Vertrag prüfen"
+      - name: "Q-KO-1: API-Vertrag und Client-Typen prüfen"
         if: steps.code.outputs.vorhanden == 'ja'
         run: |
           if [ -f docs/api/openapi.yaml ]; then
             npm run api:lint
+            # Rot, wenn openapi.yaml geändert, aber "npm run api:types" vergessen wurde.
+            npm run api:check
           else
             echo "::notice::Noch kein docs/api/openapi.yaml. Der Vertrag wird geprüft, sobald es ihn gibt."
           fi
