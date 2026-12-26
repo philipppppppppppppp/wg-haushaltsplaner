@@ -57,6 +57,14 @@ jobs:
       - name: npm install
         run: npm install
 
+      # Nur ein Hinweis: sonst sähe ein frischer Klon sofort "geändert" aus.
+      - name: package-lock.json unverändert?
+        shell: bash
+        run: |
+          if ! git diff --exit-code --stat -- package-lock.json; then
+            echo "::warning file=package-lock.json::npm install hat package-lock.json verändert. Lock-Datei mit dem aktuellen npm neu erzeugen und committen."
+          fi
+
       - name: Demo-Daten anlegen
         run: npm run db:seed
 
