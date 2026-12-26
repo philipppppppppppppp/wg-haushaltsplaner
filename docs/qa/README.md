@@ -6,8 +6,20 @@ Hier zeigt sich, ob die App hält, was die Kriterien versprechen. Der QA-Agent p
 
 | Datei / Ordner | Inhalt |
 |---|---|
-| `teststrategie.md` | Was wie getestet wird: Unit-, API- und Ende-zu-Ende-Tests |
-| `testfaelle.md` | Welche Tests welches Akzeptanzkriterium belegen |
-| `berichte/` | Ein Qualitätsbericht je Meilenstein: Q-Regel, Soll, Ist, Status |
+| [`integrationstests/m0.md`](integrationstests/m0.md), [`m1.md`](integrationstests/m1.md) | Ein Protokoll je Meilenstein: Stand, Abläufe, „bestanden“ oder „nicht bestanden“ mit Beleg, Mängel, nicht Geprüftes |
+| `berichte/` (folgt) | Ein Qualitätsbericht je Meilenstein: Q-Regel, Soll, Ist, Status |
+
+## Tests ausführen
+
+| Befehl | Was läuft |
+|---|---|
+| `npm test`, `npm run test:coverage` | Unit- und API-Tests (Vitest) für Server und Client |
+| `npm run test:e2e` | baut die App und prüft sie im Browser gegen den echten Server (Playwright, `e2e/`) |
+
+Die Browsertests nutzen eine eigene Datenbank in `e2e/.tmp/`, die bei jedem Lauf neu entsteht; `server/data` bleibt unberührt. Port 4310, änderbar mit `E2E_PORT`. Einmalig nötig: `npx playwright install chromium`, oder `CHROME_PATH` zeigt auf ein installiertes Chrome. Jeder Test legt eigene Personen und WGs an; Hauptabläufe mit `@handy` im Namen laufen zusätzlich im Handy-Format.
+
+## Ausnahme zu Q-LE-1: Routen mit Passwort-Hash
+
+Anmelden, Registrieren und Passwort ändern dürfen über 300 ms liegen. Das Passwort wird absichtlich langsam gehasht (scrypt, [Login-Konzept](../sicherheit/login-konzept.md)); schneller hieße leichter zu knacken. Gemessen am 2026-12-26 im Cloud-Container, 40 Anmeldungen nacheinander: Median 333 ms, p95 342 ms. Für alle anderen Routen gilt Q-LE-1 unverändert.
 
 **Gelesen von:** allen, vor allem von Philipp bei der Abnahme (Schritt 9). **Q-Regeln:** Q-FE-2, Q-WA-1 bis Q-WA-4.
