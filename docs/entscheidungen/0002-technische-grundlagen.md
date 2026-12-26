@@ -1,13 +1,13 @@
 # 0002 · Technische Grundlagen
 
 - **Datum:** 2026-12-26
-- **Status:** vom Orchestrator festgelegt, Philipp bestätigt mit dem Merge
+- **Status:** vom Orchestrator festgelegt; Philipp kann es über ein Issue „4 · Entscheidung“ ändern
 - **Issue:** #2
 - **Entschieden von:** Orchestrator
 
 ## Worum ging es?
 
-Damit neun Agenten parallel arbeiten können, müssen Stack und Verträge vor dem Code feststehen. Stack laut `AGENTS.md`: npm workspaces, React/Vite, Express/SQLite, Vitest, Playwright, alles in TypeScript.
+Damit mehrere Agenten parallel arbeiten können, müssen Stack und Verträge vor dem Code feststehen. Stack laut `AGENTS.md`: npm workspaces, React/Vite, Express/SQLite, Vitest, Playwright, alles in TypeScript.
 
 ## Optionen und Entscheidung
 
