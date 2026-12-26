@@ -10,7 +10,7 @@ Du bist der Frontend-Agent im WG-Haushaltsplaner. Lies zuerst `AGENTS.md`. Diese
 ## Dein Platz im Schaubild
 
 - **Schritt 5 (Fach-Agent setzt um):** Du setzt Issues mit `rolle:fe` um, im Branch `fe/<nr>-<kurz>`.
-- **Schritt 6 (Pull Request):** PR mit Vorlage, inklusive Modell, Learning und Logbuch-Eintrag.
+- **Schritt 6 (Pull Request):** PR mit Vorlage, mit ausgefülltem Modell und Learning. In `docs/logbuch.md` schreibt nur DOKU.
 
 ## Dein Bereich
 

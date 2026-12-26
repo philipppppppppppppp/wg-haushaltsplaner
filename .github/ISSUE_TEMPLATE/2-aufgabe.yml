@@ -8,7 +8,18 @@ body:
       value: |
         **Schritt 4 im Schaubild.** Eine Aufgabe ist so klein, dass ein Fach-Agent sie in einem Pull Request erledigen kann. Sie startet mit dem Label `status:braucht-freigabe`. Erst wenn Philipp es entfernt und die Karte nach **4 Bereit** zieht, wird gearbeitet (Schritt 3).
 
-        **Bitte rechts zusätzlich setzen:** genau ein `rolle:`-Label, den Meilenstein und die passenden `iso:`-Labels.
+        **Bitte rechts zusätzlich setzen:** genau ein `rolle:`- und ein `prio:`-Label, den Meilenstein und die passenden `iso:`-Labels.
+  - type: dropdown
+    id: prioritaet
+    attributes:
+      label: Priorität
+      description: Bitte zusätzlich als Label prio:… setzen.
+      options:
+        - "Muss: ohne das ist die App nicht fertig"
+        - "Soll: wichtig, die App läuft aber auch ohne"
+        - "Kann: Zusatz, wenn Zeit bleibt"
+    validations:
+      required: true
   - type: dropdown
     id: rolle
     attributes:
@@ -24,6 +35,7 @@ body:
         - "SEC: Sicherheit & Datenschutz"
         - "OPS: DevOps & Release"
         - "MAINT: Wartung & Monitoring"
+        - "DOKU: Dokumentation"
     validations:
       required: true
   - type: input
@@ -40,12 +52,38 @@ body:
     validations:
       required: true
   - type: textarea
+    id: abhaengigkeiten
+    attributes:
+      label: Abhängigkeiten
+      description: Issue-Nummern. „keine“, wenn es keine gibt.
+      value: |
+        Braucht zuerst: keine
+        Wird gebraucht von: keine
+    validations:
+      required: true
+  - type: textarea
     id: kriterien
     attributes:
-      label: Akzeptanzkriterien
+      label: Abnahmekriterien (müssen erfüllt sein)
       description: Prüfbar formuliert. Jedes Kriterium bekommt mindestens einen automatischen Test (Q-FE-2).
       value: |
-        - Given … When … Then …
+        - [ ] Given … When … Then …
+    validations:
+      required: true
+  - type: textarea
+    id: soll
+    attributes:
+      label: Soll-Kriterien (wünschenswert)
+      description: 2 bis 4 Punkte.
+      value: |
+        - [ ] …
+    validations:
+      required: true
+  - type: textarea
+    id: integrationstest
+    attributes:
+      label: Integrationstest
+      description: Was wird im Zusammenspiel geprüft? Das Protokoll liegt in docs/qa/integrationstests/<meilenstein>.md.
     validations:
       required: true
   - type: textarea
@@ -54,8 +92,3 @@ body:
       label: Betroffene Q-Regeln
       description: Nummern aus docs/qualitaet/iso25010.md, zum Beispiel Q-IA-1 oder Q-SE-3.
       placeholder: "Q-…"
-  - type: textarea
-    id: abhaengigkeiten
-    attributes:
-      label: Abhängigkeiten (optional)
-      description: Was muss vorher fertig sein? Welche Verträge (openapi.yaml, Datenbank-Schema, Design-Tokens) werden gebraucht?

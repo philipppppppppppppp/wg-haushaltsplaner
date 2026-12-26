@@ -7,7 +7,7 @@ Hier steht, *was* die App können soll und *warum*. Philipp beschreibt Ideen als
 | Datei | Inhalt |
 |---|---|
 | `vision.md` | Zielgruppe, Nutzen, was die App bewusst nicht macht |
-| `user-stories.md` | Stories je Funktion F1–F7 mit Given/When/Then-Kriterien |
+| `user-stories.md` | Fachregeln und Stories (F1–F7, Anmeldung, Datenschutz, Mobile) mit nummerierten Given/When/Then-Kriterien |
 | `roadmap.md` | Reihenfolge der Meilensteine M0–M4 |
 
 **Gelesen von:** allen Agenten. **Q-Regel:** Q-FE-1 (jede Story hat Given/When/Then-Kriterien).

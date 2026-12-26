@@ -13,14 +13,14 @@ body:
     id: von
     attributes:
       label: Von Rolle
-      options: ["PM", "UX", "FE", "BE", "API", "QA", "SEC", "OPS", "MAINT"]
+      options: ["PM", "UX", "FE", "BE", "API", "QA", "SEC", "OPS", "MAINT", "DOKU"]
     validations:
       required: true
   - type: dropdown
     id: an
     attributes:
       label: An Rolle
-      options: ["PM", "UX", "FE", "BE", "API", "QA", "SEC", "OPS", "MAINT"]
+      options: ["PM", "UX", "FE", "BE", "API", "QA", "SEC", "OPS", "MAINT", "DOKU"]
     validations:
       required: true
   - type: input

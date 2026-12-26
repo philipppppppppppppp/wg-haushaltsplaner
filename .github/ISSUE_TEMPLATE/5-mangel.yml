@@ -16,7 +16,7 @@ body:
       options:
         - "Schritt 7: Automatische Prüfung"
         - "Schritt 8: Agenten-Review"
-        - "Schritt 9: Review durch Philipp"
+        - "Schritt 9: Review & Merge"
         - "Nach dem Merge, in der laufenden App"
     validations:
       required: true
