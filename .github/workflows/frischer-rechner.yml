@@ -1,0 +1,72 @@
+# Q-FL-1: Läuft die Anleitung auf einem frischen Windows-, macOS- und Linux-Rechner?
+# Führt dieselben Befehle aus wie ein Mensch: installieren, Demo-Daten anlegen, starten.
+# Kein Pflicht-Check der Schutzregel für main. Zuständig: OPS-Agent.
+name: "Frischer Rechner"
+
+on:
+  pull_request:
+    paths:
+      - package.json
+      - package-lock.json
+      - .nvmrc
+      - tsconfig.base.json
+      - server/**
+      - client/package.json
+      - client/vite.config.ts
+      - client/tsconfig.json
+      - client/index.html
+      - scripts/**
+      - .github/workflows/frischer-rechner.yml
+  workflow_dispatch:
+  schedule:
+    # Montags 05:17 UTC: fängt neue Runner-Images und Paketstände ab.
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frischer-rechner-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  start:
+    name: frischer-rechner (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v7
+
+      # Ohne Paket-Cache: ein frischer Rechner hat auch keinen.
+      - name: Node.js einrichten
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Stoppuhr starten
+        shell: bash
+        run: echo "BEGINN=$(date +%s)" >> "$GITHUB_ENV"
+
+      # Ab hier die Befehle der Anleitung in der Standard-Shell des Systems (Windows: PowerShell).
+      - name: npm install
+        run: npm install
+
+      # Nur ein Hinweis: sonst sähe ein frischer Klon sofort "geändert" aus.
+      - name: package-lock.json unverändert?
+        shell: bash
+        run: |
+          if ! git diff --exit-code --stat -- package-lock.json; then
+            echo "::warning file=package-lock.json::npm install hat package-lock.json verändert. Lock-Datei mit dem aktuellen npm neu erzeugen und committen."
+          fi
+
+      - name: Demo-Daten anlegen
+        run: npm run db:seed
+
+      - name: Starten und Erreichbarkeit prüfen
+        run: node scripts/warte-auf-start.mjs
