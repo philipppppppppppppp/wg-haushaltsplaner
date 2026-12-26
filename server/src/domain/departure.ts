@@ -3,7 +3,7 @@ import type { Db } from '../db/database.js';
 import { loadAway } from './absences.js';
 import { distribute } from './assignment.js';
 import { dayOf } from './clock.js';
-import { listMembers } from './members.js';
+import { listMembers, personResolver, type PersonRef } from './members.js';
 import { expireOffersForTask, expireOffersOfUser } from './offers.js';
 import { listTasks, openCounts, setAssignee } from './tasks.js';
 
@@ -33,4 +33,37 @@ export function removeFromWg(db: Db, wgId: number, userId: number, now: Date): M
     expireOffersForTask(db, taskId, now);
     return { taskId, revision: setAssignee(db, taskId, next) };
   });
+}
+
+export interface LeaveResult {
+  wgDeleted: boolean;
+  reassignedCount: number;
+  newAdmin: PersonRef | null;
+}
+
+/** AK-A-6b: Ohne verbliebenen Admin rückt das am längsten beigetretene Mitglied nach. */
+function promoteSuccessor(db: Db, wgId: number): PersonRef | null {
+  const members = listMembers(db, wgId);
+  const [oldest] = members;
+  if (!oldest || members.some((m) => m.role === 'admin')) return null;
+  db.prepare("UPDATE memberships SET role = 'admin' WHERE wg_id = ? AND user_id = ?").run(
+    wgId,
+    oldest.id,
+  );
+  return personResolver(members)(oldest.id);
+}
+
+/**
+ * Endgültiger Austritt (WG verlassen, Konto löschen). Die letzte Person löscht die WG samt
+ * Daten (AK-A-6c, ON DELETE CASCADE). Muss in einer Transaktion laufen.
+ */
+export function leaveWg(db: Db, wgId: number, userId: number, now: Date): LeaveResult {
+  if (listMembers(db, wgId).length <= 1) {
+    db.prepare('DELETE FROM wgs WHERE id = ?').run(wgId);
+    return { wgDeleted: true, reassignedCount: 0, newAdmin: null };
+  }
+  const moved = removeFromWg(db, wgId, userId, now);
+  db.prepare('DELETE FROM absences WHERE wg_id = ? AND user_id = ?').run(wgId, userId);
+  const newAdmin = promoteSuccessor(db, wgId);
+  return { wgDeleted: false, reassignedCount: moved.length, newAdmin };
 }

@@ -3,15 +3,13 @@ import type { Db } from '../../db/database.js';
 import type { Actor, User } from '../../domain/actor.js';
 import { loadAway } from '../../domain/absences.js';
 import { dayOf, type Clock } from '../../domain/clock.js';
-import { removeFromWg, type MovedTask } from '../../domain/departure.js';
+import { leaveWg, removeFromWg, type MovedTask } from '../../domain/departure.js';
 import { adminOnly, notFound, undoImpossible } from '../../domain/errors.js';
 import {
   findMembership,
   listMembers,
-  personResolver,
   requireMember,
   type MemberRow,
-  type PersonRef,
 } from '../../domain/members.js';
 import { setAssignee } from '../../domain/tasks.js';
 import {
@@ -115,18 +113,6 @@ export function createWgService(db: Db, deps: WgDeps) {
       )
       .pluck()
       .all(deps.now().toISOString(), wgId, userId) as number[];
-  }
-
-  /** AK-A-6b: Ohne verbliebenen Admin rückt das am längsten beigetretene Mitglied nach. */
-  function promoteSuccessor(wgId: number): PersonRef | null {
-    const members = listMembers(db, wgId);
-    const [oldest] = members;
-    if (!oldest || members.some((m) => m.role === 'admin')) return null;
-    db.prepare("UPDATE memberships SET role = 'admin' WHERE wg_id = ? AND user_id = ?").run(
-      wgId,
-      oldest.id,
-    );
-    return personResolver(members)(oldest.id);
   }
 
   function restoreTasks(wgId: number, userId: number, tasks: readonly MovedTask[]): void {
@@ -238,20 +224,7 @@ export function createWgService(db: Db, deps: WgDeps) {
     },
 
     leave(actor: Actor) {
-      return db.transaction(() => {
-        if (listMembers(db, actor.wgId).length <= 1) {
-          // AK-A-6c: Mit der WG verschwinden alle ihre Daten (ON DELETE CASCADE).
-          db.prepare('DELETE FROM wgs WHERE id = ?').run(actor.wgId);
-          return { wgDeleted: true, reassignedCount: 0, newAdmin: null };
-        }
-        const moved = removeFromWg(db, actor.wgId, actor.userId, deps.now());
-        db.prepare('DELETE FROM absences WHERE wg_id = ? AND user_id = ?').run(
-          actor.wgId,
-          actor.userId,
-        );
-        const newAdmin = promoteSuccessor(actor.wgId);
-        return { wgDeleted: false, reassignedCount: moved.length, newAdmin };
-      })();
+      return db.transaction(() => leaveWg(db, actor.wgId, actor.userId, deps.now()))();
     },
   };
 }
