@@ -1,0 +1,184 @@
+/*
+ * Alle Seiten aus M1: axe hell und dunkel (AK-M-1c, Q-IA-1), 320/390/820/1440 px ohne
+ * Querscrollen und mit Tippzielen ab 44 px (AK-M-1b), Navigation je Breite (AK-M-1a).
+ */
+import type { Page } from '@playwright/test';
+import {
+  createTask,
+  expect,
+  expectNoSevereAxe,
+  navLink,
+  offerSwap,
+  test,
+  type Person,
+} from './support.js';
+
+const SIZES = [
+  { width: 320, height: 640 },
+  { width: 390, height: 844 },
+  { width: 820, height: 1180 },
+  { width: 1440, height: 900 },
+];
+
+/** Bedienelemente, die zu klein sind oder seitlich aus dem Bild ragen. */
+const badTargets = (page: Page) =>
+  page.evaluate(() => {
+    const root = document.querySelector('dialog[open]') ?? document.body;
+    const selector = 'a[href], button, input, select, textarea, summary, [role="button"]';
+    return [...root.querySelectorAll<HTMLElement>(selector)]
+      .filter((element) => element.checkVisibility() && !element.matches('.wg-skip'))
+      .map((element) => ({ element, box: element.getBoundingClientRect() }))
+      .filter(
+        ({ box }) => box.width < 43.5 || box.height < 43.5 || box.right > innerWidth + 0.5,
+      )
+      .map(({ element, box }) => {
+        const name = element.getAttribute('aria-label') ?? element.textContent?.trim();
+        const size = `${Math.round(box.width)}×${Math.round(box.height)}`;
+        return `${element.tagName.toLowerCase()} „${name}“ ${size}, rechts ${Math.round(box.right)}`;
+      });
+  });
+
+/** Wie viele Pixel die Seite (oder ein offener Dialog) seitlich übersteht. */
+const overflow = (page: Page) =>
+  page.evaluate(() =>
+    Math.max(
+      ...[document.documentElement, document.querySelector('dialog[open]')].map((element) =>
+        element ? element.scrollWidth - element.clientWidth : 0,
+      ),
+    ),
+  );
+
+/** Prüft den gerade sichtbaren Zustand in allen Breiten und in beiden Farbschemata. */
+async function audit(page: Page, where: string) {
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('.wg-skeleton, .wg-spinner')).toHaveCount(0);
+  for (const size of SIZES) {
+    await page.setViewportSize(size);
+    expect.soft(await overflow(page), `${where}: Querscrollen bei ${size.width} px`).toBe(0);
+    expect.soft(await badTargets(page), `${where}: Tippziele bei ${size.width} px`).toEqual([]);
+  }
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const size of [SIZES[1]!, SIZES[3]!]) {
+      await page.setViewportSize(size);
+      await expectNoSevereAxe(page, `${where}, ${colorScheme}, ${size.width} px`);
+    }
+  }
+}
+
+/** Zwei Personen mit langen, aber erlaubten Namen und Titeln, offenem Angebot und Verlauf. */
+async function filledFlat(newFlat: (names: string[], wgName?: string) => Promise<Person[]>) {
+  const people = await newFlat(
+    ['Maximiliane-Charlotte Oberbeck', 'Bartholomäus'],
+    'WG Obere Wilhelmshöher Gartenstraße 117b',
+  );
+  const [first, second] = people as [Person, Person];
+  const long = 'Treppenhausfensterbänke und Briefkastenanlage gründlich putzen';
+  const mine = await createTask(first, long.slice(0, 60), first);
+  const unbroken = await createTask(first, 'Donaudampfschifffahrtsgesellschaftskapitänskajütenreinigung', second);
+  const plain = await createTask(first, 'Müll rausbringen', second);
+  await offerSwap(second, first, unbroken, mine);
+  await offerSwap(first, second, mine);
+  await offerSwap(second, first, plain);
+  return { first, second };
+}
+
+test('Anmelden, Registrieren und Onboarding', async ({ newPage, newFlat }) => {
+  const page = await newPage();
+  await page.goto('/anmelden');
+  await audit(page, 'Anmelden');
+  await page.goto('/registrieren');
+  await page.getByRole('button', { name: 'Konto anlegen' }).click();
+  await audit(page, 'Registrieren mit Fehlermeldungen');
+
+  const [founder] = await newFlat(['Alva']);
+  // Abmelden aus der WG führt zum Onboarding derselben Person.
+  const left = await founder!.page.request.post('/api/wg/leave', {
+    headers: { 'X-WG-Client': 'web' },
+    data: {},
+  });
+  expect(left.ok()).toBe(true);
+  await founder!.page.goto('/');
+  await audit(founder!.page, 'Onboarding');
+  await founder!.page.getByLabel('Name der WG').fill('WG Lindenhof');
+  await founder!.page.getByRole('button', { name: 'WG gründen' }).click();
+  await expect(founder!.page.getByRole('heading', { name: 'WG Lindenhof ist bereit' })).toBeVisible();
+  await audit(founder!.page, 'WG ist bereit');
+});
+
+test('leere WG: Mein Plan, WG-Plan und Tausch', async ({ newFlat }) => {
+  const [alva] = await newFlat(['Alva']);
+  for (const path of ['/', '/wg-plan', '/tausch']) {
+    await alva!.page.goto(path);
+    await expect(alva!.page.locator('h1')).toBeVisible();
+    await audit(alva!.page, `leer ${path}`);
+  }
+});
+
+for (const [name, path] of [
+  ['Mein Plan', '/'],
+  ['WG-Plan', '/wg-plan'],
+  ['Tausch', '/tausch'],
+  ['Mehr', '/mehr'],
+] as const) {
+  test(`gefüllte Seite ${name}`, async ({ newFlat }) => {
+    const { first } = await filledFlat(newFlat);
+    await first.page.goto(path);
+    await expect(first.page.locator('h1')).toBeVisible();
+    await audit(first.page, name);
+  });
+}
+
+test('Dialoge: neue Aufgabe, Tausch anbieten, Löschen bestätigen', async ({ newFlat }) => {
+  const { first } = await filledFlat(newFlat);
+  const page = first.page;
+  for (const [path, button, title] of [
+    ['/wg-plan', 'Neue Aufgabe', 'Neue Aufgabe'],
+    ['/tausch', 'Tausch anbieten', 'Tausch anbieten'],
+    ['/wg-plan', /Müll rausbringen löschen/, 'Aufgabe löschen?'],
+  ] as const) {
+    await page.setViewportSize(SIZES[1]!);
+    await page.goto(path);
+    await page.getByRole('button', { name: button }).click();
+    await expect(page.getByRole('dialog', { name: title })).toBeVisible();
+    await audit(page, `Dialog ${title}`);
+  }
+});
+
+test('Navigation und Dialog passen sich der Breite an (AK-M-1a)', async ({ newFlat }) => {
+  const [alva] = await newFlat(['Alva']);
+  const page = alva!.page;
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
+  const box = async () => (await nav.boundingBox())!;
+  const main = page.getByRole('heading', { name: 'Meine Aufgaben' });
+  const aside = page.getByRole('complementary', { name: 'Aus der WG' });
+  await expect(main).toBeVisible();
+
+  await page.setViewportSize(SIZES[1]!);
+  expect((await box()).y + (await box()).height).toBeCloseTo(844, 0);
+  expect((await box()).width).toBeCloseTo(390, 0);
+  await expect(navLink(page, 'Tausch')).toBeHidden();
+
+  await page.setViewportSize(SIZES[2]!);
+  expect((await box()).x).toBe(0);
+  expect((await box()).width).toBeLessThan(120);
+  await expect(navLink(page, 'Tausch')).toBeVisible();
+
+  await page.setViewportSize(SIZES[3]!);
+  expect((await box()).width).toBeGreaterThan(180);
+  expect((await aside.boundingBox())!.x).toBeGreaterThan((await main.boundingBox())!.x + 300);
+
+  await page.setViewportSize(SIZES[1]!);
+  await navLink(page, 'WG-Plan').click();
+  await page.getByRole('button', { name: 'Neue Aufgabe' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Neue Aufgabe' });
+  await expect(sheet).toBeVisible();
+  const bottom = async () => {
+    const rect = (await sheet.boundingBox())!;
+    return Math.round(rect.y + rect.height);
+  };
+  await expect.poll(bottom).toBe(844);
+  await page.setViewportSize(SIZES[3]!);
+  await expect.poll(bottom).toBeLessThan(900);
+});
