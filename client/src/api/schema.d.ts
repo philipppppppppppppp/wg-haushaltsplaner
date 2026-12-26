@@ -1208,13 +1208,14 @@ export interface components {
         };
         /** @enum {string} */
         Role: "admin" | "member";
+        /** @description E-Mail-Adresse; Umlaute sind erlaubt. Der Server speichert sie klein geschrieben. */
+        Email: string;
         /** @enum {string} */
         Provider: "apple" | "google";
         User: {
             id: components["schemas"]["Id"];
             name: string;
-            /** Format: email */
-            email: string;
+            email: components["schemas"]["Email"];
             color: string;
             hasPassword: boolean;
             providers: components["schemas"]["Provider"][];
@@ -1224,6 +1225,7 @@ export interface components {
             isNew: boolean;
             /** @description Nur bei X-WG-Client native */
             token?: string;
+            /** @description Ablauf der Sitzung; nur bei X-WG-Client native (der Browser bekommt das Cookie) */
             expiresAt?: components["schemas"]["Instant"];
         };
         Me: {
@@ -1247,13 +1249,11 @@ export interface components {
         };
         RegisterInput: {
             name: string;
-            /** Format: email */
-            email: string;
+            email: components["schemas"]["Email"];
             password: string;
         };
         LoginInput: {
-            /** Format: email */
-            email: string;
+            email: components["schemas"]["Email"];
             password: string;
         };
         SocialInput: {

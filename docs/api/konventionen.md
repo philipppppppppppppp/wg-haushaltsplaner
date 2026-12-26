@@ -141,6 +141,8 @@ WG verlassen und Konto löschen sind endgültig.
 - Fabrik je Feature: `createXService(db, deps)` mit `deps.now(): Date`, Name wie unten.
 - Erster Parameter: `actor: { userId, wgId, role }`; bei „ohne WG nötig“ nur `user: { userId }`.
 - Zweiter Parameter: ein Objekt aus Pfad-ID, Query und Body, mit den Namen aus dem Vertrag. Entfällt, wenn leer.
+- Die Prüf-Bausteine stehen in `server/src/http/routes.ts`. Jede Route steht auch dann im Vertragstest, wenn ihr Bereich noch fehlt: `server/src/test/routes.complete.test.ts` listet die ausstehenden Bereiche.
+- E-Mail: Schema `Email` in `openapi.yaml` (einfaches Muster, Umlaute erlaubt), nicht `format: email`.
 - Die Route prüft: Typen, Längen, Aufzählungen, gültiges Datum, `to >= from`, höchstens 366 Tage, 3 Züge. Vorgaben (`months` 2, `limit` 10) setzt die Route.
 - Der Service prüft: WG-Zugehörigkeit, Rechte, Zustand, Abwesenheit und wirft `AppError(status, code, message)` mit den Codes oben. Eine fremde oder unbekannte ID im Body ist 404 `NICHT_GEFUNDEN`; bei Ausgaben (`payerId`, `participantIds`) 400 `UNGUELTIGE_EINGABE` mit `fields`.
 - Features importieren nicht voneinander (Q-WA-4). Was zwei brauchen (R2, R5, Abwesenheit, Geld, Ausgabe anlegen beim Abrechnen), liegt in `server/src/domain/`.
