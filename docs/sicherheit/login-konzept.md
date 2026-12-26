@@ -18,7 +18,8 @@ Stand: 26.12.2026 · **Verbindlich** für API (Vertrag #7), BE, FE und die Umset
 | Länge | 8 bis 128 Zeichen |
 | Zeichenarten | keine Vorgaben, Leerzeichen und Emojis erlaubt |
 | Veränderung | keine: nicht kürzen, nicht trimmen, Groß/Klein bleibt |
-| Häufige Passwörter | Abgleich (ohne Groß/Klein) mit mindestens 3000 häufigen Passwörtern ab 8 Zeichen, lokal im Server; 400, `fields.password`: „Dieses Passwort ist zu häufig. Wähle ein anderes.“ Quelle und Lizenz der Liste nennt #9. |
+| Häufige Passwörter | Abgleich (ohne Groß/Klein) mit mindestens 3000 häufigen Passwörtern ab 8 Zeichen, lokal im Server; 400, `fields.password`: „Dieses Passwort ist zu häufig. Wähle ein anderes.“ Liste: rund 10 000 Einträge aus SecLists (`100k-most-used-passwords-NCSC.txt`, MIT) plus deutsche Ergänzungen, `server/src/lib/common-passwords.ts`. |
+| Geltung | nur beim Registrieren und Ändern. Anmelden prüft die Liste nicht; die Demo-Daten setzen `passwort123` direkt, obwohl es als neues Passwort abgelehnt würde. |
 | Eingabefeld (FE) | `type=password`, Einfügen und Passwort-Manager erlaubt, `autocomplete` wie im Prototyp |
 
 **E-Mail-Adresse:** Der Service normalisiert sie vor jedem Speichern, Suchen und Zählen (Registrieren, Anmelden, Apple/Google, Versuchsgrenzen): trimmen, `normalize('NFC')`, `toLowerCase()`. `COLLATE NOCASE` in der Datenbank wirkt nur auf ASCII (`ä@…` und `Ä@…` gälten sonst als zwei Konten). #9 testet das mit Umlauten.
@@ -216,4 +217,6 @@ Fehlerformat: `{ "error": { "code", "message", "fields"? } }`. Unbekannte Felder
 | `requireWg` | Mitgliedschaft lesen, `actor = { userId, wgId, role }` | 409 `KEINE_WG` (AK-A-4f) |
 | `requireAdmin` | `role === 'admin'` | 403 `NUR_ADMIN` |
 
-Die Mitgliedschaft kommt aus der Tabelle von BE (002). `requireWg` und `/me` bekommen dafür eine Funktion `findMembership(userId)` übergeben.
+Die Mitgliedschaft kommt aus der Tabelle von BE (002); `requireWg` und `/me` lesen sie mit `findMembership` aus `server/src/domain/members.ts`.
+
+Die Bausteine liegen in `server/src/middleware/`; `createApp` erzeugt sie einmal (`guards`) und gibt sie an `mountFeatureRoutes`. `requireAdmin` nur dort davorsetzen, wo die Anfrage keine fremde ID nennt: Sonst käme 403 vor 404 (Berechtigungen, Grundregel 3); diese Fälle prüft der Service.
