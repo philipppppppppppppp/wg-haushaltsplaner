@@ -1,7 +1,8 @@
 # Schritt 7 im Schaubild (✓ QK): ISO-25010-Quality-Gate.
 # Prüft die Q-Regeln aus docs/qualitaet/iso25010.md, die sich automatisch prüfen lassen,
 # und ob der Pull Request die Pflichtangaben für den Ablauf enthält.
-# Zuständig: OPS-Agent. Weitere Q-Regeln kommen in Meilenstein M0 dazu.
+# Zuständig: OPS-Agent.
+# Automatisch geprüft: Q-SE-1, Q-WA-3, Q-LE-2, Q-WA-4, Q-IA-1 und der API-Vertrag (Redocly).
 # Wichtig: Der Job heißt "quality-gate". Die Schutzregel für main verlangt genau diesen Namen.
 name: "Schritt 7 · ISO-25010-Quality-Gate"
 
@@ -18,6 +19,7 @@ jobs:
   quality-gate:
     name: quality-gate
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Code holen
         uses: actions/checkout@v7
@@ -58,13 +60,65 @@ jobs:
           fi
           echo "Modell und Learning sind angegeben."
 
-      - name: "Q-SE-1: keine Pakete mit hohen Sicherheitslücken"
+      - name: Gibt es schon Code?
+        id: code
         run: |
-          if [ -f package-lock.json ]; then
-            npm audit --audit-level=high
+          if [ -f package.json ] && [ -f package-lock.json ]; then
+            echo "vorhanden=ja" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::Noch kein package-lock.json. Q-SE-1 wird geprüft, sobald es Code gibt."
+            echo "vorhanden=nein" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Noch kein Code::Die Prüfungen Q-SE-1, Q-WA-3, Q-LE-2, Q-WA-4 und Q-IA-1 starten, sobald es Code gibt."
           fi
 
-      - name: Ausbaustand
-        run: echo "Q-WA-3 (Testabdeckung), Q-LE-2 (Bundle-Größe) und Q-IA-1 (Barrierefreiheit) ergänzt der OPS-Agent in M0, sobald es Code gibt."
+      - name: Node.js einrichten
+        if: steps.code.outputs.vorhanden == 'ja'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        if: steps.code.outputs.vorhanden == 'ja'
+        run: npm ci
+
+      - name: "Q-SE-1: keine Pakete mit hohen Sicherheitslücken"
+        if: steps.code.outputs.vorhanden == 'ja'
+        run: npm audit --audit-level=high
+
+      - name: "Q-WA-4: keine Importe quer über Feature-Ordner"
+        if: steps.code.outputs.vorhanden == 'ja'
+        run: npm run depcheck
+
+      - name: "Q-WA-3: Testabdeckung (Server 80 %, Client 60 %)"
+        if: steps.code.outputs.vorhanden == 'ja'
+        run: npm run test:coverage
+
+      - name: Produktions-Build
+        if: steps.code.outputs.vorhanden == 'ja'
+        run: npm run build
+
+      - name: "Q-LE-2: Client-Bundle höchstens 250 KB gzip"
+        if: steps.code.outputs.vorhanden == 'ja'
+        run: npm run size
+
+      - name: "Q-KO-1: API-Vertrag prüfen"
+        if: steps.code.outputs.vorhanden == 'ja'
+        run: |
+          if [ -f docs/api/openapi.yaml ]; then
+            npm run api:lint
+          else
+            echo "::notice::Noch kein docs/api/openapi.yaml. Der Vertrag wird geprüft, sobald es ihn gibt."
+          fi
+
+      - name: "Q-IA-1: Browser für die axe-Prüfung installieren"
+        if: steps.code.outputs.vorhanden == 'ja' && hashFiles('e2e/**/*.spec.ts') != ''
+        run: npx playwright install --with-deps chromium
+
+      - name: "Q-IA-1: End-to-End-Tests mit axe-Prüfung"
+        if: steps.code.outputs.vorhanden == 'ja'
+        run: |
+          if compgen -G "e2e/*.spec.ts" > /dev/null; then
+            npm run test:e2e
+          else
+            echo "::notice::Noch keine End-to-End-Tests in e2e/. Q-IA-1 wird geprüft, sobald es welche gibt."
+          fi
