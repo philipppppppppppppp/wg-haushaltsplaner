@@ -23,8 +23,9 @@ Dann [http://localhost:5173](http://localhost:5173) öffnen und mit dem erfunden
 Stand 26.12.2026:
 
 - **M0 (Planung und Grundgerüst): fertig.** Anforderungen, Design, Sicherheitskonzept, API-Vertrag, Monorepo und automatische Prüfungen.
-- **M1 (Anmeldung, Haushaltsplan, Tausch): gebaut und zum Ausprobieren bereit.** Konto anlegen, WG gründen oder beitreten, Aufgaben anlegen, abhaken, pausieren, löschen, Aufgaben tauschen. Der abschließende Integrationstest (#26) steht noch aus.
-- **M2 bis M4: offen.** Duelle, Kosten, Einkauf, Anwesenheit, Datenschutz, Anmeldung mit Apple und Google, Apps für iOS und Android.
+- **M1 (Anmeldung, Haushaltsplan, Tausch): fertig.** Konto anlegen, WG gründen oder beitreten, Aufgaben anlegen, abhaken, pausieren, löschen, Aufgaben tauschen. Der [Integrationstest ist protokolliert](docs/qa/integrationstests/m1.md).
+- **Als Nächstes M2:** das Duell-Minispiel.
+- **M3 und M4: offen.** Kosten, Einkauf, Anwesenheit, Datenschutz, Anmeldung mit Apple und Google, Apps für iOS und Android.
 
 ## So wird hier entwickelt
 

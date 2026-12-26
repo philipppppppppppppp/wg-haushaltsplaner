@@ -17,18 +17,35 @@ Jeder Pull Request liefert Modell, Ergebnis, Eingriff und Learning; der DOKU-Age
 
 ---
 
+### 2026-12-26 · #51 FE: WG ohne Neuladen aktuell halten
+- Rolle und Modell: FE, Claude Sonnet 5.6
+- Ergebnis: WG, Listen und Zähler laden beim Bereichswechsel, bei Rückkehr zum Fenster und beim Öffnen der Auswahldialoge still nach. 145 Client-Tests, 27 Browsertests grün.
+- Lief gut: Der Integrationstest von QA hatte Ursache und Schritte genau beschrieben, der Browsertest musste nur sein Neuladen verlieren. Ein gemeinsamer Hook reichte für alle Seiten.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Den Fehler hatte FE in #11 und #12 selbst übersehen: Die WG wurde nur beim Start geladen, und kein Test ließ eine zweite Person beitreten, während die App offen war. Beim Beheben aufgefallen: Ein nachgeladener Mitgliederstand hätte die Auswahl im offenen Dialog still auf jemand anderen setzen können.
+- Learning: Daten, die andere ändern, brauchen einen Test mit zwei Personen und einer offen gelassenen App.
+
+### 2026-12-26 · #26 Integrationstest M1
+- Rolle und Modell: QA-Agent, Claude Sonnet 5.6
+- Ergebnis: 26 Browsertests gegen den echten Server mit eigener Datenbank, Protokolle M0 und M1, Ausnahme zu Q-LE-1 dokumentiert. Ein Mangel an FE: Neue Mitglieder erscheinen in der offenen App erst nach Neuladen.
+- Lief gut: Testdaten über die API anlegen und nur die geprüften Schritte klicken hält den Lauf unter einer Minute. Eine abgelaufene Sitzung lässt sich echt nachstellen, indem der Test das Ablaufdatum in seiner eigenen Datenbank setzt.
+- Eingriff nötig (was, warum, wie gelöst): Kein Mensch. Eigene Fehler: Der erste Lauf fiel beim Test mit zwei Personen um (Mangel an der App, nicht am Test). Die Typprüfung verlangte Importe mit Endung `.js`. Der mitgelieferte Playwright-Chromium passte nicht zur Version, deshalb lief lokal das installierte Chrome.
+- Learning: Prüfskripte, die zwischendurch neu laden, verdecken veraltete Ansichten. Ein Test mit zwei offenen Fenstern muss die eine Seite absichtlich stehen lassen.
+- Nachtrag: Der Check `tests` war in der CI rot, weil ein Test mit zehn scrypt-Anmeldungen das Standardlimit von 5 s riss. Lokal lag er mit 3,9 s schon knapp darunter; das hatte der QA-Agent nicht beachtet, weil nur auf grün geschaut wurde. Gelöst mit begründeten Zeitlimits je Test, geprüft auf einem gedrosselten Kern.
+
 ### 2026-12-26 · #44 Anleitung zum lokalen Starten und Testen
 - Rolle und Modell: DOKU, Claude Sonnet 5.6
 - Ergebnis: `docs/anleitung/lokal-testen.md` (Einrichten, Klonen in VS Code, Start, Aktualisieren, Testliste, Probleme, Handy im WLAN, Fehler melden) mit drei Bildschirmfotos, README mit Projektstand und Kurzstart, Logbuch nachgetragen.
 - Lief gut: Frischer Klon von GitHub mit leerem npm-Cache: `npm install` in 11 s, Start und Testliste in Chrome ohne Fehler. Demo-Daten zurücksetzen, belegte Ports, altes Node.js und der Zugriff über die Netzwerkadresse wurden wirklich ausprobiert (Linux).
 - Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Selbst gelöst: Der Auftrag des Koordinators nannte `docs/anleitungen/`, Issue und AGENTS.md nennen `docs/anleitung/`; genommen wurde der Ordner aus AGENTS.md. Die Download-Seite von Node.js führt inzwischen eine neuere LTS-Version zuerst, deshalb verlinkt die Anleitung direkt auf die 24er-Dateien. Offen: VS Code, die Installationsprogramme, PowerShell und ein echtes Handy ließen sich hier nicht ausprobieren.
 - Learning: Bei „lade die aktuelle LTS“ veraltet eine Anleitung von selbst; die gewünschte Version ausdrücklich verlinken.
+- Nachbesserung nach dem QA-Review (PR #50): vier Punkte. Seit VS Code 1.126 öffnet ein neuer Ordner im „Restricted Mode“ statt mit einer Frage; die Anleitung beschrieb den alten Ablauf, weil ich ihn aus Erinnerung übernommen und die Trust-Seite nur nach den Knopfnamen befragt hatte. Dazu Lizenz-Schritt der Installer, Projektstand und der überholte Satz zu Windows und macOS (den ich im Lauf selbst geprüft, aber nicht berichtigt hatte). Die Schritte mit zwei Personen sind an #51 angepasst und mit dessen Code ausprobiert.
+- Learning (Nachbesserung): Klickwege für fremde Programme gegen die aktuellen Versionshinweise prüfen, nicht aus der Erinnerung schreiben.
 
 ### 2026-12-26 · #45 Erster Start auf Windows, macOS und Linux
 - Rolle und Modell: OPS, Claude Sonnet 5.6
 - Ergebnis: Workflow "Frischer Rechner" auf drei Systemen, deutsche Meldungen bei altem Node.js und belegten Ports, strictPort in Vite, api:check im quality-gate, .gitattributes, Anleitung zum lokalen Start.
 - Lief gut: Frischer Klon mit leerem npm-Cache in 14 s erreichbar (Linux). Meldungen mit Node 22 und belegten Ports wirklich ausgelöst. Die npm-Skripte selbst waren schon Windows-tauglich.
-- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Selbst gelöst: Ein simulierter Checkout mit core.autocrlf=true ließ api:check fälschlich rot werden (.gitattributes mit LF). preinstall läuft bei npm erst nach dem Laden der Pakete, die Meldung kommt aber trotzdem deutlich am Ende. Das Warte-Skript hätte lokal einen schon laufenden fremden Dienst als Erfolg gezählt (Vorab-Prüfung ergänzt). Die Lock-Datei ohne libc-Angaben stammte von einem Lauf mit npm 10.9.9 (Node 22), nicht wie zuerst gemeldet von npm 11.21.3. Eigener Fehler: die von npm 11 ergänzte Zeile hasInstallScript bei better-sqlite3 übersehen; der Koordinator hat sie nachgestellt, danach ergänzt, und der Workflow warnt jetzt bei veränderter Lock-Datei. gh durfte fremde Repos nicht abfragen (setup-node-Eingaben stattdessen über raw.githubusercontent.com geprüft). Offen: Windows und macOS sind noch nie gelaufen.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Selbst gelöst: Ein simulierter Checkout mit core.autocrlf=true ließ api:check fälschlich rot werden (.gitattributes mit LF). preinstall läuft bei npm erst nach dem Laden der Pakete, die Meldung kommt aber trotzdem deutlich am Ende. Das Warte-Skript hätte lokal einen schon laufenden fremden Dienst als Erfolg gezählt (Vorab-Prüfung ergänzt). Die Lock-Datei ohne libc-Angaben stammte von einem Lauf mit npm 10.9.9 (Node 22), nicht wie zuerst gemeldet von npm 11.21.3. Eigener Fehler: die von npm 11 ergänzte Zeile hasInstallScript bei better-sqlite3 übersehen; der Koordinator hat sie nachgestellt, danach ergänzt, und der Workflow warnt jetzt bei veränderter Lock-Datei. gh durfte fremde Repos nicht abfragen (setup-node-Eingaben stattdessen über raw.githubusercontent.com geprüft). Offen beim Abgeben: Windows und macOS waren noch nicht gelaufen. Nachtrag: Der Workflow „Frischer Rechner“ lief danach auf Windows, macOS und Linux grün.
 - Learning: Für Windows auch die Zeilenenden beim Klonen prüfen, nicht nur die Skripte.
 
 ### 2026-12-26 · #12 FE: Mein Plan, WG-Plan, Tausch

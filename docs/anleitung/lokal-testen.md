@@ -20,14 +20,14 @@ Du brauchst drei Programme. Was du schon hast, kannst du überspringen (bei Node
 
 ### Node.js 24 (führt die App aus)
 
-- **Windows und macOS:** [nodejs.org/download/release/latest-v24.x](https://nodejs.org/download/release/latest-v24.x/) öffnen. Du siehst eine Liste von Dateien. Lade für Windows die Datei mit dem Ende `-x64.msi` (ARM-Rechner: `-arm64.msi`), für macOS die Datei mit dem Ende `.pkg`. Starten und bei jeder Frage die Vorauswahl lassen.
+- **Windows und macOS:** [nodejs.org/download/release/latest-v24.x](https://nodejs.org/download/release/latest-v24.x/) öffnen. Du siehst eine Liste von Dateien. Lade für Windows die Datei mit dem Ende `-x64.msi` (ARM-Rechner: `-arm64.msi`), für macOS die Datei mit dem Ende `.pkg`. Starten, zuerst der Lizenz zustimmen (Häkchen bei „I accept …“ bzw. am Mac „Zustimmen“, sonst geht es nicht weiter), danach bei jeder Frage die Vorauswahl lassen.
 - **Linux:** Auf [nodejs.org/en/download](https://nodejs.org/en/download) Version 24, „Linux“ und „nvm“ auswählen und die angezeigten Befehle nacheinander ins Terminal kopieren. Das Node.js aus der Paketverwaltung ist oft zu alt.
 
 ### VS Code (hier arbeitest du)
 
 [code.visualstudio.com/download](https://code.visualstudio.com/download) öffnen und die Datei für dein System laden.
 
-- Windows: Installationsprogramm starten, Vorauswahl lassen.
+- Windows: Installationsprogramm starten, zuerst die Lizenzvereinbarung annehmen (sonst bleibt „Weiter“ bzw. „Next“ grau), danach die Vorauswahl lassen.
 - macOS: Die geladene Datei öffnen und „Visual Studio Code“ in den Ordner „Programme“ ziehen.
 - Linux: Die `.deb`- oder `.rpm`-Datei mit der Software-Verwaltung öffnen.
 
@@ -47,16 +47,18 @@ Du brauchst drei Programme. Was du schon hast, kannst du überspringen (bei Node
    ```
 4. Einen Ordner wählen, zum Beispiel einen neuen Ordner „Projekte“. Unter Windows besser **nicht** in einem OneDrive-Ordner, das macht die Installation langsam oder fehleranfällig.
 5. Unten rechts oder in der Mitte fragt VS Code, ob es das Projekt öffnen soll: **Open**.
-6. Fragt VS Code, ob du den Autoren vertraust: **Yes, I trust the authors**.
+6. Dem Ordner vertrauen, sonst ist das Terminal gesperrt:
+   - Aktuelle Versionen (ab 1.126) öffnen ein neues Projekt im **Restricted Mode** (eingeschränkten Modus). Oben erscheint ein Balken: darin **Manage** anklicken, dann **Trust**.
+   - Ältere Versionen fragen stattdessen direkt, ob du den Autoren vertraust: **Yes, I trust the authors**.
 7. Schlägt VS Code Erweiterungen vor, kannst du das wegklicken. Zum Testen brauchst du keine.
 
-**Geklappt hat es, wenn** links im Explorer unter anderem die Ordner `client`, `server` und `docs` stehen.
+**Geklappt hat es, wenn** links im Explorer unter anderem die Ordner `client`, `server` und `docs` stehen und oben kein Balken „Restricted Mode“ mehr zu sehen ist.
 
 ## 3 App starten
 
 ### Terminal öffnen
 
-Menü **Terminal → New Terminal**. Unten erscheint ein Feld, in das du Befehle tippst. Nach jedem Befehl drückst du Enter.
+Menü **Terminal → New Terminal**. Unten erscheint ein Feld, in das du Befehle tippst. Nach jedem Befehl drückst du Enter. Fragt VS Code hier, ob du dem Ordner vertraust, bestätige das. Bei „Abbrechen“ öffnet sich kein Terminal.
 
 **Nur Windows, bitte jetzt machen:** Klicke rechts oben am Terminal auf den kleinen Pfeil neben dem **+** und wähle **Command Prompt**. Benutze dieses neue Terminal. Sonst blockiert Windows PowerShell oft den Befehl `npm` (siehe [Probleme](#6-probleme-und-lösungen)).
 
@@ -147,7 +149,7 @@ Am besten beginnst du mit frischen Demo-Daten. Hake ab, was so passiert wie besc
 
 ### Vorbereitung für zwei Personen
 
-Anna bleibt in deinem normalen Browserfenster. Für Jonas öffnest du ein **privates Fenster** (Chrome und Edge: Strg+Umschalt+N, Firefox: Strg+Umschalt+P, auf dem Mac Cmd statt Strg). Dort wieder [http://localhost:5173](http://localhost:5173) öffnen und als Jonas anmelden.
+Anna bleibt in deinem normalen Browserfenster. Für Jonas öffnest du ein **privates Fenster** (Chrome und Edge: Strg+Umschalt+N, Firefox: Strg+Umschalt+P, auf dem Mac Cmd statt Strg; Safari: Cmd+Umschalt+N). Dort wieder [http://localhost:5173](http://localhost:5173) öffnen und als Jonas anmelden.
 
 ### Anmelden und Aufgaben
 
@@ -162,17 +164,18 @@ Anna bleibt in deinem normalen Browserfenster. Für Jonas öffnest du ein **priv
 ### Tausch mit zwei Personen
 
 - [ ] Als **Anna**: „Tausch“ → „Tausch anbieten“ → Deine Aufgabe „Bad putzen“, An wen „Jonas“, Im Gegenzug „Nichts, einfach abgeben“ → „Angebot senden“. Erwartet: „Angebot an Jonas geschickt.“, unter „Von dir“ steht es.
-- [ ] Als **Jonas**: die Seite neu laden (F5, Mac: Cmd+R) und „Mein Plan“ öffnen. Erwartet: Unter „Offene Anfragen“ bietet Anna „Bad putzen“ an.
+- [ ] Als **Jonas**: in sein Fenster wechseln und „Mein Plan“ öffnen. Die App lädt beim Zurückkehren selbst nach (höchstens alle 5 Sekunden). Fehlt das Angebot, die Seite neu laden (F5, Mac: Cmd+R). Erwartet: Unter „Offene Anfragen“ bietet Anna „Bad putzen“ an.
 - [ ] Als **Jonas**: „Annehmen“. Erwartet: „Du übernimmst „Bad putzen“.“, die Aufgabe steht bei seinen Aufgaben.
-- [ ] Als **Anna**: neu laden und „Tausch“ öffnen. Erwartet: Unter „Verlauf“ steht „Du an Jonas: „Bad putzen““ mit „Angenommen“.
+- [ ] Als **Anna**: zurück in ihr Fenster wechseln und „Tausch“ öffnen (Ausweg auch hier: neu laden). Erwartet: Unter „Verlauf“ steht „Du an Jonas: „Bad putzen““ mit „Angenommen“.
 
 Steht bei Jonas „(gerade weg)“, lässt sich nichts an ihn anbieten. Das ist Absicht und passiert ein paar Tage nach dem Anlegen der Demo-Daten. Dann [zurücksetzen](#demo-daten-zurücksetzen).
 
 ### Eigenes Konto und eigene WG
 
-- [ ] Im Fenster von Jonas: „Mehr“ → „Abmelden“. Dann „Neu hier? Konto anlegen“ mit erfundenen Angaben (zum Beispiel `test@wg.local`, Passwort mit mindestens 8 Zeichen). Erwartet: „Hallo …! Wo wohnst du?“
+- [ ] Im Fenster von Jonas: „Mehr“ → „Abmelden“. Dann „Neu hier? Konto anlegen“ mit erfundenen Angaben (zum Beispiel `test@wg.local`, Passwort mit mindestens 8 Zeichen; häufige wie `test1234` oder `passwort1` lehnt die App ab). Erwartet: „Hallo …! Wo wohnst du?“
 - [ ] Unter „Neue WG gründen“ einen Namen eintragen → „WG gründen“. Erwartet: ein Einladungscode und der Knopf „Los geht’s“.
-- [ ] „Los geht’s“. Erwartet: eine leere WG mit „Noch keine Aufgaben“ und „Hol deine WG dazu“.
+- [ ] „Los geht’s“. Erwartet: eine leere WG mit „Noch keine Aufgaben“ und „Hol deine WG dazu“. Lass dieses private Fenster so stehen und merke dir den Einladungscode.
+- [ ] **Zweite Person tritt bei:** Im normalen Fenster (Anna): „Mehr“ → „Abmelden“, ein weiteres Konto anlegen (zum Beispiel `test2@wg.local`), unter „Einer WG beitreten“ den Code eintragen → „Beitreten“. Dann zurück ins private Fenster wechseln, **ohne** neu zu laden. Erwartet: Nach einem Moment ist auf „Mein Plan“ die Karte „Hol deine WG dazu“ verschwunden, und unter „WG-Plan“ → „Neue Aufgabe“ lässt sich die neue Person bei „Wer fängt an?“ auswählen. (Ausweg: neu laden.) Danach kannst du dich im normalen Fenster wieder als Anna anmelden.
 
 ### Aussehen
 
@@ -197,6 +200,7 @@ Diese Teile kommen in späteren Schritten:
 
 | Was du siehst | Was tun |
 |---|---|
+| Oben steht ein Balken **Restricted Mode**, oder es öffnet sich kein Terminal | Im Balken **Manage** → **Trust**. Ohne Balken: Befehlspalette (Strg+Umschalt+P, Mac Cmd+Umschalt+P) → `Workspaces: Manage Workspace Trust` → **Trust**. |
 | Windows: `npm.ps1 kann nicht geladen werden, da die Ausführung von Skripts auf diesem System deaktiviert ist` (englisch: `running scripts is disabled on this system`) | Du bist in PowerShell. Am Terminal den Pfeil neben **+** anklicken, **Command Prompt** wählen und den Befehl dort wiederholen. Du musst **keine** Sicherheitseinstellung ändern. |
 | `npm` oder `node` wird nicht gefunden (`not recognized`, `command not found`, „nicht als … erkannt“) | VS Code ganz beenden (alle Fenster) und neu öffnen. Hilft das nicht, Node.js [wie oben](#1-einmalig-einrichten) installieren. |
 | `git` wird nicht gefunden, oder `Git: Clone` fehlt in der Befehlspalette | Git installieren und VS Code neu starten. |
@@ -256,4 +260,4 @@ Dafür brauchst du ein kostenloses GitHub-Konto.
 
 ---
 
-*Stand 26.12.2026. Die Befehle wurden in einem frischen Klon unter Linux ausgeführt und die Testliste in Chrome durchgeklickt. Unter Windows und macOS prüft ein automatischer Lauf auf GitHub `npm install`, `npm run db:seed` und `npm run dev`. Die Installationsprogramme und die Klickwege in VS Code wurden nicht an einem echten Rechner nachgespielt.*
+*Stand 26.12.2026. Die Befehle wurden in einem frischen Klon unter Linux ausgeführt und die Testliste in Chrome per Skript durchgeklickt (der Fensterwechsel wurde dabei nachgestellt). Unter Windows und macOS prüft ein automatischer Lauf auf GitHub `npm install`, `npm run db:seed` und `npm run dev`. Die Installationsprogramme und die Klickwege in VS Code wurden nicht an einem echten Rechner nachgespielt.*
