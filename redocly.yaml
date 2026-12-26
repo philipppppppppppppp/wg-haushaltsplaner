@@ -1,0 +1,4 @@
+# Einstellungen für "npm run api:lint". Regeln zum Vertrag pflegt die API-Rolle.
+extends:
+  - recommended
+telemetry: off

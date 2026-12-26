@@ -1,7 +1,5 @@
-# Schritt 7 im Schaubild (✓ QK): automatische Tests bei jedem Pull Request.
-# Solange es noch keinen Code gibt (kein package.json), ist der Check grün mit Hinweis,
-# damit der Ablauf schon jetzt funktioniert. Lint, Typprüfung und Tests laufen,
-# sobald das Grundgerüst da ist. Zuständig: OPS-Agent.
+# Schritt 7 im Schaubild (✓ QK): Lint, Typprüfung und Unit-Tests bei jedem Pull Request.
+# Ohne package.json ist der Check grün mit Hinweis. Zuständig: OPS-Agent.
 # Wichtig: Der Job heißt "tests". Die Schutzregel für main verlangt genau diesen Namen.
 name: "Schritt 7 · Tests"
 
@@ -17,6 +15,7 @@ jobs:
   tests:
     name: tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Code holen
         uses: actions/checkout@v7
@@ -28,28 +27,28 @@ jobs:
             echo "vorhanden=ja" >> "$GITHUB_OUTPUT"
           else
             echo "vorhanden=nein" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Noch kein Code::Kein package.json gefunden. Die Tests starten automatisch, sobald das Grundgerüst (M0) da ist."
+            echo "::notice title=Noch kein Code::Kein package.json gefunden. Die Tests starten automatisch, sobald es Code gibt."
           fi
 
       - name: Node.js einrichten
         if: steps.code.outputs.vorhanden == 'ja'
         uses: actions/setup-node@v7
         with:
-          node-version: lts/*
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Abhängigkeiten installieren
         if: steps.code.outputs.vorhanden == 'ja'
         run: npm ci
 
-      - name: Lint (Q-WA-1)
+      - name: Lint (Q-WA-1, Q-WA-2)
         if: steps.code.outputs.vorhanden == 'ja'
-        run: npm run lint --if-present
+        run: npm run lint
 
       - name: Typprüfung
         if: steps.code.outputs.vorhanden == 'ja'
-        run: npm run typecheck --if-present
+        run: npm run typecheck
 
       - name: Tests (Q-FE-2)
         if: steps.code.outputs.vorhanden == 'ja'
-        run: npm run test --if-present
+        run: npm run test
