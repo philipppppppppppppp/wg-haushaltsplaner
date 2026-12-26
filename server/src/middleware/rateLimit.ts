@@ -9,6 +9,7 @@ import { currentUser } from './auth.js';
 const MINUTE = 60_000;
 const QUARTER = 15 * MINUTE;
 const HOUR = 60 * MINUTE;
+const EMAIL_MAX = 254;
 
 /** Bei IPv6 zählt das /56-Netz, sonst umgeht ein Anschluss die Grenze durch Adresswechsel. */
 const ip = (req: Request) => ipKeyGenerator(req.ip ?? '', 56);
@@ -17,7 +18,10 @@ const server = () => 'server';
 
 function ipAndEmail(req: Request): string {
   const email = (req.body as { email?: unknown } | undefined)?.email;
-  return `${ip(req)} ${typeof email === 'string' ? normalizeEmail(email) : ''}`;
+  // Läuft vor der Eingabeprüfung: erst kürzen, dann normalisieren. NFC rechnet bei vielen
+  // kombinierenden Zeichen quadratisch, und kein Schlüssel soll den Speicher füllen.
+  const key = typeof email === 'string' ? normalizeEmail(email.trim().slice(0, EMAIL_MAX)) : '';
+  return `${ip(req)} ${key}`;
 }
 
 interface Rule {

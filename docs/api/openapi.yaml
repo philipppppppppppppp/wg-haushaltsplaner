@@ -5049,6 +5049,11 @@ components:
       enum:
         - admin
         - member
+    Email:
+      type: string
+      maxLength: 254
+      pattern: ^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$
+      description: E-Mail-Adresse; Umlaute sind erlaubt. Der Server speichert sie klein geschrieben.
     Provider:
       type: string
       enum:
@@ -5072,8 +5077,7 @@ components:
           minLength: 1
           maxLength: 30
         email:
-          type: string
-          format: email
+          $ref: "#/components/schemas/Email"
         color:
           type: string
           pattern: ^#[0-9a-f]{6}$
@@ -5099,6 +5103,7 @@ components:
           description: Nur bei X-WG-Client native
         expiresAt:
           $ref: "#/components/schemas/Instant"
+          description: Ablauf der Sitzung; nur bei X-WG-Client native (der Browser bekommt das Cookie)
     Me:
       type: object
       additionalProperties: false
@@ -5174,9 +5179,7 @@ components:
           minLength: 1
           maxLength: 30
         email:
-          type: string
-          format: email
-          maxLength: 254
+          $ref: "#/components/schemas/Email"
         password:
           type: string
           minLength: 8
@@ -5189,9 +5192,7 @@ components:
         - password
       properties:
         email:
-          type: string
-          format: email
-          maxLength: 254
+          $ref: "#/components/schemas/Email"
         password:
           type: string
           minLength: 1

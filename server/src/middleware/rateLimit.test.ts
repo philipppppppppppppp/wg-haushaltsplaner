@@ -34,6 +34,14 @@ describe('Versuchsgrenzen', { timeout: 30_000 }, () => {
     expect((await login(t, '203.0.113.2')).status).toBe(401);
   });
 
+  it('AK-A-1f: im Schlüssel zählen nur die ersten 254 Zeichen der E-Mail', async () => {
+    const t = proxied();
+    const long = 'x'.repeat(254);
+    await statuses(10, (i) => login(t, '203.0.113.4', `${long}${i}`));
+    expect((await login(t, '203.0.113.4', `${long}anders`)).status).toBe(429);
+    expect((await login(t, '203.0.113.4', `${long.slice(1)}y`)).status).toBe(401);
+  });
+
   it('AK-A-1f: erfolgreiche Anmeldungen zählen nicht', async () => {
     const t = authApp();
     await registerNative(t.app, 'lea@example.org');
