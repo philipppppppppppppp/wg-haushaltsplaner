@@ -1,0 +1,147 @@
+/* Anmeldung */
+.wg-auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+}
+.wg-brand {
+  display: grid;
+  align-content: center;
+  padding: calc(var(--wg-space-6) + env(safe-area-inset-top))
+    max(20px, 6vw, env(safe-area-inset-left)) var(--wg-space-5);
+  background: var(--wg-hero);
+  color: var(--wg-on-hero);
+}
+.wg-brand__inner {
+  display: grid;
+  justify-items: start;
+  gap: var(--wg-space-3);
+  max-width: 540px;
+}
+.wg-brand__art {
+  width: min(250px, 70%);
+  height: auto;
+}
+.wg-features {
+  display: none;
+  gap: var(--wg-space-3);
+  margin: var(--wg-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 650;
+}
+.wg-features li {
+  display: flex;
+  align-items: center;
+  gap: var(--wg-space-3);
+}
+.wg-features .wg-icon {
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  border-radius: var(--wg-radius-s);
+  background: rgb(255 255 255 / 0.12);
+}
+.wg-auth__panel {
+  display: grid;
+  place-items: center;
+  padding: var(--wg-space-6) max(var(--wg-space-4), env(safe-area-inset-right))
+    calc(var(--wg-space-6) + env(safe-area-inset-bottom))
+    max(var(--wg-space-4), env(safe-area-inset-left));
+}
+.wg-auth__box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wg-space-3);
+  width: min(420px, 100%);
+}
+.wg-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--wg-space-3);
+  color: var(--wg-muted);
+  font-size: var(--wg-text-s);
+}
+.wg-divider::before,
+.wg-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--wg-line);
+}
+@media (min-width: 900px) {
+  .wg-auth {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .wg-brand {
+    padding-block: 48px;
+  }
+  .wg-brand__art {
+    width: min(380px, 86%);
+  }
+  .wg-features {
+    display: grid;
+  }
+}
+
+/* Onboarding */
+.wg-onboarding {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: calc(var(--wg-space-6) + env(safe-area-inset-top))
+    max(var(--wg-space-4), env(safe-area-inset-right))
+    calc(var(--wg-space-6) + env(safe-area-inset-bottom))
+    max(var(--wg-space-4), env(safe-area-inset-left));
+}
+.wg-onboarding__box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wg-space-3);
+  width: min(460px, 100%);
+}
+.wg-onboarding__box--wide {
+  width: min(780px, 100%);
+}
+.wg-step {
+  color: var(--wg-primary);
+  font-size: var(--wg-text-s);
+  font-weight: 750;
+}
+
+/* Mehr: Menü, Einladungscode, Mitglieder, Datenschutz */
+.wg-menu {
+  margin-bottom: var(--wg-space-4);
+}
+.wg-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--wg-space-2);
+  margin-bottom: var(--wg-space-4);
+  padding: var(--wg-space-3) var(--wg-space-3) var(--wg-space-3) var(--wg-space-4);
+  border-radius: var(--wg-radius-m);
+  background: var(--wg-surface-2);
+}
+.wg-invite__text {
+  display: grid;
+  flex: 1 1 11rem;
+}
+.wg-invite__code {
+  font-size: var(--wg-text-l);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+.wg-invite--large .wg-invite__code {
+  font-size: var(--wg-text-xl);
+}
+.wg-bullets {
+  display: grid;
+  gap: var(--wg-space-2);
+  margin: 0 0 var(--wg-space-3);
+  padding-left: var(--wg-space-5);
+}

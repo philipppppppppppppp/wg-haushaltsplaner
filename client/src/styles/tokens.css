@@ -1,0 +1,99 @@
+/*
+ * Design-Tokens: die einzige Stelle für Farben, Abstände, Radien, Schrift, Schatten und Dauer.
+ * light-dark(hell, dunkel) folgt color-scheme: ohne data-theme entscheidet das System
+ * (prefers-color-scheme), mit data-theme="light|dark" die Wahl der Person.
+ * Der Vite-Build schreibt light-dark() für ältere Browser automatisch um.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Flächen und Text */
+  --wg-bg: light-dark(#f3f5f2, #0f1412);
+  --wg-surface: light-dark(#ffffff, #171f1c);
+  --wg-surface-2: light-dark(#edf1ee, #1f2925);
+  --wg-surface-raised: light-dark(#ffffff, #33433c);
+  --wg-line: light-dark(#dde4df, #2c3833);
+  --wg-line-strong: light-dark(#738179, #71867c);
+  --wg-ink: light-dark(#16201c, #e7eeea);
+  --wg-muted: light-dark(#4f5e58, #a5b5ae);
+
+  /* Marke und Bedeutung */
+  --wg-primary: light-dark(#2f5d50, #8fd0ba);
+  --wg-primary-hover: light-dark(#244a40, #a9e0cc);
+  --wg-on-primary: light-dark(#ffffff, #0b241d);
+  --wg-primary-soft: light-dark(#e0ede7, #1b342c);
+  --wg-accent: light-dark(#a93d25, #ff9a7a);
+  --wg-on-accent: light-dark(#ffffff, #2a120b);
+  --wg-accent-soft: light-dark(#fce8e0, #3b221a);
+  --wg-ok: light-dark(#1b6b3f, #7fd8a3);
+  --wg-ok-soft: light-dark(#e1f3e7, #16331f);
+  --wg-bad: light-dark(#b3261e, #ff9890);
+  --wg-bad-soft: light-dark(#fbe7e4, #3b1c1a);
+  --wg-warn: light-dark(#7a4a00, #f3d08a);
+  --wg-warn-soft: light-dark(#fff1d0, #352a12);
+  --wg-hero: light-dark(#2f5d50, #18342c);
+  --wg-on-hero: light-dark(#ffffff, #e9f5ef);
+  --wg-toast-action: light-dark(#9fe3c9, #1f5445);
+  --wg-focus: light-dark(#1a62d6, #8ab4ff);
+  --wg-shadow-color: light-dark(rgb(20 40 32 / 0.07), rgb(0 0 0 / 0.32));
+  --wg-scrim: rgb(6 14 11 / 0.55);
+
+  /* Personen (Avatar, Balken) und Kategorien */
+  --wg-member-1: light-dark(#2a7261, #74c7b0);
+  --wg-member-2: light-dark(#98500b, #f0ad66);
+  --wg-member-3: light-dark(#6d50bd, #b6a0f0);
+  --wg-member-4: light-dark(#2468b3, #85bbf2);
+  --wg-member-5: light-dark(#a93759, #f095b0);
+  --wg-member-6: light-dark(#4d6b1f, #abcf6e);
+  --wg-member-former: light-dark(#5d6863, #a0aba6);
+  --wg-on-member: light-dark(#ffffff, #0f1412);
+  --wg-cat-miete: light-dark(#2f6f5e, #6fc0a9);
+  --wg-cat-nebenkosten: light-dark(#2a64a8, #82b6ee);
+  --wg-cat-lebensmittel: light-dark(#95540c, #eaa85c);
+  --wg-cat-haushalt: light-dark(#6a4fb5, #b19ced);
+  --wg-cat-freizeit: light-dark(#ab3b60, #ee91ad);
+  --wg-cat-sonstiges: light-dark(#59665f, #a3b1aa);
+
+  /* Abstände und Radien */
+  --wg-space-1: 0.25rem;
+  --wg-space-2: 0.5rem;
+  --wg-space-3: 0.75rem;
+  --wg-space-4: 1rem;
+  --wg-space-5: 1.25rem;
+  --wg-space-6: 1.75rem;
+  --wg-radius-s: 0.75rem;
+  --wg-radius-m: 1rem;
+  --wg-radius-l: 1.25rem;
+  --wg-radius-xl: 1.75rem;
+  --wg-radius-pill: 999px;
+
+  /* Schrift (nur Systemschriften) */
+  --wg-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --wg-text-xs: 0.8125rem;
+  --wg-text-s: 0.875rem;
+  --wg-text-m: 1rem;
+  --wg-text-l: 1.1875rem;
+  --wg-text-xl: 1.75rem;
+  --wg-text-display: clamp(1.75rem, 1.2rem + 2.6vw, 2.75rem);
+
+  /* Maße, Schatten, Bewegung */
+  --wg-tap: 44px;
+  --wg-bp-content: 1180px;
+  --wg-nav-height: 68px;
+  --wg-shadow-1: 0 1px 2px var(--wg-shadow-color), 0 4px 14px var(--wg-shadow-color);
+  --wg-shadow-2: 0 10px 30px var(--wg-shadow-color), 0 2px 8px var(--wg-shadow-color);
+  --wg-dur-fast: 0.15s;
+  --wg-dur: 0.25s;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --wg-dur-fast: 0s;
+    --wg-dur: 0s;
+  }
+}
