@@ -92,6 +92,16 @@ it('Q-ZU-1: das E-Mail-Muster des Vertrags läuft auch ohne Längengrenze linear
   expect(new RegExp(pattern, 'u').test('lea.müller@mail.bücher.example')).toBe(true);
 });
 
+it('Q-ZU-1: viele kombinierende Zeichen halten die Versuchsgrenze nicht auf', async () => {
+  // NFC sortiert solche Zeichen quadratisch: ungekürzt rechnet der Server hier über 1 s.
+  const email = `a${'\u0301'.repeat(24_000)}${'\u0316'.repeat(24_000)}@example.org`;
+  const limited = apiApp({ limits: true });
+  const started = performance.now();
+  const res = browser(limited, '/api/auth/login').send({ email, password: PASSWORD });
+  await log.check(res, 400, 'UNGUELTIGE_EINGABE');
+  expect(performance.now() - started).toBeLessThan(500);
+});
+
 it('AK-A-1f: auch die Anmeldung mit Apple und Google ist begrenzt', async () => {
   const limited = apiApp({ limits: true });
   const input = { provider: 'google', idToken: 'a.b.c', nonce: 'n'.repeat(43) };

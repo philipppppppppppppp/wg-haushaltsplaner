@@ -54,9 +54,16 @@ export function bodyId(message: string) {
   return z.int({ error: message }).positive({ error: message });
 }
 
-/** Länge in Zeichen (Codepunkte), so zählen auch der Vertrag und SQLite. */
+/** Leerraum und Steuerzeichen, die vor dem Trimmen zusätzlich erlaubt sind. */
+const PADDING = 200;
+
+/**
+ * Länge in Zeichen (Codepunkte), so zählen auch der Vertrag und SQLite. Ein Codepunkt hat
+ * höchstens zwei UTF-16-Einheiten: Was länger ist, wird gar nicht erst zerlegt.
+ */
 function between(min: number, max: number) {
   return (value: string) => {
+    if (value.length > 2 * max) return false;
     const length = [...value].length;
     return length >= min && length <= max;
   };
@@ -66,6 +73,7 @@ function between(min: number, max: number) {
 export function text(max: number, message: string) {
   return z
     .string({ error: message })
+    .max(2 * max + PADDING, { error: message, abort: true }) // vor jeder weiteren Verarbeitung
     .transform((value) => value.replace(/\p{Cc}/gu, '').trim())
     .refine(between(1, max), { error: message });
 }

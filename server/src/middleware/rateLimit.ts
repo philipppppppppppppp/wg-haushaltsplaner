@@ -18,8 +18,9 @@ const server = () => 'server';
 
 function ipAndEmail(req: Request): string {
   const email = (req.body as { email?: unknown } | undefined)?.email;
-  // Läuft vor der Eingabeprüfung: gekürzt, damit kein Schlüssel den Speicher füllt.
-  const key = typeof email === 'string' ? normalizeEmail(email).slice(0, EMAIL_MAX) : '';
+  // Läuft vor der Eingabeprüfung: erst kürzen, dann normalisieren. NFC rechnet bei vielen
+  // kombinierenden Zeichen quadratisch, und kein Schlüssel soll den Speicher füllen.
+  const key = typeof email === 'string' ? normalizeEmail(email.trim().slice(0, EMAIL_MAX)) : '';
   return `${ip(req)} ${key}`;
 }
 

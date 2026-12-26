@@ -32,6 +32,7 @@ it('AK-F1-1c: ungültige Eingaben melden das Feld und speichern nichts', async (
   const cases: [object, string][] = [
     [{ ...input, title: '   ' }, 'title'],
     [{ ...input, title: 'x'.repeat(61) }, 'title'],
+    [{ ...input, title: `Bad${' '.repeat(400)}` }, 'title'],
     [{ ...input, intervalDays: 5 }, 'intervalDays'],
     [{ ...input, dueDate: '2026-02-30' }, 'dueDate'],
     [{ ...input, assigneeId: '2' }, 'assigneeId'],
