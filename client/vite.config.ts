@@ -8,7 +8,8 @@ const proxy = { '/api': { target: apiTarget } };
 
 export default defineConfig({
   plugins: [react()],
-  server: { port: 5173, proxy },
+  // strictPort: lieber abbrechen als still auf 5174 ausweichen (Anleitung und Server erwarten 5173).
+  server: { port: 5173, strictPort: true, proxy },
   preview: { port: 4173, proxy },
   test: {
     environment: 'jsdom',

@@ -1,0 +1,3 @@
+# Überall LF auschecken, auch unter Windows: sonst meldet "npm run api:check" fälschlich veraltete Typen.
+* text=auto eol=lf
+*.bat text eol=crlf
