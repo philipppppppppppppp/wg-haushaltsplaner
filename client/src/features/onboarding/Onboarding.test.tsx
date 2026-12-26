@@ -24,7 +24,7 @@ describe('WG gründen oder beitreten (US-A-4)', () => {
     expect(await navigator.clipboard.readText()).toBe('KASTANIE-7K2QXM');
     expect(screen.getByText('Einladungscode kopiert.')).toBeInTheDocument();
     await actor.click(screen.getByRole('button', { name: 'Los geht’s' }));
-    expect(await screen.findByRole('heading', { name: '2 Aufgaben sind offen' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Heute ist nichts fällig' })).toBeInTheDocument();
   });
 
   it('AK-A-4a nennt den Code, wenn das Kopieren nicht geht, und teilt mit einem Tap', async () => {
@@ -40,7 +40,7 @@ describe('WG gründen oder beitreten (US-A-4)', () => {
     Reflect.deleteProperty(navigator, 'share');
   });
 
-  it('AK-A-4b verlangt für die neue WG einen Namen mit höchstens 40 Zeichen', async () => {
+  it('AK-A-4a verlangt für die neue WG einen Namen mit höchstens 40 Zeichen', async () => {
     const server = withoutWg();
     const { actor } = renderApp();
     const name = await screen.findByLabelText('Name der WG');
@@ -60,7 +60,7 @@ describe('WG gründen oder beitreten (US-A-4)', () => {
     const { actor } = renderApp();
     await actor.type(await codeField(), '  kastanie-7k2qxm {Enter}');
     expect(await screen.findByText('Willkommen in der WG Kastanie!')).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: '2 Aufgaben sind offen' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Heute ist nichts fällig' })).toBeInTheDocument();
     expect(server.sent('POST /api/wg/join')[0]?.body).toEqual({ code: 'KASTANIE-7K2QXM' });
   });
 

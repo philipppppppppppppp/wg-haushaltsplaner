@@ -1,0 +1,149 @@
+/* Tausch anbieten (US-F2-1). */
+import { useState } from 'react';
+import { RequestError } from '../../api/client';
+import { createSwap } from '../../api/swaps';
+import { listTasks } from '../../api/tasks';
+import type { Id, Member, Task, TaskList } from '../../api/types';
+import { dataChanged, useOnDataChange } from '../../lib/changes';
+import { dueLabel } from '../../lib/format';
+import { useMember } from '../../lib/session';
+import { useLoad } from '../../lib/useLoad';
+import { useSubmit } from '../../lib/useSubmit';
+import { useWg } from '../../lib/wg';
+import { Button } from '../Button';
+import { Dialog } from '../Dialog';
+import { FormAlert, SelectField } from '../Field';
+import { ErrorState, Skeleton } from '../States';
+import { useToast } from '../toastContext';
+
+type Values = { taskId: string; toUserId: string; counterTaskId: string };
+
+const openTasksOf = (tasks: Task[], userId: Id) =>
+  tasks.filter((task) => task.assignee.id === userId && !task.paused);
+
+function TaskOptions({ tasks, today }: { tasks: Task[]; today: string }) {
+  return tasks.map((task) => (
+    <option key={task.id} value={task.id}>
+      {task.title} · {dueLabel(task.dueDate, today)}
+    </option>
+  ));
+}
+
+function explanation(others: Member[], mine: Task[]): string | null {
+  if (others.length === 0) {
+    return 'Du bist noch allein in der WG. Lade zuerst Mitbewohner ein, den Code findest du auf „Mein Plan“.';
+  }
+  return mine.length === 0 ? 'Du hast gerade keine offenen Aufgaben zum Tauschen.' : null;
+}
+
+interface FormProps {
+  list: TaskList;
+  mine: Task[];
+  others: Member[];
+  initialTaskId?: Id;
+  onClose: () => void;
+}
+
+function SwapForm({ list, mine, others, initialTaskId, onClose }: FormProps) {
+  const showToast = useToast();
+  const [toUserId, setToUserId] = useState(others[0]!.id);
+  const other = others.find((member) => member.id === toUserId) ?? others[0]!;
+
+  const { formRef, onSubmit, busy, fieldErrors, formError } = useSubmit<Values>({
+    send: async (values) => {
+      try {
+        await createSwap({
+          taskId: Number(values.taskId),
+          toUserId: Number(values.toUserId),
+          ...(values.counterTaskId && { counterTaskId: Number(values.counterTaskId) }),
+        });
+      } catch (error) {
+        if (error instanceof RequestError && error.status !== 400) dataChanged();
+        throw error;
+      }
+      onClose();
+      showToast({ message: `Angebot an ${other.name} geschickt.` });
+      dataChanged();
+    },
+  });
+
+  return (
+    <form className="wg-form" ref={formRef} onSubmit={onSubmit} noValidate>
+      <SelectField
+        label="Deine Aufgabe"
+        name="taskId"
+        defaultValue={initialTaskId}
+        error={fieldErrors.taskId}
+        data-autofocus
+      >
+        <TaskOptions tasks={mine} today={list.today} />
+      </SelectField>
+      <SelectField
+        label="An wen?"
+        name="toUserId"
+        value={other.id}
+        onChange={(event) => setToUserId(Number(event.target.value))}
+        hint={
+          other.away
+            ? `${other.name} ist gerade weg. Ein Angebot geht erst, wenn ${other.name} wieder da ist.`
+            : undefined
+        }
+        error={fieldErrors.toUserId}
+      >
+        {others.map((member) => (
+          <option key={member.id} value={member.id}>
+            {member.name}
+            {member.away && ' (gerade weg)'}
+          </option>
+        ))}
+      </SelectField>
+      <SelectField
+        key={other.id}
+        label="Im Gegenzug"
+        name="counterTaskId"
+        error={fieldErrors.counterTaskId}
+      >
+        <option value="">Nichts, einfach abgeben</option>
+        <TaskOptions tasks={openTasksOf(list.tasks, other.id)} today={list.today} />
+      </SelectField>
+      <p className="wg-meta">
+        Die andere Person kann annehmen oder ablehnen. Bis dahin bleibt alles, wie es ist.
+      </p>
+      <FormAlert message={formError} />
+      <div className="wg-dialog__actions">
+        <Button variant="ghost" onClick={onClose}>
+          Abbrechen
+        </Button>
+        <Button type="submit" busy={busy}>
+          Angebot senden
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function SwapDialog({ taskId, onClose }: { taskId?: Id; onClose: () => void }) {
+  const { user } = useMember();
+  const { wg } = useWg();
+  const { data, error, reload } = useLoad(listTasks);
+  useOnDataChange(reload);
+
+  function content() {
+    if (!data || !wg) {
+      return error === null ? <Skeleton /> : <ErrorState error={error} onRetry={reload} />;
+    }
+    const others = wg.members.filter((member) => member.id !== user.id);
+    const mine = openTasksOf(data.tasks, user.id);
+    const text = explanation(others, mine);
+    if (text) return <p className="wg-muted">{text}</p>;
+    return (
+      <SwapForm list={data} mine={mine} others={others} initialTaskId={taskId} onClose={onClose} />
+    );
+  }
+
+  return (
+    <Dialog title="Tausch anbieten" onClose={onClose}>
+      {content()}
+    </Dialog>
+  );
+}

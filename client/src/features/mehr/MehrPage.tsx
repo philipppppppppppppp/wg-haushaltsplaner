@@ -1,8 +1,9 @@
-/* Kleiner Anfang von „Mehr“; #18 ergänzt WG, Konto und Datenschutz. */
+/* Kleiner Anfang von „Mehr“; #18 ergänzt Menü, WG, Konto und Datenschutz. */
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { errorMessage } from '../../api/client';
 import { Avatar } from '../../components/Avatar';
-import { Button } from '../../components/Button';
+import { Button, buttonClass } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { FormAlert } from '../../components/Field';
 import { Icon } from '../../components/Icons';
@@ -11,6 +12,7 @@ import { Segment } from '../../components/Segment';
 import { THEME_ICONS } from '../../components/ThemeButton';
 import { useToast } from '../../components/toastContext';
 import { useMember, useSession } from '../../lib/session';
+import { useRequestCounts } from '../../lib/counts';
 import { setTheme, THEME_LABELS, useTheme, type Theme } from '../../lib/theme';
 
 const THEMES = (['system', 'light', 'dark'] as const).map((value: Theme) => ({
@@ -24,6 +26,7 @@ export default function MehrPage() {
   const { logout } = useSession();
   const showToast = useToast();
   const theme = useTheme();
+  const { incomingSwaps } = useRequestCounts();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,6 +46,17 @@ export default function MehrPage() {
     <>
       <PageHeader title="Mehr" text="Konto und Einstellungen" />
       <div className="wg-columns">
+        {/* Am Handy fehlt „Tausch“ in der Leiste unten. */}
+        <Card className="wg-only-phone">
+          <div className="wg-stack">
+            <h2>Tausch</h2>
+            <p className="wg-muted">Aufgaben untereinander tauschen</p>
+            <Link className={buttonClass({ variant: 'secondary' })} to="/tausch">
+              <Icon name="swap" />
+              Zum Tausch{incomingSwaps > 0 && ` (${incomingSwaps} für dich)`}
+            </Link>
+          </div>
+        </Card>
         <Card>
           <div className="wg-stack">
             <h2>Dein Konto</h2>

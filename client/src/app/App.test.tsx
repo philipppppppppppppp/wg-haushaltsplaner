@@ -6,7 +6,7 @@ import {
 import { AREAS } from './areas';
 
 const nav = () => screen.getByRole('navigation', { name: 'Hauptnavigation' });
-const startHeading = () => screen.findByRole('heading', { name: '2 Aufgaben sind offen' });
+const startHeading = () => screen.findByRole('heading', { name: 'Heute ist nichts fällig' });
 
 describe('Angemeldet bleiben und abmelden (US-A-3)', () => {
   it('AK-A-3a bleibt mit gültiger Sitzung angemeldet', async () => {
@@ -77,6 +77,8 @@ describe('Handy, Tablet, PC und Tastatur (US-M-1)', () => {
     expect(screen.getByRole('link', { name: 'Zum Inhalt springen' })).toHaveFocus();
     await actor.tab();
     expect(within(nav()).getByRole('link', { name: 'Mein Plan' })).toHaveFocus();
+    await actor.tab();
+    await actor.tab();
     await actor.tab();
     await actor.keyboard('{Enter}');
     expect(await screen.findByRole('heading', { name: 'Mehr' })).toBeInTheDocument();

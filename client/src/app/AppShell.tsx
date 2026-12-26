@@ -1,11 +1,13 @@
 /* Rahmen für angemeldete Bildschirme: Navigation, Kopfzeile, Inhalt. */
 import { lazy, Suspense, useEffect, useMemo, useRef, type ComponentType } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
+import { getOverview } from '../api/overview';
 import { getWg } from '../api/wg';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { Icon } from '../components/Icons';
-import { Skeleton } from '../components/States';
+import { ErrorState, Skeleton } from '../components/States';
 import { ThemeButton } from '../components/ThemeButton';
+import { onDataChange } from '../lib/changes';
 import { setRequestCounts } from '../lib/counts';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { useLoad } from '../lib/useLoad';
@@ -28,6 +30,26 @@ function useFocusOnNavigation(pathname: string) {
   return main;
 }
 
+/** „Mein Plan“ meldet die Zähler selbst; auf allen anderen Seiten lädt sie der Rahmen. */
+function useRequestCountSync(pathname: string) {
+  useEffect(() => {
+    if (pathname === '/') return;
+    let current = true;
+    const sync = () =>
+      void getOverview().then(
+        (data) => current && setRequestCounts(data.counts),
+        // Fehlt der Server, meldet das schon die Seite; die alten Zähler bleiben stehen.
+        () => {},
+      );
+    sync();
+    const stop = onDataChange(sync);
+    return () => {
+      current = false;
+      stop();
+    };
+  }, [pathname]);
+}
+
 export function AppShell({ areas }: { areas: readonly Area[] }) {
   const pages = useMemo<Page[]>(
     () => areas.flatMap((area) => (area.load ? [{ area, Component: lazy(area.load) }] : [])),
@@ -37,7 +59,8 @@ export function AppShell({ areas }: { areas: readonly Area[] }) {
   const { pathname } = useLocation();
   const current = shown.find((area) => area.path === pathname);
   const main = useFocusOnNavigation(pathname);
-  const { data: wg, reload } = useLoad(getWg);
+  const { data: wg, error: wgError, reload } = useLoad(getWg);
+  useRequestCountSync(pathname);
   const wgData = useMemo(() => ({ wg, reload }), [wg, reload]);
   const wgName = wg?.name ?? '';
 
@@ -62,6 +85,7 @@ export function AppShell({ areas }: { areas: readonly Area[] }) {
           </header>
           <main className="wg-main" id="inhalt" tabIndex={-1} ref={main}>
             <div className={current?.narrow ? 'wg-page wg-page--narrow' : 'wg-page'}>
+              {wgError !== null && <ErrorState error={wgError} onRetry={reload} />}
               <ErrorBoundary key={pathname}>
                 <Suspense fallback={<Skeleton />}>
                   <Routes>

@@ -89,7 +89,7 @@ describe('Konto anlegen und anmelden (US-A-1)', () => {
     signsIn(server, 'POST /api/auth/login', meInWg);
     const { actor } = renderApp();
     await fillLogin(actor);
-    expect(await heading('2 Aufgaben sind offen')).toBeInTheDocument();
+    expect(await heading('Heute ist nichts fällig')).toBeInTheDocument();
   });
 
   it('AK-A-1e zeigt bei falschen Zugangsdaten die Meldung des Servers, Eingaben bleiben', async () => {

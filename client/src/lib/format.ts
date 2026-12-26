@@ -7,3 +7,56 @@ export function formatLongDate(isoDate: string): string {
     timeZone: 'UTC',
   }).format(new Date(`${isoDate}T00:00:00Z`));
 }
+
+const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const DAY_MS = 86_400_000;
+
+const toUtc = (isoDate: string) => new Date(`${isoDate}T00:00:00Z`);
+const pad = (value: number) => String(value).padStart(2, '0');
+
+/** Ganze Tage von `from` bis `to`; negativ, wenn `to` davor liegt. */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((toUtc(to).getTime() - toUtc(from).getTime()) / DAY_MS);
+}
+
+/** „Sa., 02.01.“ */
+export function formatShortDate(isoDate: string): string {
+  const date = toUtc(isoDate);
+  return `${WEEKDAYS[date.getUTCDay()]}., ${pad(date.getUTCDate())}.${pad(date.getUTCMonth() + 1)}.`;
+}
+
+/** Kalendertag eines Zeitpunkts in der Zeitzone der WG. */
+export function localDate(instant: string): string {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date(instant));
+}
+
+const NEAR_DAYS: Partial<Record<number, string>> = { [-1]: 'gestern', 0: 'heute', 1: 'morgen' };
+
+/** „heute“, „gestern“, „vor 3 Tagen“, „in 2 Tagen“ */
+export function relativeDay(isoDate: string, today: string): string {
+  const days = daysBetween(today, isoDate);
+  return NEAR_DAYS[days] ?? (days < 0 ? `vor ${-days} Tagen` : `in ${days} Tagen`);
+}
+
+/** Fälligkeit einer Aufgabe (AK-F1-2a). */
+export function dueLabel(dueDate: string, today: string): string {
+  const days = daysBetween(today, dueDate);
+  if (days === 0) return 'heute';
+  if (days === 1) return 'morgen';
+  if (days === -1) return 'seit gestern fällig';
+  if (days < 0) return `seit ${-days} Tagen fällig`;
+  return days < 7 ? `in ${days} Tagen` : formatShortDate(dueDate);
+}
+
+export const INTERVALS = [
+  [1, 'täglich'],
+  [2, 'alle 2 Tage'],
+  [3, 'alle 3 Tage'],
+  [7, 'wöchentlich'],
+  [14, 'alle 2 Wochen'],
+  [30, 'monatlich'],
+] as const;
+
+export function intervalLabel(days: number): string {
+  return INTERVALS.find(([value]) => value === days)?.[1] ?? `alle ${days} Tage`;
+}
