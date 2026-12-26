@@ -1,0 +1,94 @@
+/* 3-Wochen-Raster als Tabelle; nur der Kasten scrollt seitlich, nie die Seite. */
+.wg-scroll {
+  position: relative;
+  overflow-x: auto;
+}
+.wg-timeline {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px 5px;
+}
+.wg-timeline th {
+  font-size: var(--wg-text-xs);
+  font-weight: 600;
+  color: var(--wg-muted);
+  line-height: 1.15;
+  text-align: center;
+}
+.wg-timeline thead th {
+  min-width: 30px;
+  padding: 2px 0;
+}
+.wg-timeline thead b {
+  display: block;
+  padding: 2px 0;
+  border-radius: var(--wg-radius-s);
+  color: var(--wg-ink);
+  font-size: var(--wg-text-s);
+}
+.wg-timeline thead .is-today b {
+  background: var(--wg-primary);
+  color: var(--wg-on-primary);
+}
+.wg-timeline thead .is-weekend {
+  background: var(--wg-surface-2);
+  border-radius: var(--wg-radius-s);
+}
+.wg-timeline tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding-right: var(--wg-space-2);
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  font-size: var(--wg-text-s);
+  text-align: start;
+  white-space: nowrap;
+}
+.wg-timeline tbody th .wg-avatar {
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.wg-day {
+  position: relative;
+  height: 34px;
+  padding: 0;
+  border-radius: 8px;
+  background: var(--wg-primary-soft);
+}
+.wg-day.is-today {
+  box-shadow: inset 0 0 0 2px var(--wg-primary);
+}
+.wg-day--away {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--wg-accent) 0 3px,
+    var(--wg-accent-soft) 3px 9px
+  );
+}
+.wg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wg-space-4);
+  margin-top: var(--wg-space-3);
+  font-size: var(--wg-text-s);
+  color: var(--wg-muted);
+}
+.wg-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wg-space-2);
+}
+.wg-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--wg-primary-soft);
+}
+.wg-swatch.wg-swatch--away {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--wg-accent) 0 3px,
+    var(--wg-accent-soft) 3px 6px
+  );
+}

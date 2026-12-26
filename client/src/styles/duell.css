@@ -1,0 +1,150 @@
+.wg-rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--wg-space-2);
+  margin: 0;
+  list-style: none;
+  text-align: center;
+}
+.wg-rule {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--wg-space-2);
+  font-size: var(--wg-text-s);
+  line-height: 1.3;
+}
+.wg-rule__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--wg-radius-l);
+  background: var(--wg-accent-soft);
+  color: var(--wg-accent);
+}
+.wg-rule__icon .wg-icon {
+  width: 32px;
+  height: 32px;
+}
+
+/* Züge wählen: je Runde eine Radiogruppe */
+.wg-round {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wg-space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.wg-round > legend {
+  padding: 0;
+  font-size: var(--wg-text-s);
+  font-weight: 650;
+  color: var(--wg-muted);
+}
+.wg-moves {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--wg-space-2);
+}
+.wg-move {
+  position: relative;
+}
+.wg-move > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.wg-move > span {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 66px;
+  padding: var(--wg-space-2) var(--wg-space-1);
+  border: 1.5px solid var(--wg-line-strong);
+  border-radius: var(--wg-radius-m);
+  font-size: var(--wg-text-xs);
+  font-weight: 650;
+  transition: background-color var(--wg-dur-fast);
+}
+.wg-move .wg-icon {
+  width: 30px;
+  height: 30px;
+}
+.wg-move > input:checked + span {
+  border-color: var(--wg-accent);
+  box-shadow: inset 0 0 0 2px var(--wg-accent);
+  background: var(--wg-accent-soft);
+  color: var(--wg-accent);
+  font-weight: 800;
+}
+.wg-move > input:focus-visible + span {
+  outline: 3px solid var(--wg-focus);
+  outline-offset: 2px;
+}
+
+/* Ergebnis: Runde für Runde */
+.wg-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wg-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wg-result__row {
+  display: grid;
+  grid-template-columns: 4.2rem minmax(0, 1fr) 1.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--wg-space-1);
+  font-size: var(--wg-text-s);
+  animation: wg-pop 0.35s both;
+  animation-delay: calc(var(--wg-step, 0) * 0.45s);
+}
+.wg-result__row--head {
+  font-weight: 700;
+  text-align: center;
+}
+.wg-result__player {
+  display: grid;
+  justify-items: center;
+  gap: var(--wg-space-1);
+}
+.wg-result__move {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wg-space-1);
+  padding: var(--wg-space-2) var(--wg-space-1);
+  border: 2px solid transparent;
+  border-radius: var(--wg-radius-m);
+  background: var(--wg-surface-2);
+  font-weight: 650;
+}
+.wg-result__move.is-winner {
+  border-color: var(--wg-ok);
+  background: var(--wg-ok-soft);
+  color: var(--wg-ok);
+}
+.wg-result__sign {
+  color: var(--wg-muted);
+  font-weight: 800;
+  text-align: center;
+}
+.wg-result__final {
+  display: grid;
+  gap: var(--wg-space-1);
+  padding: var(--wg-space-4);
+  border-radius: var(--wg-radius-l);
+  background: var(--wg-hero);
+  color: var(--wg-on-hero);
+  text-align: center;
+  animation: wg-pop 0.4s both;
+  animation-delay: 1.4s;
+}

@@ -1,0 +1,138 @@
+/* Dialog: natives <dialog> mit showModal(); unter 760 px Bottom-Sheet, sonst mittig. */
+.wg-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto 0 0;
+  width: 100%;
+  max-width: 100%;
+  height: fit-content;
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 max(var(--wg-space-5), env(safe-area-inset-right))
+    calc(var(--wg-space-5) + env(safe-area-inset-bottom))
+    max(var(--wg-space-5), env(safe-area-inset-left));
+  border: 0;
+  border-radius: var(--wg-radius-xl) var(--wg-radius-xl) 0 0;
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  box-shadow: 0 -10px 40px rgb(0 0 0 / 0.25);
+}
+.wg-dialog[open] {
+  animation: wg-up var(--wg-dur) ease-out;
+}
+.wg-dialog::backdrop {
+  background: var(--wg-scrim);
+}
+html:has(.wg-dialog[open]) {
+  overflow: hidden;
+}
+.wg-dialog__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wg-space-3);
+  padding: var(--wg-space-4) 0 var(--wg-space-3);
+  background: var(--wg-surface);
+}
+.wg-dialog__head::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: calc(50% - 20px);
+  width: 40px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--wg-line-strong);
+}
+.wg-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--wg-space-2);
+  margin-top: var(--wg-space-2);
+}
+.wg-code-block {
+  max-height: 46dvh;
+  overflow: auto;
+  margin: 0;
+  padding: var(--wg-space-3);
+  border-radius: var(--wg-radius-m);
+  background: var(--wg-surface-2);
+  font-size: var(--wg-text-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 760px) {
+  .wg-dialog {
+    margin: auto;
+    width: min(580px, 100% - 48px);
+    padding: 0 var(--wg-space-6) var(--wg-space-6);
+    border-radius: var(--wg-radius-xl);
+  }
+  .wg-dialog[open] {
+    animation-name: wg-pop;
+  }
+  .wg-dialog__head::before {
+    display: none;
+  }
+}
+
+/* Toast mit Rückgängig. Die Hülle steht immer im Dokument (Live-Region). */
+.wg-toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--wg-nav-height) + 16px + env(safe-area-inset-bottom));
+  z-index: 60;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+}
+.wg-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--wg-space-2);
+  padding: var(--wg-space-2) var(--wg-space-2) var(--wg-space-2) var(--wg-space-4);
+  border-radius: var(--wg-radius-m);
+  background: var(--wg-ink);
+  color: var(--wg-bg);
+  box-shadow: var(--wg-shadow-2);
+  font-size: var(--wg-text-s);
+  font-weight: 600;
+  animation: wg-pop var(--wg-dur);
+}
+.wg-toast__action {
+  flex: none;
+  min-height: var(--wg-tap);
+  min-width: var(--wg-tap);
+  padding: 0 var(--wg-space-3);
+  border: 0;
+  border-radius: var(--wg-radius-s);
+  background: transparent;
+  color: var(--wg-toast-action);
+  font-weight: 800;
+}
+.wg-toast :focus-visible {
+  outline-color: var(--wg-bg);
+}
+@media (min-width: 760px) {
+  .wg-toast-region {
+    bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+}
+
+@keyframes wg-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@keyframes wg-pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}

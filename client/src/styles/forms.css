@@ -1,0 +1,129 @@
+.wg-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wg-space-4);
+}
+.wg-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  align-content: start;
+}
+.wg-label,
+.wg-fieldset > legend {
+  font-size: var(--wg-text-s);
+  font-weight: 650;
+}
+.wg-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--wg-line-strong);
+  border-radius: var(--wg-radius-m);
+  background: var(--wg-surface);
+  font-size: var(--wg-text-m);
+}
+.wg-input::placeholder {
+  color: var(--wg-muted);
+  opacity: 1;
+}
+.wg-input:focus-visible {
+  border-color: var(--wg-focus);
+}
+.wg-input[aria-invalid='true'] {
+  border: 2px solid var(--wg-bad);
+}
+.wg-input:disabled {
+  background: var(--wg-surface-2);
+  color: var(--wg-muted);
+}
+select.wg-input {
+  appearance: none;
+  padding-right: 36px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--wg-muted) 50%),
+    linear-gradient(135deg, var(--wg-muted) 50%, transparent 50%);
+  background-position:
+    right 19px center,
+    right 14px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.wg-hint {
+  font-size: var(--wg-text-s);
+  color: var(--wg-muted);
+}
+.wg-field-error {
+  color: var(--wg-bad);
+  font-size: var(--wg-text-s);
+  font-weight: 650;
+}
+.wg-field-error::before {
+  content: '⚠ ' / '';
+}
+.wg-alert {
+  padding: var(--wg-space-3);
+  border-radius: var(--wg-radius-s);
+  background: var(--wg-bad-soft);
+  color: var(--wg-bad);
+  font-size: var(--wg-text-s);
+  font-weight: 650;
+}
+.wg-fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wg-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.wg-fieldset > legend {
+  margin-bottom: var(--wg-space-2);
+  padding: 0;
+}
+
+/* Auswahl als Chips (Radio oder Checkbox) */
+.wg-pickset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wg-space-2);
+}
+.wg-pick {
+  position: relative;
+}
+.wg-pick > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.wg-pick > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wg-space-2);
+  min-height: var(--wg-tap);
+  padding: 0 var(--wg-space-4);
+  border: 1.5px solid var(--wg-line-strong);
+  border-radius: var(--wg-radius-pill);
+  font-size: var(--wg-text-s);
+  font-weight: 650;
+}
+.wg-pick > span > .wg-avatar {
+  margin-left: -8px;
+}
+.wg-pick > input:checked + span {
+  background: var(--wg-primary-soft);
+  border-color: var(--wg-primary);
+  color: var(--wg-primary);
+  box-shadow: inset 0 0 0 1.5px var(--wg-primary);
+}
+.wg-pick > input:checked + span::after {
+  content: '✓' / '';
+}
+.wg-pick > input:focus-visible + span {
+  outline: 3px solid var(--wg-focus);
+  outline-offset: 2px;
+}

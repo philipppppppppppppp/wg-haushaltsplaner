@@ -1,0 +1,297 @@
+.wg-cat--miete {
+  --wg-c: var(--wg-cat-miete);
+}
+.wg-cat--nebenkosten {
+  --wg-c: var(--wg-cat-nebenkosten);
+}
+.wg-cat--lebensmittel {
+  --wg-c: var(--wg-cat-lebensmittel);
+}
+.wg-cat--haushalt {
+  --wg-c: var(--wg-cat-haushalt);
+}
+.wg-cat--freizeit {
+  --wg-c: var(--wg-cat-freizeit);
+}
+.wg-cat--sonstiges {
+  --wg-c: var(--wg-cat-sonstiges);
+}
+
+/* Kennzahlen */
+.wg-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: var(--wg-space-3);
+  margin-top: var(--wg-space-4);
+}
+.wg-kpi {
+  display: grid;
+  padding: var(--wg-space-4);
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-line);
+  border-radius: var(--wg-radius-l);
+  box-shadow: var(--wg-shadow-1);
+  font-size: var(--wg-text-s);
+  color: var(--wg-muted);
+}
+.wg-kpi b,
+.wg-amount-big {
+  color: var(--wg-ink);
+  font-size: var(--wg-text-xl);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.wg-kpi--main {
+  background: var(--wg-hero);
+  color: var(--wg-on-hero);
+  border-color: transparent;
+}
+.wg-kpi--main b {
+  color: inherit;
+}
+.wg-amount-big.wg-pos {
+  color: var(--wg-ok);
+}
+.wg-amount-big.wg-neg {
+  color: var(--wg-bad);
+}
+
+/* Waagrechte Balken: Breite über --wg-value (0% bis 100%) */
+.wg-bars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wg-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wg-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.wg-bar__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wg-space-2);
+}
+.wg-bar__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wg-space-2);
+}
+.wg-bar__track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-surface-2);
+}
+.wg-bar__fill {
+  display: block;
+  width: var(--wg-value, 0%);
+  height: 100%;
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-c, var(--wg-primary));
+}
+
+/* Säulen für 6 Monate: Höhe über --wg-value */
+.wg-months {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  height: 200px;
+}
+.wg-card:has(> .wg-months) {
+  padding-inline: var(--wg-space-2);
+}
+.wg-card:has(> .wg-months) > :not(.wg-months) {
+  padding-inline: var(--wg-space-2);
+}
+.wg-month {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: var(--wg-radius-s);
+  background: none;
+  color: var(--wg-muted);
+  font-size: var(--wg-text-xs);
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.25;
+}
+.wg-month__track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.wg-month__fill {
+  width: 100%;
+  max-width: 46px;
+  height: var(--wg-value, 0%);
+  min-height: 4px;
+  border-radius: 10px 10px 3px 3px;
+  background: var(--wg-line-strong);
+  transition: height var(--wg-dur);
+}
+.wg-month[aria-pressed='true'] {
+  color: var(--wg-ink);
+  font-weight: 800;
+}
+.wg-month[aria-pressed='true'] .wg-month__fill {
+  background: var(--wg-primary);
+}
+
+/* Ausgabenliste */
+.wg-rows {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+.wg-rows > li + li {
+  border-top: 1px solid var(--wg-line);
+}
+.wg-rowbtn {
+  display: flex;
+  align-items: center;
+  gap: var(--wg-space-3);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--wg-space-2);
+  border: 0;
+  border-radius: var(--wg-radius-m);
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+.wg-rowbtn:hover {
+  background: var(--wg-surface-2);
+}
+.wg-rowbtn__text {
+  flex: 1;
+  display: grid;
+  line-height: 1.35;
+}
+.wg-rowbtn__amount {
+  display: grid;
+  flex: none;
+  text-align: end;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.wg-tile {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: var(--wg-radius-m);
+  background: color-mix(in srgb, var(--wg-c, var(--wg-primary)) 16%, var(--wg-surface));
+  color: color-mix(in srgb, var(--wg-c, var(--wg-primary)) 70%, var(--wg-ink));
+  font-weight: 800;
+}
+
+/* Salden: Balken links (schuldet) oder rechts (bekommt) der Mitte, --wg-value 0% bis 100% */
+.wg-balance {
+  display: flex;
+  align-items: center;
+  gap: var(--wg-space-3);
+}
+.wg-balance__body {
+  flex: 1;
+  display: grid;
+  gap: var(--wg-space-2);
+}
+.wg-diverge {
+  position: relative;
+  height: 10px;
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-surface-2);
+}
+.wg-diverge::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: calc(50% - 1px);
+  width: 2px;
+  background: var(--wg-line-strong);
+}
+.wg-diverge > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--wg-value, 0%) / 2);
+}
+.wg-diverge__plus {
+  left: 50%;
+  border-radius: 0 99px 99px 0;
+  background: var(--wg-ok);
+}
+.wg-diverge__minus {
+  right: 50%;
+  border-radius: 99px 0 0 99px;
+  background: var(--wg-bad);
+}
+
+/* Ausgleichsvorschläge */
+.wg-transfer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--wg-space-3);
+  padding: var(--wg-space-3);
+  border-radius: var(--wg-radius-m);
+  background: var(--wg-surface-2);
+}
+.wg-transfer__flow {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+}
+.wg-transfer__amount {
+  margin-right: auto;
+  font-size: var(--wg-text-l);
+  font-weight: 800;
+}
+.wg-transfer .wg-btn--secondary {
+  background: var(--wg-surface);
+}
+
+/* Einkaufsliste */
+.wg-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px auto;
+  gap: var(--wg-space-2);
+  margin-bottom: var(--wg-space-3);
+  padding: var(--wg-space-2);
+}
+.wg-add__label {
+  display: none;
+}
+.wg-add .wg-btn {
+  padding-inline: var(--wg-space-3);
+}
+@media (min-width: 560px) {
+  .wg-add__label {
+    display: inline;
+  }
+}
+.wg-checkout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wg-space-3);
+  margin-top: var(--wg-space-3);
+}
+.wg-checkout > div {
+  flex: 1 1 220px;
+}

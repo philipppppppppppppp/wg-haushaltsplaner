@@ -1,0 +1,139 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--wg-bg);
+  color: var(--wg-ink);
+  font: 400 var(--wg-text-m) / 1.5 var(--wg-font);
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: var(--wg-text-display);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+}
+h2 {
+  font-size: var(--wg-text-l);
+  line-height: 1.25;
+  font-weight: 750;
+}
+h3 {
+  font-size: var(--wg-text-m);
+  line-height: 1.3;
+  font-weight: 700;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+a {
+  color: var(--wg-primary);
+}
+img,
+svg {
+  max-width: 100%;
+}
+:focus-visible {
+  outline: 3px solid var(--wg-focus);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* Hilfsklassen */
+.wg-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wg-muted {
+  color: var(--wg-muted);
+}
+.wg-small {
+  font-size: var(--wg-text-s);
+}
+.wg-meta {
+  font-size: var(--wg-text-s);
+  color: var(--wg-muted);
+}
+.wg-pos {
+  color: var(--wg-ok);
+}
+.wg-neg {
+  color: var(--wg-bad);
+}
+.wg-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wg-space-3);
+  align-content: start;
+}
+.wg-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wg-space-2);
+}
+.wg-row--end {
+  justify-content: flex-end;
+}
+.wg-row--between {
+  justify-content: space-between;
+}
+.wg-row--center {
+  justify-content: center;
+}
+.wg-grow {
+  flex: 1 1 0;
+}
+
+.wg-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

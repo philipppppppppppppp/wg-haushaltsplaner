@@ -1,0 +1,12 @@
+/* WG-Planer: Einstieg in die Styles (Vertrag mit FE, siehe docs/design/komponenten.md). */
+@import './tokens.css';
+@import './base.css';
+@import './layout.css';
+@import './components.css';
+@import './forms.css';
+@import './overlay.css';
+@import './plan.css';
+@import './kosten.css';
+@import './anwesenheit.css';
+@import './duell.css';
+@import './konto.css';
