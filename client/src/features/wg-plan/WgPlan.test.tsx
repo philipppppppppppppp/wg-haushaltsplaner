@@ -150,6 +150,19 @@ describe('WG-Plan: anlegen und bearbeiten (US-F1-1)', () => {
     expect(server.sent('PATCH /api/tasks/11')[0]?.body).toEqual({ assigneeId: 3 });
   });
 
+  it('AK-F1-1d schließt bei inzwischen gelöschter Aufgabe, erklärt es und lädt neu', async () => {
+    const { actor, server } = await open({
+      'PATCH /api/tasks/11': fail(404, 'NICHT_GEFUNDEN', 'Das gibt es nicht (mehr). Lade die Seite neu.'),
+    });
+    await actor.click(screen.getByRole('button', { name: 'Bad putzen bearbeiten' }));
+    await actor.type(screen.getByLabelText('Was ist zu tun?'), ' gründlich');
+    await actor.click(screen.getByRole('button', { name: 'Speichern' }));
+    expect(await screen.findByText(/^Nicht gespeichert: .*Die Ansicht wurde neu geladen\.$/)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Lade die Seite neu/)).not.toBeInTheDocument();
+    await vi.waitFor(() => expect(server.sent('GET /api/tasks')).toHaveLength(2));
+  });
+
   it('AK-F1-1d sendet ohne Änderung nichts; Escape schließt und gibt den Fokus zurück', async () => {
     const { actor, server } = await open();
     const edit = screen.getByRole('button', { name: 'Bad putzen bearbeiten' });

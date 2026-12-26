@@ -127,21 +127,34 @@ function useSaveTask(task: Task | undefined) {
   };
 }
 
+const GONE_PERSON = 'Diese Person ist nicht mehr in der WG. Wähle jemand anderen.';
+const GONE_ON_EDIT =
+  'Nicht gespeichert: Die Aufgabe oder die gewählte Person gibt es nicht mehr. Die Ansicht wurde neu geladen.';
+
+const isGone = (error: unknown): error is RequestError =>
+  error instanceof RequestError && error.status === 404;
+
 export function TaskDialog({ task, today, onClose }: Props) {
+  const { reload: reloadWg } = useWg();
   const save = useSaveTask(task);
   const showToast = useToast();
   const { formRef, onSubmit, busy, fieldErrors, formError } = useSubmit<Values>({
     validate,
     send: async (values) => {
+      let message: string | null;
       try {
-        const message = await save(toInput(values));
-        onClose();
-        if (message) showToast({ message });
-        dataChanged();
+        message = await save(toInput(values));
       } catch (error) {
-        if (error instanceof RequestError && error.status === 404) dataChanged();
-        throw error;
+        if (!isGone(error)) throw error;
+        reloadWg();
+        // Beim Anlegen kann nur die Person fehlen: Eingaben behalten und neu wählen lassen.
+        if (!task) throw new RequestError(error.status, error.code, GONE_PERSON);
+        // Beim Bearbeiten ist das Formular überholt: schließen und erklären.
+        message = GONE_ON_EDIT;
       }
+      onClose();
+      if (message) showToast({ message });
+      dataChanged();
     },
   });
 

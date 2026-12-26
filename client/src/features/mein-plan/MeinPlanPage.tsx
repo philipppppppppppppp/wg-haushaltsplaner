@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { getOverview } from '../../api/overview';
 import type { Id, Overview } from '../../api/types';
+import { Chip } from '../../components/Chip';
 import { ErrorState, Skeleton } from '../../components/States';
 import { SwapDialog } from '../../components/swap/SwapDialog';
 import { SwapRequest } from '../../components/swap/SwapRequest';
@@ -23,6 +24,7 @@ function Requests({ swaps }: { swaps: Overview['incomingSwaps'] }) {
     <section className="wg-section">
       <div className="wg-section-head">
         <h2>Offene Anfragen</h2>
+        <Chip tone="accent">{swaps.length}</Chip>
       </div>
       <ul className="wg-list">
         {swaps.map((swap) => (

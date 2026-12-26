@@ -84,6 +84,16 @@ describe('Mein Plan: ansehen (US-F1-2)', () => {
     expect(within(aside).queryByText('Hol deine WG dazu')).not.toBeInTheDocument();
   });
 
+  it('AK-F1-2d nennt neben „Offene Anfragen“ deren Anzahl', async () => {
+    mockServer({
+      'GET /api/wg': json(fullWg()),
+      'GET /api/overview': json(planOverview({ incomingSwaps: [offer(), offer({ id: 33 })] })),
+    });
+    renderApp();
+    const heading = await screen.findByRole('heading', { name: 'Offene Anfragen' });
+    expect(heading.nextElementSibling).toHaveTextContent(/^2$/);
+  });
+
   it('AK-A-4a lädt nur Alleinwohnende mit dem Einladungscode ein', async () => {
     mockServer();
     renderApp();
