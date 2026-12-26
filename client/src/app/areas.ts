@@ -1,7 +1,7 @@
 /*
  * Alle Bereiche der App, in der Reihenfolge der Navigation (wie im Prototyp).
  * Angezeigt und erreichbar ist ein Bereich erst, wenn er `load` hat: Spätere Issues ergänzen
- * bei ihrem Eintrag nur diese eine Zeile (#12 ersetzt die von „Mein Plan“).
+ * bei ihrem Eintrag nur diese eine Zeile.
  */
 import type { ComponentType } from 'react';
 import type { IconName } from '../components/Icons';
@@ -46,9 +46,16 @@ export const AREAS: readonly Area[] = [
     icon: 'plan',
     placement: 'main',
     badge: (c) => c.incomingSwaps + c.incomingDuels,
-    load: () => import('../features/start/StartPage'),
+    load: () => import('../features/mein-plan/MeinPlanPage'),
   },
-  { id: 'wg-plan', path: '/wg-plan', label: 'WG-Plan', icon: 'wg', placement: 'main' },
+  {
+    id: 'wg-plan',
+    path: '/wg-plan',
+    label: 'WG-Plan',
+    icon: 'wg',
+    placement: 'main',
+    load: () => import('../features/wg-plan/WgPlanPage'),
+  },
   { id: 'kosten', path: '/kosten', label: 'Kosten', icon: 'kosten', placement: 'main' },
   {
     id: 'einkauf',
@@ -85,6 +92,7 @@ export const AREAS: readonly Area[] = [
     description: 'Aufgaben untereinander tauschen',
     narrow: true,
     badge: (c) => c.incomingSwaps,
+    load: () => import('../features/tausch/TauschPage'),
   },
   {
     id: 'datenschutz',

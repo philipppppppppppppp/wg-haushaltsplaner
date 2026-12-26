@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { addDialogHost } from '../lib/dialogHost';
 import { IconButton } from './Button';
 
 interface Props {
@@ -15,6 +16,9 @@ interface Props {
 export function Dialog({ title, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const toastHost = useRef<HTMLDivElement>(null);
+
+  useEffect(() => addDialogHost(toastHost.current!), []);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -46,6 +50,8 @@ export function Dialog({ title, onClose, children }: Props) {
         <IconButton icon="x" label="Schließen" onClick={onClose} />
       </header>
       {children}
+      {/* Platz für die Meldung, solange der Dialog den Rest der Seite sperrt. */}
+      <div className="wg-toast-region" role="status" aria-live="polite" ref={toastHost} />
     </dialog>
   );
 }

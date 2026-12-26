@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 
 interface Props {
   title: string;
-  text?: string;
+  text?: ReactNode;
   /** Am Handy zurück zu „Mehr“ (Anwesenheit, Duelle, Tausch, Datenschutz). */
   backToMore?: boolean;
   actions?: ReactNode;
