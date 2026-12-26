@@ -1,0 +1,25 @@
+/** Anwesenheit (reine Funktionen). Beide Grenzen einer Abwesenheit zählen. */
+
+export interface AbsenceRange {
+  userId: number;
+  from: string;
+  to: string;
+}
+
+/** Ist die Person an diesem Tag weg? Überlappende Abwesenheiten wirken als Vereinigung. */
+export type IsAway = (userId: number, day: string) => boolean;
+
+export function awayChecker(absences: readonly AbsenceRange[]): IsAway {
+  return (userId, day) => absences.some((a) => a.userId === userId && a.from <= day && day <= a.to);
+}
+
+/** R4: Wer heute oder am Tag max(heute, Fälligkeit) weg ist, bekommt die Aufgabe nicht. */
+export function canReceive(
+  userId: number,
+  dueDate: string,
+  todayDay: string,
+  isAway: IsAway,
+): boolean {
+  const effective = dueDate > todayDay ? dueDate : todayDay;
+  return !isAway(userId, todayDay) && !isAway(userId, effective);
+}
