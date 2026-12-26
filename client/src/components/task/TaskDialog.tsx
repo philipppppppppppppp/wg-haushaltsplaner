@@ -1,15 +1,15 @@
 /* Aufgabe anlegen oder bearbeiten (US-F1-1). */
-import { useState } from 'react';
 import { RequestError } from '../../api/client';
 import { createTask, updateTask } from '../../api/tasks';
 import type { IntervalDays, IsoDate, Task, TaskInput, TaskPatch } from '../../api/types';
 import { dataChanged } from '../../lib/changes';
 import { INTERVALS } from '../../lib/format';
-import { choiceNote, useKeepSelected, type Choice } from '../../lib/useKeepSelected';
+import { staleErrors, useHeldChoice, type HeldChoice, type Option } from '../../lib/useHeldChoice';
 import { useMember } from '../../lib/session';
 import { useSubmit, type FieldErrors } from '../../lib/useSubmit';
 import { useRefreshWgOnOpen, useWg } from '../../lib/wg';
 import { Button } from '../Button';
+import { ChoiceField } from '../ChoiceField';
 import { Dialog } from '../Dialog';
 import { Field, FormAlert, SelectField } from '../Field';
 import { useToast } from '../toastContext';
@@ -40,15 +40,6 @@ function changes(task: Task, input: TaskInput): TaskPatch {
   return Object.fromEntries(
     Object.entries(input).filter(([key, value]) => before[key as keyof TaskInput] !== value),
   );
-}
-
-function MemberOptions({ members, me }: { members: readonly Choice[]; me: number }) {
-  return members.map((member) => (
-    <option key={member.id} value={member.id}>
-      {member.id === me ? 'Ich' : member.name}
-      {choiceNote(member)}
-    </option>
-  ));
 }
 
 interface Props {
@@ -97,22 +88,29 @@ function TaskFields({ task, today, errors }: FieldProps) {
   );
 }
 
-function AssigneeField({ task, errors }: Omit<FieldProps, 'today'>) {
+/** „Wer fängt an?“ bzw. „Zuständig“. */
+function useAssigneeChoice(task: Task | undefined): HeldChoice {
   const { user } = useMember();
   const { wg } = useWg();
-  const [chosen, setChosen] = useState<number | null>(task?.assignee.id ?? null);
-  const members = useKeepSelected(wg?.members ?? [], chosen, task?.assignee);
-  return (
-    <SelectField
-      label={task ? 'Zuständig' : 'Wer fängt an?'}
-      name="assigneeId"
-      value={chosen ?? ''}
-      onChange={(event) => setChosen(Number(event.target.value) || null)}
-      error={errors.assigneeId}
-    >
-      {!task && <option value="">Automatisch: wer am wenigsten hat</option>}
-      <MemberOptions members={members} me={user.id} />
-    </SelectField>
+  const option = (id: number, name: string): Option => ({
+    value: String(id),
+    label: id === user.id ? 'Ich' : name,
+  });
+  const current = task?.assignee;
+  // Ohne geladene WG lässt sich nur die bisher zuständige Person anzeigen.
+  const members = wg
+    ? wg.members.map((member) => ({
+        ...option(member.id, member.name),
+        note: member.away ? ' (gerade weg)' : '',
+      }))
+    : current
+      ? [option(current.id, current.name)]
+      : [];
+  const automatic = task ? [] : [{ value: '', label: 'Automatisch: wer am wenigsten hat' }];
+  return useHeldChoice(
+    [...automatic, ...members],
+    current ? String(current.id) : '',
+    current?.name,
   );
 }
 
@@ -142,10 +140,11 @@ const isGone = (error: unknown): error is RequestError =>
 export function TaskDialog({ task, today, onClose }: Props) {
   const { refresh: refreshWg } = useWg();
   useRefreshWgOnOpen();
+  const assignee = useAssigneeChoice(task);
   const save = useSaveTask(task);
   const showToast = useToast();
   const { formRef, onSubmit, busy, fieldErrors, formError } = useSubmit<Values>({
-    validate,
+    validate: (values) => ({ ...validate(values), ...staleErrors({ assigneeId: assignee }) }),
     send: async (values) => {
       let message: string | null;
       try {
@@ -168,7 +167,12 @@ export function TaskDialog({ task, today, onClose }: Props) {
     <Dialog title={task ? 'Aufgabe bearbeiten' : 'Neue Aufgabe'} onClose={onClose}>
       <form className="wg-form" ref={formRef} onSubmit={onSubmit} noValidate>
         <TaskFields task={task} today={today} errors={fieldErrors} />
-        <AssigneeField task={task} errors={fieldErrors} />
+        <ChoiceField
+          label={task ? 'Zuständig' : 'Wer fängt an?'}
+          name="assigneeId"
+          choice={assignee}
+          error={fieldErrors.assigneeId}
+        />
         <FormAlert message={formError} />
         <div className="wg-dialog__actions">
           <Button variant="ghost" onClick={onClose}>

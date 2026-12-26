@@ -6,7 +6,7 @@ import { listTasks } from '../../api/tasks';
 import type { Id, Member, Task, TaskList } from '../../api/types';
 import { dataChanged, useOnDataChange } from '../../lib/changes';
 import { dueLabel } from '../../lib/format';
-import { choiceNote, useKeepSelected, type Choice } from '../../lib/useKeepSelected';
+import { staleErrors, useHeldChoice, type Option } from '../../lib/useHeldChoice';
 import { useMember } from '../../lib/session';
 import { useLoad } from '../../lib/useLoad';
 import { useRefreshOnReturn } from '../../lib/useRefreshOnReturn';
@@ -14,7 +14,8 @@ import { useSubmit } from '../../lib/useSubmit';
 import { useRefreshWgOnOpen, useWg } from '../../lib/wg';
 import { Button } from '../Button';
 import { Dialog } from '../Dialog';
-import { FormAlert, SelectField } from '../Field';
+import { ChoiceField } from '../ChoiceField';
+import { FormAlert } from '../Field';
 import { ErrorState, Skeleton } from '../States';
 import { useToast } from '../toastContext';
 
@@ -23,13 +24,19 @@ type Values = { taskId: string; toUserId: string; counterTaskId: string };
 const openTasksOf = (tasks: Task[], userId: Id) =>
   tasks.filter((task) => task.assignee.id === userId && !task.paused);
 
-function TaskOptions({ tasks, today }: { tasks: Task[]; today: string }) {
-  return tasks.map((task) => (
-    <option key={task.id} value={task.id}>
-      {task.title} · {dueLabel(task.dueDate, today)}
-    </option>
-  ));
-}
+const taskOptions = (tasks: Task[], today: string): Option[] =>
+  tasks.map((task) => ({
+    value: String(task.id),
+    label: task.title,
+    note: ` · ${dueLabel(task.dueDate, today)}`,
+  }));
+
+const personOptions = (members: Member[]): Option[] =>
+  members.map((member) => ({
+    value: String(member.id),
+    label: member.name,
+    note: member.away ? ' (gerade weg)' : '',
+  }));
 
 function explanation(others: Member[], mine: Task[]): string | null {
   if (others.length === 0) {
@@ -46,14 +53,31 @@ interface FormProps {
   onClose: () => void;
 }
 
-function SwapForm({ list, mine, others, initialTaskId, onClose }: FormProps) {
+/** Die drei Auswahlfelder; „Im Gegenzug“ hängt an der gewählten Person. */
+function useSwapChoices({ list, mine, others, initialTaskId }: Omit<FormProps, 'onClose'>) {
+  const task = useHeldChoice(
+    taskOptions(mine, list.today),
+    initialTaskId === undefined ? undefined : String(initialTaskId),
+  );
+  const person = useHeldChoice(personOptions(others));
+  const other = others.find((member) => String(member.id) === person.value);
+  const counter = useHeldChoice(
+    [
+      { value: '', label: 'Nichts, einfach abgeben' },
+      ...taskOptions(other ? openTasksOf(list.tasks, other.id) : [], list.today),
+    ],
+    '',
+  );
+  return { task, person, counter, other };
+}
+
+function SwapForm(props: FormProps) {
+  const { onClose } = props;
   const showToast = useToast();
-  // Ohne eigene Wahl gilt die erste Person der Liste, auch wenn sich diese ändert.
-  const [chosen, setChosen] = useState<number | null>(null);
-  const choices = useKeepSelected(others, chosen);
-  const other: Choice = choices.find((member) => member.id === chosen) ?? choices[0]!;
+  const { task, person, counter, other } = useSwapChoices(props);
 
   const { formRef, onSubmit, busy, fieldErrors, formError } = useSubmit<Values>({
+    validate: () => staleErrors({ taskId: task, toUserId: person, counterTaskId: counter }),
     send: async (values) => {
       try {
         await createSwap({
@@ -66,50 +90,39 @@ function SwapForm({ list, mine, others, initialTaskId, onClose }: FormProps) {
         throw error;
       }
       onClose();
-      showToast({ message: `Angebot an ${other.name} geschickt.` });
+      showToast({ message: `Angebot an ${other!.name} geschickt.` });
       dataChanged();
     },
   });
 
   return (
     <form className="wg-form" ref={formRef} onSubmit={onSubmit} noValidate>
-      <SelectField
+      <ChoiceField
         label="Deine Aufgabe"
         name="taskId"
-        defaultValue={initialTaskId}
+        choice={task}
         error={fieldErrors.taskId}
         data-autofocus
-      >
-        <TaskOptions tasks={mine} today={list.today} />
-      </SelectField>
-      <SelectField
+      />
+      <ChoiceField
         label="An wen?"
         name="toUserId"
-        value={other.id}
-        onChange={(event) => setChosen(Number(event.target.value))}
+        choice={person}
+        // Ein neuer Empfänger hat andere Aufgaben: Die Gegenleistung beginnt wieder bei „Nichts“.
+        onChange={() => counter.choose('')}
         hint={
-          other.away
+          other?.away
             ? `${other.name} ist gerade weg. Ein Angebot geht erst, wenn ${other.name} wieder da ist.`
             : undefined
         }
         error={fieldErrors.toUserId}
-      >
-        {choices.map((member) => (
-          <option key={member.id} value={member.id}>
-            {member.name}
-            {choiceNote(member)}
-          </option>
-        ))}
-      </SelectField>
-      <SelectField
-        key={other.id}
+      />
+      <ChoiceField
         label="Im Gegenzug"
         name="counterTaskId"
+        choice={counter}
         error={fieldErrors.counterTaskId}
-      >
-        <option value="">Nichts, einfach abgeben</option>
-        <TaskOptions tasks={openTasksOf(list.tasks, other.id)} today={list.today} />
-      </SelectField>
+      />
       <p className="wg-meta">
         Die andere Person kann annehmen oder ablehnen. Bis dahin bleibt alles, wie es ist.
       </p>
@@ -133,6 +146,8 @@ export function SwapDialog({ taskId, onClose }: { taskId?: Id; onClose: () => vo
   const { data, error, reload, refresh } = useLoad(listTasks);
   useRefreshOnReturn(refresh);
   useOnDataChange(reload);
+  // Ist das Formular einmal da, bleibt es: Eingaben verschwinden nicht beim Nachladen.
+  const [started, setStarted] = useState(false);
 
   function content() {
     if (!data || !wg) {
@@ -140,8 +155,9 @@ export function SwapDialog({ taskId, onClose }: { taskId?: Id; onClose: () => vo
     }
     const others = wg.members.filter((member) => member.id !== user.id);
     const mine = openTasksOf(data.tasks, user.id);
-    const text = explanation(others, mine);
+    const text = started ? null : explanation(others, mine);
     if (text) return <p className="wg-muted">{text}</p>;
+    if (!started) setStarted(true);
     return (
       <SwapForm list={data} mine={mine} others={others} initialTaskId={taskId} onClose={onClose} />
     );

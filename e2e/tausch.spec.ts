@@ -1,6 +1,8 @@
 /* Tausch ohne und mit Gegenaufgabe (US-F2-1, US-F2-2): erst die Annahme ändert den Plan. */
 import type { Page } from '@playwright/test';
 import {
+  type Person,
+  checkOff,
   createTask,
   expect,
   findTask,
@@ -9,7 +11,6 @@ import {
   taskCard,
   test,
   toast,
-  type Person,
 } from './support.js';
 
 async function offer(page: Page, task: string, to: string, counter?: string) {
@@ -72,4 +73,33 @@ test('Tausch mit Gegenaufgabe: nach der Annahme sind beide Aufgaben getauscht @h
   await expect(toast(bodo!.page, 'Getauscht:')).toBeVisible();
   await expectAssignee([alva!, bodo!], 'Müll rausbringen', bodo!);
   await expectAssignee([alva!, bodo!], 'Fenster putzen', alva!);
+});
+
+test('offener Tausch-Dialog: die Gegenaufgabe ändert sich, nichts geht still ohne Gegenleistung raus (#51)', async ({
+  newFlat,
+}) => {
+  const [alva, bodo] = (await newFlat(['Alva', 'Bodo'])) as [Person, Person];
+  await createTask(alva, 'Flur saugen', alva);
+  await createTask(bodo, 'Bad wischen', bodo);
+  const page = alva.page;
+  await page.goto('/tausch');
+  await page.getByRole('button', { name: 'Tausch anbieten' }).click();
+  const counter = page.getByLabel('Im Gegenzug');
+  await counter.selectOption({ label: 'Bad wischen · heute' });
+
+  // Bodo hakt seine Aufgabe in seinem Fenster ab, sie wandert zu Alva.
+  await bodo.page.goto('/');
+  await checkOff(bodo.page, 'Bad wischen').click();
+  await expect(toast(bodo.page, /Erledigt/)).toBeVisible();
+
+  // Rückkehr zum Fenster, so wie der Browser sie meldet (nach der Drosselzeit).
+  await page.waitForTimeout(5_100);
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+
+  await expect(counter.locator('option:checked')).toHaveText('Bad wischen (nicht mehr verfügbar)');
+  await page.getByRole('button', { name: 'Angebot senden' }).click();
+  await expect(counter).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByRole('dialog', { name: 'Tausch anbieten' })).toBeVisible();
+  const offers = await page.request.get('/api/swaps');
+  expect(((await offers.json()) as { outgoing: unknown[] }).outgoing).toEqual([]);
 });

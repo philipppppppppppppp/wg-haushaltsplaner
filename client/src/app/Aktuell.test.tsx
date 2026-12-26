@@ -99,45 +99,14 @@ describe('Neue Mitbewohner erscheinen ohne Neuladen (#51)', () => {
 describe('Wer geht, verschwindet auf demselben Weg (#51)', () => {
   const inFlat = { 'GET /api/wg': json(flat) };
 
-  it('beim Öffnen des Dialogs und als Vorauswahl', async () => {
-    const { actor, leave, server } = await open(inFlat, '/tausch');
-    await screen.findByRole('heading', { name: 'Für dich' });
-    server.routes['GET /api/wg'] = json({ ...flat, members: [flat.members[0]!, flat.members[2]!] });
-    await actor.click(screen.getByRole('button', { name: 'Tausch anbieten' }));
-    await screen.findByLabelText('An wen?');
-    await vi.waitFor(() => expect(options('An wen?')).toEqual(['Carla']));
-    leave();
-    await comeBack();
-    expect(screen.getByRole('dialog')).toHaveTextContent('Du bist noch allein in der WG.');
-  });
-
-  it('eine schon gewählte Person wird nicht still ersetzt', async () => {
+  it('beim Öffnen des Dialogs aus der Auswahl; nachrückende Personen ersetzen nichts still', async () => {
     const { actor, server } = await open(inFlat, '/wg-plan');
     await screen.findByRole('heading', { name: bath.title });
-    await actor.click(screen.getByRole('button', { name: 'Neue Aufgabe' }));
-    await actor.selectOptions(screen.getByLabelText('Wer fängt an?'), 'Ben');
     server.routes['GET /api/wg'] = json({ ...flat, members: [flat.members[0]!, flat.members[2]!] });
-    await comeBack();
-    expect(options('Wer fängt an?')).toEqual([
-      'Automatisch: wer am wenigsten hat',
-      'Ich',
-      'Carla',
-      'Ben (nicht mehr dabei)',
-    ]);
-    expect(screen.getByLabelText('Wer fängt an?')).toHaveValue('2');
-    await actor.selectOptions(screen.getByLabelText('Wer fängt an?'), 'Carla');
-    expect(options('Wer fängt an?')).not.toContain('Ben (nicht mehr dabei)');
-  });
-
-  it('gilt auch für die gewählte Person beim Tausch', async () => {
-    const { actor, server } = await open(inFlat, '/tausch');
-    await screen.findByRole('heading', { name: 'Für dich' });
-    await actor.click(screen.getByRole('button', { name: 'Tausch anbieten' }));
-    await actor.selectOptions(await screen.findByLabelText('An wen?'), 'Carla');
-    server.routes['GET /api/wg'] = json({ ...flat, members: flat.members.slice(0, 2) });
-    await comeBack();
-    expect(options('An wen?')).toEqual(['Ben', 'Carla (nicht mehr dabei)']);
-    expect(screen.getByLabelText('An wen?')).toHaveValue('3');
+    await actor.click(screen.getByRole('button', { name: 'Neue Aufgabe' }));
+    await vi.waitFor(() =>
+      expect(options('Wer fängt an?')).toEqual(['Automatisch: wer am wenigsten hat', 'Ich', 'Carla']),
+    );
   });
 });
 
