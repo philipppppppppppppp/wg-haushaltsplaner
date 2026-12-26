@@ -11,7 +11,9 @@ Stand: 26.12.2026 · Zielbild: Klickprototyp · Q-FE-1: jede Story hat Given/Whe
 | Daten | Geld in ganzen Cent. Datum `JJJJ-MM-TT`. „Heute“ ist der Kalendertag in Europe/Berlin. |
 | „Abwesend am Tag X“ | Es gibt eine Abwesenheit der Person mit `von ≤ X ≤ bis` (beide Grenzen zählen). |
 | „Offene Aufgabe“ | Aufgabe, die der Person zugewiesen und nicht pausiert ist. |
-| Mitgliederreihenfolge | Reihenfolge des Beitritts zur WG. |
+| Mitgliederreihenfolge | Aufsteigend nach Beitritt zur WG. Ehemalige behalten ihren Platz (wichtig für die Restcents, R7); wer wieder beitritt, bekommt seinen alten Platz. |
+| Ändernde Anfragen | Jede ändernde Anfrage ohne Bearer-Token braucht den Header `X-WG-Client` (Sicherheitskonzept), sonst 403. |
+| App-Name | Sichtbar ist „WG-Planer“. Projekt und Repository heißen „WG-Haushaltsplaner“. |
 
 ## Fachregeln
 
@@ -21,14 +23,14 @@ Stand: 26.12.2026 · Zielbild: Klickprototyp · Q-FE-1: jede Story hat Given/Whe
 | R2 | Automatische Zuteilung („wer am wenigsten hat“) | Unter allen, die am Fälligkeitstag da sind: wer die wenigsten offenen Aufgaben hat; bei Gleichstand die frühere in der Mitgliederreihenfolge. Ist niemand da, gilt dieselbe Regel für alle. Wird eine Person ausgeschlossen (abwesend, entfernt, ausgetreten), zählt sie nicht mit. |
 | R3 | Verteilung bei Abwesenheit | Beim Eintragen gehen alle offenen Aufgaben der Person mit Fälligkeit im Zeitraum nach R2 (ohne diese Person) weiter, in der Reihenfolge ihres Anlegens; die Zahl der offenen Aufgaben wird nach jeder Zuteilung neu gezählt. Pausierte Aufgaben und Fälligkeiten außerhalb bleiben. Gibt es niemanden sonst, bleibt alles. |
 | R4 | Abwesende bei Tausch und Duell (Q-SA-2) | Eine Person kann eine Aufgabe nicht erhalten, wenn sie **heute** oder am Tag **max(heute, Fälligkeit der Aufgabe)** abwesend ist. Geprüft wird beim Anbieten bzw. Herausfordern **und** beim Annehmen. |
-| R5 | Verfall | Sobald eine Aufgabe erledigt, gelöscht, pausiert oder anders neu zugewiesen wird (Bearbeiten, Tausch, Duell, Abwesenheit, Austritt), verfallen alle **offenen** Tauschangebote, die sie enthalten (als Angebot oder Gegenaufgabe), und alle offenen Duelle mit ihr als Einsatz. Das angenommene Angebot bzw. gespielte Duell selbst verfällt nicht. |
+| R5 | Verfall | Sobald eine Aufgabe erledigt, gelöscht, pausiert oder anders neu zugewiesen wird (Bearbeiten, Tausch, Duell, Abwesenheit, Austritt), verfallen alle **offenen** Tauschangebote, die sie enthalten (als Angebot oder Gegenaufgabe), und alle offenen Duelle mit ihr als Einsatz. Das angenommene Angebot bzw. gespielte Duell selbst verfällt nicht. Verlässt eine der beiden beteiligten Personen (anbietende oder angesprochene, herausfordernde oder herausgeforderte) die WG oder wird entfernt, verfällt das offene Angebot bzw. Duell **sofort**, auch ohne Gegenaufgabe. |
 | R6 | Duell | Schere schlägt Papier, Papier schlägt Stein, Stein schlägt Schere. 3 Runden mit verdeckt vorab gewählten Zügen; gleiche Züge = Runde unentschieden. Wer mehr Runden gewinnt, gewinnt (auch 1:0). Gleich viele = Unentschieden, alles bleibt. Sonst geht der **Einsatz des Gewinners** an den Verlierer. Nach jeder Auswertung (auch unentschieden) verfallen andere offene Angebote und Duelle zu beiden Einsätzen. |
-| R7 | Cent-Aufteilung (Q-SA-3) | Grundanteil = abgerundet (Betrag / Anzahl). Die Restcents (höchstens Anzahl − 1) gehen je 1 Cent an die ersten Beteiligten in Mitgliederreihenfolge. Die Summe der Anteile ist exakt der Betrag. Die Anteile werden angezeigt. Beispiel: 10,00 € auf 3 = 3,34 / 3,33 / 3,33 €. |
-| R8 | Saldo | Bezahlte Ausgaben − eigene Anteile + geleistete Zahlungen − erhaltene Zahlungen. Positiv = bekommt Geld. Die Summe aller Salden ist 0. Ehemalige mit Saldo ≠ 0 bleiben als „Ehemaliges Mitglied“ enthalten. |
+| R7 | Cent-Aufteilung (Q-SA-3) | Grundanteil = abgerundet (Betrag / Anzahl). Die Restcents (höchstens Anzahl − 1) gehen je 1 Cent an die ersten Beteiligten in Mitgliederreihenfolge (Ehemalige behalten ihren Platz). Die Summe der Anteile ist exakt der Betrag. Die Anteile werden angezeigt. Beispiel: 10,00 € auf 3 = 3,34 / 3,33 / 3,33 €. |
+| R8 | Saldo | Bezahlte Ausgaben − eigene Anteile + geleistete Zahlungen − erhaltene Zahlungen. Positiv = bekommt Geld. Die Summe aller Salden ist 0. Ehemalige mit Saldo ≠ 0 bleiben als „Ehemaliges Mitglied“ enthalten; beim Bearbeiten alter Ausgaben dürfen sie beteiligt bleiben (AK-F4-1e). |
 | R9 | Ausgleichsvorschlag | Gläubiger und Schuldner je nach Betrag absteigend (Gleichstand: Mitgliederreihenfolge). Wiederholt zahlt der größte Schuldner an den größten Gläubiger den kleineren der beiden Beträge. Ergebnis: höchstens n−1 Überweisungen (n = Personen mit Saldo ≠ 0). |
 | R10 | Löschen und Rückgängig (Q-SA-1) | Jedes Löschen braucht eine Bestätigung. Danach bietet eine Meldung „Rückgängig“ an (mindestens 6 Sekunden sichtbar). Der Server erlaubt das Wiederherstellen 10 Minuten lang, der Person, die gelöscht hat, oder einem Admin; danach 409. Ausnahme: Konto löschen und WG verlassen sind endgültig und sagen das vorher. |
 
-**Bewusste Abweichungen vom Prototyp:** Bestätigung auch beim Löschen von Ausgabe, Artikel und Abwesenheit (Q-SA-1); Abwesende können keine Tausch-Aufgaben erhalten (R4); Pausieren lässt Angebote verfallen (R5); Ehemalige mit offenem Saldo bleiben in der Abrechnung (R8). „Rückgängig“ gibt es für Löschen, Abhaken, „Bezahlt“ und Einkauf abrechnen, nicht für die übrigen Aktionen.
+**Bewusste Abweichungen vom Prototyp:** Bestätigung auch beim Löschen von Ausgabe, Artikel und Abwesenheit (Q-SA-1); Abwesende können keine Tausch-Aufgaben erhalten (R4); Pausieren lässt Angebote verfallen (R5); Ehemalige mit offenem Saldo bleiben in der Abrechnung (R8). „Rückgängig“ gibt es für Löschen, Abhaken, „Bezahlt“ und Einkauf abrechnen, nicht für die übrigen Aktionen. Der Zweck einer Ausgabe darf 60 statt 50 Zeichen lang sein.
 
 ## A · Anmeldung, Onboarding, WG und Konto
 
@@ -51,11 +53,11 @@ Als Person ohne Apple- oder Google-Konto möchte ich mich mit E-Mail und Passwor
 - **AK-A-3a** Given ich bin angemeldet, When ich Browser oder App neu öffne (Sitzung nicht abgelaufen), Then bin ich noch angemeldet.
 - **AK-A-3b** When ich „Abmelden“ wähle, Then ist die Sitzung auf dem Server ungültig (alter Cookie bzw. Token ergibt 401), und die App zeigt die Anmeldung.
 - **AK-A-3c** Given keine oder abgelaufene Sitzung, When ich eine geschützte Funktion aufrufe, Then 401 und die App zeigt die Anmeldung.
-- **AK-A-3d** Given eine Anmeldung per Cookie, When eine ändernde Anfrage ohne CSRF-Schutzmerkmal von fremder Seite kommt, Then wird sie abgelehnt (403).
+- **AK-A-3d** Given eine Anmeldung per Cookie, When eine ändernde Anfrage ohne Bearer-Token und ohne Header `X-WG-Client` (CSRF-Schutz) kommt, Then wird sie abgelehnt (403).
 
 ### US-A-4 WG gründen oder beitreten
 - **AK-A-4a** Given ich bin angemeldet ohne WG, When ich eine WG mit Namen (1–40 Zeichen) gründe, Then bin ich Admin, die WG ist leer, und ich sehe den Einladungscode mit „Kopieren“.
-- **AK-A-4b** Der Code hat die Form `NAME-XXXX` (Buchstaben des WG-Namens, höchstens 8, sonst `WG`; 4 Zufallszeichen ohne 0, O, 1, I) und ist eindeutig.
+- **AK-A-4b** Der Code hat die Form `NAME-XXXXXX` (Buchstaben des WG-Namens, höchstens 8, sonst `WG`; 6 Zufallszeichen ohne 0, O, 1, I; Sicherheitskonzept Abschnitt 7 „Versuchsgrenzen“ und 8 „Einladungscode“) und ist eindeutig. Die Demo-WG aus `npm run db:seed` hat den Code `KASTANIE-7K2QXM`.
 - **AK-A-4c** Given ein gültiger Code (Groß/Klein und Leerzeichen am Rand egal), When ich beitrete, Then bin ich Mitglied und sehe die Daten der WG.
 - **AK-A-4d** Given ein unbekannter oder alter Code, Then 404 „Diesen Einladungscode kennen wir nicht.“ Zu viele Fehlversuche: 429.
 - **AK-A-4e** Given ich bin schon in einer WG, When ich gründe oder beitrete, Then 409.
@@ -66,14 +68,24 @@ Als Person ohne Apple- oder Google-Konto möchte ich mich mit E-Mail und Passwor
 - **AK-A-5a** Given „Mehr“, Then sehe ich WG-Name, Code, Mitglieder mit Rolle (Admin/Mitglied) und „gerade weg“.
 - **AK-A-5b** Given ich bin Admin, When ich „Neuer Code“ wähle, Then gilt nur noch der neue; Mitglieder erhalten 403.
 - **AK-A-5c** Given ich bin Admin, When ich ein Mitglied „Zum Admin“ mache, Then hat es Adminrechte; Mitglieder erhalten 403.
-- **AK-A-5d** Given ich bin Admin, When ich ein anderes Mitglied nach Bestätigung entferne, Then verliert es sofort den Zugriff, seine Aufgaben werden nach R2 verteilt (R5 gilt), Ausgaben und Salden bleiben (R8). Mitglieder erhalten 403; mich selbst kann ich so nicht entfernen (409).
+- **AK-A-5d** Given ich bin Admin, When ich ein anderes Mitglied nach Bestätigung entferne, Then verliert es sofort den Zugriff, seine Aufgaben werden nach R2 verteilt (R5 gilt, offene Tausch-Angebote und Duelle mit ihm verfallen sofort), Ausgaben und Salden bleiben (R8). Mitglieder erhalten 403; mich selbst kann ich so nicht entfernen (409).
 - **AK-A-5e** Given ich habe gerade ein Mitglied entfernt, When ich „Rückgängig“ wähle (R10), Then ist es wieder Mitglied und bekommt seine seitdem unveränderten Aufgaben zurück.
 
 ### US-A-6 WG verlassen
-- **AK-A-6a** When ich nach Bestätigung die WG verlasse, Then werden meine Aufgaben nach R2 ohne mich verteilt, ich komme ins Onboarding, und mein Konto bleibt bestehen.
+- **AK-A-6a** When ich nach Bestätigung die WG verlasse, Then werden meine Aufgaben nach R2 ohne mich verteilt, offene Tausch-Angebote und Duelle mit mir verfallen sofort (R5), ich komme ins Onboarding, und mein Konto bleibt bestehen.
 - **AK-A-6b** Given ich bin der letzte Admin und es gibt weitere Mitglieder, When ich gehe, Then wird das am längsten beigetretene Mitglied Admin.
 - **AK-A-6c** Given ich bin das letzte Mitglied, When ich nach Bestätigung gehe, Then werden die WG und ihre Daten gelöscht, und der Code gilt nicht mehr.
 - **AK-A-6d** Given ich war ausgetreten, When ich mit gültigem Code erneut beitrete, Then bin ich wieder Mitglied (nicht Admin).
+
+### US-A-7 Passwort ändern
+Als Person mit Passwort-Konto möchte ich mein Passwort ändern, damit niemand mit dem alten weiter Zugriff hat.
+- **AK-A-7a** Given ich bin angemeldet, When ich unter „Mehr“ mein altes und ein neues Passwort sende, Then gilt nur noch das neue, ich bleibe auf diesem Gerät angemeldet, und die App bestätigt das.
+- **AK-A-7b** Given das alte Passwort ist falsch, Then 403 mit Meldung am Feld, nichts ändert sich. Zu viele Fehlversuche: 429 (Grenze im Sicherheitskonzept).
+- **AK-A-7c** Given das neue Passwort erfüllt die Regeln für neue Passwörter nicht (8 bis 128 Zeichen, nicht zu häufig; Sicherheitskonzept), Then 400 mit Meldung am Feld, nichts ändert sich.
+- **AK-A-7d** Given ich war auf anderen Geräten angemeldet, When das Ändern gelingt, Then sind alle anderen Sitzungen (Cookie und Token) ungültig (401).
+- **AK-A-7e** Given ein Konto ohne Passwort (nur Apple/Google), Then zeigt die App „Passwort ändern“ nicht, und der Server lehnt den Aufruf ab (409).
+
+„Passwort vergessen“ gehört nicht dazu (kein Mail-Versand, siehe Nicht-Ziele in [vision.md](vision.md)).
 
 ## F1 · Haushaltsplan
 
@@ -93,7 +105,7 @@ Als Person ohne Apple- oder Google-Konto möchte ich mich mit E-Mail und Passwor
 - **AK-F1-3a** Given meine offene Aufgabe, When ich sie abhake, Then entsteht ein Eintrag „erledigt“ (Titel, Person, heute), und Fälligkeit und Person ändern sich nach R1. Die Meldung nennt, wer wann dran ist.
 - **AK-F1-3b** Given die nächste Person ist am neuen Fälligkeitstag abwesend, Then wird sie übersprungen (R1).
 - **AK-F1-3c** Given die Aufgabe gehört jemand anderem, When ich sie abhake, Then 403 (auch für Admins).
-- **AK-F1-3d** Given die Aufgabe ist pausiert, Then 409. Given zweimal dasselbe Abhaken (Doppeltipp), Then rotiert sie nur einmal, der zweite Aufruf ergibt 403 oder 409.
+- **AK-F1-3d** Given die Aufgabe ist pausiert, Then 409. Das Abhaken schickt die angezeigte Fälligkeit mit (`dueDate`); passt sie nicht mehr: 409, nichts ändert sich. Given zweimal dasselbe Abhaken (Doppeltipp), Then rotiert sie nur einmal und der nächste Termin wird nicht mit abgehakt, der zweite Aufruf ergibt 403 oder 409 (auch in einer Ein-Personen-WG).
 - **AK-F1-3e** Given gerade abgehakt und die Aufgabe seitdem unverändert, When ich „Rückgängig“ wähle (höchstens 10 Minuten), Then sind Fälligkeit, Person, Erledigt-Liste und die dadurch verfallenen Angebote wie vorher; sonst 409.
 - **AK-F1-3f** Abhaken braucht vom Start der App höchstens 3 Taps (Q-IA-3).
 
@@ -150,9 +162,9 @@ Als Person ohne Apple- oder Google-Konto möchte ich mich mit E-Mail und Passwor
 ### US-F4-1 Ausgabe erfassen und bearbeiten
 - **AK-F4-1a** Given Betrag (1 bis 10.000.000 Cent), Kategorie (Miete, Nebenkosten, Lebensmittel, Haushalt, Freizeit, Sonstiges), Datum, Zahler und mindestens eine beteiligte Person, When ich speichere, Then ist die Ausgabe in Liste und Salden.
 - **AK-F4-1b** Eingabe „12,50“, „12.50“ und „1.234,56“ ergeben 1250, 1250 und 123456 Cent; leer, 0, negativ, mehr als 2 Nachkommastellen oder Text ergeben eine Meldung mit Beispiel, nie stilles Runden.
-- **AK-F4-1c** Ohne Zweck wird der Kategoriename gespeichert (höchstens 60 Zeichen). Zahler oder Beteiligte außerhalb der WG, leere Beteiligtenliste, unbekannte Kategorie: 400.
+- **AK-F4-1c** Ohne Zweck wird der Kategoriename gespeichert (höchstens 60 Zeichen). Beim Erfassen Zahler oder Beteiligte, die keine aktuellen Mitglieder sind, sowie leere Beteiligtenliste oder unbekannte Kategorie: 400.
 - **AK-F4-1d** Die Anteile werden nach R7 berechnet und je Person angezeigt.
-- **AK-F4-1e** Jedes Mitglied darf jede Ausgabe der WG bearbeiten; Salden rechnen neu.
+- **AK-F4-1e** Jedes Mitglied darf jede Ausgabe der WG bearbeiten; Salden rechnen neu. Ehemalige, die schon Zahler oder beteiligt waren, dürfen es bleiben; neu hinzufügen (als Zahler oder Beteiligte) geht nur mit aktuellen Mitgliedern, sonst 400.
 
 ### US-F4-2 Ausgabe löschen
 - **AK-F4-2a** When ich „Löschen“ wähle, Then erst Bestätigung; danach fehlt die Ausgabe in Liste, Auswertung und Salden.

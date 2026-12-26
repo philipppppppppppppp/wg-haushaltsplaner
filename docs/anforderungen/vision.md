@@ -22,7 +22,7 @@ Eine App („WG-Planer“) statt vieler Behelfe: Aufgaben rotieren fair von selb
 | F6 | Gemeinsame Einkaufsliste mit Abrechnung |
 | F7 | Anwesenheitsplan |
 
-Dazu: Anmeldung (E-Mail/Passwort, Apple, Google), Onboarding (WG gründen oder per Code beitreten), WG- und Kontoverwaltung, Datenauskunft und Konto löschen, Hell/Dunkel/System, Handy/Tablet/PC, native Hülle für iOS und Android (Capacitor).
+Dazu: Anmeldung (E-Mail/Passwort, Apple, Google), Onboarding (WG gründen oder per Code beitreten), WG- und Kontoverwaltung (einschließlich Passwort ändern), Datenauskunft und Konto löschen, Hell/Dunkel/System, Handy/Tablet/PC, native Hülle für iOS und Android (Capacitor).
 
 ## Nicht-Ziele
 
@@ -31,7 +31,7 @@ Dazu: Anmeldung (E-Mail/Passwort, Apple, Google), Onboarding (WG gründen oder p
 - Keine Push-Benachrichtigungen, kein Offline-Modus, kein Echtzeit-Abgleich (Daten werden beim Öffnen und nach Aktionen geladen).
 - Keine Überweisungen oder Zahlungsanbieter: „Bezahlt“ ist nur ein Vermerk. Nur Euro.
 - Keine Mitgliedschaft in mehreren WGs gleichzeitig.
-- Kein „Passwort vergessen“ und keine E-Mail-Bestätigung (es gibt keinen Mailversand).
+- Kein „Passwort vergessen“ und keine E-Mail-Bestätigung: Beides braucht einen Mail-Versand, den es nicht gibt. Passwort ändern (mit dem alten Passwort) gehört dazu (US-A-7).
 - Keine Prototyp-Werkzeuge (Person wechseln, Beispieldaten zurücksetzen) in der App. Testdaten kommen aus `npm run db:seed`.
 - Kein Firebase, keine Werbung, kein Tracking.
 

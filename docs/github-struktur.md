@@ -14,7 +14,7 @@ Die Farben ziehen sich durch alle Bausteine. Wer ein violettes Label sieht, wei�
 
 | Farbe im Schaubild | Bedeutung | Wo sie in GitHub wieder auftaucht |
 |---|---|---|
-| Dunkelblau | Ich muss eingreifen | Label `status:braucht-freigabe`, Board-Spalten „1-3“ und „9“ |
+| Dunkelblau | Ich muss eingreifen | Label `status:braucht-freigabe`, Board-Spalte „1-3“ |
 | Blau gestrichelt | Ich soll bei Bedarf eingreifen | Label `status:konflikt`, Vorlage „4 · Entscheidung“ |
 | Violett | Ein KI-Agent arbeitet | Labels `rolle:*`, Board-Spalten „5“, „8“ und „10“ |
 | Grau | GitHub arbeitet automatisch | Labels `typ:*`, Board-Spalten „4“ und „6-7“ |
@@ -164,7 +164,7 @@ Das Board „WG-Haushaltsplaner · Entwicklung“ (Reiter **Projects**) ist das 
 | Ansicht | Art | Wofür |
 |---|---|---|
 | Ablauf | Board nach Status | Der tägliche Blick: Wo steht welche Aufgabe? |
-| Wartet auf mich | Tabelle, Filter `label:"status:braucht-freigabe","status:konflikt"` | Alles, wo ich freigeben, abnehmen oder entscheiden muss |
+| Wartet auf mich | Tabelle, Filter `label:"status:braucht-freigabe","status:konflikt"` | Alles, wo ich freigeben oder entscheiden muss |
 | Übersicht | Tabelle, gruppiert nach Meilenstein | Fortschritt je Meilenstein und welches Modell gearbeitet hat |
 
 **Automatiken** (im Board unter „Workflows“):
@@ -237,7 +237,7 @@ Jedes Aufgaben-Issue nennt außerdem seine Abhängigkeiten („Braucht zuerst“
 
 | Label | Farbe | Bedeutung |
 |---|---|---|
-| `status:braucht-freigabe` | dunkelblau | Ich muss freigeben (Schritt 3) oder selbst abnehmen (Schritt 9) |
+| `status:braucht-freigabe` | dunkelblau | Ich muss freigeben (Schritt 3) |
 | `status:konflikt` | hellblau | Agenten widersprechen sich, ich entscheide bei Bedarf (Schritt !) |
 | `status:nachbessern` | rot | Prüfung nicht bestanden, zurück zu Schritt 5 |
 

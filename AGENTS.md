@@ -86,6 +86,6 @@ Jeder Agent liefert Modell, Ergebnis, Eingriff und Learning mit seinem PR. DOKU 
 | `iso:*` | grün (QK) | Welche Qualitätsmerkmale betroffen sind |
 | `prio:*` | rot, orange, türkis | Muss, Soll oder Kann |
 | `typ:*` | grau (GitHub) | Welche Art Issue: Idee, Aufgabe, Übergabe, Entscheidung, Mangel |
-| `status:braucht-freigabe` | dunkelblau | Philipp muss freigeben (Schritt 3) oder selbst abnehmen (Schritt 9) |
+| `status:braucht-freigabe` | dunkelblau | Philipp muss freigeben (Schritt 3) |
 | `status:konflikt` | hellblau | Philipp soll bei Bedarf entscheiden (Schritt !) |
 | `status:nachbessern` | rot | Prüfung nicht bestanden, zurück zu Schritt 5 |
