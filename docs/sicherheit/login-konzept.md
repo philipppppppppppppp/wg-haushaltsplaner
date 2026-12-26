@@ -21,7 +21,17 @@ Stand: 26.12.2026 · **Verbindlich** für API (Vertrag #7), BE, FE und die Umset
 | Häufige Passwörter | Abgleich (ohne Groß/Klein) mit mindestens 3000 häufigen Passwörtern ab 8 Zeichen, lokal im Server; 400, `fields.password`: „Dieses Passwort ist zu häufig. Wähle ein anderes.“ Quelle und Lizenz der Liste nennt #9. |
 | Eingabefeld (FE) | `type=password`, Einfügen und Passwort-Manager erlaubt, `autocomplete` wie im Prototyp |
 
-**Nicht enthalten** (keine Story): Passwort ändern und Passwort vergessen. Siehe `asvs-checkliste.md`.
+**E-Mail-Adresse:** Der Service normalisiert sie vor jedem Speichern, Suchen und Zählen (Registrieren, Anmelden, Apple/Google, Versuchsgrenzen): trimmen, `normalize('NFC')`, `toLowerCase()`. `COLLATE NOCASE` in der Datenbank wirkt nur auf ASCII (`ä@…` und `Ä@…` gälten sonst als zwei Konten). #9 testet das mit Umlauten.
+
+**Passwort ändern (US-A-7):** `PUT /api/auth/password` mit `currentPassword` und `newPassword`.
+
+- Nur angemeldet. Das alte Passwort ist immer nötig; die Sitzung allein genügt nicht.
+- Für das neue Passwort gelten die Regeln oben, Verstoß: 400 mit `fields.newPassword` (AK-A-7c).
+- Falsches altes Passwort: 403 `PASSWORT_FALSCH` mit `fields.currentPassword`, nichts ändert sich (AK-A-7b). Höchstens **5 Fehlversuche je 15 Minuten** und Konto, dann 429 (Abschnitt 7).
+- Konto ohne Passwort (nur Apple/Google): 409 `KEIN_PASSWORT`; die App zeigt die Funktion nicht (AK-A-7e). So lässt sich über diesen Weg auch kein erstes Passwort setzen.
+- Erfolg: 204. Neuer Hash und Löschen **aller anderen Sitzungen** der Person (Cookie und Token) in **einer** Transaktion; die aktuelle Sitzung bleibt (AK-A-7a, 7d).
+
+**Nicht enthalten:** Passwort vergessen (kein Mail-Versand).
 
 ## 2. Sitzungen
 
@@ -34,6 +44,7 @@ Stand: 26.12.2026 · **Verbindlich** für API (Vertrag #7), BE, FE und die Umset
 | Neue Anmeldung | immer neues Token; eine mitgeschickte alte Sitzung wird gelöscht |
 | Abmelden | löscht genau diese Sitzung, Antwort 204 auch ohne gültige Sitzung, Cookie wird geleert |
 | Überall abmelden | löscht alle Sitzungen der Person |
+| Passwort ändern | löscht alle anderen Sitzungen der Person, die aktuelle bleibt |
 | Konto löschen | löscht alle Sitzungen |
 | Aufräumen | abgelaufene Sitzungen und Nonces beim Anmelden löschen |
 | Zeit | immer `deps.now()` |
@@ -120,17 +131,19 @@ ID-Tokens werden weder gespeichert noch geloggt.
 | WG beitreten | Fehlversuche | Konto | 10 je 15 Minuten |
 | WG beitreten | Fehlversuche | IP | 30 je 15 Minuten |
 | WG beitreten | Fehlversuche | ganzer Server | 200 je Stunde |
+| Passwort ändern | Fehlversuche (403) | Konto | 5 je 15 Minuten |
 | Konto löschen | Fehlversuche | Konto | 5 je 15 Minuten |
 | Alles unter `/api` | alle | IP | 300 je Minute |
 
 - Antwort: 429 `ZU_VIELE_VERSUCHE`, Header `Retry-After` (Sekunden), Meldung „Zu viele Versuche. Bitte versuche es in N Minuten erneut.“
+- „IP“ heißt bei IPv6 das **/56-Präfix**, nicht die einzelne Adresse, sonst umgeht ein Anschluss die Grenze durch Adresswechsel. Eigene `keyGenerator` (z. B. IP + E-Mail) nutzen dafür `ipKeyGenerator` aus `express-rate-limit`; #9 testet zwei Adressen aus demselben Präfix.
 - Keine Sperre nur nach E-Mail, damit niemand ein fremdes Konto von außen blockieren kann.
 - Zähler liegen im Speicher (`express-rate-limit`). Hinter einem Proxy muss `TRUST_PROXY` stimmen, sonst teilen sich alle eine IP.
 - Nur bei `NODE_ENV=test` darf `RATE_LIMIT_DISABLED=true` die Grenzen abschalten (für E2E-Tests).
 
 ## 8. Einladungscode
 
-**Format: `NAME-XXXXXX`**, zum Beispiel `KASTANIE-7K2QM9`.
+**Format: `NAME-XXXXXX`**, zum Beispiel `KASTANIE-7K2QXM` (Demo-Code).
 
 - `NAME`: wie im Prototyp (führendes „WG“ weg, Akzente auflösen, nur A–Z, höchstens 8, sonst `WG`)
 - `XXXXXX`: **6** Zeichen aus `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (ohne 0, O, 1, I), erzeugt mit `crypto.randomInt`
@@ -138,7 +151,7 @@ ID-Tokens werden weder gespeichert noch geloggt.
 - Erneuern (nur Admin) macht den alten sofort ungültig. Bei Kollision neu würfeln.
 - Gehört in keine URL und kein Log.
 
-**Abweichung von AK-A-4b (dort 4 Zeichen):** 4 Zeichen sind rund 1 Million Möglichkeiten. Allein die Grenze je IP erlaubt 2880 Versuche am Tag, mit 100 IP-Adressen wäre ein Code in wenigen Tagen erraten. 6 Zeichen sind rund 1 Milliarde; mit der Grenze für den ganzen Server (4800 am Tag) dauert das im Mittel Jahrhunderte. PM muss AK-A-4b anpassen.
+**Warum 6 Zeichen:** 4 Zeichen wären rund 1 Million Möglichkeiten. Allein die Grenze je IP erlaubt 2880 Versuche am Tag, mit 100 IP-Adressen wäre ein Code in wenigen Tagen erraten. 6 Zeichen sind rund 1 Milliarde; mit der Grenze für den ganzen Server (4800 am Tag) dauert das im Mittel Jahrhunderte.
 
 ## 9. Security-Header
 
@@ -189,6 +202,7 @@ Fehlerformat: `{ "error": { "code", "message", "fields"? } }`. Unbekannte Felder
 | `POST /api/auth/logout-all` | ja | keine | 204 | 401 `NICHT_ANGEMELDET` |
 | `GET /api/auth/me` | ja | keine | 200 `{ user: User, wg: { id, role } \| null }` | 401 |
 | `PATCH /api/auth/me` | ja | `{ name (1–30) }` | 200 `{ user: User }` | 400, 401 |
+| `PUT /api/auth/password` | ja | `{ currentPassword (1–128), newPassword (8–128) }` | 204 | 400 `UNGUELTIGE_EINGABE`, 401 `NICHT_ANGEMELDET`, 403 `PASSWORT_FALSCH`, 409 `KEIN_PASSWORT` |
 | `GET /api/account/export` | ja | keine | 200 JSON (AK-D-1a) | 401 |
 | `DELETE /api/account` | ja | `{ password }` bei Konto mit Passwort, sonst `{ confirm: "LÖSCHEN" }` | 204, Cookie geleert | 400 `BESTAETIGUNG_FEHLT`, 401, 403 `PASSWORT_FALSCH` |
 
@@ -198,7 +212,7 @@ Fehlerformat: `{ "error": { "code", "message", "fields"? } }`. Unbekannte Felder
 
 | Baustein | Aufgabe | Fehler |
 |---|---|---|
-| `requireAuth` | Sitzung aus Bearer oder Cookie, verlängern, `userId` ablegen | 401 `NICHT_ANGEMELDET` |
+| `requireAuth` | Sitzung aus Bearer oder Cookie, verlängern, `userId` und `sessionId` ablegen | 401 `NICHT_ANGEMELDET` |
 | `requireWg` | Mitgliedschaft lesen, `actor = { userId, wgId, role }` | 409 `KEINE_WG` (AK-A-4f) |
 | `requireAdmin` | `role === 'admin'` | 403 `NUR_ADMIN` |
 

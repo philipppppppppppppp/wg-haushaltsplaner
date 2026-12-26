@@ -27,8 +27,8 @@ Status: **offen** · erfüllt · nicht erfüllt · nicht anwendbar
 | 4.1.1 | Passender `Content-Type` mit Zeichensatz | Express | offen | |
 | 6.1.1 | Schutz vor Raten dokumentiert, ohne böswillige Sperren | Login-Konzept 7 | offen | |
 | 6.2.1 | Passwort mindestens 8 Zeichen | Login-Konzept 1 | offen | |
-| 6.2.2 | Passwort änderbar | **keine Story** | offen | Lücke, Entscheidung PM |
-| 6.2.3 | Ändern verlangt altes und neues Passwort | **keine Story** | offen | wie 6.2.2 |
+| 6.2.2 | Passwort änderbar | US-A-7, Login-Konzept 1 | offen | |
+| 6.2.3 | Ändern verlangt altes und neues Passwort | `PUT /api/auth/password`, Login-Konzept 1 | offen | |
 | 6.2.4 | Abgleich mit mindestens 3000 häufigen Passwörtern | Login-Konzept 1 | offen | |
 | 6.2.5 | Keine Vorgaben zu Zeichenarten | Login-Konzept 1 | offen | |
 | 6.2.6 | Passwortfelder maskiert | FE | offen | |

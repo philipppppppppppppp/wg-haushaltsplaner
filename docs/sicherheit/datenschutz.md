@@ -16,7 +16,7 @@ Die App merkt sich, wie du heißt, deine E-Mail-Adresse und was ihr in der WG ei
 | Apple-/Google-Kennung (`sub`) | Wiedererkennen | niemand (nur Server) | Kontolöschung |
 | Sitzungen (nur Hash), Art `web`/`native`, Zeiten | angemeldet bleiben | niemand | Abmelden, sonst Ablauf (höchstens 180 Tage) |
 | Nonce (nur Hash) | Apple/Google absichern | niemand | 10 Minuten |
-| Mitgliedschaft, Rolle | Rechte | deine WG | Austritt, Kontolöschung oder Ende der WG |
+| Mitgliedschaft (Beitritt, Austritt), Rolle | Rechte, Abrechnung, Reihenfolge der Restcents | deine WG | Ende der WG; bei Austritt oder Kontolöschung bleibt sie als „ehemalig“, weil Abrechnungen darauf verweisen |
 | Aufgaben, Erledigtes, Tausch, Duelle, Einkauf | Kernfunktionen | deine WG (offene Duelle: zwei Beteiligte) | Ende der WG |
 | Ausgaben, Zahlungen | Abrechnung | deine WG | Ende der WG |
 | Abwesenheiten mit Grund | Aufgaben verteilen | deine WG | Löschen, Austritt, Kontolöschung |
@@ -41,13 +41,13 @@ Nicht erhoben: Telefon, Adresse, Geburtsdatum, Standort, Kontakte, Kontodaten, W
 
 Vorher sagt die App, dass das nicht rückgängig geht. Bestätigung: Passwort, bei reinen Apple-/Google-Konten das Wort „LÖSCHEN“. In **einer** Transaktion:
 
-1. WG verlassen: Aufgaben nach R2 verteilen (R5), Admin-Nachfolge (AK-A-6b), letzte Person löscht die WG (AK-A-6c).
+1. WG verlassen: Aufgaben nach R2 verteilen (R5), Admin-Nachfolge (AK-A-6b), Mitgliedschaft als „ehemalig“ markieren (nicht löschen); letzte Person löscht die WG samt Daten (AK-A-6c).
 2. Löschen: Sitzungen, Identitäten, Abwesenheiten.
 3. Konto-Zeile anonymisieren: `email = NULL`, `password_hash = NULL`, `display_name = 'Ehemaliges Mitglied'`, `deleted_at = jetzt`.
 
 **Gemeinsame Kosten und Verläufe:** Ausgaben, Zahlungen, Erledigtes, Tausch und Duellverlauf bleiben und zeigen „Ehemaliges Mitglied“. Deshalb speichern diese Tabellen nur die Nutzer-ID, nie eine Kopie des Namens. Die Salden der anderen bleiben richtig (R8). Freitext, den jemand selbst geschrieben hat (Titel, Zweck), wird nicht durchsucht oder geändert.
 
-Wer nur die WG verlässt, behält sein Konto; in der alten WG steht sie oder er bei offenem Saldo als „Ehemaliges Mitglied“.
+**Austritt und Entfernen:** Wer die WG verlässt oder entfernt wird, behält das Konto. Die Mitgliedschaft wird nicht gelöscht, sondern mit Austrittszeitpunkt als „ehemalig“ gespeichert und gibt keinen Zugriff mehr. Die WG sieht die Person als „Ehemaliges Mitglied“; in der Abrechnung steht sie, solange ihr Saldo nicht null ist (R8, AK-F5-1b). Sie behält ihren Platz in der Reihenfolge der Restcents (R7). „Entfernen rückgängig“ (AK-A-5e) und ein erneuter Beitritt (AK-A-6d) nutzen denselben Eintrag.
 
 **Offen vor einer Store-Veröffentlichung:** Apple erwartet bei „Mit Apple anmelden“ zusätzlich den Widerruf der Apple-Tokens beim Löschen. Die App speichert keine solchen Tokens. Bis das gebaut ist, zeigt sie den Hinweis, den Zugriff in den Einstellungen des Apple-Kontos zu entfernen; ob das für die Prüfung reicht, ist ungeklärt.
 

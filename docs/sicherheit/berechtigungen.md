@@ -30,6 +30,7 @@ Stand: 26.12.2026 · Wer darf was. Der Server prüft jede Zeile; ausgeblendete K
 | Anbieter abfragen, registrieren, anmelden | ✓ | ✓ | ✓ | ✓ | |
 | Abmelden | ✓ (204) | ✓ | ✓ | ✓ | |
 | Überall abmelden, eigenes Profil lesen und Namen ändern | – (401) | ✓ | ✓ | ✓ | nur das eigene |
+| Passwort ändern | – (401) | ✓ | ✓ | ✓ | nur das eigene, mit altem Passwort (sonst 403); Konto ohne Passwort: 409 |
 | WG gründen, beitreten | – (401) | ✓ | – (409) | – (409) | AK-A-4e |
 | **WG** | | | | | |
 | WG, Code, Mitglieder sehen | – (401) | – (409) | ✓ | ✓ | |
