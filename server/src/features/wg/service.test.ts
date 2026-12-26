@@ -209,6 +209,35 @@ describe('WG verwalten (US-A-5)', () => {
     ]);
   });
 
+  it('AK-A-5e: Angebote auf übernommene Aufgaben verfallen beim Rückgängig (R5)', () => {
+    const t = setup();
+    const [anna, jonas, mira] = t.household('Anna', 'Jonas', 'Mira');
+    const task = t.task(anna!, jonas);
+    t.wg.removeMember(t.actor(anna!), { userId: jonas! });
+    const taker = t.plan.list(t.actor(anna!)).tasks[0]!.assignee.id;
+    const to = taker === anna ? mira! : anna!;
+    const offer = t.swap.offer(t.actor(taker), { taskId: task.id, toUserId: to });
+    t.wg.restoreMember(t.actor(anna!), { userId: jonas! });
+    expect(t.swap.list(t.actor(taker)).outgoing).toEqual([]);
+    expect(t.swap.list(t.actor(taker)).history).toMatchObject([
+      { id: offer.id, status: 'expired' },
+    ]);
+  });
+
+  it('AK-A-5e: ein gelöschtes Konto wird nicht zurückgeholt', () => {
+    const t = setup();
+    const [anna, jonas] = t.household('Anna', 'Jonas');
+    t.wg.removeMember(t.actor(anna!), { userId: jonas! });
+    t.db
+      .prepare('UPDATE users SET email = NULL, deleted_at = ? WHERE id = ?')
+      .run(t.clock.now().toISOString(), jonas);
+    expect(failure(() => t.wg.restoreMember(t.actor(anna!), { userId: jonas! }))).toEqual([
+      409,
+      'RUECKGAENGIG_NICHT_MOEGLICH',
+    ]);
+    expect(t.wg.get(t.actor(anna!)).members).toHaveLength(1);
+  });
+
   it('AK-A-5e: nach 10 Minuten, nach Neugründung oder Wiederbeitritt: 409; nur Admins', () => {
     const t = setup();
     const [anna, jonas, mira] = t.household('Anna', 'Jonas', 'Mira');

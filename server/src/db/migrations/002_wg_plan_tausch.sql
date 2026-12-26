@@ -65,6 +65,8 @@ CREATE TABLE swaps (
                   CHECK (status IN ('open', 'accepted', 'declined', 'withdrawn', 'expired')),
   created_at      TEXT NOT NULL,
   resolved_at     TEXT,
+  -- Eine beteiligte Person ist ausgetreten: kein Rückgängig holt das Angebot zurück (R5).
+  party_left      INTEGER NOT NULL DEFAULT 0 CHECK (party_left IN (0, 1)),
   CHECK (from_user_id <> to_user_id),
   CHECK ((status = 'open') = (resolved_at IS NULL))
 );

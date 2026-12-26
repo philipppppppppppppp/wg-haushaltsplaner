@@ -11,6 +11,7 @@ import {
   requireMember,
   type MemberRow,
 } from '../../domain/members.js';
+import { expireOffersForTask } from '../../domain/offers.js';
 import { setAssignee } from '../../domain/tasks.js';
 import {
   assertStillUndoable,
@@ -115,12 +116,20 @@ export function createWgService(db: Db, deps: WgDeps) {
       .all(deps.now().toISOString(), wgId, userId) as number[];
   }
 
+  function isDeleted(userId: number): boolean {
+    const sql = 'SELECT 1 FROM users WHERE id = ? AND deleted_at IS NOT NULL';
+    return db.prepare(sql).get(userId) !== undefined;
+  }
+
   function restoreTasks(wgId: number, userId: number, tasks: readonly MovedTask[]): void {
     const unchanged = db.prepare(
       'SELECT 1 FROM tasks WHERE id = ? AND wg_id = ? AND revision = ? AND deleted_at IS NULL',
     );
     for (const task of tasks) {
-      if (unchanged.get(task.taskId, wgId, task.revision)) setAssignee(db, task.taskId, userId);
+      if (!unchanged.get(task.taskId, wgId, task.revision)) continue;
+      // R5: Angebote, die seit dem Entfernen mit der übernommenen Aufgabe entstanden sind.
+      expireOffersForTask(db, task.taskId, deps.now());
+      setAssignee(db, task.taskId, userId);
     }
   }
 
@@ -211,8 +220,8 @@ export function createWgService(db: Db, deps: WgDeps) {
         if (!operation) throw notFound();
         requireAdmin(actor);
         assertStillUndoable(operation, deps.now());
-        // Wer inzwischen anderswo Mitglied ist, wird nicht zurückgeholt.
-        if (findMembership(db, input.userId)) throw undoImpossible();
+        // Wer inzwischen anderswo Mitglied ist oder das Konto gelöscht hat, bleibt draußen.
+        if (findMembership(db, input.userId) || isDeleted(input.userId)) throw undoImpossible();
         const { role, tasks, absenceIds } = operation.snapshot;
         addMember(actor.wgId, input.userId, role);
         restoreTasks(actor.wgId, input.userId, tasks);

@@ -55,6 +55,18 @@ describe('Aufgabe anlegen und bearbeiten (US-F1-1)', () => {
   });
 });
 
+describe('Aufgabe ändern: nur erlaubte Felder', () => {
+  it('AK-F1-1d: id und wgId aus der Eingabe werden ignoriert (Q-SE-3)', () => {
+    const t = trio();
+    const task = t.task(t.anna, t.anna);
+    const other = t.task(t.anna, t.jonas);
+    const input = { taskId: task.id, title: 'Neu', id: other.id, wgId: 999 };
+    t.plan.update(t.actor(t.anna), input);
+    expect(t.find(task.id).title).toBe('Neu');
+    expect(t.find(other.id).title).toBe('Bad putzen');
+  });
+});
+
 describe('Aufgaben ansehen (US-F1-2)', () => {
   it('AK-F1-2a: Liste mit Server-„heute“, nach Fälligkeit, pausierte zuletzt', () => {
     const t = trio();
@@ -220,6 +232,30 @@ describe('Aufgabe erledigen (US-F1-3)', () => {
     t.swap.offer(t.actor(t.anna), input);
     const done = t.complete(t.anna, task.id);
     t.plan.update(t.actor(t.anna), { taskId: counter.id, assigneeId: t.mira });
+    t.plan.undoCompletion(t.actor(t.anna), { completionId: done.completion.id });
+    expect(t.swap.list(t.actor(t.anna)).outgoing).toEqual([]);
+  });
+
+  it('AK-F1-3e: Angebote, die nach dem Abhaken entstanden sind, verfallen beim Rückgängig (R5)', () => {
+    const t = trio();
+    const task = t.task(t.anna, t.anna);
+    const done = t.complete(t.anna, task.id);
+    const later = t.swap.offer(t.actor(t.jonas), { taskId: task.id, toUserId: t.mira });
+    t.plan.undoCompletion(t.actor(t.anna), { completionId: done.completion.id });
+    expect(t.swap.list(t.actor(t.jonas)).outgoing).toEqual([]);
+    expect(t.swap.list(t.actor(t.jonas)).history).toMatchObject([
+      { id: later.id, status: 'expired' },
+    ]);
+  });
+
+  it('AK-F1-3e: nach Austritt und Wiedereintritt lebt das Angebot nicht wieder auf (R5)', () => {
+    const t = trio();
+    const task = t.task(t.anna, t.anna);
+    t.swap.offer(t.actor(t.anna), { taskId: task.id, toUserId: t.mira });
+    const done = t.complete(t.anna, task.id);
+    const { inviteCode } = t.wg.get(t.actor(t.anna));
+    t.wg.leave(t.actor(t.mira));
+    t.wg.join({ userId: t.mira }, { code: inviteCode });
     t.plan.undoCompletion(t.actor(t.anna), { completionId: done.completion.id });
     expect(t.swap.list(t.actor(t.anna)).outgoing).toEqual([]);
   });

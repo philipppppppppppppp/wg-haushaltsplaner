@@ -76,6 +76,7 @@ erDiagram
     int counter_task_id FK "optional"
     text status "open, accepted, declined, withdrawn, expired"
     text resolved_at
+    int party_left "1 heißt: lebt nie wieder auf"
   }
   absences {
     int id PK
@@ -107,7 +108,7 @@ erDiagram
 
 ## Noch offen
 
-Gelöschte Aufgaben und abgelaufene `undo_operations` werden noch nicht endgültig entfernt (Datenschutzkonzept: tägliches Aufräumen).
+Gelöschte Aufgaben, als gelöscht markierte Abwesenheiten (auch die von Entfernten) und abgelaufene `undo_operations` werden noch nicht endgültig entfernt (Datenschutzkonzept: tägliches Aufräumen).
 
 ## Geplante Tabellen späterer Meilensteine
 

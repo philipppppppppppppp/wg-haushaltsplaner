@@ -34,6 +34,17 @@ export interface TaskInput {
 
 export type TaskPatch = Partial<TaskInput> & { paused?: boolean };
 
+/** Übernimmt nur die änderbaren Felder, nie `id` oder `wgId` aus der Eingabe. */
+function patched(before: TaskRecord, patch: TaskPatch): TaskRecord {
+  return {
+    ...before,
+    title: patch.title ?? before.title,
+    intervalDays: patch.intervalDays ?? before.intervalDays,
+    dueDate: patch.dueDate ?? before.dueDate,
+    paused: patch.paused ?? before.paused,
+  };
+}
+
 export function createHaushaltsplanService(db: Db, deps: Clock) {
   const completions = completionActions(db, deps);
   const todayDay = () => dayOf(deps.now());
@@ -114,12 +125,9 @@ export function createHaushaltsplanService(db: Db, deps: Clock) {
 
     update(actor: Actor, input: { taskId: number } & TaskPatch): TaskView {
       return db.transaction(() => {
-        const { taskId, assigneeId, ...patch } = input;
+        const { taskId, assigneeId } = input;
         const before = requireTask(db, actor.wgId, taskId);
-        const defined = Object.fromEntries(
-          Object.entries(patch).filter(([, v]) => v !== undefined),
-        );
-        const after: TaskRecord = { ...before, ...defined };
+        const after = patched(before, input);
         if (assigneeId !== undefined) after.assigneeId = chosenAssignee(actor.wgId, assigneeId);
         save(after);
         if (expiresOffers(before, after)) expireOffersForTask(db, taskId, deps.now());

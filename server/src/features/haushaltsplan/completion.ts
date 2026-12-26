@@ -121,6 +121,10 @@ export function completionActions(db: Db, clock: Clock) {
       assertStillUndoable(operation, now);
       const { taskId, dueDate, assigneeId, revision, expiredSwapIds } = operation.snapshot;
       const stillMember = listMembers(db, actor.wgId).some((m) => m.id === assigneeId);
+      const assigneeNow = db
+        .prepare('SELECT assignee_id FROM tasks WHERE id = ?')
+        .pluck()
+        .get(taskId);
       const restored = db
         .prepare(
           `UPDATE tasks SET due_date = ?, assignee_id = ?, revision = revision + 1
@@ -129,6 +133,8 @@ export function completionActions(db: Db, clock: Clock) {
         .run(dueDate, assigneeId, taskId, revision);
       // Wirft die Transaktion zurück, falls die Person nicht mehr dabei ist.
       if (!stillMember || restored.changes === 0) throw undoImpossible();
+      // R5: Angebote, die seit dem Abhaken mit der neuen Zuteilung entstanden sind, verfallen.
+      if (assigneeNow !== assigneeId) expireOffersForTask(db, taskId, now);
       reviveOffers(db, expiredSwapIds);
       db.prepare('UPDATE completions SET undone_at = ? WHERE id = ?').run(
         now.toISOString(),
