@@ -4,12 +4,14 @@ import { z } from 'zod';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
+const VITE_ORIGIN = 'http://localhost:5173';
+
 /** Origins der nativen App (Capacitor) und des Vite-Entwicklungsservers. */
 const DEFAULT_CORS_ORIGINS = [
   'capacitor://localhost',
   'http://localhost',
   'https://localhost',
-  'http://localhost:5173',
+  VITE_ORIGIN,
 ];
 
 const list = z
@@ -32,6 +34,7 @@ const envSchema = z.object({
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   COOKIE_SECURE: z.enum(['true', 'false']).optional(),
   CORS_ORIGINS: list,
+  RATE_LIMIT_DISABLED: z.enum(['true', 'false']).default('false'),
   GOOGLE_CLIENT_IDS: list,
   APPLE_CLIENT_IDS: list,
 });
@@ -58,6 +61,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     trustProxy: e.TRUST_PROXY,
     cookieSecure: e.COOKIE_SECURE ? e.COOKIE_SECURE === 'true' : isProduction,
     corsOrigins: [...new Set([...DEFAULT_CORS_ORIGINS, ...e.CORS_ORIGINS])],
+    // Für Cookies gelten die Ursprünge der nativen App nicht (Login-Konzept Abschnitt 4).
+    cookieOrigins: [VITE_ORIGIN, ...e.CORS_ORIGINS],
+    // Die Versuchsgrenzen lassen sich nur in Tests abschalten (E2E).
+    rateLimitDisabled: e.NODE_ENV === 'test' && e.RATE_LIMIT_DISABLED === 'true',
     googleClientIds: e.GOOGLE_CLIENT_IDS,
     appleClientIds: e.APPLE_CLIENT_IDS,
   };

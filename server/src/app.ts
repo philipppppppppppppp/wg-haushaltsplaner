@@ -1,13 +1,16 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import cookieParser from 'cookie-parser';
-import express, { type Express } from 'express';
-import helmet from 'helmet';
+import express, { Router, type Express } from 'express';
 import type { Config } from './config.js';
 import type { Db } from './db/database.js';
 import { healthRouter } from './features/health/routes.js';
 import { apiNotFound, errorHandler } from './lib/errors.js';
 import type { Logger } from './lib/logger.js';
+import { cors } from './middleware/cors.js';
+import { csrfProtection } from './middleware/csrf.js';
+import { createGuards, type Guards } from './middleware/guards.js';
+import { noStore, securityHeaders } from './middleware/headers.js';
 
 export interface AppDeps {
   db: Db;
@@ -16,6 +19,13 @@ export interface AppDeps {
   /** Injizierbare Uhr, damit Tests feste Zeitpunkte setzen können. */
   now: () => Date;
 }
+
+export type MountRoutes = (api: Router, guards: Guards, deps: AppDeps) => void;
+
+/** Feature-Router hier einhängen. Alles unter `api` liegt unter /api. */
+export const mountFeatureRoutes: MountRoutes = (api) => {
+  api.use('/health', healthRouter());
+};
 
 /** Liefert den gebauten Client aus. Unbekannte Seitenpfade bekommen index.html (SPA). */
 function serveClient(app: Express, dir: string): void {
@@ -26,23 +36,21 @@ function serveClient(app: Express, dir: string): void {
   });
 }
 
-export function createApp(deps: AppDeps): Express {
+/** `mount` ersetzen nur Tests. */
+export function createApp(deps: AppDeps, mount: MountRoutes = mountFeatureRoutes): Express {
   const { config, logger } = deps;
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxy);
-  app.use(
-    helmet({
-      // upgrade-insecure-requests würde Tests im lokalen Netz über http verhindern.
-      contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } },
-    }),
-  );
-  app.use(express.json({ limit: '100kb' }));
-  app.use(cookieParser());
+  app.use(securityHeaders(config));
 
-  // Feature-Router hier einhängen, immer vor apiNotFound.
-  app.use('/api/health', healthRouter());
-  app.use('/api', apiNotFound);
+  // Reihenfolge zählt: CORS vor der Grenze (die App muss 429 lesen können), Prüfungen vor Routen.
+  const guards = createGuards(deps);
+  app.use('/api', noStore, cors(config.corsOrigins), guards.limits.api);
+  app.use('/api', cookieParser(), csrfProtection(config), express.json({ limit: '100kb' }));
+  const api = Router();
+  mount(api, guards, deps);
+  app.use('/api', api, apiNotFound);
 
   serveClient(app, config.clientDist);
   app.use(errorHandler(logger));

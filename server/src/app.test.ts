@@ -33,7 +33,7 @@ describe('API', () => {
   });
 
   it('antwortet auf unbekannte API-Pfade mit 404 im Fehlerformat', async () => {
-    const res = await request(app()).post('/api/gibt-es-nicht');
+    const res = await request(app()).post('/api/gibt-es-nicht').set('X-WG-Client', 'web');
     expect(res.status).toBe(404);
     expect(res.body.error.code).toBe('NICHT_GEFUNDEN');
   });
@@ -41,6 +41,7 @@ describe('API', () => {
   it.each(['{kaputt', '"nur ein Text"'])('antwortet auf JSON %s mit 400', async (body) => {
     const res = await request(app())
       .post('/api/health')
+      .set('X-WG-Client', 'web')
       .set('Content-Type', 'application/json')
       .send(body);
     expect(res.status).toBe(400);
@@ -50,6 +51,7 @@ describe('API', () => {
   it('lehnt zu große Anfragen mit 413 ab', async () => {
     const res = await request(app())
       .post('/api/health')
+      .set('X-WG-Client', 'web')
       .send({ text: 'x'.repeat(200_000) });
     expect(res.status).toBe(413);
   });
