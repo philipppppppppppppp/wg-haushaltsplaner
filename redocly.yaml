@@ -1,4 +1,8 @@
 # Einstellungen für "npm run api:lint". Regeln zum Vertrag pflegt die API-Rolle.
 extends:
   - recommended
+rules:
+  # Das Schema "Error" wird von keiner Antwort referenziert (jede Antwort zählt ihre Codes
+  # selbst auf), die App braucht es aber als gemeinsamen Typ.
+  no-unused-components: off
 telemetry: off
