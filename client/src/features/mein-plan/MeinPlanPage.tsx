@@ -11,6 +11,7 @@ import { useOnDataChange } from '../../lib/changes';
 import { setRequestCounts } from '../../lib/counts';
 import { useMember } from '../../lib/session';
 import { useLoad } from '../../lib/useLoad';
+import { useRefreshOnReturn } from '../../lib/useRefreshOnReturn';
 import { useSwapActions } from '../../lib/useSwapActions';
 import { useWg } from '../../lib/wg';
 import { Aside } from './Aside';
@@ -40,7 +41,8 @@ type Open = { kind: 'swap'; taskId: Id } | { kind: 'create' } | null;
 export default function MeinPlanPage() {
   const { user } = useMember();
   const { reload: reloadWg } = useWg();
-  const { data, error, loading, reload } = useLoad(getOverview);
+  const { data, error, loading, reload, refresh } = useLoad(getOverview);
+  useRefreshOnReturn(refresh);
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
   useOnDataChange(reload);

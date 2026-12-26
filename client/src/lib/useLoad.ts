@@ -6,18 +6,21 @@ interface LoadState<T> {
 }
 
 /**
- * Lädt beim Anzeigen und bei reload(). `loader` muss stabil sein (Modulfunktion oder useCallback).
+ * Lädt beim Anzeigen, bei reload() und bei refresh(). refresh() lädt still im Hintergrund:
+ * Schlägt es fehl, bleibt der bisherige Stand ohne Meldung stehen. `loader` muss stabil sein (Modulfunktion oder useCallback).
  * Vorhandene Daten bleiben beim Neuladen stehen, damit nichts flackert.
  */
 export function useLoad<T>(loader: () => Promise<T>) {
   const [state, setState] = useState<LoadState<T>>({ data: null, error: null });
-  const [attempt, setAttempt] = useState(0);
+  const [attempt, setAttempt] = useState({ quiet: false });
 
   useEffect(() => {
     let current = true;
     loader().then(
       (data) => current && setState({ data, error: null }),
-      (error: unknown) => current && setState((old) => ({ data: old.data, error })),
+      (error: unknown) =>
+        current &&
+        setState((old) => (attempt.quiet && old.data !== null ? old : { data: old.data, error })),
     );
     return () => {
       current = false;
@@ -26,8 +29,9 @@ export function useLoad<T>(loader: () => Promise<T>) {
 
   const reload = useCallback(() => {
     setState((old) => ({ data: old.data, error: null }));
-    setAttempt((n) => n + 1);
+    setAttempt({ quiet: false });
   }, []);
+  const refresh = useCallback(() => setAttempt({ quiet: true }), []);
 
-  return { ...state, loading: state.data === null && state.error === null, reload };
+  return { ...state, loading: state.data === null && state.error === null, reload, refresh };
 }
