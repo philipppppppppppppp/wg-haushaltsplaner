@@ -25,6 +25,7 @@
     "size": "size-limit",
     "api:types": "openapi-typescript docs/api/openapi.yaml -o client/src/api/schema.d.ts",
     "api:lint": "redocly lint docs/api/openapi.yaml",
+    "api:check": "openapi-typescript docs/api/openapi.yaml -o client/src/api/schema.d.ts --check",
     "db:migrate": "npm run db:migrate -w server",
     "db:seed": "npm run db:seed -w server"
   },
