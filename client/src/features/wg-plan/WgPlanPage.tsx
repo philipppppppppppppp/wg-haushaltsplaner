@@ -13,6 +13,7 @@ import { useOnDataChange } from '../../lib/changes';
 import { useMember } from '../../lib/session';
 import { useComplete } from '../../lib/useComplete';
 import { useLoad } from '../../lib/useLoad';
+import { useRefreshOnReturn } from '../../lib/useRefreshOnReturn';
 import { useWg } from '../../lib/wg';
 import { filterTasks, FILTERS, type Filter } from './filter';
 import { TaskCard, type TaskActions } from './TaskCard';
@@ -124,7 +125,8 @@ function Dialogs(props: { open: Open; today?: string; onClose: () => void }) {
 }
 
 export default function WgPlanPage() {
-  const { data, error, loading, reload } = useLoad(listTasks);
+  const { data, error, loading, reload, refresh } = useLoad(listTasks);
+  useRefreshOnReturn(refresh);
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
   const adminHintId = useId();

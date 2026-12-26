@@ -16,7 +16,7 @@ function Badge({ count }: { count: number }) {
   return (
     <span className="wg-badge">
       {count}
-      <span className="wg-sr-only"> offene Anfragen</span>
+      <span className="wg-sr-only">{count === 1 ? ' offene Anfrage' : ' offene Anfragen'}</span>
     </span>
   );
 }

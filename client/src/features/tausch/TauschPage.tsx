@@ -11,6 +11,7 @@ import { SwapDialog } from '../../components/swap/SwapDialog';
 import { SwapRequest } from '../../components/swap/SwapRequest';
 import { useOnDataChange } from '../../lib/changes';
 import { useLoad } from '../../lib/useLoad';
+import { useRefreshOnReturn } from '../../lib/useRefreshOnReturn';
 import { useSwapActions } from '../../lib/useSwapActions';
 import { History, Outgoing } from './OfferLists';
 
@@ -57,7 +58,8 @@ function Offers({ swaps, today }: { swaps: SwapList; today: string }) {
 }
 
 export default function TauschPage() {
-  const { data, error, loading, reload } = useLoad(loadOffers);
+  const { data, error, loading, reload, refresh } = useLoad(loadOffers);
+  useRefreshOnReturn(refresh);
   const [offering, setOffering] = useState(false);
   useOnDataChange(reload);
 

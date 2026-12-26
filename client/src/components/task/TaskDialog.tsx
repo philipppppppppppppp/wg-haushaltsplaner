@@ -1,12 +1,14 @@
 /* Aufgabe anlegen oder bearbeiten (US-F1-1). */
+import { useState } from 'react';
 import { RequestError } from '../../api/client';
 import { createTask, updateTask } from '../../api/tasks';
-import type { IntervalDays, IsoDate, Member, Task, TaskInput, TaskPatch } from '../../api/types';
+import type { IntervalDays, IsoDate, Task, TaskInput, TaskPatch } from '../../api/types';
 import { dataChanged } from '../../lib/changes';
 import { INTERVALS } from '../../lib/format';
+import { choiceNote, useKeepSelected, type Choice } from '../../lib/useKeepSelected';
 import { useMember } from '../../lib/session';
 import { useSubmit, type FieldErrors } from '../../lib/useSubmit';
-import { useWg } from '../../lib/wg';
+import { useRefreshWgOnOpen, useWg } from '../../lib/wg';
 import { Button } from '../Button';
 import { Dialog } from '../Dialog';
 import { Field, FormAlert, SelectField } from '../Field';
@@ -40,11 +42,11 @@ function changes(task: Task, input: TaskInput): TaskPatch {
   );
 }
 
-function MemberOptions({ members, me }: { members: Member[]; me: number }) {
+function MemberOptions({ members, me }: { members: readonly Choice[]; me: number }) {
   return members.map((member) => (
     <option key={member.id} value={member.id}>
       {member.id === me ? 'Ich' : member.name}
-      {member.away && ' (gerade weg)'}
+      {choiceNote(member)}
     </option>
   ));
 }
@@ -98,15 +100,18 @@ function TaskFields({ task, today, errors }: FieldProps) {
 function AssigneeField({ task, errors }: Omit<FieldProps, 'today'>) {
   const { user } = useMember();
   const { wg } = useWg();
+  const [chosen, setChosen] = useState<number | null>(task?.assignee.id ?? null);
+  const members = useKeepSelected(wg?.members ?? [], chosen, task?.assignee);
   return (
     <SelectField
       label={task ? 'Zuständig' : 'Wer fängt an?'}
       name="assigneeId"
-      defaultValue={task?.assignee.id ?? ''}
+      value={chosen ?? ''}
+      onChange={(event) => setChosen(Number(event.target.value) || null)}
       error={errors.assigneeId}
     >
       {!task && <option value="">Automatisch: wer am wenigsten hat</option>}
-      <MemberOptions members={wg?.members ?? []} me={user.id} />
+      <MemberOptions members={members} me={user.id} />
     </SelectField>
   );
 }
@@ -135,7 +140,8 @@ const isGone = (error: unknown): error is RequestError =>
   error instanceof RequestError && error.status === 404;
 
 export function TaskDialog({ task, today, onClose }: Props) {
-  const { reload: reloadWg } = useWg();
+  const { refresh: refreshWg } = useWg();
+  useRefreshWgOnOpen();
   const save = useSaveTask(task);
   const showToast = useToast();
   const { formRef, onSubmit, busy, fieldErrors, formError } = useSubmit<Values>({
@@ -146,7 +152,7 @@ export function TaskDialog({ task, today, onClose }: Props) {
         message = await save(toInput(values));
       } catch (error) {
         if (!isGone(error)) throw error;
-        reloadWg();
+        refreshWg();
         // Beim Anlegen kann nur die Person fehlen: Eingaben behalten und neu wählen lassen.
         if (!task) throw new RequestError(error.status, error.code, GONE_PERSON);
         // Beim Bearbeiten ist das Formular überholt: schließen und erklären.

@@ -75,7 +75,12 @@
   font-size: var(--wg-text-xl);
   line-height: 1.1;
 }
-@media (min-width: 620px) {
+/* Die Zeichnung richtet sich nach der Breite der Spalte, nicht des Fensters: Neben der
+   Seitenspalte (ab 1120 px) wäre für die Überschrift sonst kaum Platz. */
+.wg-dash > :first-child {
+  container-type: inline-size;
+}
+@container (min-width: 560px) {
   .wg-hero:has(.wg-hero__art) {
     padding-right: 240px;
   }

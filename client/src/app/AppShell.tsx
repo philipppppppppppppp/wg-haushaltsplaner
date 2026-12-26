@@ -1,5 +1,5 @@
 /* Rahmen für angemeldete Bildschirme: Navigation, Kopfzeile, Inhalt. */
-import { lazy, Suspense, useEffect, useMemo, useRef, type ComponentType } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, type ComponentType } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { getOverview } from '../api/overview';
 import { getWg } from '../api/wg';
@@ -11,6 +11,7 @@ import { onDataChange } from '../lib/changes';
 import { setRequestCounts } from '../lib/counts';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { useLoad } from '../lib/useLoad';
+import { useRefreshOnReturn } from '../lib/useRefreshOnReturn';
 import { WgContext } from '../lib/wg';
 import type { Area } from './areas';
 import { Navigation } from './Navigation';
@@ -32,22 +33,40 @@ function useFocusOnNavigation(pathname: string) {
 
 /** „Mein Plan“ meldet die Zähler selbst; auf allen anderen Seiten lädt sie der Rahmen. */
 function useRequestCountSync(pathname: string) {
-  useEffect(() => {
+  // Nur die neueste Antwort zählt; nach dem Verlassen (Abmelden) keine mehr.
+  const latest = useRef(0);
+  const sync = useCallback(() => {
     if (pathname === '/') return;
-    let current = true;
-    const sync = () =>
-      void getOverview().then(
-        (data) => current && setRequestCounts(data.counts),
-        // Fehlt der Server, meldet das schon die Seite; die alten Zähler bleiben stehen.
-        () => {},
-      );
+    const mine = ++latest.current;
+    void getOverview().then(
+      (data) => mine === latest.current && setRequestCounts(data.counts),
+      // Fehlt der Server, meldet das schon die Seite; die alten Zähler bleiben stehen.
+      () => {},
+    );
+  }, [pathname]);
+  useEffect(() => {
     sync();
     const stop = onDataChange(sync);
     return () => {
-      current = false;
+      latest.current += 1;
       stop();
     };
-  }, [pathname]);
+  }, [sync]);
+  useRefreshOnReturn(sync);
+}
+
+/** Wer in der WG ist, ändern auch andere: beim Bereichswechsel und bei der Rückkehr nachladen. */
+function useCurrentWg(pathname: string) {
+  const { data: wg, error, reload, refresh } = useLoad(getWg);
+  const previous = useRef(pathname);
+  useEffect(() => {
+    if (previous.current === pathname) return;
+    previous.current = pathname;
+    refresh();
+  }, [pathname, refresh]);
+  useRefreshOnReturn(refresh);
+  const data = useMemo(() => ({ wg, reload, refresh }), [wg, reload, refresh]);
+  return { data, error };
 }
 
 export function AppShell({ areas }: { areas: readonly Area[] }) {
@@ -59,10 +78,9 @@ export function AppShell({ areas }: { areas: readonly Area[] }) {
   const { pathname } = useLocation();
   const current = shown.find((area) => area.path === pathname);
   const main = useFocusOnNavigation(pathname);
-  const { data: wg, error: wgError, reload } = useLoad(getWg);
+  const { data: wgData, error: wgError } = useCurrentWg(pathname);
   useRequestCountSync(pathname);
-  const wgData = useMemo(() => ({ wg, reload }), [wg, reload]);
-  const wgName = wg?.name ?? '';
+  const wgName = wgData.wg?.name ?? '';
 
   useDocumentTitle(current?.label ?? 'WG-Planer');
   // Beim Verlassen der App (Abmelden, keine WG) gehören die Zähler niemandem mehr.
@@ -85,7 +103,7 @@ export function AppShell({ areas }: { areas: readonly Area[] }) {
           </header>
           <main className="wg-main" id="inhalt" tabIndex={-1} ref={main}>
             <div className={current?.narrow ? 'wg-page wg-page--narrow' : 'wg-page'}>
-              {wgError !== null && <ErrorState error={wgError} onRetry={reload} />}
+              {wgError !== null && <ErrorState error={wgError} onRetry={wgData.reload} />}
               <ErrorBoundary key={pathname}>
                 <Suspense fallback={<Skeleton />}>
                   <Routes>

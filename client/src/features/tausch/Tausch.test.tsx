@@ -163,7 +163,7 @@ describe('Angebote beantworten (US-F2-2)', () => {
 
   it('AK-F2-2f zeigt die Zahl in der Navigation auch beim Direktaufruf', async () => {
     await open();
-    expect(await within(nav()).findByRole('link', { name: /Tausch\s*1\s*offene Anfragen/ })).toBeInTheDocument();
+    expect(await within(nav()).findByRole('link', { name: /Tausch\s*1\s*offene Anfrage$/ })).toBeInTheDocument();
     expect(within(nav()).getByRole('link', { name: /Mein Plan\s*1/ })).toBeInTheDocument();
   });
 

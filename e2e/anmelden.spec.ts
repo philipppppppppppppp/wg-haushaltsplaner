@@ -35,9 +35,8 @@ test('zwei neue Personen: gründen, mit Code beitreten, beide sehen denselben Pl
   await bodo.getByRole('button', { name: 'Beitreten' }).click();
   await expect(toast(bodo, 'Willkommen in der WG Ahornweg!')).toBeVisible();
 
-  // Die offene App lädt die Mitglieder nur beim Start: ohne Neuladen fehlt Bodo in „Wer fängt an?“
-  // (Mangel an FE, docs/qa/integrationstests/m1.md).
-  await alva.reload();
+  // Ohne Neuladen (#51): Alvas offene App erfährt beim Bereichswechsel und beim Öffnen des Dialogs,
+  // dass Bodo da ist.
   await navLink(alva, 'WG-Plan').click();
   await alva.getByRole('button', { name: 'Neue Aufgabe' }).click();
   await alva.getByLabel('Was ist zu tun?').fill('Flur saugen');

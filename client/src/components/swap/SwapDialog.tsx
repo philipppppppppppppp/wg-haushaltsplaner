@@ -6,10 +6,12 @@ import { listTasks } from '../../api/tasks';
 import type { Id, Member, Task, TaskList } from '../../api/types';
 import { dataChanged, useOnDataChange } from '../../lib/changes';
 import { dueLabel } from '../../lib/format';
+import { choiceNote, useKeepSelected, type Choice } from '../../lib/useKeepSelected';
 import { useMember } from '../../lib/session';
 import { useLoad } from '../../lib/useLoad';
+import { useRefreshOnReturn } from '../../lib/useRefreshOnReturn';
 import { useSubmit } from '../../lib/useSubmit';
-import { useWg } from '../../lib/wg';
+import { useRefreshWgOnOpen, useWg } from '../../lib/wg';
 import { Button } from '../Button';
 import { Dialog } from '../Dialog';
 import { FormAlert, SelectField } from '../Field';
@@ -46,8 +48,10 @@ interface FormProps {
 
 function SwapForm({ list, mine, others, initialTaskId, onClose }: FormProps) {
   const showToast = useToast();
-  const [toUserId, setToUserId] = useState(others[0]!.id);
-  const other = others.find((member) => member.id === toUserId) ?? others[0]!;
+  // Ohne eigene Wahl gilt die erste Person der Liste, auch wenn sich diese ändert.
+  const [chosen, setChosen] = useState<number | null>(null);
+  const choices = useKeepSelected(others, chosen);
+  const other: Choice = choices.find((member) => member.id === chosen) ?? choices[0]!;
 
   const { formRef, onSubmit, busy, fieldErrors, formError } = useSubmit<Values>({
     send: async (values) => {
@@ -82,7 +86,7 @@ function SwapForm({ list, mine, others, initialTaskId, onClose }: FormProps) {
         label="An wen?"
         name="toUserId"
         value={other.id}
-        onChange={(event) => setToUserId(Number(event.target.value))}
+        onChange={(event) => setChosen(Number(event.target.value))}
         hint={
           other.away
             ? `${other.name} ist gerade weg. Ein Angebot geht erst, wenn ${other.name} wieder da ist.`
@@ -90,10 +94,10 @@ function SwapForm({ list, mine, others, initialTaskId, onClose }: FormProps) {
         }
         error={fieldErrors.toUserId}
       >
-        {others.map((member) => (
+        {choices.map((member) => (
           <option key={member.id} value={member.id}>
             {member.name}
-            {member.away && ' (gerade weg)'}
+            {choiceNote(member)}
           </option>
         ))}
       </SelectField>
@@ -125,7 +129,9 @@ function SwapForm({ list, mine, others, initialTaskId, onClose }: FormProps) {
 export function SwapDialog({ taskId, onClose }: { taskId?: Id; onClose: () => void }) {
   const { user } = useMember();
   const { wg } = useWg();
-  const { data, error, reload } = useLoad(listTasks);
+  useRefreshWgOnOpen();
+  const { data, error, reload, refresh } = useLoad(listTasks);
+  useRefreshOnReturn(refresh);
   useOnDataChange(reload);
 
   function content() {

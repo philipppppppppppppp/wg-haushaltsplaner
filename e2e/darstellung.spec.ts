@@ -182,3 +182,19 @@ test('Navigation und Dialog passen sich der Breite an (AK-M-1a)', async ({ newFl
   await page.setViewportSize(SIZES[3]!);
   await expect.poll(bottom).toBeLessThan(900);
 });
+
+test('Überschrift auf „Mein Plan“ bricht neben der Seitenspalte nicht Wort für Wort um (#51)', async ({
+  newFlat,
+}) => {
+  const [alva] = await newFlat(['Alva']);
+  const page = alva!.page;
+  await page.goto('/');
+  const heading = page.getByRole('heading', { level: 1, name: 'Heute ist nichts fällig' });
+  await expect(heading).toBeVisible();
+  const lines = () =>
+    heading.evaluate((h1) => Math.round(h1.clientHeight / parseFloat(getComputedStyle(h1).lineHeight)));
+  for (const width of [1120, 1200, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect.soft(await lines(), `Zeilen bei ${width} px`).toBeLessThanOrEqual(2);
+  }
+});
