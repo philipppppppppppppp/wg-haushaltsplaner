@@ -4,6 +4,28 @@ Eine App, mit der Wohngemeinschaften (3 bis 6 Personen) ihren Haushalt organisie
 
 ![Mein Entwicklungsvorgehen](docs/bilder/entwicklungsvorgehen.png)
 
+## App lokal starten
+
+Du brauchst Git und Node.js 24 oder neuer. Im Projektordner:
+
+```bash
+npm install
+npm run db:seed
+npm run dev
+```
+
+Dann [http://localhost:5173](http://localhost:5173) öffnen und mit dem erfundenen Demo-Konto `anna@wg.local` / `passwort123` anmelden.
+
+**Noch nie mit Git oder VS Code gearbeitet?** Die [Anleitung zum lokalen Testen](docs/anleitung/lokal-testen.md) führt Schritt für Schritt durch, mit Testliste und Hilfe bei Fehlern. Für Entwickler: [Deployment und lokale Entwicklung](docs/betrieb/deployment.md).
+
+## Projektstand
+
+Stand 26.12.2026:
+
+- **M0 (Planung und Grundgerüst): fertig.** Anforderungen, Design, Sicherheitskonzept, API-Vertrag, Monorepo und automatische Prüfungen.
+- **M1 (Anmeldung, Haushaltsplan, Tausch): gebaut und zum Ausprobieren bereit.** Konto anlegen, WG gründen oder beitreten, Aufgaben anlegen, abhaken, pausieren, löschen, Aufgaben tauschen. Der abschließende Integrationstest (#26) steht noch aus.
+- **M2 bis M4: offen.** Duelle, Kosten, Einkauf, Anwesenheit, Datenschutz, Anmeldung mit Apple und Google, Apps für iOS und Android.
+
 ## So wird hier entwickelt
 
 Jede Aufgabe durchläuft die 10 Schritte aus dem Schaubild oben:
@@ -31,6 +53,7 @@ Wie diese Schritte in GitHub umgesetzt sind (Vorlagen, Labels, Board-Spalten, Pr
 
 | Ich möchte … | Dann schaue ich in … |
 |---|---|
+| die App ausprobieren | [docs/anleitung/lokal-testen.md](docs/anleitung/lokal-testen.md) |
 | sehen, woran gerade gearbeitet wird | **Projects** → Board „WG-Haushaltsplaner · Entwicklung“ |
 | wissen, was ich freigeben oder entscheiden muss | Board-Ansicht **„Wartet auf mich“** |
 | eine neue Idee festhalten | **Issues** → New issue → **„1 · Idee“** |
@@ -39,9 +62,9 @@ Wie diese Schritte in GitHub umgesetzt sind (Vorlagen, Labels, Board-Spalten, Pr
 | nachlesen, was gut lief und wo eingegriffen wurde | [docs/logbuch.md](docs/logbuch.md) |
 | alle Dokumente überblicken | [docs/README.md](docs/README.md) |
 
-## Technik (geplant)
+## Technik
 
-Client mit React, Vite und TypeScript; Server mit Node.js, Express und SQLite; Tests mit Vitest und Playwright; App-Store-Version später über Capacitor. Das lauffähige Grundgerüst entsteht in Meilenstein M0.
+Client mit React, Vite und TypeScript; Server mit Node.js, Express und SQLite; Tests mit Vitest und Playwright. Die App-Store-Version über Capacitor folgt in Meilenstein M4.
 
 ## Kursregeln
 
