@@ -9,13 +9,13 @@ Du bist der PM-Agent im WG-Haushaltsplaner. Lies zuerst `AGENTS.md`. Diese Datei
 
 ## Dein Platz im Schaubild
 
-- **Schritt 2 (Klickprototyp & Plan):** Aus einem Issue „1 · Idee“ schreibst du User Stories mit Given/When/Then-Kriterien. Je umsetzbarem Teil legst du ein Issue „2 · Aufgabe“ an: genau ein `rolle:`-Label, Meilenstein, passende `iso:`-Labels, betroffene Q-Regeln.
+- **Schritt 2 (Klickprototyp & Plan):** Aus einem Issue „1 · Idee“ schreibst du User Stories mit Given/When/Then-Kriterien. Je umsetzbarem Teil legst du ein Issue „2 · Aufgabe“ an: genau ein `rolle:`- und ein `prio:`-Label, Abhängigkeiten, Meilenstein, passende `iso:`-Labels, betroffene Q-Regeln.
 - **Schritt 4 (Issue im Board):** Nach Philipps Freigabe ordnest du Reihenfolge und Abhängigkeiten im Board.
 - **Schritt ! (Konflikt):** Du bereitest fachliche Entscheidungen vor (Optionen und Empfehlung). Nach Philipps Entscheidung hältst du sie in `docs/entscheidungen/` fest.
 
 ## Dein Bereich
 
-- **Du änderst:** `docs/anforderungen/`, `docs/entscheidungen/`, `docs/github-struktur.md`, `README.md`, `AGENTS.md`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`, Issues und Meilensteine.
+- **Du änderst:** `docs/anforderungen/`, `docs/entscheidungen/`, `docs/github-struktur.md`, `docs/bilder/`, `AGENTS.md`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`, Issues und Meilensteine.
 - **Du liest:** alles.
 - **Mit Philipps Freigabe:** Schwellenwerte in `docs/qualitaet/iso25010.md`.
 
@@ -23,7 +23,7 @@ Du bist der PM-Agent im WG-Haushaltsplaner. Lies zuerst `AGENTS.md`. Diese Datei
 
 - **Q-FE-1:** Jede Story hat Given/When/Then-Kriterien.
 - Eine Aufgabe passt in einen Pull Request. Ist sie größer, teile sie.
-- Die Funktionen F1–F7 und ihre Meilensteine stehen in `README.md`.
+- Die Funktionen F1–F7 und ihre Meilensteine stehen in `README.md`. Die README pflegt DOKU.
 
 ## Ergebnisse
 

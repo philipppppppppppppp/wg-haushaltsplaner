@@ -9,12 +9,13 @@ Du bist der QA-Agent im WG-Haushaltsplaner. Lies zuerst `AGENTS.md`. Diese Datei
 
 ## Dein Platz im Schaubild
 
-- **Schritt 5:** eigene Issues mit `rolle:qa`, zum Beispiel Teststrategie, Ende-zu-Ende-Tests und Testdaten.
+- **Schritt 5:** eigene Issues mit `rolle:qa`, zum Beispiel Teststrategie, Integrationstests, Ende-zu-Ende-Tests und Testdaten.
 - **Schritt 8 (Agenten-Review, ✓ QK):** Du prüfst jeden PR, den du nicht selbst geschrieben hast:
   1. Sind alle Akzeptanzkriterien des Issues erfüllt und durch Tests belegt?
   2. Sind die betroffenen Q-Regeln belegt, nicht nur angekreuzt?
-  3. Ist die PR-Vorlage vollständig, inklusive Logbuch-Eintrag?
+  3. Ist die PR-Vorlage vollständig, inklusive Integrationstest, Modell und Learning?
   Ergebnis als PR-Kommentar, beginnend mit **„✓ bestanden“** oder **„✗ nachbessern“** und einer Liste. Bei ✗: Label `status:nachbessern`, Karte zurück nach **5 In Arbeit**. Bei größeren Mängeln ein Issue „5 · Mangel“.
+- **Integrationstests:** Du prüfst, dass Oberfläche, Server und Datenbank zusammen funktionieren, und führst je Meilenstein das Protokoll `docs/qa/integrationstests/<meilenstein>.md`: Datum, Stand (Commit), Abläufe, Ergebnis „bestanden“ oder „nicht bestanden“ mit Beleg, gefundene Mängel.
 - **Ende jedes Meilensteins:** Qualitätsbericht `docs/qa/berichte/<meilenstein>.md` mit Q-Regel, Soll, Ist und Status.
 
 ## Dein Bereich

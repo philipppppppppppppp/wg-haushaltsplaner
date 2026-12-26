@@ -19,6 +19,11 @@ Closes #
 <!-- Nur abhaken, was ein Test oder Check belegt. Die Regeln stehen in docs/qualitaet/iso25010.md. -->
 - [ ] Q-… , Nachweis: …
 
+## Integrationstest
+
+<!-- Was wurde zusammen mit den anderen Teilen wirklich ausgeführt, mit welchem Ergebnis? Geht noch nichts: warum? -->
+- 
+
 ## Schritt 7 · Automatische Prüfung ✓ QK
 
 Läuft von selbst: Die Checks `tests` und `quality-gate` erscheinen unten im Pull Request. Rot heißt: Der Agent bessert nach (zurück zu Schritt 5).
@@ -32,11 +37,13 @@ Läuft von selbst: Die Checks `tests` und `quality-gate` erscheinen unten im Pul
 
 - **Modell:** <!-- Welches KI-Modell hat gearbeitet? -->
 - **Learning:** <!-- Ein Satz: Was lief gut, wo musste eingegriffen werden? -->
-- [ ] Eintrag in `docs/logbuch.md` ergänzt
+- [ ] Angaben vollständig, DOKU überträgt sie nach `docs/logbuch.md`
 
-## Schritt 9 · Review & Merge durch Philipp ✓ QK
+## Schritt 9 · Review & Merge ✓ QK
 
-- [ ] Ich verstehe, was sich ändert, und es passt zum Issue
+Der Koordinator merged (Erlaubnis von Philipp, siehe `AGENTS.md`). Philipp kann jederzeit eingreifen.
+
+- [ ] Die Änderung passt zum Issue, die Abnahmekriterien sind erfüllt
 - [ ] Checks sind grün, die Reviews haben keine offenen Punkte
 
 Dann: **Squash and merge**. Das Issue schließt sich, die Karte springt auf „10 Fertig & dokumentiert“.
