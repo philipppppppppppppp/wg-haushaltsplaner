@@ -2,7 +2,8 @@ import { scryptSync } from 'node:crypto';
 import { COMMON_PASSWORDS } from './common-passwords.js';
 import { hashPassword, needsRehash, newPasswordProblem, verifyPassword } from './password.js';
 
-describe('Passwörter', () => {
+// Jeder Hash rechnet absichtlich lange (scrypt), auf langsamen Rechnern reichen 5 s nicht.
+describe('Passwörter', { timeout: 30_000 }, () => {
   it('AK-A-1a: speichert scrypt mit eigenem Salt, nie das Passwort', async () => {
     const [a, b] = await Promise.all([hashPassword('Füchse 🦊 im Flur'), hashPassword('gleich-lang')]);
     expect(a).toMatch(/^scrypt\$131072\$8\$1\$[A-Za-z0-9+/=]{24}\$[A-Za-z0-9+/=]{88}$/);

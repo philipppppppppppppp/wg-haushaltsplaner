@@ -140,6 +140,24 @@ describe('WG-Plan: anlegen und bearbeiten (US-F1-1)', () => {
     expect(dialog.getByLabelText('Was ist zu tun?')).toHaveValue('Fegen');
   });
 
+  it('AK-F1-1c behält beim Anlegen die Eingaben, wenn die gewählte Person nicht mehr in der WG ist', async () => {
+    const { actor, server } = await open({
+      'POST /api/tasks': fail(404, 'NICHT_GEFUNDEN', 'Das gibt es nicht (mehr). Lade die Seite neu.'),
+    });
+    await actor.click(screen.getByRole('button', { name: 'Neue Aufgabe' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Neue Aufgabe' }));
+    await actor.type(dialog.getByLabelText('Was ist zu tun?'), 'Flur saugen');
+    await actor.selectOptions(dialog.getByLabelText('Wer fängt an?'), 'Ben');
+    const loads = server.sent('GET /api/wg').length;
+    await actor.click(dialog.getByRole('button', { name: 'Aufgabe anlegen' }));
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent(
+      'Diese Person ist nicht mehr in der WG. Wähle jemand anderen.',
+    );
+    expect(dialog.getByLabelText('Was ist zu tun?')).toHaveValue('Flur saugen');
+    await vi.waitFor(() => expect(server.sent('GET /api/wg').length).toBeGreaterThan(loads));
+  });
+
   it('AK-F1-1d sendet beim Bearbeiten nur das Geänderte', async () => {
     const { actor, server } = await open({ 'PATCH /api/tasks/11': json(bath) });
     await actor.click(screen.getByRole('button', { name: 'Bad putzen bearbeiten' }));

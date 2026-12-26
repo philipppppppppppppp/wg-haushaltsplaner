@@ -52,7 +52,8 @@ describe('Versuchsgrenzen', { timeout: 30_000 }, () => {
     expect(await statuses(12, good)).toEqual(all(200, 12));
   });
 
-  it('AK-A-1f: 30 Fehlversuche je IP, auch mit wechselnden E-Mails', async () => {
+  // 30-mal scrypt: allein rund 11 s, für langsamere Rechner doppelt so viel Luft wie die Gruppe.
+  it('AK-A-1f: 30 Fehlversuche je IP, auch mit wechselnden E-Mails', { timeout: 60_000 }, async () => {
     const t = proxied();
     const run = await statuses(31, (i) => login(t, '203.0.113.3', `p${i}@example.org`));
     expect(run).toEqual([...all(401, 30), 429]);

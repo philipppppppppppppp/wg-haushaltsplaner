@@ -20,7 +20,8 @@ const lea = { name: ' Lea ', email: ' Lea.Müller@Example.org ', password: PASSW
 
 genericCases(log, ['auth']);
 
-it('AK-A-1a, AK-A-1c, AK-A-3a: Browser bekommt ein Cookie, die App das Token', async () => {
+// Zeitlimit 30 s bei Tests mit mehreren Anmeldungen: Jede rechnet absichtlich rund 0,35 s scrypt.
+it('AK-A-1a, AK-A-1c, AK-A-3a: Browser bekommt ein Cookie, die App das Token', { timeout: 30_000 }, async () => {
   const web = await log.check(browser(api, '/api/auth/register').send(lea), 201);
   expect(web.body).not.toHaveProperty('token');
   expect(web.body.user).toMatchObject({ name: 'Lea', email: 'lea.müller@example.org' });
@@ -60,7 +61,8 @@ it('AK-A-1b: ungültige Eingaben melden jedes Feld, kein Konto', async () => {
   expect(count()).toBe(before);
 });
 
-it('AK-A-1d, AK-A-1e, AK-A-1f: falsches Passwort 401, nach zu vielen Versuchen 429', async () => {
+// Zehn Fehlversuche bis zur Grenze, also zehnmal scrypt: auf dem CI-Rechner über 5 s.
+it('AK-A-1d, AK-A-1e, AK-A-1f: falsches Passwort 401, nach zu vielen Versuchen 429', { timeout: 30_000 }, async () => {
   const limited = apiApp({ limits: true });
   const login = () =>
     browser(limited, '/api/auth/login').send({ email: 'x@example.org', password: 'falsch' });
