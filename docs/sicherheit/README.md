@@ -7,8 +7,10 @@ Hier steht, wovor die App ihre Nutzer schützt und wie. Der SEC-Agent prüft zus
 | Datei / Ordner | Inhalt |
 |---|---|
 | `bedrohungsmodell.md` | Was kann schiefgehen, wer könnte angreifen, was schützt davor |
+| `login-konzept.md` | Passwörter, Sitzungen, Apple/Google, Versuchsgrenzen, Auth-Endpunkte |
+| `berechtigungen.md` | Wer darf was |
 | `datenschutz.md` | Welche Daten gespeichert werden, wie lange, wer sie sieht |
-| `checkliste.md` | OWASP-ASVS Level 1 zum Abhaken (Q-SE-4) |
+| `asvs-checkliste.md` | OWASP-ASVS Level 1 zum Abhaken (Q-SE-4) |
 | `reviews/` | Ergebnisse größerer Sicherheitsprüfungen |
 
 **Gelesen von:** BE, API, FE, QA. **Q-Regeln:** Q-SE-1 bis Q-SE-4.

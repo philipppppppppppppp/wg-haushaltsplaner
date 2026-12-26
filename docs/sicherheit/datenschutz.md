@@ -1,0 +1,59 @@
+# Datenschutz (SEC)
+
+Stand: 26.12.2026 · Technisches Konzept, **keine Rechtsberatung**. Vor öffentlichem Betrieb oder Store-Veröffentlichung Datenschutzerklärung und Impressum prüfen lassen.
+
+## In Alltagssprache
+
+Die App merkt sich, wie du heißt, deine E-Mail-Adresse und was ihr in der WG eintragt: Aufgaben, Tausch, Duelle, Ausgaben, Einkauf und wann jemand weg ist. Das sehen nur die Leute aus deiner WG, deine E-Mail-Adresse sehen sie nicht. Dein Passwort kann niemand lesen, auch wir nicht. Es gibt keine Werbung und kein Tracking. Du kannst dir alles ansehen und dein Konto löschen. Ausgaben bleiben dann ohne deinen Namen stehen, damit die Rechnung der anderen stimmt. Wer den Server betreibt, kann technisch auf die Datenbank zugreifen.
+
+## Daten, Zweck, Speicherdauer
+
+| Daten | Zweck | Wer sieht sie | Gespeichert bis |
+|---|---|---|---|
+| E-Mail | Anmeldung | nur du | Kontolöschung |
+| Anzeigename, Farbe | Anzeige in der WG | deine WG | Kontolöschung |
+| Passwort-Hash | Anmeldung | niemand (nur Server) | Kontolöschung |
+| Apple-/Google-Kennung (`sub`) | Wiedererkennen | niemand (nur Server) | Kontolöschung |
+| Sitzungen (nur Hash), Art `web`/`native`, Zeiten | angemeldet bleiben | niemand | Abmelden, sonst Ablauf (höchstens 180 Tage) |
+| Nonce (nur Hash) | Apple/Google absichern | niemand | 10 Minuten |
+| Mitgliedschaft (Beitritt, Austritt), Rolle | Rechte, Abrechnung, Reihenfolge der Restcents | deine WG | Ende der WG; bei Austritt oder Kontolöschung bleibt sie als „ehemalig“, weil Abrechnungen darauf verweisen |
+| Aufgaben, Erledigtes, Tausch, Duelle, Einkauf | Kernfunktionen | deine WG (offene Duelle: zwei Beteiligte) | Ende der WG |
+| Ausgaben, Zahlungen | Abrechnung | deine WG | Ende der WG |
+| Abwesenheiten mit Grund | Aufgaben verteilen | deine WG | Löschen, Austritt, Kontolöschung |
+| IP-Adresse | Versuchsgrenzen | niemand | höchstens 1 Stunde, nur im Arbeitsspeicher |
+
+Gelöschte Einträge, die noch wiederherstellbar sind (R10), werden nach Ablauf der 10 Minuten endgültig entfernt, spätestens beim nächsten täglichen Aufräumen. In Backups bleiben gelöschte Daten, bis das Backup überschrieben wird; die Dauer legt `docs/betrieb/` fest.
+
+Nicht erhoben: Telefon, Adresse, Geburtsdatum, Standort, Kontakte, Kontodaten, Werbe-ID. Keine Analytics, keine Schriften oder Skripte von Dritten. Ausnahme: Die Anmeldeskripte von Apple bzw. Google, wenn der Betreiber den Anbieter einschaltet. Von ihnen übernimmt die App nur Kennung, E-Mail und Name; kein Foto.
+
+## Deine Rechte
+
+| Recht | Wie |
+|---|---|
+| Auskunft und Mitnahme | „Datenschutz“ → Datenauskunft als JSON (AK-D-1a) |
+| Berichtigen | Name im Profil; andere Einträge in der App |
+| Löschen | „Datenschutz“ → Konto löschen (AK-D-2a bis 2d) |
+| Fragen, Widerspruch | an die Person, die den Server betreibt |
+
+**Datenauskunft:** nur eigene Daten. Nie enthalten: Passwort-Hash, Token, Nonces, `sub`, E-Mails anderer, Züge offener Duelle (auch die eigenen nicht). Andere Personen erscheinen nur mit Anzeigenamen.
+
+## Konto löschen
+
+Vorher sagt die App, dass das nicht rückgängig geht. Bestätigung: Passwort, bei reinen Apple-/Google-Konten das Wort „LÖSCHEN“. In **einer** Transaktion:
+
+1. WG verlassen: Aufgaben nach R2 verteilen (R5), Admin-Nachfolge (AK-A-6b), Mitgliedschaft als „ehemalig“ markieren (nicht löschen); letzte Person löscht die WG samt Daten (AK-A-6c).
+2. Löschen: Sitzungen, Identitäten, Abwesenheiten.
+3. Konto-Zeile anonymisieren: `email = NULL`, `password_hash = NULL`, `display_name = 'Ehemaliges Mitglied'`, `deleted_at = jetzt`.
+
+**Gemeinsame Kosten und Verläufe:** Ausgaben, Zahlungen, Erledigtes, Tausch und Duellverlauf bleiben und zeigen „Ehemaliges Mitglied“. Deshalb speichern diese Tabellen nur die Nutzer-ID, nie eine Kopie des Namens. Die Salden der anderen bleiben richtig (R8). Freitext, den jemand selbst geschrieben hat (Titel, Zweck), wird nicht durchsucht oder geändert.
+
+**Austritt und Entfernen:** Wer die WG verlässt oder entfernt wird, behält das Konto. Die Mitgliedschaft wird nicht gelöscht, sondern mit Austrittszeitpunkt als „ehemalig“ gespeichert und gibt keinen Zugriff mehr. Die WG sieht die Person als „Ehemaliges Mitglied“; in der Abrechnung steht sie, solange ihr Saldo nicht null ist (R8, AK-F5-1b). Sie behält ihren Platz in der Reihenfolge der Restcents (R7). „Entfernen rückgängig“ (AK-A-5e) und ein erneuter Beitritt (AK-A-6d) nutzen denselben Eintrag.
+
+**Offen vor einer Store-Veröffentlichung:** Apple erwartet bei „Mit Apple anmelden“ zusätzlich den Widerruf der Apple-Tokens beim Löschen. Die App speichert keine solchen Tokens. Bis das gebaut ist, zeigt sie den Hinweis, den Zugriff in den Einstellungen des Apple-Kontos zu entfernen; ob das für die Prüfung reicht, ist ungeklärt.
+
+## Logs ohne Personendaten
+
+- **Erlaubt:** Zeit, Methode, Pfad ohne Query, Statuscode, Dauer, Ereignisname (z. B. `login_failed`), Nutzer-ID.
+- **Verboten:** E-Mail, Name, IP-Adresse, Header, Cookies, Token, Passwort, ID-Token, Nonce, Einladungscode, Anfrage-Inhalte, Freitext.
+- Fehlerprotokolle mit Stacktrace dürfen keine Eingabewerte enthalten.
+- Aufbewahrung höchstens 14 Tage. Ein vorgeschalteter Proxy darf IP-Adressen loggen; dann gilt dort dieselbe Frist.
