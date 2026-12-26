@@ -1,0 +1,113 @@
+/* Anmelde-Zustand. Er entscheidet, was die App zeigt: Anmeldung, Onboarding oder die Bereiche. */
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import * as authApi from '../api/auth';
+import { errorMessage, RequestError, setApiListeners } from '../api/client';
+import { tokenStore } from '../api/token';
+import type { LoginInput, Me, RegisterInput, Session, User } from '../api/types';
+import { clientKind } from './platform';
+
+export type SessionState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'anonymous'; notice: string | null }
+  | { status: 'noWg'; user: User }
+  | { status: 'ready'; user: User; wg: NonNullable<Me['wg']> };
+
+interface SessionActions {
+  /** Erneut beim Server nachfragen: nach Fehlern und wenn sich die WG geändert hat. */
+  refresh: () => Promise<void>;
+  login: (input: LoginInput) => Promise<void>;
+  register: (input: RegisterInput) => Promise<void>;
+  logout: () => Promise<void>;
+}
+
+const Context = createContext<(SessionActions & { state: SessionState }) | null>(null);
+
+const signedOut = (notice: string | null = null): SessionState => ({ status: 'anonymous', notice });
+
+function fromMe(me: Me): SessionState {
+  return me.wg
+    ? { status: 'ready', user: me.user, wg: me.wg }
+    : { status: 'noWg', user: me.user };
+}
+
+async function fetchState(): Promise<SessionState> {
+  try {
+    await tokenStore.load();
+    return fromMe(await authApi.getMe());
+  } catch (error) {
+    if (error instanceof RequestError && error.status === 401) return signedOut();
+    return { status: 'error', message: errorMessage(error) };
+  }
+}
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<SessionState>({ status: 'loading' });
+
+  const refresh = useCallback(async () => setState(await fetchState()), []);
+
+  useEffect(() => {
+    setApiListeners({
+      unauthorized: () => {
+        void tokenStore.clear();
+        setState((old) =>
+          old.status === 'ready' || old.status === 'noWg'
+            ? signedOut('Deine Anmeldung ist abgelaufen. Bitte melde dich an.')
+            : old,
+        );
+      },
+      noWg: () =>
+        setState((old) =>
+          old.status === 'ready' ? { status: 'noWg', user: old.user } : old,
+        ),
+    });
+    void fetchState().then(setState);
+    return () => setApiListeners({});
+  }, [refresh]);
+
+  const actions = useMemo<SessionActions>(() => {
+    const start = async (session: Session) => {
+      if (session.token) await tokenStore.set(session.token);
+      setState(fromMe(await authApi.getMe()));
+    };
+    return {
+      refresh,
+      login: async (input) => start(await authApi.login(input)),
+      register: async (input) => start(await authApi.register(input)),
+      logout: async () => {
+        try {
+          await authApi.logout();
+        } catch (error) {
+          // Die App kann ihr Token selbst löschen; das Cookie im Browser nur der Server.
+          if (clientKind() !== 'native') throw error;
+        }
+        await tokenStore.clear();
+        setState(signedOut());
+      },
+    };
+  }, [refresh]);
+
+  const value = useMemo(() => ({ ...actions, state }), [actions, state]);
+  return <Context.Provider value={value}>{children}</Context.Provider>;
+}
+
+export function useSession() {
+  const value = useContext(Context);
+  if (!value) throw new Error('useSession braucht den SessionProvider.');
+  return value;
+}
+
+/** Für Bildschirme innerhalb der App: angemeldet und in einer WG. */
+export function useMember() {
+  const { state } = useSession();
+  if (state.status !== 'ready') throw new Error('useMember braucht eine Anmeldung mit WG.');
+  return { user: state.user, role: state.wg.role, isAdmin: state.wg.role === 'admin' };
+}
