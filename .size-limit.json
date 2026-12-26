@@ -1,0 +1,8 @@
+[
+  {
+    "name": "Client JS + CSS (Q-LE-2)",
+    "path": ["client/dist/assets/**/*.js", "client/dist/assets/**/*.css"],
+    "gzip": true,
+    "limit": "250 kB"
+  }
+]
