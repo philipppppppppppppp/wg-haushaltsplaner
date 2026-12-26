@@ -12,8 +12,11 @@ import {
 } from '../../middleware/transport.js';
 import { createAuthService, type AuthDeps, type AuthService } from './service.js';
 
-/** Dasselbe Muster wie `Email` in openapi.yaml; Umlaute sind erlaubt. */
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/**
+ * Dasselbe Muster wie `Email` in openapi.yaml; Umlaute sind erlaubt. Die Teile der Domain
+ * enthalten keinen Punkt, deshalb läuft es linear (kein ReDoS).
+ */
+const EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 const EMAIL_MESSAGE = 'Bitte gib eine gültige E-Mail-Adresse ein.';
 const NAME_MESSAGE = 'Bitte gib einen Namen mit 1 bis 30 Zeichen ein.';
 const PASSWORD_MESSAGE = 'Bitte gib dein Passwort ein (höchstens 128 Zeichen).';
@@ -24,7 +27,7 @@ const name = text(30, NAME_MESSAGE);
 const email = z
   .string({ error: EMAIL_MESSAGE })
   .trim()
-  .max(254, { error: EMAIL_MESSAGE })
+  .max(254, { error: EMAIL_MESSAGE, abort: true }) // bricht vor der Regex ab
   .regex(EMAIL, { error: EMAIL_MESSAGE });
 
 const registerInput = z.strictObject({

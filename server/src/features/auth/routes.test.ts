@@ -4,6 +4,7 @@ import { Router } from 'express';
 import request from 'supertest';
 import { apiApp, call, contractLog, type Api, type ApiOptions } from '../../test/apiApp.js';
 import { cookieOf } from '../../test/authApp.js';
+import { contract } from '../../test/contract.js';
 import { START } from '../../test/fixture.js';
 import { genericCases } from '../../test/generic.js';
 import { authRouter } from './routes.js';
@@ -65,6 +66,38 @@ it('AK-A-1d, AK-A-1e, AK-A-1f: falsches Passwort 401, nach zu vielen Versuchen 4
     browser(limited, '/api/auth/login').send({ email: 'x@example.org', password: 'falsch' });
   for (let i = 0; i < 10; i += 1) await log.check(login(), 401, 'ANMELDUNG_FEHLGESCHLAGEN');
   await log.check(login(), 429, 'ZU_VIELE_VERSUCHE');
+});
+
+it('Q-ZU-1: rund 100 kB als E-Mail werden bei Anmelden und Registrieren sofort abgelehnt', async () => {
+  // Ohne Abbruch bei der Länge und mit dem früheren Muster rechnete der Server hier Sekunden.
+  const email = `a@${'.'.repeat(100_000)}@`;
+  for (const [url, body] of [
+    ['/api/auth/login', { email, password: PASSWORD }],
+    ['/api/auth/register', { ...lea, email }],
+  ] as const) {
+    const started = performance.now();
+    const res = await log.check(browser(api, url).send(body), 400, 'UNGUELTIGE_EINGABE');
+    expect(performance.now() - started).toBeLessThan(1000);
+    expect(res.body.error.fields).toHaveProperty('email');
+  }
+});
+
+it('Q-ZU-1: das E-Mail-Muster des Vertrags läuft auch ohne Längengrenze linear', () => {
+  const { pattern } = contract.components.schemas.Email as { pattern: string };
+  const started = performance.now();
+  for (const tail of ['.'.repeat(100_000), 'a.'.repeat(50_000)]) {
+    expect(new RegExp(pattern, 'u').test(`a@${tail}@`)).toBe(false);
+  }
+  expect(performance.now() - started).toBeLessThan(500);
+  expect(new RegExp(pattern, 'u').test('lea.müller@mail.bücher.example')).toBe(true);
+});
+
+it('AK-A-1f: auch die Anmeldung mit Apple und Google ist begrenzt', async () => {
+  const limited = apiApp({ limits: true });
+  const input = { provider: 'google', idToken: 'a.b.c', nonce: 'n'.repeat(43) };
+  const attempt = () => browser(limited, '/api/auth/social').send(input);
+  for (let i = 0; i < 30; i += 1) await log.check(attempt(), 404, 'ANBIETER_NICHT_AKTIV');
+  await log.check(attempt(), 429, 'ZU_VIELE_VERSUCHE');
 });
 
 it('AK-A-2a: ohne Client-IDs sind Apple und Google aus', async () => {

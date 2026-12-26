@@ -5052,7 +5052,7 @@ components:
     Email:
       type: string
       maxLength: 254
-      pattern: ^[^\s@]+@[^\s@]+\.[^\s@]+$
+      pattern: ^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$
       description: E-Mail-Adresse; Umlaute sind erlaubt. Der Server speichert sie klein geschrieben.
     Provider:
       type: string
