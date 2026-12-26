@@ -6,6 +6,8 @@ Der Klickprototyp ist das gemeinsame Zielbild: So soll sich die fertige App anf�
 
 | Datei | Inhalt |
 |---|---|
-| `wg-haushaltsplaner-prototyp.html` | Klickprototyp aller Funktionen (wird von Philipp hochgeladen, sobald er ihn freigegeben hat) |
+| `wg-haushaltsplaner-prototyp.html` | Klickprototyp aller Funktionen: Datei herunterladen und im Browser öffnen |
+
+Alle Personen, E-Mail-Adressen und Beträge darin sind erfunden. Änderungen bleiben im eigenen Browser (`localStorage`). Der Prototyp lädt seine Schrift von Google Fonts; die App selbst lädt keine externen Schriften. Wo die App bewusst abweicht, steht in [../design/wireframes.md](../design/wireframes.md) und in den [User Stories](../anforderungen/user-stories.md).
 
 **Gelesen von:** UX, FE, PM. Änderungen am Prototyp gibt Philipp frei.
