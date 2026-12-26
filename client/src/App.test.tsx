@@ -7,7 +7,7 @@ describe('App', () => {
   it('zeigt Titel und einen erreichbaren Server', async () => {
     answer(() => Promise.resolve(Response.json({ status: 'ok' })));
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'WG-Haushaltsplaner' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'WG-Planer' })).toBeInTheDocument();
     expect(await screen.findByText('Server: erreichbar')).toBeInTheDocument();
   });
 

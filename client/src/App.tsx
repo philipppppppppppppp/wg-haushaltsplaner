@@ -21,7 +21,7 @@ export function App() {
 
   return (
     <main>
-      <h1>WG-Haushaltsplaner</h1>
+      <h1>WG-Planer</h1>
       <p role="status">Server: {status}</p>
     </main>
   );

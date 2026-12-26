@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 test('Startseite erreicht den Server und hat keine schweren axe-Befunde', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'WG-Haushaltsplaner' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'WG-Planer' })).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Server: erreichbar');
 
   // Q-IA-1: WCAG 2.2 AA, keine schweren oder kritischen Befunde.
