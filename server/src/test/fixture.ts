@@ -2,6 +2,7 @@
 import { migrate, openDatabase } from '../db/database.js';
 import type { Actor } from '../domain/actor.js';
 import { findMembership } from '../domain/members.js';
+import { createDuellService } from '../features/duell/service.js';
 import { createHaushaltsplanService } from '../features/haushaltsplan/service.js';
 import { createTauschService } from '../features/tausch/service.js';
 import { createWgService } from '../features/wg/service.js';
@@ -12,8 +13,8 @@ import { validateAt } from './contract.js';
 export const START = '2026-12-26T12:00:00.000Z';
 export const TODAY = '2026-12-26';
 
-export function setup() {
-  const db = openDatabase(':memory:');
+export function setup(file = ':memory:') {
+  const db = openDatabase(file);
   migrate(db);
   const clock = {
     time: new Date(START),
@@ -24,6 +25,7 @@ export function setup() {
   const wg = createWgService(db, clock);
   const plan = createHaushaltsplanService(db, clock);
   const swap = createTauschService(db, clock);
+  const duel = createDuellService(db, clock);
 
   let users = 0;
   function addUser(name: string): number {
@@ -63,7 +65,7 @@ export function setup() {
     ).run(actor(userId).wgId, userId, from, to, START);
   }
 
-  return { db, clock, wg, plan, swap, addUser, actor, household, task, away };
+  return { db, clock, wg, plan, swap, duel, addUser, actor, household, task, away };
 }
 
 /** Status und Code des Fachfehlers, den der Aufruf wirft. */
