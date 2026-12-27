@@ -26,7 +26,7 @@ export default function MehrPage() {
   const { logout } = useSession();
   const showToast = useToast();
   const theme = useTheme();
-  const { incomingSwaps } = useRequestCounts();
+  const { incomingSwaps, incomingDuels } = useRequestCounts();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +46,17 @@ export default function MehrPage() {
     <>
       <PageHeader title="Mehr" text="Konto und Einstellungen" />
       <div className="wg-columns">
-        {/* Am Handy fehlt „Tausch“ in der Leiste unten. */}
+        {/* Am Handy fehlen „Duelle“ und „Tausch“ in der Leiste unten. */}
+        <Card className="wg-only-phone">
+          <div className="wg-stack">
+            <h2>Duelle</h2>
+            <p className="wg-muted">Schere, Stein, Papier um Aufgaben</p>
+            <Link className={buttonClass({ variant: 'secondary' })} to="/duelle">
+              <Icon name="duel" />
+              Zu den Duellen{incomingDuels > 0 && ` (${incomingDuels} für dich)`}
+            </Link>
+          </div>
+        </Card>
         <Card className="wg-only-phone">
           <div className="wg-stack">
             <h2>Tausch</h2>

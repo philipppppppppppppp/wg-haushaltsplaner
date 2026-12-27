@@ -1,5 +1,5 @@
 /* Erfundene Daten für Tests, gegen die Vertragstypen geprüft. */
-import type { Member, Overview, PersonRef, SwapList, SwapOffer, Task, TaskList, Wg } from './api/types';
+import type { DuelList, FinishedDuel, Member, Overview, PersonRef, SwapList, SwapOffer, Task, TaskList, UnresolvedDuel, Wg } from './api/types';
 import { overview, wg } from './test-utils';
 
 export const TODAY = '2026-12-26';
@@ -73,5 +73,52 @@ export const planOverview = (values: Partial<Overview> = {}): Overview => ({
   stats: { open: 3, overdue: 1, doneLast7Days: 2 },
   wgTaskCount: 5,
   myTasks: [bath, trash, plants],
+  ...values,
+});
+
+const brief = ({ id, title, dueDate }: Task) => ({ id, title, dueDate });
+
+/** Ben fordert Anna heraus. */
+export const duel = (values: Partial<UnresolvedDuel> = {}): UnresolvedDuel => ({
+  id: 41,
+  challenger: ben,
+  opponent: anna,
+  challengerStake: brief(kitchen),
+  opponentStake: null,
+  status: 'open',
+  createdAt: '2026-12-26T09:00:00.000Z',
+  resolvedAt: null,
+  result: null,
+  ...values,
+});
+
+/** Anna gewinnt 1:0, Ben bekommt ihren Einsatz „Bad putzen“. */
+export const finishedDuel = (result: Partial<FinishedDuel['result']> = {}): FinishedDuel => ({
+  id: 40,
+  challenger: ben,
+  opponent: anna,
+  challengerStake: brief(kitchen),
+  opponentStake: brief(bath),
+  status: 'finished',
+  createdAt: '2026-12-23T09:00:00.000Z',
+  resolvedAt: '2026-12-24T09:00:00.000Z',
+  result: {
+    rounds: [
+      { challengerMove: 'paper', opponentMove: 'scissors', winner: 'opponent' },
+      { challengerMove: 'rock', opponentMove: 'rock', winner: null },
+      { challengerMove: 'paper', opponentMove: 'paper', winner: null },
+    ],
+    challengerWins: 0,
+    opponentWins: 1,
+    winner: anna,
+    transferredTask: brief(bath),
+    ...result,
+  },
+});
+
+export const duelList = (values: Partial<DuelList> = {}): DuelList => ({
+  incoming: [],
+  outgoing: [],
+  history: [],
   ...values,
 });

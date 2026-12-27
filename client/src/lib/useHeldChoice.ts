@@ -11,6 +11,8 @@ export interface Option {
   label: string;
   /** Zusatz, der sich ändern darf, z. B. „ (gerade weg)“. */
   note?: string;
+  /** Sichtbar, aber nicht wählbar; die Begründung steht in `note`. */
+  disabled?: boolean;
 }
 
 export const STALE_MESSAGE = 'Deine Wahl ist nicht mehr verfügbar. Bitte wähle neu.';

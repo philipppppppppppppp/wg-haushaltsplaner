@@ -27,7 +27,9 @@ export function Dialog({ title, onClose, children }: Props) {
     dialog?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
     return () => {
       dialog?.close();
-      if (opener instanceof HTMLElement) opener.focus();
+      // Ist der Auslöser inzwischen weg (erledigte Anfrage), geht es im Inhalt weiter.
+      const back = opener?.isConnected ? opener : document.getElementById('inhalt');
+      if (back instanceof HTMLElement) back.focus();
     };
   }, []);
 

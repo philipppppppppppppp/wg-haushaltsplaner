@@ -82,6 +82,7 @@ export const AREAS: readonly Area[] = [
     description: 'Schere, Stein, Papier um Aufgaben',
     narrow: true,
     badge: (c) => c.incomingDuels,
+    load: () => import('../features/duelle/DuellePage'),
   },
   {
     id: 'tausch',
