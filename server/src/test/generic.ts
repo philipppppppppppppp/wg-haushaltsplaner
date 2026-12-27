@@ -67,7 +67,7 @@ export function genericCases(log: ContractLog, tags: readonly string[]): void {
 
   it('AK-A-4f: ohne WG 409 KEINE_WG', async () => {
     const needWg = all.filter((e) =>
-      ['wg', 'uebersicht', 'haushaltsplan', 'tausch'].includes(e.op.tags[0]!),
+      ['wg', 'uebersicht', 'haushaltsplan', 'tausch', 'duell'].includes(e.op.tags[0]!),
     );
     for (const { method, template, op } of needWg) {
       if (op.operationId === 'createWg' || op.operationId === 'joinWg') continue;

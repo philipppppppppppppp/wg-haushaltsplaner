@@ -4378,7 +4378,7 @@ export interface operations {
                      *       "outgoing": [],
                      *       "history": [
                      *         {
-                     *           "id": 31,
+                     *           "id": 30,
                      *           "challenger": {
                      *             "id": 3,
                      *             "name": "Mira",
