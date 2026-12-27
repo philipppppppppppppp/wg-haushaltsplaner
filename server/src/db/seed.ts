@@ -2,7 +2,7 @@
  * Demo-WG wie im Klickprototyp, alle Termine relativ zu „heute“. Alles erfunden.
  * Login: anna@wg.local / passwort123, Einladungscode KASTANIE-7K2QXM.
  *
- * Neue Bereiche (Duell, Kosten, Einkauf) ergänzen eine eigene seedX(db, context)-Funktion
+ * Neue Bereiche (Kosten, Einkauf) ergänzen eine eigene seedX(db, context)-Funktion
  * und rufen sie am Ende der Transaktion in seedDemo auf.
  */
 import { addDays, dayOf, type Clock } from '../domain/clock.js';
@@ -145,6 +145,18 @@ function seedSwaps(db: Db, ctx: SeedContext): void {
   }
 }
 
+/**
+ * Ein offenes Duell: Jonas fordert Mira heraus, Einsatz „Pflanzen gießen“. Anna bleibt außen vor,
+ * damit ihre Anfragen (ein Tausch von Jonas) so bleiben, wie die Testliste sie beschreibt.
+ */
+function seedDuels(db: Db, ctx: SeedContext): void {
+  db.prepare(
+    `INSERT INTO duels (wg_id, challenger_id, opponent_id, challenger_task_id, challenger_moves,
+                        created_at)
+     VALUES (?, ?, ?, ?, 'rps', ?)`,
+  ).run(ctx.wgId, ctx.userIds.jonas, ctx.userIds.mira, ctx.taskIds.pflanzen, ctx.now.toISOString());
+}
+
 /** [Person, von, bis (Tage ab heute), Grund] */
 const ABSENCES: [Person, number, number, string][] = [
   ['tim', -1, 1, 'Konferenz'],
@@ -185,6 +197,7 @@ export async function seedDemo(db: Db, deps: SeedDeps): Promise<SeedContext | nu
     const context: SeedContext = { ...base, taskIds: seedTasks(db, base) };
     seedCompletions(db, context);
     seedSwaps(db, context);
+    seedDuels(db, context);
     seedAbsences(db, context);
     return context;
   })();

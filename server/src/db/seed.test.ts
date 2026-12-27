@@ -1,3 +1,4 @@
+import { createDuellService } from '../features/duell/service.js';
 import { createHaushaltsplanService } from '../features/haushaltsplan/service.js';
 import { createTauschService } from '../features/tausch/service.js';
 import { createWgService } from '../features/wg/service.js';
@@ -41,6 +42,18 @@ describe('Demo-Daten', () => {
     contracted('CompletionList', plan.listCompletions(actor, { limit: 10 }));
     const swaps = contracted('SwapList', createTauschService(db, deps).list(actor));
     expect([swaps.incoming.length, swaps.outgoing.length, swaps.history.length]).toEqual([1, 1, 2]);
+  });
+
+  it('AK-F3-3a: ein offenes Duell von Jonas an Mira, für Anna nicht sichtbar', async () => {
+    const { db, context } = await seeded();
+    const duell = createDuellService(db, deps);
+    const as = (userId: number) => ({ userId, wgId: context.wgId, role: 'member' as const });
+    const { incoming } = contracted('DuelList', duell.list(as(context.userIds.mira)));
+    expect(incoming).toMatchObject([
+      { challenger: { name: 'Jonas' }, challengerStake: { title: 'Pflanzen gießen' } },
+    ]);
+    const anna = duell.list(as(context.userIds.anna));
+    expect([anna.incoming, anna.outgoing, anna.history]).toEqual([[], [], []]);
   });
 
   it('läuft ein zweites Mal ohne Änderung durch', async () => {

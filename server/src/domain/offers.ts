@@ -1,11 +1,19 @@
 /**
- * Verfall offener Angebote (R5). Die Duelle (spätere Migration) kommen hier dazu,
- * damit Haushaltsplan, Tausch und WG nichts voneinander importieren müssen.
+ * Verfall offener Tausch-Angebote und Duelle (R5), an einer Stelle, damit Haushaltsplan, Tausch,
+ * Duell und WG nichts voneinander importieren müssen. Duelle leben nie wieder auf (ihre Züge
+ * werden dabei gelöscht), auch nicht durch ein Rückgängig.
  */
 import type { Db } from '../db/database.js';
 
-/** Verfallen alle offenen Angebote mit dieser Aufgabe. Liefert ihre IDs (für Rückgängig). */
+const EXPIRE_DUELS = `UPDATE duels SET status = 'expired', challenger_moves = NULL, resolved_at = ?
+  WHERE status = 'open'`;
+
+/**
+ * Verfallen alle offenen Angebote und Duelle mit dieser Aufgabe.
+ * Liefert die IDs der Tausch-Angebote (für Rückgängig).
+ */
 export function expireOffersForTask(db: Db, taskId: number, now: Date, exceptSwapId = 0): number[] {
+  db.prepare(`${EXPIRE_DUELS} AND challenger_task_id = ?`).run(now.toISOString(), taskId);
   return db
     .prepare(
       `UPDATE swaps SET status = 'expired', resolved_at = ?
@@ -17,7 +25,7 @@ export function expireOffersForTask(db: Db, taskId: number, now: Date, exceptSwa
 }
 
 /**
- * Wer geht, verliert sofort alle offenen Angebote, als Anbieter wie als Angesprochener.
+ * Wer geht, verliert sofort alle offenen Angebote und Duelle, egal auf welcher Seite.
  * `party_left` hält fest, dass auch schon verfallene nie mehr aufleben (selbst nach Wiedereintritt).
  */
 export function expireOffersOfUser(db: Db, wgId: number, userId: number, now: Date): void {
@@ -29,6 +37,12 @@ export function expireOffersOfUser(db: Db, wgId: number, userId: number, now: Da
     `UPDATE swaps SET status = 'expired', resolved_at = ?
      WHERE wg_id = ? AND status = 'open' AND (from_user_id = ? OR to_user_id = ?)`,
   ).run(now.toISOString(), wgId, userId, userId);
+  db.prepare(`${EXPIRE_DUELS} AND wg_id = ? AND (challenger_id = ? OR opponent_id = ?)`).run(
+    now.toISOString(),
+    wgId,
+    userId,
+    userId,
+  );
 }
 
 /** Holt durch Abhaken verfallene Angebote zurück, sofern sie noch zum Plan passen. */

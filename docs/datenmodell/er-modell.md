@@ -1,6 +1,6 @@
 # ER-Modell
 
-Stand: 26.12.2026 · Migrationen `001_auth.sql` (SEC) und `002_wg_plan_tausch.sql` (BE).
+Stand: 27.12.2026 · Migrationen `001_auth.sql` (SEC), `002_wg_plan_tausch.sql` und `003_duell.sql` (BE).
 
 ```mermaid
 erDiagram
@@ -16,6 +16,10 @@ erDiagram
   tasks ||--o{ swaps : "wird angeboten"
   tasks |o--o{ swaps : "ist Gegenaufgabe"
   users ||--o{ swaps : "bietet an / wird gefragt"
+  wgs ||--o{ duels : "hat"
+  tasks ||--o{ duels : "ist Einsatz"
+  tasks |o--o{ duels : "ist Gegeneinsatz"
+  users ||--o{ duels : "fordert heraus / wird gefordert"
   wgs ||--o{ absences : "kennt"
   users ||--o{ absences : "ist weg"
   wgs ||--o{ undo_operations : "merkt sich"
@@ -78,6 +82,17 @@ erDiagram
     text resolved_at
     int party_left "1 heißt: lebt nie wieder auf"
   }
+  duels {
+    int id PK
+    int challenger_id FK
+    int opponent_id FK
+    int challenger_task_id FK "Einsatz"
+    int opponent_task_id FK "erst beim Spielen"
+    text challenger_moves "3 Züge, verdeckt; weg ohne Spiel"
+    text opponent_moves "3 Züge"
+    text status "open, finished, declined, withdrawn, expired"
+    text resolved_at
+  }
   absences {
     int id PK
     int user_id FK
@@ -102,7 +117,7 @@ erDiagram
 - **Keine Namenskopien:** Verläufe speichern nur die Nutzer-ID. Wer nicht mehr zur WG gehört, erscheint beim Lesen als „Ehemaliges Mitglied“.
 - **Offene Aufgabe:** nicht gelöscht und nicht pausiert.
 - **Rückgängig (R10):** `undo_operations` hält 10 Minuten lang fest, was wiederhergestellt werden muss. `tasks.revision` zeigt, ob sich die Aufgabe seitdem geändert hat.
-- **Verfall (R5):** offene Angebote bekommen `status = 'expired'`. Nur das Rückgängig eines Abhakens holt sie zurück.
+- **Verfall (R5):** offene Angebote und Duelle bekommen `status = 'expired'`. Nur das Rückgängig eines Abhakens holt Angebote zurück; Duelle bleiben verfallen, ihre verdeckten Züge sind gelöscht.
 - **WG löschen:** Geht die letzte Person, verschwinden alle Daten der WG über `ON DELETE CASCADE`. Konten bleiben.
 - **Zeit:** Zeitpunkte als ISO 8601 in UTC, Kalendertage als `JJJJ-MM-TT` in Europe/Berlin.
 
@@ -112,4 +127,4 @@ Gelöschte Aufgaben, als gelöscht markierte Abwesenheiten (auch die von Entfern
 
 ## Geplante Tabellen späterer Meilensteine
 
-Duelle, Ausgaben mit Beteiligten, Ausgleichszahlungen und Einkaufsartikel samt Abrechnungen. Sie kommen mit eigenen Migrationen. Die Tabelle `absences` gibt es schon, weil Tausch und Zuteilung sie brauchen; ihre Funktionen folgen.
+Ausgaben mit Beteiligten, Ausgleichszahlungen und Einkaufsartikel samt Abrechnungen. Sie kommen mit eigenen Migrationen. Die Tabelle `absences` gibt es schon, weil Tausch und Zuteilung sie brauchen; ihre Funktionen folgen.

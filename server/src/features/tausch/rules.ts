@@ -1,8 +1,6 @@
 /** Bedingungen für Angebot und Annahme (US-F2-1, US-F2-2, R4). */
 import type { Db } from '../../db/database.js';
-import { loadAway } from '../../domain/absences.js';
-import { listMembers, requireMember } from '../../domain/members.js';
-import { canReceive } from '../../domain/presence.js';
+import { assertMayReceive, assertOwnActiveTask } from '../../domain/handover.js';
 import type { TaskRecord } from '../../domain/tasks.js';
 import { AppError } from '../../lib/errors.js';
 
@@ -22,20 +20,7 @@ export function assertTradable(trade: Trade): void {
       toUserId: message,
     });
   }
-  if (task.assigneeId !== fromUserId) {
-    throw new AppError(
-      409,
-      'NICHT_DEINE_AUFGABE',
-      'Diese Aufgabe gehört gerade nicht dir. Wähle eine eigene.',
-    );
-  }
-  if (task.paused) {
-    throw new AppError(
-      409,
-      'AUFGABE_PAUSIERT',
-      'Diese Aufgabe ist pausiert. Setze sie zuerst fort.',
-    );
-  }
+  assertOwnActiveTask(task, fromUserId);
   if (counterTask && (counterTask.assigneeId !== toUserId || counterTask.paused)) {
     throw new AppError(
       409,
@@ -45,20 +30,10 @@ export function assertTradable(trade: Trade): void {
   }
 }
 
-/** R4: Niemand bekommt eine Aufgabe, der heute oder am Fälligkeitstag weg ist (Q-SA-2). */
+/** R4 für beide Richtungen: die Aufgabe und gegebenenfalls die Gegenaufgabe. */
 export function assertPresent(db: Db, wgId: number, trade: Trade, todayDay: string): void {
-  const away = loadAway(db, wgId, todayDay);
-  const transfers: [number, TaskRecord | null][] = [
-    [trade.toUserId, trade.task],
-    [trade.fromUserId, trade.counterTask],
-  ];
-  for (const [receiver, task] of transfers) {
-    if (!task || canReceive(receiver, task.dueDate, todayDay, away)) continue;
-    const { name } = requireMember(listMembers(db, wgId), receiver);
-    throw new AppError(
-      409,
-      'PERSON_ABWESEND',
-      `${name} ist gerade weg. Wähle eine andere Person oder warte, bis ${name} zurück ist.`,
-    );
-  }
+  const { fromUserId, toUserId, task, counterTask } = trade;
+  const transfers: [number, TaskRecord][] = [[toUserId, task]];
+  if (counterTask) transfers.push([fromUserId, counterTask]);
+  assertMayReceive(db, wgId, transfers, todayDay);
 }
