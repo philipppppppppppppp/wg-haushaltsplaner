@@ -24,7 +24,7 @@ export function ChoiceField({ choice, error, onChange, ...rest }: Props) {
       }}
     >
       {choice.options.map((option) => (
-        <option key={option.value} value={option.value}>
+        <option key={option.value} value={option.value} disabled={option.disabled}>
           {option.label}
           {option.note}
         </option>

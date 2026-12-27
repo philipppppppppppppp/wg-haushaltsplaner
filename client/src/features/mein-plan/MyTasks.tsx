@@ -15,9 +15,10 @@ interface RowProps {
   busy: boolean;
   onComplete: () => void;
   onSwap: () => void;
+  onDuel: () => void;
 }
 
-function TaskRow({ task, today, busy, onComplete, onSwap }: RowProps) {
+function TaskRow({ task, today, busy, onComplete, onSwap, onDuel }: RowProps) {
   return (
     <li className={busy ? 'wg-item is-leaving' : 'wg-item'}>
       <button
@@ -38,6 +39,7 @@ function TaskRow({ task, today, busy, onComplete, onSwap }: RowProps) {
       </div>
       <div className="wg-item__actions">
         <IconButton icon="swap" label={`${task.title} tauschen`} onClick={onSwap} />
+        <IconButton icon="duel" label={`Um ${task.title} duellieren`} onClick={onDuel} />
       </div>
     </li>
   );
@@ -65,9 +67,10 @@ interface Props {
   overview: Overview;
   onSwap: (taskId: Id) => void;
   onCreate: () => void;
+  onDuel: (taskId: Id) => void;
 }
 
-export function MyTasks({ overview, onSwap, onCreate }: Props) {
+export function MyTasks({ overview, onSwap, onCreate, onDuel }: Props) {
   const { complete, isBusy } = useComplete();
   const { myTasks, today } = overview;
   return (
@@ -94,6 +97,7 @@ export function MyTasks({ overview, onSwap, onCreate }: Props) {
                     busy={isBusy(task)}
                     onComplete={() => void complete(task)}
                     onSwap={() => onSwap(task.id)}
+                    onDuel={() => onDuel(task.id)}
                   />
                 ))}
               </ul>
