@@ -120,20 +120,42 @@ export async function findTask(person: Person, title: string): Promise<TaskInfo>
   return found!;
 }
 
-/** Lässt alle Sitzungen einer Person in der Testdatenbank ablaufen. */
-export function expireSessions(userId: number): void {
+/** Greift direkt auf die Testdatenbank zu, für Zustände ohne Weg über die Oberfläche. */
+function withDb(run: (db: Database.Database) => void): void {
   const db = new Database(fileURLToPath(new URL('./.tmp/e2e.db', import.meta.url)), {
     fileMustExist: true,
   });
   try {
     db.pragma('busy_timeout = 5000');
+    run(db);
+  } finally {
+    db.close();
+  }
+}
+
+/** Lässt alle Sitzungen einer Person in der Testdatenbank ablaufen. */
+export function expireSessions(userId: number): void {
+  withDb((db) => {
     const { changes } = db
       .prepare('UPDATE sessions SET expires_at = ? WHERE user_id = ?')
       .run('2000-01-01T00:00:00.000Z', userId);
     expect(changes).toBeGreaterThan(0);
-  } finally {
-    db.close();
-  }
+  });
+}
+
+/** Trägt für heute eine Abwesenheit ein (die Oberfläche dafür gibt es noch nicht). */
+export function markAway(userId: number): void {
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  withDb((db) => {
+    const { changes } = db
+      .prepare(
+        `INSERT INTO absences (wg_id, user_id, from_date, to_date, reason, created_at)
+         SELECT wg_id, user_id, ?, ?, 'Urlaub', ? FROM memberships
+         WHERE user_id = ? AND left_at IS NULL`,
+      )
+      .run(today, today, new Date().toISOString(), userId);
+    expect(changes).toBe(1);
+  });
 }
 
 export const toast = (page: Page, text: string | RegExp) =>

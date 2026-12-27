@@ -1,5 +1,5 @@
 /*
- * Alle Seiten aus M1: axe hell und dunkel (AK-M-1c, Q-IA-1), 320/390/820/1440 px ohne
+ * Alle Seiten aus M1 und M2 (Duelle): axe hell und dunkel (AK-M-1c, Q-IA-1), 320/390/820/1440 px ohne
  * Querscrollen und mit Tippzielen ab 44 px (AK-M-1b), Navigation je Breite (AK-M-1a).
  */
 import type { Page } from '@playwright/test';
@@ -128,6 +128,73 @@ for (const [name, path] of [
     await audit(first.page, name);
   });
 }
+
+/** Offene Herausforderungen in beide Richtungen, ein gespieltes und ein abgelehntes Duell. */
+async function duelFlatWithHistory(
+  newFlat: (names: string[], wgName?: string) => Promise<Person[]>,
+) {
+  const { first, second } = await filledFlat(newFlat);
+  const one = await createTask(first, 'Altpapier und Kartons zum Container bringen', first);
+  const two = await createTask(second, 'Kühlschrank', second);
+  const challenge = async (from: Person, to: Person, stakeTaskId: number) => {
+    const response = await from.page.request.post('/api/duels', {
+      headers: { 'X-WG-Client': 'web' },
+      data: { opponentId: to.userId, stakeTaskId, moves: ['rock', 'rock', 'rock'] },
+    });
+    expect(response.status()).toBe(201);
+    return ((await response.json()) as { id: number }).id;
+  };
+  const end = async (person: Person, path: string, data: object) => {
+    const response = await person.page.request.post(`/api/duels/${path}`, {
+      headers: { 'X-WG-Client': 'web' },
+      data,
+    });
+    expect(response.ok()).toBe(true);
+  };
+  const played = await challenge(first, second, one.id);
+  await end(second, `${played}/play`, {
+    stakeTaskId: two.id,
+    moves: ['paper', 'rock', 'scissors'],
+  });
+  const declined = await challenge(first, second, (await createTask(first, 'Bad', first)).id);
+  await end(second, `${declined}/decline`, {});
+  await challenge(first, second, (await createTask(first, 'Flur saugen', first)).id);
+  await challenge(second, first, (await createTask(second, 'Fenster', second)).id);
+  return first;
+}
+
+test('gefüllte Seiten Duelle, Mein Plan und Mehr mit offener Herausforderung', async ({
+  newFlat,
+}) => {
+  test.setTimeout(90_000); // drei Seiten in je vier Breiten und vier axe-Läufen
+  const first = await duelFlatWithHistory(newFlat);
+  for (const [name, path] of [
+    ['Duelle', '/duelle'],
+    ['Mein Plan mit Duell', '/'],
+    ['Mehr mit Duell', '/mehr'],
+  ] as const) {
+    await first.page.goto(path);
+    await expect(first.page.locator('h1')).toBeVisible();
+    await audit(first.page, name);
+  }
+});
+
+test('Dialoge: Herausfordern, Spielen und Duell-Ergebnis', async ({ newFlat }) => {
+  test.setTimeout(90_000); // drei Dialoge in je vier Breiten und vier axe-Läufen
+  const first = await duelFlatWithHistory(newFlat);
+  const page = first.page;
+  for (const [button, title] of [
+    [/^Herausfordern$/, 'Herausfordern'],
+    [/^Spielen gegen /, /^Duell gegen /],
+    [/^Ansehen: /, 'Duell-Ergebnis'],
+  ] as const) {
+    await page.setViewportSize(SIZES[1]!);
+    await page.goto('/duelle');
+    await page.getByRole('button', { name: button }).click();
+    await expect(page.getByRole('dialog', { name: title })).toBeVisible();
+    await audit(page, `Dialog ${String(title)}`);
+  }
+});
 
 test('Dialoge: neue Aufgabe, Tausch anbieten, Löschen bestätigen', async ({ newFlat }) => {
   const { first } = await filledFlat(newFlat);
