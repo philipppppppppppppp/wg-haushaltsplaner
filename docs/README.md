@@ -16,6 +16,7 @@ Alle Dokumente liegen hier, damit Menschen und Agenten sie an einem Ort finden. 
 | [entscheidungen/](entscheidungen/) | ! | PM schreibt, Philipp entscheidet | Entscheidungen bei Konflikten |
 | [qa/](qa/) | 8 | QA | Teststrategie, Testfälle, Qualitätsberichte je Meilenstein |
 | [sicherheit/](sicherheit/) | 8 | SEC | Bedrohungsmodell, Datenschutz, Sicherheitsreviews |
+| [anleitung/](anleitung/) | 10 | DOKU | Die App auf dem eigenen Rechner starten und testen |
 | [betrieb/](betrieb/) | nach 9 | OPS, MAINT | Deployment, Backup, Monitoring, Runbooks |
-| [logbuch.md](logbuch.md) | 10 | alle | Was lief gut, wo musste eingegriffen werden |
+| [logbuch.md](logbuch.md) | 10 | DOKU | Was lief gut, wo musste eingegriffen werden |
 | [bilder/](bilder/) | alle | PM | Schaubilder als PNG und HTML-Quelle |

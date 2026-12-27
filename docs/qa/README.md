@@ -6,7 +6,7 @@ Hier zeigt sich, ob die App hält, was die Kriterien versprechen. Der QA-Agent p
 
 | Datei / Ordner | Inhalt |
 |---|---|
-| [`integrationstests/m0.md`](integrationstests/m0.md), [`m1.md`](integrationstests/m1.md) | Ein Protokoll je Meilenstein: Stand, Abläufe, „bestanden“ oder „nicht bestanden“ mit Beleg, Mängel, nicht Geprüftes |
+| [`integrationstests/m0.md`](integrationstests/m0.md), [`m1.md`](integrationstests/m1.md), [`m2.md`](integrationstests/m2.md) | Ein Protokoll je Meilenstein: Stand, Abläufe, „bestanden“ oder „nicht bestanden“ mit Beleg, Mängel, nicht Geprüftes |
 | `berichte/` (folgt) | Ein Qualitätsbericht je Meilenstein: Q-Regel, Soll, Ist, Status |
 
 ## Tests ausführen

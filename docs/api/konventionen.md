@@ -75,7 +75,7 @@ Reihenfolge der Prüfungen: angemeldet (401), in einer WG (409 `KEINE_WG`), Eing
 | `AUFGABE_VERAENDERT` | 409 | Die Aufgabe hat sich inzwischen geändert. Lade die Seite neu. |
 | `NICHT_DEINE_AUFGABE` | 409 | Diese Aufgabe gehört gerade nicht dir. Wähle eine eigene. |
 | `GEGENAUFGABE_PASST_NICHT` | 409 | Die Gegenaufgabe gehört der anderen Person nicht oder ist pausiert. Wähle eine andere. |
-| `PERSON_ABWESEND` | 409 | Jonas ist gerade weg. Wähle eine andere Person oder warte, bis Jonas zurück ist. |
+| `PERSON_ABWESEND` | 409 | Jonas ist gerade weg. Das geht erst wieder, wenn Jonas zurück ist. |
 | `ANGEBOT_NICHT_OFFEN` | 409 | Dieses Angebot gilt nicht mehr. |
 | `DUELL_NICHT_OFFEN` | 409 | Dieses Duell gilt nicht mehr. |
 | `VORSCHLAG_VERALTET` | 409 | Die Salden haben sich geändert. Lade die Seite neu und prüfe den Vorschlag. |
