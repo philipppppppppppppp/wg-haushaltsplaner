@@ -52,7 +52,10 @@ beforeAll(async () => {
     env,
     stdio: 'ignore',
   });
-  await vi.waitFor(() => fetch(`${base}/api/health`), { timeout: 20_000, interval: 100 });
+  await vi.waitFor(() => fetch(`${base}/api/health`), {
+    timeout: 20_000,
+    interval: 100,
+  });
 }, 60_000);
 
 afterAll(() => {
@@ -133,7 +136,9 @@ const createTask = (who: Device, title: string, assigneeId: number) =>
 
 async function completeAndUndo(lea: Member, mo: Member) {
   const task = await createTask(lea, 'Bad putzen', lea.id);
-  const done = await lea.ok('POST', `/api/tasks/${task.id}/complete`, { dueDate: today });
+  const done = await lea.ok('POST', `/api/tasks/${task.id}/complete`, {
+    dueDate: today,
+  });
   expect([done.task.assignee.id, done.task.dueDate]).toEqual([mo.id, addDays(today, 7)]);
   expect((await lea.ok('GET', '/api/overview')).stats.doneLast7Days).toBe(1);
   const back = await lea.ok('POST', `/api/completions/${done.completion.id}/undo`);
@@ -184,7 +189,10 @@ it.each(['web', 'native'] as const)(
 
 it('Demo-Daten: Anna meldet sich an, „Mein Plan“ antwortet unter 300 ms', async () => {
   const anna = device('web');
-  await anna.ok('POST', '/api/auth/login', { email: 'anna@wg.local', password: 'passwort123' });
+  await anna.ok('POST', '/api/auth/login', {
+    email: 'anna@wg.local',
+    password: 'passwort123',
+  });
   const started = performance.now();
   const overview = await anna.ok('GET', '/api/overview');
   expect(performance.now() - started).toBeLessThan(300);
@@ -196,3 +204,57 @@ it('Demo-Daten: Anna meldet sich an, „Mein Plan“ antwortet unter 300 ms', as
   await anna.ok('GET', '/api/tasks');
   await anna.ok('GET', '/api/swaps');
 });
+
+const ROCKS = ['rock', 'rock', 'rock'];
+
+async function owners(who: Device) {
+  const { tasks } = await who.ok('GET', '/api/tasks');
+  return new Map<number, number>(
+    tasks.map((t: { id: number; assignee: { id: number } }) => [t.id, t.assignee.id]),
+  );
+}
+
+it('US-F3: herausfordern, spielen, ablehnen, zurückziehen, Verfall durch Abhaken', async () => {
+  const lea = await register('web', 'Ida');
+  const mo = await register('native', 'Ole');
+  const wg = await lea.ok('POST', '/api/wg', { name: 'WG Birkenweg' }, 201);
+  await mo.ok('POST', '/api/wg/join', { code: wg.inviteCode });
+  const mine = await createTask(lea, 'Bad putzen', lea.id);
+  const theirs = await createTask(lea, 'Müll', mo.id);
+  const challenge = (stakeTaskId: number) =>
+    lea.ok('POST', '/api/duels', { opponentId: mo.id, stakeTaskId, moves: ROCKS }, 201);
+
+  const first = await challenge(mine.id);
+  const waiting = await mo.ok('GET', '/api/overview');
+  expect(waiting.counts.incomingDuels).toBe(1);
+  const seen = [
+    first,
+    waiting,
+    await mo.ok('GET', '/api/duels'),
+    await lea.ok('GET', '/api/duels'),
+  ];
+  expect(JSON.stringify(seen)).not.toContain('rock');
+
+  const play = { stakeTaskId: theirs.id, moves: ['paper', 'paper', 'paper'] };
+  const played = await mo.ok('POST', `/api/duels/${first.id}/play`, play);
+  expect([played.result.winner.id, played.result.transferredTask.id]).toEqual([mo.id, theirs.id]);
+  expect((await owners(lea)).get(theirs.id)).toBe(lea.id);
+  expect((await mo.send('POST', `/api/duels/${first.id}/play`, play)).status).toBe(409);
+
+  const declined = await challenge(mine.id);
+  await mo.ok('POST', `/api/duels/${declined.id}/decline`);
+  const withdrawn = await challenge(mine.id);
+  await lea.ok('POST', `/api/duels/${withdrawn.id}/withdraw`);
+  const expired = await challenge(mine.id);
+  await lea.ok('POST', `/api/tasks/${mine.id}/complete`, { dueDate: today });
+  expect((await mo.send('POST', `/api/duels/${expired.id}/decline`)).status).toBe(409);
+
+  const { incoming, outgoing, history } = await mo.ok('GET', '/api/duels');
+  expect([incoming, outgoing]).toEqual([[], []]);
+  expect(history.map((d: { status: string }) => d.status).sort()).toEqual([
+    'declined',
+    'expired',
+    'finished',
+    'withdrawn',
+  ]);
+}, 60_000);

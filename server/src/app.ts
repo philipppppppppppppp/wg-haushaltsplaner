@@ -5,6 +5,7 @@ import express, { Router, type Express } from 'express';
 import type { Config } from './config.js';
 import type { Db } from './db/database.js';
 import { authRouter } from './features/auth/routes.js';
+import { duellRouter } from './features/duell/routes.js';
 import { healthRouter } from './features/health/routes.js';
 import { haushaltsplanRouter } from './features/haushaltsplan/routes.js';
 import { tauschRouter } from './features/tausch/routes.js';
@@ -34,6 +35,7 @@ export const mountFeatureRoutes: MountRoutes = (api, guards, deps) => {
   api.use('/wg', wgRouter(deps, guards));
   api.use(haushaltsplanRouter(deps, guards)); // /tasks und /completions
   api.use('/swaps', tauschRouter(deps, guards));
+  api.use('/duels', duellRouter(deps, guards));
   api.use('/overview', overviewRouter(deps, guards));
 };
 
