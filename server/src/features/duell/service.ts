@@ -80,11 +80,7 @@ export function createDuellService(db: Db, deps: Clock) {
         openDuel(actor, duelId, action);
         db.prepare(
           'UPDATE duels SET status = ?, challenger_moves = NULL, resolved_at = ? WHERE id = ?',
-        ).run(
-          action === 'decline' ? 'declined' : 'withdrawn',
-          deps.now().toISOString(),
-          duelId,
-        );
+        ).run(action === 'decline' ? 'declined' : 'withdrawn', deps.now().toISOString(), duelId);
         return view(actor.wgId, duelId) as UnresolvedDuelView;
       })
       .immediate();

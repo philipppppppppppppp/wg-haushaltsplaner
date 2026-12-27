@@ -154,13 +154,7 @@ function seedDuels(db: Db, ctx: SeedContext): void {
     `INSERT INTO duels (wg_id, challenger_id, opponent_id, challenger_task_id, challenger_moves,
                         created_at)
      VALUES (?, ?, ?, ?, 'rps', ?)`,
-  ).run(
-    ctx.wgId,
-    ctx.userIds.jonas,
-    ctx.userIds.mira,
-    ctx.taskIds.pflanzen,
-    ctx.now.toISOString(),
-  );
+  ).run(ctx.wgId, ctx.userIds.jonas, ctx.userIds.mira, ctx.taskIds.pflanzen, ctx.now.toISOString());
 }
 
 /** [Person, von, bis (Tage ab heute), Grund] */

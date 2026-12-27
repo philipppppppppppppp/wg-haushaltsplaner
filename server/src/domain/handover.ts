@@ -38,7 +38,7 @@ export function assertMayReceive(
     throw new AppError(
       409,
       'PERSON_ABWESEND',
-      `${name} ist gerade weg. Wähle eine andere Person oder warte, bis ${name} zurück ist.`,
+      `${name} ist gerade weg. Das geht erst wieder, wenn ${name} zurück ist.`,
     );
   }
 }
