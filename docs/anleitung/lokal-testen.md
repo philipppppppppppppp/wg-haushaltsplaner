@@ -170,6 +170,18 @@ Anna bleibt in deinem normalen Browserfenster. Für Jonas öffnest du ein **priv
 
 Steht bei Jonas „(gerade weg)“, lässt sich nichts an ihn anbieten. Das ist Absicht und passiert ein paar Tage nach dem Anlegen der Demo-Daten. Dann [zurücksetzen](#demo-daten-zurücksetzen).
 
+### Duell mit zwei Personen
+
+Schere, Stein, Papier um Aufgaben: Wer mehr von drei Runden gewinnt, gibt den eigenen Einsatz an die andere Person ab. Die Punkte bauen aufeinander auf.
+
+- [ ] **Herausfordern:** als **Anna** „Duelle“ → „Herausfordern“ → Gegen wen „Jonas“, Dein Einsatz „Müll rausbringen“, in allen drei Runden „Stein“ → „Herausfordern“. Erwartet: „Jonas ist herausgefordert. Deine Züge bleiben geheim.“, unter „Du wartest auf“ steht Jonas.
+- [ ] **Spielen:** als **Jonas** „Mein Plan“ öffnen (Ausweg: neu laden) → bei Annas Herausforderung „Spielen“ → Dein Einsatz „Küche wischen“, in allen drei Runden „Papier“ → „Spielen“. Erwartet: Runde für Runde beide Züge, „Gewonnen!“ und „3:0. „Küche wischen“ geht an Anna.“ Nach „Fertig“ gehört die Aufgabe Anna (bei Anna unter „WG-Plan“: „Du“).
+- [ ] **Verlauf ansehen:** als **Anna** „Duelle“ → unter „Verlauf“ bei „Jonas gewinnt 3:0“ auf „Ansehen“. Erwartet: dieselben drei Runden, „Knapp verloren“.
+- [ ] **Ablehnen:** Anna fordert Jonas noch einmal heraus, Einsatz „Kühlschrank ausmisten“. Jonas öffnet „Duelle“ (in der schmalen Ansicht: „Mehr“ → „Zu den Duellen“) → „Ablehnen“. Erwartet: „Duell abgelehnt. Alles bleibt, wie es ist.“, bei Anna steht im Verlauf „Abgelehnt“.
+- [ ] **Zurückziehen:** Anna fordert Jonas ein drittes Mal heraus, diesmal mit „Zufällig wählen“, und klickt dann unter „Du wartest auf“ auf „Zurückziehen“. Erwartet: „Duell zurückgezogen.“, im Verlauf steht „Zurückgezogen“.
+
+Die Demo-WG bringt ein offenes Duell mit: Jonas hat Mira um „Pflanzen gießen“ herausgefordert, bei Jonas steht es unter „Du wartest auf“. Hast du deine Demo-WG angelegt, bevor es die Duelle gab, fehlt es, bis du die [Demo-Daten zurücksetzt](#demo-daten-zurücksetzen).
+
 ### Eigenes Konto und eigene WG
 
 - [ ] Im Fenster von Jonas: „Mehr“ → „Abmelden“. Dann „Neu hier? Konto anlegen“ mit erfundenen Angaben (zum Beispiel `test@wg.local`, Passwort mit mindestens 8 Zeichen; häufige wie `test1234` oder `passwort1` lehnt die App ab). Erwartet: „Hallo …! Wo wohnst du?“
@@ -180,7 +192,7 @@ Steht bei Jonas „(gerade weg)“, lässt sich nichts an ihn anbieten. Das ist 
 ### Aussehen
 
 - [ ] **Hell und Dunkel:** „Mehr“ → „Darstellung“ → „Dunkel“, dann „Hell“, dann „System“. Erwartet: Die Farben wechseln sofort. Die Wahl bleibt nach dem Neuladen.
-- [ ] **Handy-Ansicht:** das Browserfenster ganz schmal ziehen, oder F12 drücken und dann Strg+Umschalt+M (Mac, Chrome: Cmd+Option+I, dann Cmd+Umschalt+M). Erwartet: Die Navigation ist unten mit „Mein Plan“, „WG-Plan“ und „Mehr“. „Tausch“ findest du unter „Mehr“ → „Zum Tausch“. Nichts ragt seitlich heraus.
+- [ ] **Handy-Ansicht:** das Browserfenster ganz schmal ziehen, oder F12 drücken und dann Strg+Umschalt+M (Mac, Chrome: Cmd+Option+I, dann Cmd+Umschalt+M). Erwartet: Die Navigation ist unten mit „Mein Plan“, „WG-Plan“ und „Mehr“. „Duelle“ und „Tausch“ findest du unter „Mehr“. Nichts ragt seitlich heraus.
 
 <img src="bilder/handy.png" width="260" alt="Handy-Ansicht von „Mein Plan“ mit Tauschangebot und der Navigation am unteren Rand">
 
@@ -188,13 +200,12 @@ Steht bei Jonas „(gerade weg)“, lässt sich nichts an ihn anbieten. Das ist 
 
 Diese Teile kommen in späteren Schritten:
 
-- Duelle (das Minispiel)
 - Kosten und wer wem etwas schuldet
 - Einkaufsliste
 - Anwesenheit eintragen (die Demo zeigt nur, wer „weg“ ist)
 - Datenschutz-Seite und Datenexport
 - Anmeldung mit Apple oder Google
-- Verwaltung von WG und Konto unter „Mehr“ (dort gibt es bisher Tausch, Abmelden und Darstellung)
+- Verwaltung von WG und Konto unter „Mehr“ (dort gibt es bisher Duelle, Tausch, Abmelden und Darstellung)
 
 ## 6 Probleme und Lösungen
 

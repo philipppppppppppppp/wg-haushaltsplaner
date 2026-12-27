@@ -106,14 +106,20 @@
   animation: wg-pop 0.35s both;
   animation-delay: calc(var(--wg-step, 0) * 0.45s);
 }
+.wg-result__row > * {
+  min-width: 0;
+}
 .wg-result__row--head {
   font-weight: 700;
   text-align: center;
 }
 .wg-result__player {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--wg-space-1);
+  /* Lange Namen brechen um, statt den Dialog zu verbreitern. */
+  overflow-wrap: anywhere;
 }
 .wg-result__move {
   display: flex;
@@ -133,9 +139,19 @@
   color: var(--wg-ok);
 }
 .wg-result__sign {
+  white-space: nowrap;
   color: var(--wg-muted);
   font-weight: 800;
   text-align: center;
+}
+/* Sehr schmal: mehr Platz für die beiden Spielenden, damit Namen ganz in eine Zeile passen. */
+@media (max-width: 359px) {
+  .wg-result__row {
+    grid-template-columns: 3.5rem minmax(0, 1fr) 1.25rem minmax(0, 1fr);
+  }
+  .wg-result__player {
+    font-size: var(--wg-text-xs);
+  }
 }
 .wg-result__final {
   display: grid;

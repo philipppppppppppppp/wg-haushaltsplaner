@@ -4533,7 +4533,7 @@ components:
               value:
                 error:
                   code: PERSON_ABWESEND
-                  message: Jonas ist gerade weg. Wähle eine andere Person oder warte, bis Jonas zurück ist.
+                  message: Jonas ist gerade weg. Das geht erst wieder, wenn Jonas zurück ist.
     Fehler403CsrfNichtBerechtigt:
       description: "Nicht erlaubt: CSRF, NICHT_BERECHTIGT"
       content:
@@ -4619,7 +4619,7 @@ components:
               value:
                 error:
                   code: PERSON_ABWESEND
-                  message: Jonas ist gerade weg. Wähle eine andere Person oder warte, bis Jonas zurück ist.
+                  message: Jonas ist gerade weg. Das geht erst wieder, wenn Jonas zurück ist.
     Fehler409AngebotNichtOffenKeineWg:
       description: "Zustand passt nicht: ANGEBOT_NICHT_OFFEN, KEINE_WG"
       content:
@@ -4711,7 +4711,7 @@ components:
               value:
                 error:
                   code: PERSON_ABWESEND
-                  message: Jonas ist gerade weg. Wähle eine andere Person oder warte, bis Jonas zurück ist.
+                  message: Jonas ist gerade weg. Das geht erst wieder, wenn Jonas zurück ist.
     Fehler409AufgabePausiertDuellNichtOffenKeineWgNichtDeineAufgabePersonAbwesend:
       description: "Zustand passt nicht: AUFGABE_PAUSIERT, DUELL_NICHT_OFFEN, KEINE_WG, NICHT_DEINE_AUFGABE, PERSON_ABWESEND"
       content:
@@ -4769,7 +4769,7 @@ components:
               value:
                 error:
                   code: PERSON_ABWESEND
-                  message: Jonas ist gerade weg. Wähle eine andere Person oder warte, bis Jonas zurück ist.
+                  message: Jonas ist gerade weg. Das geht erst wieder, wenn Jonas zurück ist.
     Fehler409DuellNichtOffenKeineWg:
       description: "Zustand passt nicht: DUELL_NICHT_OFFEN, KEINE_WG"
       content:
