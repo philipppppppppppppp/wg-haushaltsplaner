@@ -1,17 +1,17 @@
 /* „Du wartest auf“ und Verlauf (AK-F3-1e, 3a). */
-import type { Duel, FinishedDuel, UnresolvedDuel } from "../../api/types";
-import { Avatar, AvatarPair } from "../../components/Avatar";
-import { Button } from "../../components/Button";
-import { nameFor, summary } from "../../components/duel/outcome";
-import { localDate, relativeDay } from "../../lib/format";
-import { useMember } from "../../lib/session";
-import type { useDuelActions } from "../../lib/useDuelActions";
+import type { Duel, FinishedDuel, UnresolvedDuel } from '../../api/types';
+import { Avatar, AvatarPair } from '../../components/Avatar';
+import { Button } from '../../components/Button';
+import { nameFor, summary } from '../../components/duel/outcome';
+import { localDate, relativeDay } from '../../lib/format';
+import { useMember } from '../../lib/session';
+import type { useDuelActions } from '../../lib/useDuelActions';
 
 const ENDED = {
-  open: "Offen",
-  declined: "Abgelehnt",
-  withdrawn: "Zurückgezogen",
-  expired: "Verfallen",
+  open: 'Offen',
+  declined: 'Abgelehnt',
+  withdrawn: 'Zurückgezogen',
+  expired: 'Verfallen',
 };
 
 interface OutgoingProps {
@@ -32,7 +32,7 @@ export function Outgoing({ duels, today, actions }: OutgoingProps) {
           <div className="wg-item__text">
             <span className="wg-item__title">{duel.opponent.name}</span>
             <span className="wg-meta">
-              Dein Einsatz: „{duel.challengerStake.title}“ ·{" "}
+              Dein Einsatz: „{duel.challengerStake.title}“ ·{' '}
               {relativeDay(localDate(duel.createdAt), today)}
             </span>
           </div>
@@ -57,16 +57,11 @@ interface HistoryProps {
   onShow: (duel: FinishedDuel) => void;
 }
 
-function HistoryRow({
-  duel,
-  today,
-  onShow,
-}: Omit<HistoryProps, "duels"> & { duel: Duel }) {
+function HistoryRow({ duel, today, onShow }: Omit<HistoryProps, 'duels'> & { duel: Duel }) {
   const { user } = useMember();
   const { challenger, opponent } = duel;
-  const pairing = `${nameFor(challenger, user.id)} gegen ${opponent.id === user.id ? "dich" : opponent.name}`;
-  const result =
-    duel.status === "finished" ? summary(duel, user.id) : ENDED[duel.status];
+  const pairing = `${nameFor(challenger, user.id)} gegen ${opponent.id === user.id ? 'dich' : opponent.name}`;
+  const result = duel.status === 'finished' ? summary(duel, user.id) : ENDED[duel.status];
   const when = relativeDay(localDate(duel.resolvedAt ?? duel.createdAt), today);
   return (
     <li className="wg-item">
@@ -77,7 +72,7 @@ function HistoryRow({
           {result} · {when}
         </span>
       </div>
-      {duel.status === "finished" && (
+      {duel.status === 'finished' && (
         <Button
           small
           variant="ghost"

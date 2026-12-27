@@ -1,5 +1,17 @@
 /* Erfundene Daten für Tests, gegen die Vertragstypen geprüft. */
-import type { DuelList, FinishedDuel, Member, Overview, PersonRef, SwapList, SwapOffer, Task, TaskList, UnresolvedDuel, Wg } from './api/types';
+import type {
+  DuelList,
+  FinishedDuel,
+  Member,
+  Overview,
+  PersonRef,
+  SwapList,
+  SwapOffer,
+  Task,
+  TaskList,
+  UnresolvedDuel,
+  Wg,
+} from './api/types';
 import { overview, wg } from './test-utils';
 
 export const TODAY = '2026-12-26';

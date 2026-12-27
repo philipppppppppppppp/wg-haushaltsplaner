@@ -1,12 +1,12 @@
 /* Je Runde eine Radiogruppe, dazu „Zufällig wählen“ (AK-F3-1a). */
-import { useId, useState } from "react";
-import type { Move } from "../../api/types";
-import type { FieldErrors } from "../../lib/useSubmit";
-import { Button } from "../Button";
-import { Icon } from "../Icons";
-import { MOVE_LABELS, MOVES, randomMove } from "./moves";
+import { useId, useState } from 'react';
+import type { Move } from '../../api/types';
+import type { FieldErrors } from '../../lib/useSubmit';
+import { Button } from '../Button';
+import { Icon } from '../Icons';
+import { MOVE_LABELS, MOVES, randomMove } from './moves';
 
-export const ROUND_FIELDS = ["round1", "round2", "round3"] as const;
+export const ROUND_FIELDS = ['round1', 'round2', 'round3'] as const;
 
 /** Prüfung vor dem Senden: jede Runde braucht einen Zug. */
 export function missingMoves(values: Record<string, string>): FieldErrors {
@@ -31,10 +31,7 @@ interface RoundProps {
 function Round({ name, label, value, error, onChange }: RoundProps) {
   const errorId = useId();
   return (
-    <fieldset
-      className="wg-round"
-      aria-describedby={error ? errorId : undefined}
-    >
+    <fieldset className="wg-round" aria-describedby={error ? errorId : undefined}>
       <legend>{label}</legend>
       <div className="wg-moves">
         {MOVES.map((move) => (
@@ -66,9 +63,7 @@ function Round({ name, label, value, error, onChange }: RoundProps) {
 export function MovePicker({ errors }: { errors: FieldErrors }) {
   const [moves, setMoves] = useState<(Move | undefined)[]>([]);
   const set = (index: number, move: Move) =>
-    setMoves((old) =>
-      ROUND_FIELDS.map((_, i) => (i === index ? move : old[i])),
-    );
+    setMoves((old) => ROUND_FIELDS.map((_, i) => (i === index ? move : old[i])));
   return (
     <>
       {ROUND_FIELDS.map((name, index) => (
@@ -81,11 +76,7 @@ export function MovePicker({ errors }: { errors: FieldErrors }) {
           onChange={(move) => set(index, move)}
         />
       ))}
-      <Button
-        variant="secondary"
-        small
-        onClick={() => setMoves(ROUND_FIELDS.map(randomMove))}
-      >
+      <Button variant="secondary" small onClick={() => setMoves(ROUND_FIELDS.map(randomMove))}>
         Zufällig wählen
       </Button>
     </>

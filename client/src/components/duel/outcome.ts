@@ -1,8 +1,8 @@
 /* Textfassung eines beendeten Duells, aus der Sicht der angemeldeten Person (AK-F3-3b). */
-import type { FinishedDuel, Id, PersonRef } from "../../api/types";
+import type { FinishedDuel, Id, PersonRef } from '../../api/types';
 
 export const nameFor = (person: PersonRef, userId: Id) =>
-  person.id === userId ? "Du" : person.name;
+  person.id === userId ? 'Du' : person.name;
 
 /** „2:1“, die höhere Zahl zuerst. */
 export function score({ result }: FinishedDuel): string {
@@ -14,26 +14,22 @@ export function score({ result }: FinishedDuel): string {
 export function summary(duel: FinishedDuel, userId: Id): string {
   const { winner } = duel.result;
   if (!winner) return `Unentschieden ${score(duel)}`;
-  return `${winner.id === userId ? "Du gewinnst" : `${winner.name} gewinnt`} ${score(duel)}`;
+  return `${winner.id === userId ? 'Du gewinnst' : `${winner.name} gewinnt`} ${score(duel)}`;
 }
 
-export function outcome(
-  duel: FinishedDuel,
-  userId: Id,
-): { title: string; text: string } {
+export function outcome(duel: FinishedDuel, userId: Id): { title: string; text: string } {
   const { winner, transferredTask } = duel.result;
   if (!winner || !transferredTask) {
     return {
-      title: "Unentschieden",
+      title: 'Unentschieden',
       text: `${score(duel)}. Alles bleibt, wie es ist.`,
     };
   }
-  const loser =
-    winner.id === duel.challenger.id ? duel.opponent : duel.challenger;
+  const loser = winner.id === duel.challenger.id ? duel.opponent : duel.challenger;
   let title = `${winner.name} gewinnt`;
-  if (winner.id === userId) title = "Gewonnen!";
-  if (loser.id === userId) title = "Knapp verloren";
-  const receiver = loser.id === userId ? "dich" : loser.name;
+  if (winner.id === userId) title = 'Gewonnen!';
+  if (loser.id === userId) title = 'Knapp verloren';
+  const receiver = loser.id === userId ? 'dich' : loser.name;
   return {
     title,
     text: `${score(duel)}. „${transferredTask.title}“ geht an ${receiver}.`,

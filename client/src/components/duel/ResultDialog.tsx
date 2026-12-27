@@ -1,24 +1,19 @@
 /* Ergebnis Runde für Runde, überspringbar (AK-F3-2a, 3a, 3b). */
-import { useId, useRef, useState, type CSSProperties } from "react";
-import type {
-  DuelResult,
-  FinishedDuel,
-  Move,
-  PersonRef,
-} from "../../api/types";
-import { useMember } from "../../lib/session";
-import { Avatar } from "../Avatar";
-import { buttonClass } from "../Button";
-import { Dialog } from "../Dialog";
-import { Icon } from "../Icons";
-import { MOVE_LABELS } from "./moves";
-import { nameFor, outcome } from "./outcome";
+import { useId, useRef, useState, type CSSProperties } from 'react';
+import type { DuelResult, FinishedDuel, Move, PersonRef } from '../../api/types';
+import { useMember } from '../../lib/session';
+import { Avatar } from '../Avatar';
+import { buttonClass } from '../Button';
+import { Dialog } from '../Dialog';
+import { Icon } from '../Icons';
+import { MOVE_LABELS } from './moves';
+import { nameFor, outcome } from './outcome';
 
 /** Ohne Bewegung steht alles sofort da (base.css schaltet die Animation ab). */
 const reducedMotion = () =>
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
-const SIGNS = { challenger: ">", opponent: "<", draw: "=" } as const;
+const SIGNS = { challenger: '>', opponent: '<', draw: '=' } as const;
 
 function Player({ person, userId }: { person: PersonRef; userId: number }) {
   return (
@@ -29,17 +24,9 @@ function Player({ person, userId }: { person: PersonRef; userId: number }) {
   );
 }
 
-function MoveBox({
-  player,
-  move,
-  wins,
-}: {
-  player: string;
-  move: Move;
-  wins: boolean;
-}) {
+function MoveBox({ player, move, wins }: { player: string; move: Move; wins: boolean }) {
   return (
-    <span className={wins ? "wg-result__move is-winner" : "wg-result__move"}>
+    <span className={wins ? 'wg-result__move is-winner' : 'wg-result__move'}>
       <span className="wg-sr-only">{player}: </span>
       <Icon name={move} />
       {MOVE_LABELS[move]}
@@ -49,7 +36,7 @@ function MoveBox({
 }
 
 interface RoundProps {
-  round: DuelResult["rounds"][number];
+  round: DuelResult['rounds'][number];
   index: number;
   names: [string, string];
   still?: CSSProperties;
@@ -58,36 +45,19 @@ interface RoundProps {
 function Round({ round, index, names, still }: RoundProps) {
   const { winner } = round;
   return (
-    <li
-      className="wg-result__row"
-      style={{ "--wg-step": index, ...still } as CSSProperties}
-    >
+    <li className="wg-result__row" style={{ '--wg-step': index, ...still } as CSSProperties}>
       <span className="wg-meta">Runde {index + 1}</span>
-      <MoveBox
-        player={names[0]}
-        move={round.challengerMove}
-        wins={winner === "challenger"}
-      />
+      <MoveBox player={names[0]} move={round.challengerMove} wins={winner === 'challenger'} />
       <span className="wg-result__sign" aria-hidden="true">
-        {SIGNS[winner ?? "draw"]}
+        {SIGNS[winner ?? 'draw']}
       </span>
-      <MoveBox
-        player={names[1]}
-        move={round.opponentMove}
-        wins={winner === "opponent"}
-      />
+      <MoveBox player={names[1]} move={round.opponentMove} wins={winner === 'opponent'} />
       {winner === null && <span className="wg-sr-only">, unentschieden</span>}
     </li>
   );
 }
 
-export function ResultDialog({
-  duel,
-  onClose,
-}: {
-  duel: FinishedDuel;
-  onClose: () => void;
-}) {
+export function ResultDialog({ duel, onClose }: { duel: FinishedDuel; onClose: () => void }) {
   const { user } = useMember();
   const [done, setDone] = useState(reducedMotion);
   const skip = useRef<HTMLButtonElement>(null);
@@ -98,7 +68,7 @@ export function ResultDialog({
     nameFor(duel.challenger, user.id),
     nameFor(duel.opponent, user.id),
   ];
-  const still = done ? { animation: "none" } : undefined;
+  const still = done ? { animation: 'none' } : undefined;
 
   function finish() {
     // Der Knopf zum Überspringen verschwindet: Der Fokus darf nicht mit ihm gehen.
@@ -117,20 +87,9 @@ export function ResultDialog({
         </li>
         {duel.result.rounds.map((round, index) => (
           // Es sind immer genau drei Runden in fester Reihenfolge.
-          <Round
-            key={index}
-            round={round}
-            index={index}
-            names={names}
-            still={still}
-          />
+          <Round key={index} round={round} index={index} names={names} still={still} />
         ))}
-        <li
-          className="wg-result__final"
-          style={still}
-          onAnimationEnd={finish}
-          id={summaryId}
-        >
+        <li className="wg-result__final" style={still} onAnimationEnd={finish} id={summaryId}>
           <h3>{title}</h3>
           <p>{text}</p>
         </li>
@@ -139,7 +98,7 @@ export function ResultDialog({
         {!done && (
           <button
             type="button"
-            className={buttonClass({ variant: "ghost" })}
+            className={buttonClass({ variant: 'ghost' })}
             ref={skip}
             onClick={finish}
           >

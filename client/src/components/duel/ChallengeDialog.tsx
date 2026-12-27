@@ -1,32 +1,23 @@
 /* Herausfordern: Gegner, Einsatz, drei Züge (US-F3-1). */
-import { createDuel } from "../../api/duels";
-import type { Id, Member, TaskList } from "../../api/types";
-import { dataChanged } from "../../lib/changes";
-import { useMember } from "../../lib/session";
-import {
-  staleErrors,
-  useHeldChoice,
-  type Option,
-} from "../../lib/useHeldChoice";
-import { useSubmit } from "../../lib/useSubmit";
-import { useWg } from "../../lib/wg";
-import { Button } from "../Button";
-import { ChoiceField } from "../ChoiceField";
-import { FormAlert } from "../Field";
-import { useToast } from "../toastContext";
-import {
-  DuelDialogFrame,
-  openTasksOf,
-  sendDuel,
-  stakeOptions,
-} from "./DuelDialogFrame";
-import { MovePicker, missingMoves, movesFrom } from "./MovePicker";
+import { createDuel } from '../../api/duels';
+import type { Id, Member, TaskList } from '../../api/types';
+import { dataChanged } from '../../lib/changes';
+import { useMember } from '../../lib/session';
+import { staleErrors, useHeldChoice, type Option } from '../../lib/useHeldChoice';
+import { useSubmit } from '../../lib/useSubmit';
+import { useWg } from '../../lib/wg';
+import { Button } from '../Button';
+import { ChoiceField } from '../ChoiceField';
+import { FormAlert } from '../Field';
+import { useToast } from '../toastContext';
+import { DuelDialogFrame, openTasksOf, sendDuel, stakeOptions } from './DuelDialogFrame';
+import { MovePicker, missingMoves, movesFrom } from './MovePicker';
 
 const opponentOptions = (members: Member[]): Option[] =>
   members.map((member) => ({
     value: String(member.id),
     label: member.name,
-    note: member.away ? " (gerade weg)" : "",
+    note: member.away ? ' (gerade weg)' : '',
     disabled: member.away,
   }));
 
@@ -42,17 +33,10 @@ interface FormProps {
   onClose: () => void;
 }
 
-function useChallengeChoices({
-  list,
-  others,
-  initialTaskId,
-}: Omit<FormProps, "onClose">) {
+function useChallengeChoices({ list, others, initialTaskId }: Omit<FormProps, 'onClose'>) {
   const { user } = useMember();
   const first = others.find((member) => !member.away);
-  const opponent = useHeldChoice(
-    opponentOptions(others),
-    first && String(first.id),
-  );
+  const opponent = useHeldChoice(opponentOptions(others), first && String(first.id));
   const stake = useHeldChoice(
     stakeOptions(openTasksOf(list, user.id), list.today),
     initialTaskId === undefined ? undefined : String(initialTaskId),
@@ -106,8 +90,8 @@ function ChallengeForm(props: FormProps) {
       />
       <MovePicker errors={fieldErrors} />
       <p className="wg-meta">
-        Deine Züge bleiben geheim, bis die andere Person gespielt hat. Gewinnst
-        du, übernimmt sie deinen Einsatz.
+        Deine Züge bleiben geheim, bis die andere Person gespielt hat. Gewinnst du, übernimmt sie
+        deinen Einsatz.
       </p>
       <FormAlert message={fieldErrors.moves ?? formError} />
       <div className="wg-dialog__actions">
@@ -122,40 +106,28 @@ function ChallengeForm(props: FormProps) {
   );
 }
 
-export function ChallengeDialog({
-  taskId,
-  onClose,
-}: {
-  taskId?: Id;
-  onClose: () => void;
-}) {
+export function ChallengeDialog({ taskId, onClose }: { taskId?: Id; onClose: () => void }) {
   const { user } = useMember();
   const { wg } = useWg();
   const others = wg?.members.filter((member) => member.id !== user.id);
 
   function explain(list: TaskList): string | null {
-    if (!others)
-      return "Deine WG wird noch geladen. Versuche es gleich noch einmal.";
+    if (!others) return 'Deine WG wird noch geladen. Versuche es gleich noch einmal.';
     if (others.length === 0) {
-      return "Du bist noch allein in der WG. Lade zuerst Mitbewohner ein, den Code findest du auf „Mein Plan“.";
+      return 'Du bist noch allein in der WG. Lade zuerst Mitbewohner ein, den Code findest du auf „Mein Plan“.';
     }
     if (openTasksOf(list, user.id).length === 0) {
-      return "Du brauchst eine offene Aufgabe als Einsatz. Gerade hast du keine.";
+      return 'Du brauchst eine offene Aufgabe als Einsatz. Gerade hast du keine.';
     }
     return others.every((member) => member.away)
-      ? "Gerade sind alle anderen weg. Herausfordern geht wieder, wenn jemand zurück ist."
+      ? 'Gerade sind alle anderen weg. Herausfordern geht wieder, wenn jemand zurück ist.'
       : null;
   }
 
   return (
     <DuelDialogFrame title="Herausfordern" onClose={onClose} explain={explain}>
       {(list) => (
-        <ChallengeForm
-          list={list}
-          others={others ?? []}
-          initialTaskId={taskId}
-          onClose={onClose}
-        />
+        <ChallengeForm list={list} others={others ?? []} initialTaskId={taskId} onClose={onClose} />
       )}
     </DuelDialogFrame>
   );

@@ -1,21 +1,16 @@
 /* Herausforderung annehmen: eigener Einsatz und drei Züge (US-F3-2). */
-import { playDuel } from "../../api/duels";
-import type { FinishedDuel, TaskList, UnresolvedDuel } from "../../api/types";
-import { dataChanged } from "../../lib/changes";
-import { useMember } from "../../lib/session";
-import { staleErrors, useHeldChoice } from "../../lib/useHeldChoice";
-import { useSubmit } from "../../lib/useSubmit";
-import { Avatar } from "../Avatar";
-import { Button } from "../Button";
-import { ChoiceField } from "../ChoiceField";
-import { FormAlert } from "../Field";
-import {
-  DuelDialogFrame,
-  openTasksOf,
-  sendDuel,
-  stakeOptions,
-} from "./DuelDialogFrame";
-import { MovePicker, missingMoves, movesFrom } from "./MovePicker";
+import { playDuel } from '../../api/duels';
+import type { FinishedDuel, TaskList, UnresolvedDuel } from '../../api/types';
+import { dataChanged } from '../../lib/changes';
+import { useMember } from '../../lib/session';
+import { staleErrors, useHeldChoice } from '../../lib/useHeldChoice';
+import { useSubmit } from '../../lib/useSubmit';
+import { Avatar } from '../Avatar';
+import { Button } from '../Button';
+import { ChoiceField } from '../ChoiceField';
+import { FormAlert } from '../Field';
+import { DuelDialogFrame, openTasksOf, sendDuel, stakeOptions } from './DuelDialogFrame';
+import { MovePicker, missingMoves, movesFrom } from './MovePicker';
 
 interface Props {
   duel: UnresolvedDuel;
@@ -23,16 +18,9 @@ interface Props {
   onPlayed: (result: FinishedDuel) => void;
 }
 
-function PlayForm({
-  duel,
-  list,
-  onClose,
-  onPlayed,
-}: Props & { list: TaskList }) {
+function PlayForm({ duel, list, onClose, onPlayed }: Props & { list: TaskList }) {
   const { user } = useMember();
-  const stake = useHeldChoice(
-    stakeOptions(openTasksOf(list, user.id), list.today),
-  );
+  const stake = useHeldChoice(stakeOptions(openTasksOf(list, user.id), list.today));
   const { formRef, onSubmit, busy, fieldErrors, formError } = useSubmit({
     validate: (values) => ({
       ...missingMoves(values),
@@ -56,8 +44,8 @@ function PlayForm({
       <div className="wg-note">
         <Avatar person={challenger} size="small" />
         <span>
-          Einsatz von {challenger.name}: <b>„{challengerStake.title}“</b>.
-          Gewinnst du, gibst du deinen Einsatz ab.
+          Einsatz von {challenger.name}: <b>„{challengerStake.title}“</b>. Gewinnst du, gibst du
+          deinen Einsatz ab.
         </span>
       </div>
       <ChoiceField
@@ -85,7 +73,7 @@ export function PlayDialog(props: Props) {
   const { user } = useMember();
   const explain = (list: TaskList) =>
     openTasksOf(list, user.id).length === 0
-      ? "Du brauchst eine offene Aufgabe als Einsatz. Lehne das Duell ab oder warte, bis du wieder eine hast."
+      ? 'Du brauchst eine offene Aufgabe als Einsatz. Lehne das Duell ab oder warte, bis du wieder eine hast.'
       : null;
   return (
     <DuelDialogFrame

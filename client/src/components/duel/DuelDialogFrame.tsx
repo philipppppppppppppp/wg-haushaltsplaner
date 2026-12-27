@@ -1,16 +1,16 @@
 /* Gemeinsamer Rahmen für „Herausfordern“ und „Spielen“: eigene Aufgaben laden. */
-import { useState, type ReactNode } from "react";
-import { RequestError } from "../../api/client";
-import { listTasks } from "../../api/tasks";
-import type { Id, Task, TaskList } from "../../api/types";
-import { dataChanged, useOnDataChange } from "../../lib/changes";
-import { dueLabel } from "../../lib/format";
-import type { Option } from "../../lib/useHeldChoice";
-import { useLoad } from "../../lib/useLoad";
-import { useRefreshOnReturn } from "../../lib/useRefreshOnReturn";
-import { useRefreshWgOnOpen } from "../../lib/wg";
-import { Dialog } from "../Dialog";
-import { ErrorState, Skeleton } from "../States";
+import { useState, type ReactNode } from 'react';
+import { RequestError } from '../../api/client';
+import { listTasks } from '../../api/tasks';
+import type { Id, Task, TaskList } from '../../api/types';
+import { dataChanged, useOnDataChange } from '../../lib/changes';
+import { dueLabel } from '../../lib/format';
+import type { Option } from '../../lib/useHeldChoice';
+import { useLoad } from '../../lib/useLoad';
+import { useRefreshOnReturn } from '../../lib/useRefreshOnReturn';
+import { useRefreshWgOnOpen } from '../../lib/wg';
+import { Dialog } from '../Dialog';
+import { ErrorState, Skeleton } from '../States';
 
 export const openTasksOf = (list: TaskList, userId: Id): Task[] =>
   list.tasks.filter((task) => task.assignee.id === userId && !task.paused);
@@ -24,8 +24,7 @@ export const stakeOptions = (tasks: Task[], today: string): Option[] =>
 
 /** Zustandsfehler: sagen, wie es weitergeht, und die Listen neu laden. */
 const NEXT_STEP: Partial<Record<string, string>> = {
-  DUELL_NICHT_OFFEN: " Schließe das Fenster, die Liste ist schon aktualisiert.",
-  PERSON_ABWESEND: " Versuche es wieder, wenn beide da sind.",
+  DUELL_NICHT_OFFEN: ' Schließe das Fenster, die Liste ist schon aktualisiert.',
 };
 
 export async function sendDuel<T>(action: () => Promise<T>): Promise<T> {
@@ -34,13 +33,8 @@ export async function sendDuel<T>(action: () => Promise<T>): Promise<T> {
   } catch (error) {
     if (!(error instanceof RequestError) || error.status === 400) throw error;
     dataChanged();
-    const next = NEXT_STEP[error.code] ?? "";
-    throw new RequestError(
-      error.status,
-      error.code,
-      error.message + next,
-      error.fields,
-    );
+    const next = NEXT_STEP[error.code] ?? '';
+    throw new RequestError(error.status, error.code, error.message + next, error.fields);
   }
 }
 
@@ -61,12 +55,7 @@ export function DuelDialogFrame({ title, onClose, explain, children }: Props) {
   const [started, setStarted] = useState(false);
 
   function content() {
-    if (!data)
-      return error === null ? (
-        <Skeleton />
-      ) : (
-        <ErrorState error={error} onRetry={reload} />
-      );
+    if (!data) return error === null ? <Skeleton /> : <ErrorState error={error} onRetry={reload} />;
     const text = started ? null : explain(data);
     if (text) return <p className="wg-muted">{text}</p>;
     if (!started) setStarted(true);

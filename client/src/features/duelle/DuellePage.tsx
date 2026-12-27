@@ -1,20 +1,20 @@
 /* „Duelle“: Regeln, offene Herausforderungen, Verlauf (US-F3-1 bis US-F3-3). */
-import type { ReactNode } from "react";
-import { listDuels } from "../../api/duels";
-import { listTasks } from "../../api/tasks";
-import type { DuelList } from "../../api/types";
-import { Button } from "../../components/Button";
-import { DuelRequest } from "../../components/duel/DuelRequest";
-import { BEATS, MOVE_LABELS } from "../../components/duel/moves";
-import { useDuelDialogs } from "../../components/duel/useDuelDialogs";
-import { Icon } from "../../components/Icons";
-import { PageHeader } from "../../components/PageHeader";
-import { ErrorState, Skeleton } from "../../components/States";
-import { useOnDataChange } from "../../lib/changes";
-import { useDuelActions } from "../../lib/useDuelActions";
-import { useLoad } from "../../lib/useLoad";
-import { useRefreshOnReturn } from "../../lib/useRefreshOnReturn";
-import { History, Outgoing } from "./DuelLists";
+import type { ReactNode } from 'react';
+import { listDuels } from '../../api/duels';
+import { listTasks } from '../../api/tasks';
+import type { DuelList } from '../../api/types';
+import { Button } from '../../components/Button';
+import { DuelRequest } from '../../components/duel/DuelRequest';
+import { BEATS, MOVE_LABELS } from '../../components/duel/moves';
+import { useDuelDialogs } from '../../components/duel/useDuelDialogs';
+import { Icon } from '../../components/Icons';
+import { PageHeader } from '../../components/PageHeader';
+import { ErrorState, Skeleton } from '../../components/States';
+import { useOnDataChange } from '../../lib/changes';
+import { useDuelActions } from '../../lib/useDuelActions';
+import { useLoad } from '../../lib/useLoad';
+import { useRefreshOnReturn } from '../../lib/useRefreshOnReturn';
+import { History, Outgoing } from './DuelLists';
 
 /** Die Duellliste nennt kein „heute“; das kommt mit der Aufgabenliste vom Server. */
 async function loadDuels() {
@@ -25,7 +25,7 @@ async function loadDuels() {
 function Rules() {
   return (
     <ul className="wg-card wg-rules" aria-label="Regeln">
-      {(["rock", "scissors", "paper"] as const).map((move) => (
+      {(['rock', 'scissors', 'paper'] as const).map((move) => (
         <li key={move} className="wg-rule">
           <span className="wg-rule__icon">
             <Icon name={move} />
@@ -68,12 +68,7 @@ function Lists({ duels, today, dialogs }: ListsProps) {
         ) : (
           <ul className="wg-list">
             {duels.incoming.map((duel) => (
-              <DuelRequest
-                key={duel.id}
-                duel={duel}
-                actions={actions}
-                onPlay={dialogs.play}
-              />
+              <DuelRequest key={duel.id} duel={duel} actions={actions} onPlay={dialogs.play} />
             ))}
           </ul>
         )}
@@ -110,9 +105,7 @@ export default function DuellePage() {
       <Rules />
       {loading && <Skeleton />}
       {error !== null && <ErrorState error={error} onRetry={reload} />}
-      {data && (
-        <Lists duels={data.duels} today={data.today} dialogs={dialogs} />
-      )}
+      {data && <Lists duels={data.duels} today={data.today} dialogs={dialogs} />}
       {dialogs.dialog}
     </>
   );
