@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { formatRange } from '../../lib/format';
 import type { Absence, AbsenceList } from '../../api/types';
-import { ben, carla, fullWg, TODAY } from '../../test-fixtures';
+import { ben, carla, fullWg, TODAY, withOwnRole } from '../../test-fixtures';
 import { fail, json, meInWg, mockServer, offline, overview, renderApp, type Routes } from '../../test-utils';
 import { nextWeek, thisWeekend } from './dates';
 
@@ -87,7 +88,7 @@ describe('Übersicht und Liste (US-F7-1)', () => {
     await open();
     const [first, second] = within(screen.getByRole('list')).getAllByRole('listitem');
     expect(text(first!)).toContain('BenUrlaub, Fr., 25.12. bis Mo., 28.12.läuft gerade');
-    expect(text(second!)).toContain('CarlaHeimfahrt, Sa., 02.01. bis So., 03.01.beginnt in 7 Tagen');
+    expect(text(second!)).toContain('CarlaHeimfahrt, Sa., 02.01.2027 bis So., 03.01.2027beginnt in 7 Tagen');
   });
 
   it('AK-F7-1d sagt bei leerer Liste, was man tun kann', async () => {
@@ -109,6 +110,7 @@ describe('Eintragen (US-F7-1, US-F7-2)', () => {
   it('AK-F7-1a sendet Zeitraum und Grund und zeigt die neue Liste', async () => {
     const { actor, server } = await openDialog({
       'GET /api/auth/me': member,
+      'GET /api/wg': json(withOwnRole(fullWg(), 'member')),
       'POST /api/absences': created(0),
     });
     expect(dialog().queryByLabelText('Wer?')).not.toBeInTheDocument();
@@ -179,6 +181,52 @@ describe('Eintragen (US-F7-1, US-F7-2)', () => {
   });
 });
 
+describe('Rolle und Mitglieder, die sich inzwischen geändert haben', () => {
+  it('AK-F7-1b zeigt „Wer?“, sobald die geladene WG mich als Admin zeigt', async () => {
+    await openDialog({ 'GET /api/auth/me': member });
+    expect(await dialog().findByLabelText('Wer?')).toBeInTheDocument();
+  });
+
+  it('AK-F7-1b markiert jemanden, der gerade ging, und behält die Eingaben', async () => {
+    const { actor, server } = await openDialog({
+      'POST /api/absences': fail(404, 'NICHT_GEFUNDEN', 'Das gibt es nicht (mehr). Lade die Seite neu.'),
+    });
+    await actor.selectOptions(dialog().getByLabelText('Wer?'), 'Ben');
+    await setDate(actor, 'Bis', '2026-12-30');
+    await actor.type(dialog().getByLabelText('Grund (freiwillig)'), 'Messe');
+    const left = fullWg();
+    server.routes['GET /api/wg'] = json({ ...left, members: left.members.filter(({ name }) => name !== 'Ben') });
+    await actor.click(dialog().getByRole('button', { name: 'Eintragen' }));
+    expect(await dialog().findByRole('alert')).toHaveTextContent('Diese Person ist nicht mehr in der WG. Wähle neu.');
+    const who = dialog().getByLabelText('Wer?');
+    await vi.waitFor(() => expect(who).toHaveDisplayValue('Ben (nicht mehr verfügbar)'));
+    expect(dialog().getByLabelText('Bis')).toHaveValue('2026-12-30');
+    expect(dialog().getByLabelText('Grund (freiwillig)')).toHaveValue('Messe');
+  });
+
+  it('AK-F7-1a begrenzt die Datumsfelder, „Bis“ frühestens heute', async () => {
+    const { actor } = await openDialog();
+    const from = dialog().getByLabelText('Von');
+    const to = dialog().getByLabelText('Bis');
+    expect(from).toHaveAttribute('min', '2000-01-01');
+    expect(from).toHaveAttribute('max', '2099-12-31');
+    expect(to).toHaveAttribute('max', '2099-12-31');
+    await setDate(actor, 'Von', '2026-12-01');
+    expect(to).toHaveAttribute('min', TODAY);
+  });
+});
+
+describe('Zeitraum mit Jahr', () => {
+  it.each([
+    ['2026-12-28', '2026-12-30', 'Mo., 28.12. bis Mi., 30.12.'],
+    ['2026-12-28', '2027-12-28', 'Mo., 28.12.2026 bis Di., 28.12.2027'],
+    ['2026-12-28', '2027-01-03', 'Mo., 28.12.2026 bis So., 03.01.2027'],
+    ['2027-01-02', '2027-01-02', 'Sa., 02.01.2027'],
+  ])('AK-F7-1d %s bis %s', (from, to, expected) => {
+    expect(formatRange(from, to, TODAY)).toBe(expected);
+  });
+});
+
 describe('Löschen (AK-F7-1c)', () => {
   const button = () => screen.getByRole('button', { name: /^Abwesenheit von Ben löschen/ });
 
@@ -234,7 +282,7 @@ describe('Mein Plan: „Wer ist weg?“', () => {
     const heading = await screen.findByRole('heading', { name: 'Wer ist weg?' });
     const section = heading.closest('section')!;
     expect(text(section)).toContain('Ben, Urlaubgerade weg, Fr., 25.12. bis Mo., 28.12.');
-    expect(text(section)).toContain('Carla, HeimfahrtSa., 02.01. bis So., 03.01.');
+    expect(text(section)).toContain('Carla, HeimfahrtSa., 02.01.2027 bis So., 03.01.2027');
     expect(within(section).getByRole('link', { name: 'Anwesenheit' })).toHaveAttribute('href', '/anwesenheit');
   });
 });

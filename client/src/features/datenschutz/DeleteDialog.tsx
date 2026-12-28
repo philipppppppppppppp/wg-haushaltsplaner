@@ -6,7 +6,6 @@ import { Dialog } from '../../components/Dialog';
 import { Field, FormAlert } from '../../components/Field';
 import { useSession } from '../../lib/session';
 import { useSubmit, type FieldErrors } from '../../lib/useSubmit';
-import { removeSavedExport } from './download';
 
 const WORD = 'LÖSCHEN';
 
@@ -57,7 +56,6 @@ export function DeleteDialog({ user, onClose }: { user: User; onClose: () => voi
     },
     send: async ({ password }) => {
       await deleteAccount(user.hasPassword ? { password: password! } : { confirm: WORD });
-      await removeSavedExport();
       await accountDeleted();
     },
   });

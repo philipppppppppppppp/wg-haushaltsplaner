@@ -23,7 +23,7 @@ function Row({ absence, today, onRemove }: Omit<Props, 'absences'> & { absence: 
       <div className="wg-item__text">
         <span className="wg-item__title">{person.name}</span>
         <span className="wg-meta">
-          {reason}, {formatRange(from, to)}
+          {reason}, {formatRange(from, to, today)}
         </span>
         <span className="wg-meta">{when(absence, today)}</span>
       </div>
@@ -31,7 +31,7 @@ function Row({ absence, today, onRemove }: Omit<Props, 'absences'> & { absence: 
         <div className="wg-item__actions">
           <IconButton
             icon="trash"
-            label={`Abwesenheit von ${person.name} löschen (${reason}, ${formatRange(from, to)})`}
+            label={`Abwesenheit von ${person.name} löschen (${reason}, ${formatRange(from, to, today)})`}
             onClick={() => onRemove(absence)}
           />
         </div>

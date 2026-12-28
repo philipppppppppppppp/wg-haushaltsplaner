@@ -36,13 +36,19 @@ function useRemoveAbsence() {
   };
 }
 
-function RemoveDialog({ absence, onClose }: { absence: Absence; onClose: () => void }) {
+interface RemoveProps {
+  absence: Absence;
+  today: string;
+  onClose: () => void;
+}
+
+function RemoveDialog({ absence, today, onClose }: RemoveProps) {
   const remove = useRemoveAbsence();
   const { person, reason, from, to } = absence;
   return (
     <ConfirmDialog
       title="Abwesenheit löschen?"
-      text={`„${reason}“ von ${person.name} (${formatRange(from, to)}) verschwindet. Schon neu verteilte Aufgaben bleiben, wo sie sind.`}
+      text={`„${reason}“ von ${person.name} (${formatRange(from, to, today)}) verschwindet. Schon neu verteilte Aufgaben bleiben, wo sie sind.`}
       confirmLabel="Löschen"
       onConfirm={() => remove(absence)}
       onClose={onClose}
@@ -113,7 +119,9 @@ export default function AnwesenheitPage() {
       {error !== null && <ErrorState error={error} onRetry={reload} />}
       {data && <Entries data={data} onRemove={(absence) => setOpen({ kind: 'remove', absence })} />}
       {open?.kind === 'create' && ready && <AbsenceDialog today={data.today} onClose={close} />}
-      {open?.kind === 'remove' && <RemoveDialog absence={open.absence} onClose={close} />}
+      {open?.kind === 'remove' && data && (
+        <RemoveDialog absence={open.absence} today={data.today} onClose={close} />
+      )}
     </>
   );
 }

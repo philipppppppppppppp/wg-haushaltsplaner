@@ -167,6 +167,57 @@ describe('Fokus in nachladenden Dialogen (#57)', () => {
   });
 });
 
+function TwoDialogs({ onConfirm }: { onConfirm: () => Promise<void> }) {
+  const [open, setOpen] = useState<'first' | 'second' | null>('first');
+  return (
+    <>
+      <Button onClick={() => setOpen('second')}>Zweiten öffnen</Button>
+      {open === 'first' && (
+        <ConfirmDialog title="Erster?" text="." confirmLabel="Los" onConfirm={onConfirm} onClose={() => setOpen(null)} />
+      )}
+      {open === 'second' && (
+        <Dialog title="Zweiter" onClose={() => setOpen(null)}>
+          .
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+describe('Bestätigung, während des Sendens geschlossen', () => {
+  async function closeWhileSending() {
+    const actor = userEvent.setup();
+    let resolve!: () => void;
+    let reject!: (error: Error) => void;
+    const pending = new Promise<void>((done, failed) => {
+      resolve = done;
+      reject = failed;
+    });
+    render(
+      <ToastProvider>
+        <TwoDialogs onConfirm={() => pending} />
+      </ToastProvider>,
+    );
+    await actor.click(screen.getByRole('button', { name: 'Los' }));
+    await actor.keyboard('{Escape}');
+    await actor.click(screen.getByRole('button', { name: 'Zweiten öffnen' }));
+    return { resolve, reject };
+  }
+
+  it('lässt bei Erfolg den inzwischen geöffneten Dialog offen', async () => {
+    const { resolve } = await closeWhileSending();
+    await act(async () => resolve());
+    expect(screen.getByRole('dialog', { name: 'Zweiter' })).toBeInTheDocument();
+  });
+
+  it('meldet einen Fehler trotzdem', async () => {
+    const { reject } = await closeWhileSending();
+    await act(async () => reject(new RequestError(403, 'NUR_ADMIN', 'Das dürfen nur Admins.')));
+    expect(screen.getByText('Das dürfen nur Admins.')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Zweiter' })).toBeInTheDocument();
+  });
+});
+
 function ToastButton({ toast }: { toast: ToastMessage }) {
   const show = useToast();
   return <Button onClick={() => show(toast)}>Melden</Button>;

@@ -2,12 +2,14 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, type ComponentType } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { getOverview } from '../api/overview';
+import type { Wg } from '../api/types';
 import { getWg } from '../api/wg';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { ErrorState, Skeleton } from '../components/States';
 import { ThemeButton } from '../components/ThemeButton';
 import { onDataChange } from '../lib/changes';
 import { setRequestCounts } from '../lib/counts';
+import { useMember, useSession } from '../lib/session';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { useLoad } from '../lib/useLoad';
 import { useRefreshOnReturn } from '../lib/useRefreshOnReturn';
@@ -68,6 +70,16 @@ function useCurrentWg(pathname: string) {
   return { data, error };
 }
 
+/** Die Rolle ändern auch andere (zum Admin gemacht, letzter Admin gegangen). */
+function useRoleSync(wg: Wg | null) {
+  const { user } = useMember();
+  const { setRole } = useSession();
+  const role = wg?.members.find((member) => member.id === user.id)?.role;
+  useEffect(() => {
+    if (role) setRole(role);
+  }, [role, setRole]);
+}
+
 export function AppShell({ areas }: { areas: readonly Area[] }) {
   const pages = useMemo<Page[]>(
     () => areas.flatMap((area) => (area.load ? [{ area, Component: lazy(area.load) }] : [])),
@@ -79,6 +91,7 @@ export function AppShell({ areas }: { areas: readonly Area[] }) {
   const main = useFocusOnNavigation(pathname);
   const { data: wgData, error: wgError } = useCurrentWg(pathname);
   useRequestCountSync(pathname);
+  useRoleSync(wgData.wg);
   const wgName = wgData.wg?.name ?? '';
 
   useDocumentTitle(current?.label ?? 'WG-Planer');

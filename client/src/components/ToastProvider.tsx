@@ -31,6 +31,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, [toast, paused]);
 
   async function undo(action: () => Promise<unknown>) {
+    // Der Knopf verschwindet gleich; ohne das fiele der Fokus auf body.
+    const back = dialog?.closest('dialog') ?? document.getElementById('inhalt');
+    back?.focus({ preventScroll: true });
     setToast(null);
     try {
       await action();

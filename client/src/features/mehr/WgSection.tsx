@@ -1,6 +1,6 @@
 /* Name, Einladungscode und Mitglieder der WG (US-A-5, US-A-6). */
 import { useState } from 'react';
-import type { Wg } from '../../api/types';
+import type { Member, Wg } from '../../api/types';
 import { renewInviteCode } from '../../api/wg';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { InviteCode } from '../../components/InviteCode';
@@ -31,10 +31,24 @@ function RenewDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
+/**
+ * Nach dem Entfernen (Bedrohungsmodell T12): bis es einen neuen Code gibt oder die Person wieder da ist.
+ */
+function useRejoinHint(wg: Wg) {
+  const [removed, setRemoved] = useState<{ member: Member; code: string } | null>(null);
+  const open =
+    removed?.code === wg.inviteCode && !wg.members.some(({ id }) => id === removed.member.id);
+  return {
+    name: open ? removed.member.name : null,
+    remember: (member: Member) => setRemoved({ member, code: wg.inviteCode }),
+  };
+}
+
 function Content({ wg }: { wg: Wg }) {
   const { isAdmin } = useMember();
   const [open, setOpen] = useState<'renew' | 'leave' | null>(null);
   const close = () => setOpen(null);
+  const rejoin = useRejoinHint(wg);
   return (
     <>
       <InviteCode code={wg.inviteCode} />
@@ -44,7 +58,15 @@ function Content({ wg }: { wg: Wg }) {
         </button>
       )}
       <h3 className="wg-subhead">{wg.members.length === 1 ? '1 Mitglied' : `${wg.members.length} Mitglieder`}</h3>
-      <MemberList members={wg.members} />
+      {isAdmin && rejoin.name && (
+        <div className="wg-note">
+          <span className="wg-note__text">{rejoin.name} kann mit dem alten Code wieder beitreten.</span>
+          <button type="button" className="wg-link" onClick={() => setOpen('renew')}>
+            Neuen Code erstellen
+          </button>
+        </div>
+      )}
+      <MemberList members={wg.members} onRemoved={rejoin.remember} />
       <button type="button" className="wg-link wg-leave" onClick={() => setOpen('leave')}>
         WG verlassen
       </button>

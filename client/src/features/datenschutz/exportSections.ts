@@ -69,7 +69,7 @@ export function exportSections(data: AccountExport): ExportSection[] {
     section(
       'Abwesenheiten',
       data.absences,
-      (absence) => `${absence.reason}, ${formatRange(absence.from, absence.to)}`,
+      (absence) => `${absence.reason}, ${formatRange(absence.from, absence.to, localDate(data.exportedAt))}`,
     ),
     section('Von dir auf die Einkaufsliste gesetzt', data.shoppingItems, (item) => item.name),
   ];

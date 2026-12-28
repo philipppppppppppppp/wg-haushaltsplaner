@@ -40,6 +40,12 @@ export const fullWg = (awayIds: number[] = []): Wg => ({
   members: [anna, ben, carla].map((who) => member(who, awayIds.includes(who.id))),
 });
 
+/** Sitzung und geladene WG müssen zur eigenen Rolle dasselbe sagen. */
+export const withOwnRole = (of: Wg, role: Wg['members'][number]['role']): Wg => ({
+  ...of,
+  members: of.members.map((other) => (other.id === anna.id ? { ...other, role } : other)),
+});
+
 export const task = (values: Partial<Task> & Pick<Task, 'id' | 'title'>): Task => ({
   intervalDays: 7,
   dueDate: TODAY,

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { errorMessage } from '../api/client';
 import { Button } from './Button';
 import { Dialog } from './Dialog';
 import { FormAlert } from './Field';
+import { ToastContext } from './toastContext';
 
 interface Props {
   /** Als Frage formuliert: „Aufgabe löschen?“ */
@@ -21,13 +22,28 @@ export function ConfirmDialog({ title, text, confirmLabel, variant = 'danger', o
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Fehlt in Tests einzelner Bausteine; in der App gibt es ihn immer.
+  const showToast = useContext(ToastContext);
+  // Wer während des Sendens schließt, hat vielleicht schon einen anderen Dialog offen.
+  const open = useRef(true);
+  useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+    };
+  }, []);
+
   async function confirm() {
     setBusy(true);
     setError(null);
     try {
       await onConfirm();
-      onClose();
+      if (open.current) onClose();
     } catch (failure) {
+      if (!open.current) {
+        showToast?.({ message: errorMessage(failure) });
+        return;
+      }
       setError(errorMessage(failure));
       setBusy(false);
     }

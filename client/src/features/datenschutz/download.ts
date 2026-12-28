@@ -3,10 +3,9 @@
  * kann das nicht und reicht die Datei über den Teilen-Dialog weiter.
  */
 import { clientKind } from '../../lib/platform';
+import { clearExportFiles } from '../../lib/traces';
 
 export const exportFileName = (exportedAt: string) => `wg-planer-daten-${exportedAt.slice(0, 10)}.json`;
-
-let written: string | null = null;
 
 async function shareFile(name: string, text: string): Promise<void> {
   const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([
@@ -19,8 +18,14 @@ async function shareFile(name: string, text: string): Promise<void> {
     directory: Directory.Cache,
     encoding: Encoding.UTF8,
   });
-  written = name;
-  await Share.share({ title: name, files: [uri] });
+  try {
+    await Share.share({ title: name, files: [uri] });
+  } catch (error) {
+    // So meldet das Plugin auf iOS und Android, dass die Person abgebrochen hat.
+    if (!(error instanceof Error && error.message === 'Share canceled')) throw error;
+  } finally {
+    await clearExportFiles();
+  }
 }
 
 function downloadFile(name: string, text: string): void {
@@ -36,12 +41,4 @@ function downloadFile(name: string, text: string): void {
 export async function saveExport(name: string, text: string): Promise<void> {
   if (clientKind() === 'native') await shareFile(name, text);
   else downloadFile(name, text);
-}
-
-/** Beim Löschen des Kontos bleibt auch keine Kopie der Auskunft in der App zurück. */
-export async function removeSavedExport(): Promise<void> {
-  if (!written) return;
-  const { Filesystem, Directory } = await import('@capacitor/filesystem');
-  await Filesystem.deleteFile({ path: written, directory: Directory.Cache }).catch(() => {});
-  written = null;
 }

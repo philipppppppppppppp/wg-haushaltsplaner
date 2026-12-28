@@ -96,7 +96,7 @@ function AwayLines({ overview }: { overview: Overview }) {
                 </span>
                 <span className="wg-meta">
                   {from <= today ? 'gerade weg, ' : ''}
-                  {formatRange(from, to)}
+                  {formatRange(from, to, today)}
                 </span>
               </div>
             </li>

@@ -1,5 +1,6 @@
 /* Mitglieder mit Rolle und „gerade weg“; Admins verwalten sie hier (AK-A-5a, 5c bis 5e). */
 import { useState } from 'react';
+import { RequestError } from '../../api/client';
 import type { Id, Member } from '../../api/types';
 import { makeAdmin, removeMember, restoreMember } from '../../api/wg';
 import { Avatar } from '../../components/Avatar';
@@ -67,34 +68,45 @@ function removedMessage(name: string, count: number): string {
   return `${name} wurde entfernt. ${moved} neu verteilt.`;
 }
 
+/** 404 heißt: Die Person ist schon gegangen. Dann schließt der Dialog mit dieser Meldung. */
 function useManage() {
   const showToast = useToast();
   /* Auch nach einem Fehler neu laden: Meist hat sich die WG inzwischen geändert. */
-  const then = async (action: () => Promise<void>) => {
+  const then = async (name: string, action: () => Promise<void>) => {
     try {
       await action();
+    } catch (error) {
+      if (!(error instanceof RequestError && error.status === 404)) throw error;
+      showToast({ message: `${name} ist nicht mehr in der WG. Die Ansicht wurde neu geladen.` });
     } finally {
       dataChanged();
     }
   };
   return {
     admin: ({ id, name }: Member) =>
-      then(async () => {
+      then(name, async () => {
         await makeAdmin(id);
         showToast({ message: `${name} ist jetzt Admin.` });
       }),
-    remove: ({ id, name }: Member) =>
-      then(async () => {
-        const { reassignedCount } = await removeMember(id);
+    remove: (member: Member, onRemoved: (member: Member) => void) =>
+      then(member.name, async () => {
+        const { reassignedCount } = await removeMember(member.id);
+        onRemoved(member);
         showToast({
-          message: removedMessage(name, reassignedCount),
-          undo: undoWith(() => restoreMember(id)),
+          message: removedMessage(member.name, reassignedCount),
+          undo: undoWith(() => restoreMember(member.id)),
         });
       }),
   };
 }
 
-function Ask({ open, onClose }: { open: NonNullable<Open>; onClose: () => void }) {
+interface AskProps {
+  open: NonNullable<Open>;
+  onRemoved: (member: Member) => void;
+  onClose: () => void;
+}
+
+function Ask({ open, onRemoved, onClose }: AskProps) {
   const actions = useManage();
   const { member } = open;
   if (open.kind === 'admin') {
@@ -112,15 +124,20 @@ function Ask({ open, onClose }: { open: NonNullable<Open>; onClose: () => void }
   return (
     <ConfirmDialog
       title={`${member.name} entfernen?`}
-      text={`${member.name} sieht die WG dann nicht mehr. Offene Aufgaben gehen an die anderen, offene Tausch-Angebote und Duelle verfallen. Ausgaben bleiben in der Abrechnung.`}
+      text={`${member.name} sieht die WG dann nicht mehr. Offene Aufgaben gehen an die anderen, offene Tausch-Angebote und Duelle verfallen. Ausgaben bleiben in der Abrechnung. Mit dem alten Code kann ${member.name} wieder beitreten.`}
       confirmLabel="Entfernen"
-      onConfirm={() => actions.remove(member)}
+      onConfirm={() => actions.remove(member, onRemoved)}
       onClose={onClose}
     />
   );
 }
 
-export function MemberList({ members }: { members: Member[] }) {
+interface ListProps {
+  members: Member[];
+  onRemoved: (member: Member) => void;
+}
+
+export function MemberList({ members, onRemoved }: ListProps) {
   const { user, isAdmin } = useMember();
   const [open, setOpen] = useState<Open>(null);
   const ownId: Id = user.id;
@@ -137,7 +154,7 @@ export function MemberList({ members }: { members: Member[] }) {
           />
         ))}
       </ul>
-      {open && <Ask open={open} onClose={() => setOpen(null)} />}
+      {open && <Ask open={open} onRemoved={onRemoved} onClose={() => setOpen(null)} />}
     </>
   );
 }

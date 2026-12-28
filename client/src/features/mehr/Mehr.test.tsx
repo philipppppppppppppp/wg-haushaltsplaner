@@ -1,10 +1,11 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Wg } from '../../api/types';
-import { fullWg } from '../../test-fixtures';
+import { fullWg, withOwnRole } from '../../test-fixtures';
 import { empty, fail, json, meInWg, mockServer, renderApp, user, type Routes } from '../../test-utils';
 
 const asMember = json({ ...meInWg, wg: { id: 1, role: 'member' } });
+const memberWg = () => withOwnRole(fullWg([3]), 'member');
 const dialog = () => within(screen.getByRole('dialog'));
 const section = (name: string) => screen.getByRole('heading', { level: 2, name }).closest('section')!;
 const text = (element: Element) => element.textContent!.replace(/\s+/g, ' ');
@@ -56,7 +57,7 @@ describe('WG verwalten (US-A-5)', () => {
   });
 
   it('AK-A-5a Mitglieder sehen keine Verwaltung', async () => {
-    await open({ 'GET /api/auth/me': asMember });
+    await open({ 'GET /api/auth/me': asMember }, memberWg());
     expect(screen.queryByRole('button', { name: 'Neuer Code' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /entfernen|zum Admin/i })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Code kopieren' })).toBeInTheDocument();
@@ -101,17 +102,81 @@ describe('WG verwalten (US-A-5)', () => {
     expect(server.sent('DELETE /api/wg/members/2')).toHaveLength(1);
   });
 
+  const removal = json({ reassignedCount: 0, undoUntil: '2026-12-26T12:10:00.000Z' });
+  const withoutBen = () => ({ ...fullWg(), members: fullWg().members.filter(({ id }) => id !== 2) });
+
+  async function removeBen(routes: Routes = {}) {
+    const view = await ask({ 'DELETE /api/wg/members/2': removal, ...routes }, 'Ben entfernen');
+    view.server.routes['GET /api/wg'] = json(withoutBen());
+    await view.actor.click(dialog().getByRole('button', { name: 'Entfernen' }));
+    await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'Ben entfernen' })).not.toBeInTheDocument());
+    return view;
+  }
+
   it('AK-A-5e holt das Mitglied mit „Rückgängig“ zurück', async () => {
-    const { actor, server } = await ask(
-      {
-        'DELETE /api/wg/members/2': json({ reassignedCount: 0, undoUntil: '2026-12-26T12:10:00.000Z' }),
-        'POST /api/wg/members/2/restore': json(fullWg()),
-      },
-      'Ben entfernen',
-    );
-    await actor.click(dialog().getByRole('button', { name: 'Entfernen' }));
-    await actor.click(await screen.findByRole('button', { name: 'Rückgängig' }));
+    const { actor, server } = await removeBen({ 'POST /api/wg/members/2/restore': json(fullWg()) });
+    server.routes['GET /api/wg'] = json(fullWg());
+    await actor.click(screen.getByRole('button', { name: 'Rückgängig' }));
     expect(server.sent('POST /api/wg/members/2/restore')).toHaveLength(1);
+    expect(await screen.findByRole('button', { name: 'Ben entfernen' })).toBeInTheDocument();
+    expect(text(member('Ben'))).toContain('BenMitglied');
+    expect(screen.queryByText(/mit dem alten Code/)).not.toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveFocus();
+  });
+
+  it('AK-A-5d weist vorher und nachher auf den alten Code hin und führt zu „Neuer Code“', async () => {
+    const { actor, server } = await ask({ 'DELETE /api/wg/members/2': removal }, 'Ben entfernen');
+    expect(screen.getByRole('dialog')).toHaveTextContent('Mit dem alten Code kann Ben wieder beitreten.');
+    server.routes['GET /api/wg'] = json(withoutBen());
+    await actor.click(dialog().getByRole('button', { name: 'Entfernen' }));
+    expect(await screen.findByText('Ben kann mit dem alten Code wieder beitreten.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rückgängig' })).toBeInTheDocument();
+    await actor.click(screen.getByRole('button', { name: 'Neuen Code erstellen' }));
+    server.routes['POST /api/wg/code'] = json({ inviteCode: 'KASTANIE-M4PQ7R' });
+    server.routes['GET /api/wg'] = json({ ...withoutBen(), inviteCode: 'KASTANIE-M4PQ7R' });
+    await actor.click(dialog().getByRole('button', { name: 'Neuer Code' }));
+    expect(await screen.findByText('KASTANIE-M4PQ7R')).toBeInTheDocument();
+    expect(screen.queryByText(/mit dem alten Code/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['AK-A-5d', 'Ben entfernen', 'DELETE /api/wg/members/2', 'Entfernen'],
+    ['AK-A-5c', 'Ben zum Admin machen', 'POST /api/wg/members/2/admin', 'Zum Admin machen'],
+  ])('%s schließt den Dialog, wenn Ben schon gegangen ist', async (_, opener, route, confirm) => {
+    const { actor, server } = await ask(
+      { [route]: fail(404, 'NICHT_GEFUNDEN', 'Das gibt es nicht (mehr). Lade die Seite neu.') },
+      opener,
+    );
+    server.routes['GET /api/wg'] = json(withoutBen());
+    await actor.click(dialog().getByRole('button', { name: confirm }));
+    expect(await screen.findByText('Ben ist nicht mehr in der WG. Die Ansicht wurde neu geladen.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await vi.waitFor(() => expect(screen.queryByRole('button', { name: opener })).not.toBeInTheDocument());
+  });
+});
+
+describe('Eigene Rolle', () => {
+  it('AK-A-5c zeigt nach der Rückkehr die neue Rolle und die Verwaltung', async () => {
+    const { server } = await open({ 'GET /api/auth/me': asMember }, memberWg());
+    expect(screen.queryByRole('button', { name: 'Neuer Code' })).not.toBeInTheDocument();
+    server.routes['GET /api/wg'] = json(fullWg([3]));
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000);
+    window.dispatchEvent(new Event('focus'));
+    expect(await screen.findByRole('button', { name: 'Neuer Code' })).toBeInTheDocument();
+    expect(text(section('Dein Konto'))).toContain('anna@wg.local, Admin');
+    expect(screen.getByRole('button', { name: 'Ben entfernen' })).toBeInTheDocument();
+  });
+});
+
+describe('Abmelden', () => {
+  it('AK-A-3a vergisst den letzten Zahler, Spielstände bleiben', async () => {
+    localStorage.setItem('wg-last-payer-1', '2');
+    localStorage.setItem('wg-spiel:7', 'begonnen');
+    const { actor } = await open({ 'POST /api/auth/logout': empty() });
+    await actor.click(screen.getByRole('button', { name: 'Abmelden' }));
+    expect(await screen.findByRole('heading', { name: 'Willkommen zurück' })).toBeInTheDocument();
+    expect(localStorage.getItem('wg-last-payer-1')).toBeNull();
+    expect(localStorage.getItem('wg-spiel:7')).toBe('begonnen');
   });
 });
 

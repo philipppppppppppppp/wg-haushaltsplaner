@@ -1,6 +1,7 @@
 /* „Abwesenheit eintragen“ (AK-F7-1a, 1b, 2a). */
 import { useState } from 'react';
 import { createAbsence } from '../../api/absences';
+import { RequestError } from '../../api/client';
 import type { Id, Member } from '../../api/types';
 import { Button } from '../../components/Button';
 import { ChoiceField } from '../../components/ChoiceField';
@@ -41,6 +42,13 @@ function doneMessage(count: number): string {
   if (count === 0) return 'Eingetragen. Keine Aufgabe musste neu verteilt werden.';
   if (count === 1) return 'Eingetragen. Eine Aufgabe wurde neu verteilt.';
   return `Eingetragen. ${count} Aufgaben wurden neu verteilt.`;
+}
+
+/** 404 beim Eintragen für andere: Die Person ist inzwischen nicht mehr in der WG. */
+function gone(error: unknown): unknown {
+  if (!(error instanceof RequestError && error.status === 404)) return error;
+  const message = 'Diese Person ist nicht mehr in der WG. Wähle neu.';
+  return new RequestError(error.status, error.code, message);
 }
 
 function QuickRanges({ today, range, onPick }: { today: string; range: Range; onPick: (r: Range) => void }) {
@@ -106,6 +114,7 @@ interface FormProps {
 function AbsenceForm({ today, who, onClose }: FormProps) {
   const { user } = useMember();
   const showToast = useToast();
+  const { refresh } = useWg();
   const [range, setRange] = useState<Range>({ from: today, to: today });
   const { formRef, onSubmit, busy, fieldErrors, formError } = useSubmit<Values>({
     validate: (values) => ({
@@ -114,11 +123,17 @@ function AbsenceForm({ today, who, onClose }: FormProps) {
     }),
     send: async ({ userId, from, to, reason }) => {
       const other: Id | undefined = userId && Number(userId) !== user.id ? Number(userId) : undefined;
-      const { reassignedCount } = await createAbsence({
+      const input = {
         ...(other && { userId: other }),
         from,
         to,
         ...(reason.trim() && { reason: reason.trim() }),
+      };
+      const { reassignedCount } = await createAbsence(input).catch((error: unknown) => {
+        if (!other) throw error;
+        // Die neue Mitgliederliste markiert die Wahl als nicht mehr verfügbar.
+        refresh();
+        throw gone(error);
       });
       onClose();
       showToast({ message: doneMessage(reassignedCount) });
@@ -146,7 +161,7 @@ function AbsenceForm({ today, who, onClose }: FormProps) {
           label="Bis"
           type="date"
           name="to"
-          min={range.from || today}
+          min={range.from > today ? range.from : today}
           value={range.to}
           onChange={(event) => setRange({ ...range, to: event.target.value })}
           error={fieldErrors.to}
