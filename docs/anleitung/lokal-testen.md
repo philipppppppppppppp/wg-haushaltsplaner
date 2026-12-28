@@ -179,13 +179,54 @@ Steht bei Jonas „(gerade weg)“, lässt sich nichts an ihn anbieten. Das ist 
 
 Schere, Stein, Papier um Aufgaben: Wer mehr von drei Runden gewinnt, gibt den eigenen Einsatz an die andere Person ab. Die Punkte bauen aufeinander auf.
 
-- [ ] **Herausfordern:** als **Anna** „Duelle“ → „Herausfordern“ → Gegen wen „Jonas“, Dein Einsatz „Müll rausbringen“, in allen drei Runden „Stein“ → „Herausfordern“. Erwartet: „Jonas ist herausgefordert. Deine Züge bleiben geheim.“, unter „Du wartest auf“ steht Jonas.
+- [ ] **Herausfordern:** als **Anna** „Duelle“ → „Herausfordern“ → bei „Welches Spiel?“ „Schere, Stein, Papier“ → Gegen wen „Jonas“, Dein Einsatz „Müll rausbringen“, in allen drei Runden „Stein“ → „Herausfordern“. Erwartet: „Jonas ist herausgefordert. Deine Züge bleiben geheim.“, unter „Du wartest auf“ steht Jonas.
 - [ ] **Spielen:** als **Jonas** „Mein Plan“ öffnen (Ausweg: neu laden) → bei Annas Herausforderung „Spielen“ → Dein Einsatz „Küche wischen“, in allen drei Runden „Papier“ → „Spielen“. Erwartet: Runde für Runde beide Züge, „Gewonnen!“ und „3:0. „Küche wischen“ geht an Anna.“ Nach „Fertig“ gehört die Aufgabe Anna (bei Anna unter „WG-Plan“: „Du“).
 - [ ] **Verlauf ansehen:** als **Anna** „Duelle“ → unter „Verlauf“ bei „Jonas gewinnt 3:0“ auf „Ansehen“. Erwartet: dieselben drei Runden, „Knapp verloren“.
-- [ ] **Ablehnen:** Anna fordert Jonas noch einmal heraus, Einsatz „Kühlschrank ausmisten“. Jonas öffnet „Duelle“ (in der schmalen Ansicht: „Mehr“ → „Zu den Duellen“) → „Ablehnen“. Erwartet: „Duell abgelehnt. Alles bleibt, wie es ist.“, bei Anna steht im Verlauf „Abgelehnt“.
-- [ ] **Zurückziehen:** Anna fordert Jonas ein drittes Mal heraus, diesmal mit „Zufällig wählen“, und klickt dann unter „Du wartest auf“ auf „Zurückziehen“. Erwartet: „Duell zurückgezogen.“, im Verlauf steht „Zurückgezogen“.
+- [ ] **Ablehnen:** Anna fordert Jonas noch einmal mit „Schere, Stein, Papier“ heraus, Einsatz „Kühlschrank ausmisten“. Jonas öffnet „Duelle“ (in der schmalen Ansicht: „Mehr“ → „Zu den Duellen“) → bei Annas Herausforderung „Ablehnen“. Erwartet: „Duell abgelehnt. Alles bleibt, wie es ist.“, bei Anna steht im Verlauf „Abgelehnt“.
+- [ ] **Zurückziehen:** Anna fordert Jonas ein drittes Mal mit „Schere, Stein, Papier“ heraus, diesmal mit „Zufällig wählen“, und klickt dann unter „Du wartest auf“ auf „Zurückziehen“. Erwartet: „Duell zurückgezogen.“, im Verlauf steht „Zurückgezogen“.
 
-Die Demo-WG bringt ein offenes Duell mit: Jonas hat Mira um „Pflanzen gießen“ herausgefordert, bei Jonas steht es unter „Du wartest auf“. Fehlt es, stammt deine Demo-WG von früher: [zurücksetzen](#demo-daten-zurücksetzen).
+Die Demo-WG bringt schon Duelle mit: Jonas hat Mira um „Pflanzen gießen“ herausgefordert, das steht bei Jonas unter „Du wartest auf“. Mira hat Jonas im Setzkasten herausgefordert, das steht bei ihm unter „Für dich offen“. Fehlt das, stammt deine Demo-WG von früher: [zurücksetzen](#demo-daten-zurücksetzen).
+
+### Minispiele ausprobieren
+
+Neben Schere, Stein, Papier gibt es fünf Spiele um Punkte. Anna ist im normalen Fenster angemeldet, Jonas im privaten. Am besten mit frischen Demo-Daten.
+
+**Üben (ohne Einsatz)**
+
+- [ ] Als **Anna** „Duelle“ öffnen (in der schmalen Ansicht: „Mehr“ → „Zu den Duellen“). Unter „Spiele“ ein Foto anklicken. Erwartet: ein Fenster mit Regeln, „Üben“ und „Herausfordern“.
+- [ ] „Üben“ anklicken und spielen. Erwartet: Das Spiel füllt den Bildschirm, oben stehen der Name, die Punkte und „Beenden“. Am Ende führt „Zum Ergebnis“ zu deinen Punkten mit „Noch einmal“ und „Fertig“. Es wird nichts gespeichert.
+- [ ] Beim Üben mitten im Spiel „Beenden“. Erwartet: Das Spiel schließt sich sofort, ohne Nachfrage.
+
+So spielt man:
+
+| Spiel | Bedienung |
+|---|---|
+| Setzkasten | Ein Teil aus der Ablage in den Kasten ziehen oder antippen. |
+| Endspiel | Eine weiße Figur antippen, dann das Zielfeld, oder die Figur ziehen. |
+| Fallobst | Ziehen, um zu zielen, und loslassen, um zu schießen. |
+| Überschlag | Halten gibt Gas, in der Luft dreht Halten das Auto. Die Leertaste geht auch. |
+| Trödelschlacht | Eine Karte antippen, dann auf den eigenen Tisch tippen. |
+
+**Herausfordern**
+
+- [ ] Als **Anna** „Herausfordern“ → bei „Welches Spiel?“ eines wählen → „Gegen wen?“ Jonas → „Dein Einsatz“ eine Aufgabe → „Spielen“. Erwartet: Das Spiel beginnt.
+- [ ] Zu Ende spielen und „Zum Ergebnis“, oder „Beenden“ und die Nachfrage mit „Beenden“ bestätigen. Erwartet: Deine Punkte stehen da, sie lassen sich nicht mehr ändern. Mit „An Jonas schicken“ geht die Herausforderung ab. Unten erscheint „Jonas ist herausgefordert. Dein Ergebnis bleibt geheim.“
+
+**Mit dem zweiten Konto annehmen**
+
+- [ ] Als **Jonas** „Mein Plan“ oder „Duelle“ öffnen (Ausweg: neu laden) → bei Annas Herausforderung „Spielen“ → einen Einsatz wählen → „Spielen“. Erwartet: Du bekommst dieselbe Ausgangslage wie Anna.
+- [ ] Zu Ende spielen. Erwartet: Sofort erscheinen beide Punktestände und wer welche Aufgabe übernimmt.
+
+**Worauf du achten kannst**
+
+- [ ] **Verdeckte Punkte:** Bevor Jonas gespielt hat, sieht er Annas Punkte nirgends.
+- [ ] **Gleiche Ausgangslage:** Steine, Stellung, Aufbau, Bahn oder Gegner sind bei beiden gleich.
+- [ ] **Nur eine offene Herausforderung je Spiel:** Solange Jonas nicht gespielt hat, kann Anna ihn oder andere nicht noch einmal im selben Spiel herausfordern. Sie liest, dass sie warten oder zurückziehen soll.
+- [ ] **Zurückziehen ändert das Ergebnis nicht:** Zieht Anna zurück und fordert im selben Spiel neu heraus, gelten ihre alten Punkte.
+- [ ] **Abbruch:** In einem Duell „Beenden“ → „Abbrechen“. Erwartet: Du spielst weiter (bei der Trödelschlacht nach „Weiter“). Lädst du die Seite mitten in der Partie neu und startest dasselbe Spiel wieder, geht es auf demselben Gerät am alten Stand weiter.
+- [ ] **Anhalten:** Überschlag und Trödelschlacht halten an, wenn du „Beenden“ anklickst oder den Tab wechselst.
+
+**Nicht getestet:** Die Minispiele sind nur in Chromium (der Grundlage von Chrome und Edge) automatisch geprüft. Auf echten Handys, in Safari und in Firefox hat sie niemand ausprobiert. Die Klickwege in diesem Abschnitt hat ein Skript mit den Demo-Daten durchgeklickt, kein Mensch.
 
 ### Kosten
 

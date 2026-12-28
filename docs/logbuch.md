@@ -17,6 +17,82 @@ Jeder Pull Request liefert Modell, Ergebnis, Eingriff und Learning; der DOKU-Age
 
 ---
 
+### 2026-12-28 · #71 Minispiele dokumentieren
+- Rolle und Modell: DOKU, Claude Sonnet 5.6
+- Ergebnis: Logbuch für #64 bis #71, README, Anleitung „Minispiele ausprobieren“, Abnahmekriterien zu F3, Roadmap, Entscheidung 0004 und die Bauanleitung für ein neues Spiel. Nur Dokumente, kein Code.
+- Lief gut: Die Lernsätze und Zahlen standen schon in den Notizen der Agenten, den PR-Texten und den Prüfberichten.
+- Eingriff nötig (was, warum, wie gelöst): Aufgefallen: Die Testliste zum Duell mit Schere, Stein, Papier stimmte seit #65 nicht mehr, weil beim Herausfordern zuerst „Setzkasten“ vorgewählt ist. Die Schritte nennen jetzt die Spielwahl. Die neuen Klickwege sind aus dem Code der Oberfläche abgeleitet; der Koordinator hat sie danach mit einem Skript und den Demo-Daten im Browser durchgeklickt. Die Einträge zu #69 und #70 wurden nachgetragen, als deren Prüfungen fertig waren.
+- Learning: Ändert eine Aufgabe einen Dialog, gehören die Klickwege der Anleitung zur selben Aufgabe.
+
+### 2026-12-28 · Vorgehen bei den Minispielen
+- Rolle und Modell: Koordinator, Claude Opus 5.6 (plant, prüft, merged, schreibt keinen Spielcode); Ausführende Claude Sonnet, höchstens zwei gleichzeitig
+- Ergebnis: Auftrag des Auftraggebers vom 28.12.2026: Minispiele nach Art von Schach, Block Blast, Rider, Angry Birds und Clash Royale, fotorealistisch und nicht gezeichnet, die Oberfläche ordentlich und nicht nach KI. Daraus wurden Setzkasten, Endspiel, Fallobst, Überschlag und Trödelschlacht. Die Bilder werden mit Blender (Cycles) aus CC0-Modellen gerendert, nicht mit einem Bildgenerator. So passen Licht, Maße und Schatten zur Spielregel, und die [Quellen](design/spiele/quellen.md) sind belegbar.
+- Lief gut: Ein gemeinsamer Rahmen und ein gemeinsames Paket für die Regeln ([Entscheidung 0004](entscheidungen/0004-minispiele-im-duell.md)). Ein neues Spiel brauchte keine neue Server-Logik und keine Migration.
+- Eingriff nötig (was, warum, wie gelöst): Abweichungen von der Rollenteilung: (1) Ein FE-Agent durfte für ein Spiel über Ordnergrenzen arbeiten (`spiele/`, Vertrag, Styles, `e2e/`). (2) Der Koordinator hat Konstanten in `docs/design/spiele/render/szene.py` (Tischholz, Helligkeit) selbst geändert. (3) Er hat eine Konfliktstelle in `registry.ts` (zwei Importlisten) selbst zusammengeführt. (4) Er hat die letzten Nachprüfungen von #66, #67 und #69 mit den Skripten des QA-Agenten selbst ausgeführt. (5) Er hat die Zahlen des letzten Testlaufs selbst in Protokoll und Logbuch nachgetragen und zwei Sätze der Anleitung angepasst. Dazu drei Unterbrechungen durch das Nutzungslimit am 28.12., rund 4:16 bis 4:30 Uhr, 6:54 bis 9:34 Uhr und 13:25 bis 14:30 Uhr. Bei der zweiten wurde ein Agent mitten in der Arbeit gestoppt, bei der dritten zwei. Die Zwischenstände wurden gesichert und übernommen.
+- Learning:
+  - Foto-Spielfelder erst auf Bildschirmfotos beurteilen. Im Code sehen Vorschau und Schatten oft richtig aus.
+  - „Lösbar“ sagt nichts über die Schwierigkeit. Das zeigen erst Messungen über viele Schüsse oder ein Bot mit Reaktionszeit.
+  - Antippen und Ziehen mit echten Zeigerereignissen am sichtbaren Ziel testen. Tastaturtests übersehen Fehler am Finger.
+  - Schwellen für Tippen und Zug in Bildschirmpixeln festlegen, nicht in Spielmaßen.
+  - Nach einer Nachbesserung neu prüfen: Bei #66 entstand dabei ein neuer Fehler.
+  - Zwischenstände früh sichern, damit ein zweiter Agent nach dem Nutzungslimit übernehmen kann.
+  - Ein nur manchmal roter Test ist ein Befund. Im Integrationstest wurde er ernst genommen statt wiederholt, so fand sich ein Wettlauf.
+
+### 2026-12-28 · #70 Integrationstest der Minispiele
+- Rolle und Modell: QA (Tests und Protokoll), FE (Behebungen), Claude Sonnet 5.6; Nachprüfung der Trödelschlacht durch den Koordinator; [PR 85](https://github.com/philipppppppppppppp/wg-haushaltsplaner/pull/85)
+- Ergebnis: Je Spiel ein vollständiges Duell mit zwei Konten im Browser, dazu die Fälle, die alle Spiele betreffen (14 neue Browsertests). [Protokoll](qa/integrationstests/minispiele.md): bestanden mit Vorbehalt. Vier Mängel, zwei davon behoben: die weiße Seite beim Verlassen der WG während eines Spiels (Soll) und das doppelt geladene Brett im Endspiel (Kann). Offen und für die spätere Optimierung vorgemerkt: Der Server liefert ohne Kompression, und `/assets` hat kein langes Caching (beide Soll, Ladezeit). Auf dem Endstand: alle 111 Browsertests, spiele 183, Server 722, Client 401 Tests grün, JS/CSS 201,35 kB von 250 kB.
+- Lief gut: Traces und ein eigenes Skript mit Verlaufsprotokoll zeigten die Ursache des wackligen Tests.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch einen Menschen. Der erste QA-Agent wurde unterbrochen, ein zweiter übernahm den Zwischenstand. Stolperfallen: Zwei Playwright-Läufe im selben Ordner teilen sich `e2e/.tmp` und dürfen nicht gleichzeitig laufen. Prettier ohne Optionen stellt das Repo auf doppelte Anführungszeichen um.
+- Learning: Ein Test, der nur in einem von vier Läufen scheitert, kann einen echten Fehler zeigen: Hier überholte `history.back()` die Umleitung der App. Nicht einfach wiederholen, sondern die Ursache suchen.
+
+### 2026-12-28 · #69 Minispiel „Trödelschlacht“
+- Rolle und Modell: UX (Bilder), BE (Regeln), FE (Oberfläche), je Claude Sonnet 5.6; QA prüft; [PR 84](https://github.com/philipppppppppppppp/wg-haushaltsplaner/pull/84)
+- Ergebnis: Zwei Flohmarkttische, verbunden durch zwei Bretter. Mit sechs Karten stellt man Figuren auf, die zu den Uhren des Gegners laufen, zwei Minuten gegen den Rechner. Nach der Nachbesserung: spiele 183, Server 722, Client 399, Browsertests minispiele 26, darin ein Duell nur mit der Tastatur. JS/CSS 201,27 kB von 250 kB. Balance über 200 Startzahlen: einfach spielen gewinnt 31 %, gezielt 76 %. Der Elefant hat jetzt 2100 statt 2300 Leben. Zeichnen mit 40 Figuren 60 Bilder je Sekunde, vierfach gedrosselt 55.
+- Lief gut: Der gemeinsame Spielrahmen trug auch ein Spiel, das von selbst weiterläuft.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch einen Menschen. Selbst gefunden: Zwei Elefanten standen sich auf dem Brett fest, jetzt weichen sie sich aus. Die später gerechnete Seite gewann bei gleichen Figuren, jetzt zielen erst alle und laufen dann. Der Rechengegner bekam eine Atempause von 4,5 s, sonst gewann die einfache Strategie unter 10 %. Offen: nicht von Hand auf einem Gerät gespielt, quer am Handy sind die Figuren klein, die Kanone allein gewinnt nie.
+- QA-Fund und Nachbesserung: „Nachbessern“. 2 Muss: Figuren blieben am Brückenende hängen und zappelten, und bei 320 px mit 200 % Schrift war das Spielfeld 13 px hoch. 2 Soll: Die Uhr lief, bevor die Bilder geladen waren, und das Ende wurde doppelt angesagt. Alles behoben; Fallobst und Überschlag warten jetzt auch auf ihre Bilder. Der Koordinator hat mit den Skripten von QA nachgeprüft: bestanden. Offen als Kann: Quer am Handy ist das Feld klein, Figuren hinter der eigenen Tischuhr sind fast verdeckt.
+- Learning: Stehengebliebene Figuren findet eine Zählung, nicht die Bildfolge. Ein Schattenfänger kostet beim Rendern auf dem Prozessor viel Zeit, kleine Proben reichen.
+
+### 2026-12-28 · #68 Minispiel „Überschlag“
+- Rolle und Modell: UX (Bilder), BE (Regeln), FE (Oberfläche), je Claude Sonnet 5.6; QA prüft; [PR 83](https://github.com/philipppppppppppppp/wg-haushaltsplaner/pull/83)
+- Ergebnis: Ein Holzauto fährt über eine Bahn aus 12 Streckenteilen. Halten gibt Gas, in der Luft dreht Halten das Auto. Tests grün: spiele 136, Server 722, Client 374, Browsertests minispiele 22. JS/CSS 184,28 kB. Bilder rund 600 KB, Rechenzeit rund 40 Minuten.
+- Lief gut: Ein Suchskript belegt, dass alle Teile, Nachbarschaften und 20 ganze Bahnen fahrbar sind.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch einen Menschen. Die ersten Lücken waren zu klein, das Auto flog über die Landerampen hinweg. Ein Bot, der nur am Boden hält, kam auf allen 20 Bahnen ins Ziel. Seit beim Loslassen in der Luft ein Restschwung bleibt, sind es im Mittel 42 %.
+- QA-Fund und Nachbesserung: Bestanden, 0 Muss, 3 Soll, 4 Kann. Die Soll-Funde waren: Vorsichtig fahren brachte so viel wie Reagieren, nach „Abbrechen“ lag der Fokus auf „Beenden“, bei 200 % Schrift verdeckte der Hinweis die Bühne. Behoben mit Zeitpunkten im Ziel, Fokus auf der Spielfläche und kürzerem Hinweis, dazu drei der Kann-Funde. Schnell fahren lohnt sich jetzt, aber nur um rund 200 Punkte.
+- Learning: Fahrbar heißt nicht schwer genug. Die Beweissuche zeigt nur, dass es geht; erst ein Bot mit Reaktionszeit zeigte, dass Loslassen allein reicht.
+
+### 2026-12-28 · #67 Minispiel „Fallobst“
+- Rolle und Modell: UX (Bilder), FE (mit Regeln), je Claude Sonnet 5.6; QA prüft; [PR 82](https://github.com/philipppppppppppppp/wg-haushaltsplaner/pull/82)
+- Ergebnis: Fünf Schüsse mit der Steinschleuder auf Gartenzwerge, eigene kleine Physik, 26 Aufbauten. Tests grün: spiele 68, Server 722, Client 356, Browsertests minispiele 20. JS/CSS 173,88 kB.
+- Lief gut: Ein Ruhetest über alle Aufbauten zeigte, welche von selbst kippen.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch einen Menschen. Bei 21 von 26 Aufbauten fiel mit einem Schuss zu oft alles (bis 55 %). Zufällige Neubauten aus Bausteinen halfen mehr als gezielte Änderungen. Abweichungen: Schwerkraft 220 statt 981, damit man den Flug sieht, und eine breitere Tischfläche wie auf dem Foto. Ein FE-Lauf wurde unterbrochen.
+- QA-Fund und Nachbesserung: „Nachbessern“. Muss: Ein Wackler von wenigen Pixeln verschoss eine Frucht. Soll: volle Kraft schon bei 42 px Zug, ein zweiter Finger übernahm das Zielen, gehaltenes Enter verschoss alles, gekippte Zwerge zählten nicht, manches schien zu schweben, bei 200 % Schrift überlappte die Leiste. Alles behoben, der Koordinator hat es mit den Skripten von QA nachgestellt: bestanden. Offen als Kann: 26 von 1699 Schüssen enden an der 8-Sekunden-Grenze, während noch etwas rollt.
+- Learning: Ein Aufbau, der auf dem Papier stabil aussieht, muss getestet werden. Wie leicht er fällt, zeigt erst eine Messung über viele Schüsse.
+
+### 2026-12-28 · #66 Minispiel „Endspiel“
+- Rolle und Modell: FE (mit Regeln und Browsertest), Claude Sonnet 5.6; Bilder von UX aus #65; QA prüft; [PR 81](https://github.com/philipppppppppppppp/wg-haushaltsplaner/pull/81)
+- Ergebnis: Schach gegen einen festen Rechengegner, matt in höchstens zwölf Zügen, 40 geprüfte Startstellungen. Nach der Nachbesserung: spiele 41, Server 722, Client 326, Browsertests minispiele 16, JS/CSS 156,24 kB. Zwölf Züge nachspielen dauert höchstens 12 ms.
+- Lief gut: Die bekannten Vergleichszahlen für die Zugerzeugung stimmten im ersten Lauf. Der Spielrahmen brauchte für das zweite Spiel keine Codeänderung.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch einen Menschen. Für das Querformat war ein zweites Brettfoto nötig. Die ersten Stellungen hatten Könige mitten im vollen Brett. Am Handy quer schnitt der Schlusssatz das Brett an.
+- QA-Fund und Nachbesserung: „Nachbessern“, 1 Muss: Ein zweiter Tipp auf den Kopf der gewählten Figur zog sie. 3 Soll: Ziehen am Kopf, „Zurück“ beim Ziehen, Umwandlungswahl bei 200 % Schrift. Außerdem brachte sofortiges Beenden 60 bis 180 Punkte; jetzt zählt nur noch, was man seit dem Start gewinnt. Die erste Nachbesserung schuf einen neuen Fehler: Kein Zug ein Feld nach vorn ging mehr per Antippen, weil die Tests nur mit der Tastatur zogen. Jetzt geht das erlaubte Zielfeld vor, ein Klickzug ist im Browsertest.
+- Learning: Bei schräg fotografierten Figuren braucht es eine Trefferregel nach dem, was man sieht. Eine Lösung der Suche zeigt, dass es ein Matt gibt, nicht dass Menschen es finden.
+
+### 2026-12-28 · #65 Spielauswahl, Spielrahmen und Setzkasten
+- Rolle und Modell: UX (Bilder), FE (mit Stilen und Browsertests), je Claude Sonnet 5.6; QA prüft; [PR 80](https://github.com/philipppppppppppppp/wg-haushaltsplaner/pull/80)
+- Ergebnis: Spielauswahl mit Fotos, bildschirmfüllender Spielrahmen, Setzkasten zum Üben und Duellieren. Nach der Nachbesserung: spiele 21, Server 722, Client 310, Browsertests minispiele 14, JS/CSS 146,67 kB von 250 kB. Die Endläufe für die Bilder dauerten auf 4 Kernen gut eine Stunde.
+- Lief gut: Der allgemeine Rahmen passte zum fertigen Server. Ein Fensterfoto als Lichtquelle gibt in allen Bildern dieselbe Lichtrichtung.
+- Eingriff nötig (was, warum, wie gelöst): Der erste Agent wurde vom Nutzungslimit gestoppt, ein zweiter übernahm. Ein Zusammenführen mit #64 hatte Konflikte in fünf Dateien. Der Koordinator fand bei der Durchsicht zu kleine Teile, eine kaum sichtbare Vorschau, einen harten Schatten und eine doppelte Punktezeile; alles nachgebessert.
+- QA-Fund und Nachbesserung: Nach einer Ablehnung am Feld `log` hing das Formular ohne Meldung, der Fokus ging nach der Partie verloren, bei 200 % Schrift überlappte die Leiste, dazu kleinere Punkte. Alle acht Punkte geändert, Nachprüfung bestanden.
+- Learning: Ein Foto-Spielfeld lässt sich erst auf Bildschirmfotos beurteilen. Jede Feldmeldung des Servers braucht einen sichtbaren Ort.
+
+### 2026-12-28 · #64 Grundlage für Minispiele im Duell
+- Rolle und Modell: BE (mit Aufgaben von PM und API), Claude Sonnet 5.6; [PR 78](https://github.com/philipppppppppppppp/wg-haushaltsplaner/pull/78)
+- Ergebnis: Paket `spiele/` mit dem Regelwerk „Setzkasten“, Punkte-Duelle mit gleicher Startlage, die der Server aus dem Protokoll nachrechnet (Migration 005), Entscheidung 0004, US-F3-4 und US-F3-5. Nach der Nachbesserung: spiele 21, Server 722, Client 277 grün.
+- Lief gut: Die Regeln sind frei von Uhr und Zufall. So ließen sich Server-Tests und der Geheimhaltungsvergleich mit echten Protokollen schreiben.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch einen Menschen. Eigene Fehler: zwei alte Tests liefen rot, die Geheimhaltungsprüfung schlug falsch an, und die allgemeinen Routentests hätten bei zwei Eingabeformen still weniger geprüft. Alles angepasst.
+- QA-Fund und Nachbesserung: Muss: Die Startlage ließ sich aussuchen, weil Zurückziehen und neu Starten eine neue Zahl ergab. Jetzt bleibt sie samt Ergebnis, bis die andere Seite gehandelt hat, und je Spiel ist höchstens ein Duell offen. Die Regel hat der Koordinator festgelegt.
+- Learning: Regeln, die zwei Seiten rechnen, brauchen ein eigenes Paket. „Einmal verwendbar“ reicht nicht, wenn sich die Verwendung folgenlos zurücknehmen lässt.
+
 ### 2026-12-28 · #75 FE: Alle Bildschirme auf das neue Erscheinungsbild umstellen
 - Rolle und Modell: FE, Claude Sonnet 5.6
 - Ergebnis: Das Markup folgt zuerst dem Entwurf „Klingelbrett“, nach dem Richtungswechsel dem festen HTML-Vertrag „Zuhause“. Im ersten Entwurf außerdem Mangel #63 behoben (die Monatsauswahl rollt zum gewählten Monat) und nach der Durchsicht die Aufgabenzeile neu gegliedert, echtes Minuszeichen, Komma statt Mittelpunkt. Zuletzt ist „Erledigt“ nur bei Fälligem hervorgehoben. Zahlen der Abschlussprüfung stehen im Pull Request.

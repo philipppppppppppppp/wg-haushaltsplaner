@@ -35,3 +35,11 @@ Gewählt wurde **B**:
 - Ändert jemand die Regeln eines Spiels, bleiben auch gespeicherte, noch nicht gespielte Ergebnisse mit ihren alten Punkten gültig.
 - Ändert jemand die Regeln eines Spiels, werden Protokolle offener Duelle nicht erneut gespielt: Die Punkte sind beim Abschicken gespeichert. Beide Seiten eines offenen Duells könnten dann aber verschiedene Regeln haben.
 - Grenze des Verfahrens: Der Server prüft, dass ein Protokoll zur Startlage und zu den Regeln passt, nicht wie es entstanden ist. Wer die Schnittstelle selbst bedient, kann eine Startlage vorher beliebig oft durchrechnen oder ein Programm spielen lassen. Für eine WG, die sich kennt, wird das hingenommen.
+
+## Beim Bauen herausgestellt (#65 bis #69)
+
+- **Zweites Gerät:** Die laufende Partie liegt nur im Speicher des Browsers. Solange nichts abgeschickt ist, lässt sich dieselbe Startlage auf einem zweiten Gerät (oder nach dem Löschen dieses Speichers) neu beginnen. Das wird hingenommen, obwohl man so bei Endspiel oder Fallobst probieren kann.
+- **Anhalten:** Die beiden Spiele, die von selbst weiterlaufen (Überschlag, Trödelschlacht), lassen sich anhalten. So bleibt beliebig viel Bedenkzeit. Unter Freunden ist das vertretbar.
+- **Gleiches Ergebnis:** Dass Browser und Server dieselben Punkte rechnen, ist nur mit Chromium und Node geprüft. Safari und Firefox sind nicht geprüft.
+- **Regeländerungen:** Gespeicherte Protokolle rechnen nach einer Änderung anders, gespeicherte Punkte bleiben gültig.
+- **Leeres Protokoll:** Wer sofort beendet, schickt ein leeres Protokoll ab. Es ist gültig.
