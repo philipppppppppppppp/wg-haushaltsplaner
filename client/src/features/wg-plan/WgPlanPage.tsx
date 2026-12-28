@@ -4,7 +4,6 @@ import { listTasks } from '../../api/tasks';
 import type { Task, TaskList } from '../../api/types';
 import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
-import { Icon } from '../../components/Icons';
 import { PageHeader } from '../../components/PageHeader';
 import { Segment } from '../../components/Segment';
 import { EmptyState, ErrorState, Skeleton } from '../../components/States';
@@ -25,7 +24,6 @@ function AwayNote() {
   if (away.length === 0) return null;
   return (
     <p className="wg-note">
-      <Icon name="anw" />
       <span className="wg-note__text">
         Gerade weg: <b>{away.map((member) => member.name).join(', ')}</b>. Wer weg ist, bekommt in
         der Zeit keine Aufgaben.
@@ -139,10 +137,7 @@ export default function WgPlanPage() {
         text={data && <Intro tasks={data.tasks} adminHintId={adminHintId} />}
         actions={
           data && (
-            <Button onClick={() => setOpen({ kind: 'form' })}>
-              <Icon name="plus" />
-              Neue Aufgabe
-            </Button>
+            <Button onClick={() => setOpen({ kind: 'form' })}>Neue Aufgabe</Button>
           )
         }
       />

@@ -51,7 +51,7 @@ async function open(routes: Routes = {}) {
 describe('Liste pflegen (US-F6-1)', () => {
   it('AK-F6-1a fügt Artikel mit Menge hinzu und zeigt, von wem er ist', async () => {
     const { actor, server: mock } = await open({ 'POST /api/shopping/items': json(item(), 201) });
-    expect(screen.getByText('2 l · von Ben')).toBeInTheDocument();
+    expect(screen.getByText('2 l, von Ben')).toBeInTheDocument();
     await actor.type(screen.getByLabelText('Artikel'), ' Reis ');
     await actor.type(screen.getByLabelText('Menge'), '1 kg{Enter}');
     expect(mock.sent('POST /api/shopping/items')[0]?.body).toEqual({
@@ -100,13 +100,13 @@ describe('Liste pflegen (US-F6-1)', () => {
     const { actor, server: mock } = await open({
       'PATCH /api/shopping/items/71': json(item({ inCart: true })),
     });
-    expect(screen.getByText('1 offen · 1 im Korb')).toBeInTheDocument();
+    expect(screen.getByText('1 offen, 1 im Korb')).toBeInTheDocument();
     mock.routes['GET /api/shopping'] = json({
       items: [item({ inCart: true }), bread],
       suggestions: [],
     });
     await actor.click(screen.getByRole('button', { name: 'Hafermilch in den Korb' }));
-    expect(await screen.findByText('0 offen · 2 im Korb')).toBeInTheDocument();
+    expect(await screen.findByText('0 offen, 2 im Korb')).toBeInTheDocument();
     expect(mock.sent('PATCH /api/shopping/items/71')[0]?.body).toEqual({ inCart: true });
     expect(screen.getByRole('button', { name: 'Hafermilch zurück auf die Liste' })).toHaveFocus();
   });

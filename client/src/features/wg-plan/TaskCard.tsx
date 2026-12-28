@@ -3,7 +3,6 @@ import type { Task } from '../../api/types';
 import { Avatar } from '../../components/Avatar';
 import { Button, IconButton } from '../../components/Button';
 import { Chip } from '../../components/Chip';
-import { Icon } from '../../components/Icons';
 import { DueText } from '../../components/task/DueText';
 import { intervalLabel } from '../../lib/format';
 import { useMember } from '../../lib/session';
@@ -48,14 +47,13 @@ export function TaskCard({ task, today, busy, actions, adminHintId }: Props) {
     <li className={task.paused ? 'wg-task is-paused' : 'wg-task'}>
       <div className="wg-task__head">
         <h2>{task.title}</h2>
-        <Chip>
-          <Icon name="repeat" />
-          {intervalLabel(task.intervalDays)}
-        </Chip>
+        <Chip>{intervalLabel(task.intervalDays)}</Chip>
       </div>
       <Assignee task={task} today={today} />
       {task.upcoming.length > 0 && (
-        <p className="wg-meta">Danach: {task.upcoming.map((person) => person.name).join(' → ')}</p>
+        <p className="wg-meta wg-task__next">
+          Danach {task.upcoming.map((person) => person.name).join(', ')}
+        </p>
       )}
       <div className="wg-task__foot">
         {mine && !task.paused && (
@@ -65,7 +63,6 @@ export function TaskCard({ task, today, busy, actions, adminHintId }: Props) {
             onClick={() => actions.complete(task)}
             aria-label={`${task.title} erledigt`}
           >
-            <Icon name="check" />
             Erledigt
           </Button>
         )}

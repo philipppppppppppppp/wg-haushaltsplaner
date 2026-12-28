@@ -83,6 +83,7 @@ function useMarkPaid() {
 }
 
 function Transfers({ suggestions }: { suggestions: Suggestion[] }) {
+  const { user } = useMember();
   const name = useName();
   const { pay, isBusy } = useMarkPaid();
   const hintId = useId();
@@ -100,11 +101,9 @@ function Transfers({ suggestions }: { suggestions: Suggestion[] }) {
             <li key={`${from.id}-${to.id}`} className="wg-transfer">
               <div className="wg-transfer__flow">
                 <Avatar person={from} size="small" />
-                {name(from)}
-                <span aria-hidden="true">→</span>
-                <span className="wg-sr-only">an</span>
+                {name(from)} {from.id === user.id ? 'zahlst' : 'zahlt'}{' '}
                 <Avatar person={to} size="small" />
-                {name(to)}
+                {to.id === user.id ? 'dir' : to.name}
               </div>
               <span className="wg-transfer__amount">{formatEuro(amountCents)}</span>
               <Button

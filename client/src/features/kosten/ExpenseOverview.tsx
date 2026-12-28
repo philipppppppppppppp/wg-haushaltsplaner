@@ -1,5 +1,5 @@
 /* Auswertung eines Monats mit 6-Monats-Balken (AK-F4-3b, 3c, 3d). */
-import { useCallback, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { getExpenseStats } from '../../api/expenses';
 import type { ExpenseStats } from '../../api/types';
 import { Avatar, memberClass } from '../../components/Avatar';
@@ -27,9 +27,28 @@ interface Selection {
   onSelect: (month: string) => void;
 }
 
+/**
+ * Rollt nur die Auswahlzeile, bis der gewählte Knopf ganz zu sehen ist (#63).
+ * `scrollIntoView` würde auch die Seite verschieben.
+ */
+function useShowPressed(selected: string) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const row = ref.current;
+    const pressed = row?.querySelector('[aria-pressed="true"]');
+    if (!row || !pressed) return;
+    const view = row.getBoundingClientRect();
+    const button = pressed.getBoundingClientRect();
+    // Rechts überstehend: vorwärts. Links abgeschnitten: zurück.
+    row.scrollLeft += Math.max(0, button.right - view.right) + Math.min(0, button.left - view.left);
+  }, [selected]);
+  return ref;
+}
+
 function MonthChips({ history, selected, onSelect }: Selection) {
+  const row = useShowPressed(selected);
   return (
-    <div className="wg-chips wg-chips--scroll" role="group" aria-label="Monat">
+    <div className="wg-chips wg-chips--scroll" role="group" aria-label="Monat" ref={row}>
       {history.map(({ month }) => (
         <button
           key={month}
@@ -86,12 +105,9 @@ function ByCategory({ entries }: { entries: ExpenseStats['byCategory'] }) {
       <h2>Nach Kategorie</h2>
       <ul className="wg-bars">
         {entries.map(({ category, totalCents }) => (
-          <li key={category} className={`wg-bar ${categoryOf(category).tone}`}>
+          <li key={category} className="wg-bar">
             <div className="wg-bar__label">
-              <span className="wg-bar__name">
-                <span className="wg-dot" />
-                {categoryOf(category).label}
-              </span>
+              <span className="wg-bar__name">{categoryOf(category).label}</span>
               <b>{formatEuro(totalCents)}</b>
             </div>
             <div className="wg-bar__track" aria-hidden="true">
@@ -132,17 +148,16 @@ function ByPayer({ entries }: { entries: ExpenseStats['byPayer'] }) {
 
 function Totals({ stats }: { stats: ExpenseStats }) {
   return (
-    <div className="wg-kpis">
-      <div className="wg-kpi wg-kpi--main">
-        Gesamt im {monthName(stats.month)}
-        <b>{formatEuro(stats.totalCents)}</b>
-      </div>
-      <div className="wg-kpi">
-        Dein Anteil<b>{formatEuro(stats.myShareCents)}</b>
-      </div>
-      <div className="wg-kpi">
-        Ohne Miete<b>{formatEuro(stats.totalWithoutRentCents)}</b>
-      </div>
+    <div className="wg-totals">
+      <p className="wg-total wg-total--main">
+        <b>{formatEuro(stats.totalCents)}</b>gesamt im {monthName(stats.month)}
+      </p>
+      <p className="wg-total">
+        <b>{formatEuro(stats.myShareCents)}</b>dein Anteil
+      </p>
+      <p className="wg-total">
+        <b>{formatEuro(stats.totalWithoutRentCents)}</b>ohne Miete
+      </p>
     </div>
   );
 }

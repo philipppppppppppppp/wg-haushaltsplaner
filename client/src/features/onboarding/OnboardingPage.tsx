@@ -23,10 +23,10 @@ function Created({ wg }: { wg: Wg }) {
 
   return (
     <div className="wg-onboarding__box">
-      <p className="wg-step">Fertig</p>
       <h1 ref={heading} tabIndex={-1}>
         {wg.name} ist bereit
       </h1>
+      <p className="wg-step">Fertig</p>
       <p className="wg-muted">
         Schick diesen Code an deine Mitbewohner, damit sie beitreten können.
       </p>
@@ -51,8 +51,8 @@ function Choose({ onCreated }: { onCreated: (wg: Wg) => void }) {
 
   return (
     <div className="wg-onboarding__box wg-onboarding__box--wide">
-      <p className="wg-step">Schritt 2 von 2</p>
       <h1>Hallo {name}! Wo wohnst du?</h1>
+      <p className="wg-step">Schritt 2 von 2</p>
       <div className="wg-columns">
         <JoinForm onDone={joined} />
         <CreateForm onDone={onCreated} />

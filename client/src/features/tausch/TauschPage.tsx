@@ -4,7 +4,6 @@ import { listSwaps } from '../../api/swaps';
 import { listTasks } from '../../api/tasks';
 import type { SwapList } from '../../api/types';
 import { Button } from '../../components/Button';
-import { Icon } from '../../components/Icons';
 import { PageHeader } from '../../components/PageHeader';
 import { ErrorState, Skeleton } from '../../components/States';
 import { SwapDialog } from '../../components/swap/SwapDialog';
@@ -70,10 +69,7 @@ export default function TauschPage() {
         backToMore
         text="Biete eine deiner Aufgaben an, auf Wunsch gegen eine andere. Erst wenn die andere Person annimmt, ändert sich der Plan."
         actions={
-          <Button onClick={() => setOffering(true)}>
-            <Icon name="swap" />
-            Tausch anbieten
-          </Button>
+          <Button onClick={() => setOffering(true)}>Tausch anbieten</Button>
         }
       />
       {loading && <Skeleton />}
