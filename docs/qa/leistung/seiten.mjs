@@ -73,6 +73,18 @@ function auswertung(lhr) {
   };
 }
 
+/** Chrome verliert selten die Aufzeichnung (NO_NAVSTART): dann noch einmal, höchstens dreimal. */
+async function einLauf(lighthouse, basis, seite, flags, versuch = 1) {
+  const { lhr } = await lighthouse(basis + seite, flags);
+  if (lhr.runtimeError) {
+    if (versuch < 3) return einLauf(lighthouse, basis, seite, flags, versuch + 1);
+    throw new Error(`Lighthouse ${seite}: ${lhr.runtimeError.message}`);
+  }
+  const gelandet = new URL(lhr.finalDisplayedUrl).pathname;
+  if (gelandet !== seite) throw new Error(`Lighthouse ${seite}: gelandet auf ${gelandet}`);
+  return auswertung(lhr);
+}
+
 export async function lighthouseMessung({ basis, seiten, laeufe }) {
   const lighthouse = await ladeLighthouse();
   const port = await freierPort();
@@ -89,12 +101,7 @@ export async function lighthouseMessung({ basis, seiten, laeufe }) {
         disableFullPageScreenshot: true,
         ...(seite !== '/anmelden' && { extraHeaders: { Cookie: cookie } }),
       };
-      ergebnis[seite] = await wiederholt(laeufe, async () => {
-        const { lhr } = await lighthouse(basis + seite, flags);
-        const gelandet = new URL(lhr.finalDisplayedUrl).pathname;
-        if (lhr.runtimeError || gelandet !== seite) throw new Error(`Lighthouse ${seite}: ${lhr.runtimeError?.message ?? gelandet}`);
-        return auswertung(lhr);
-      });
+      ergebnis[seite] = await wiederholt(laeufe, () => einLauf(lighthouse, basis, seite, flags));
       console.log('Lighthouse', seite, ergebnis[seite].median.performance);
     }
   } finally {
