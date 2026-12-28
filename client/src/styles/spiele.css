@@ -507,7 +507,10 @@ button.wg-ablage__platz {
   outline-offset: -3px;
 }
 .wg-schach__feld.is-last {
-  box-shadow: inset 0 0 0 2px var(--wg-shade-text);
+  /* Hell und dunkel nebeneinander: auf beiden Feldfarben zu sehen. */
+  box-shadow:
+    inset 0 0 0 2px var(--wg-on-hero),
+    inset 0 0 0 4px var(--wg-shade-text);
 }
 .wg-schach__feld.is-selected {
   background: var(--wg-shade-large);
@@ -519,6 +522,8 @@ button.wg-ablage__platz {
 .wg-schach__feld.is-capture::after {
   content: '';
   position: absolute;
+  /* Über den Figuren: Ein verdecktes Ziel bleibt zu sehen. */
+  z-index: 15;
   border-radius: 50%;
 }
 .wg-schach__feld.is-target::after {
@@ -567,7 +572,11 @@ button.wg-ablage__platz {
   left: 50%;
   top: 50%;
   z-index: 20;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  width: max-content;
+  max-height: 100%;
+  overflow: auto;
   gap: var(--wg-space-1);
   padding: var(--wg-space-2);
   border: 1px solid var(--wg-line-strong);
@@ -579,17 +588,28 @@ button.wg-ablage__platz {
 .wg-schach__wahl button {
   display: grid;
   justify-items: center;
-  width: min(4.75rem, 21vw);
-  padding: var(--wg-space-2) 0;
+  min-width: min(4.75rem, 21vw);
+  padding: var(--wg-space-2) var(--wg-space-1);
   border: 0;
   border-radius: var(--wg-radius-s);
   background: var(--wg-surface-2);
   font-size: var(--wg-text-s);
 }
 .wg-schach__bild {
-  width: 100%;
+  width: min(4.75rem, 21vw);
   background-image: var(--figuren);
   background-size: 600% 200%;
+}
+
+/* Schmal oder große Schrift: zwei mal zwei, sonst laufen die Namen über. */
+@container (max-width: 22rem) {
+  .wg-schach__wahl {
+    grid-template-columns: repeat(2, auto);
+  }
+  /* Kleinere Bilder: Beide Reihen passen auch bei 320 × 568 auf die Fläche. */
+  .wg-schach__bild {
+    width: min(3rem, 15vw);
+  }
 }
 
 /* Quer und am PC: das breite Bild, Geschlagene links und rechts in zwei Spalten. */

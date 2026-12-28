@@ -40,3 +40,19 @@ export const atSquare = (square: number): CSSProperties => ({
   left: percent((fileOf(square) + 0.5) / 8),
   top: percent((7.5 - rankOf(square)) / 8),
 });
+
+/** So hoch ragt eine stehende Figur über ihre Feldmitte, in Feldhöhen: -, B, S, L, T, D, K. */
+const HEIGHT = [0, 0.84, 1.31, 1.27, 1.13, 1.37, 1.39];
+/** Halbe Breite des Kopfs in Feldbreiten; daneben bleibt das Feld dahinter sichtbar. */
+const HEAD = 0.25;
+
+/**
+ * Liegt der Punkt auf der Figur, die auf `square` steht? `x` zählt in Feldbreiten von links,
+ * `y` in Feldhöhen von oben. Angehoben (gewählt) ist sie etwas größer und steht höher.
+ */
+export function onFigure(square: number, piece: number, lifted: boolean, x: number, y: number) {
+  const up = 7.5 - rankOf(square) - y;
+  const height = HEIGHT[Math.abs(piece)]!;
+  const top = lifted ? height * 1.08 + 0.15 : height;
+  return up >= 0 && up <= top && Math.abs(x - fileOf(square) - 0.5) <= HEAD;
+}

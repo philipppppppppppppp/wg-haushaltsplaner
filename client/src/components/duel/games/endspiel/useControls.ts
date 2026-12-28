@@ -10,6 +10,7 @@ import {
   type RefObject,
 } from 'react';
 import { fileOf, rankOf, type Choice } from 'spiele/endspiel';
+import { onFigure } from './geometry';
 import { useDrag } from './useDrag';
 
 const ARROWS: Partial<Record<string, readonly [number, number]>> = {
@@ -27,6 +28,7 @@ export const step = (square: number, [dx, dy]: readonly [number, number]) =>
 
 export function useControls(
   board: RefObject<HTMLDivElement | null>,
+  pieces: readonly number[],
   open: readonly Choice[],
   play: (choice: Choice) => void,
   home: number,
@@ -58,24 +60,39 @@ export function useControls(
     return true;
   }
 
-  const drag = useDrag(board, movable, attempt);
-
   /**
-   * Figuren ragen über ihr Feld hinaus nach hinten: Wer auf den Kopf tippt, meint die Figur
-   * davor.
+   * Welche eigene Figur ist unter dem Finger? Gilt für Tippen und Ziehen. Die Figur auf dem
+   * Feld selbst geht vor; sonst zählt, wessen Kopf von vorn in das Feld ragt.
    */
-  function meant(square: number): number {
-    const below = square - 8;
-    return !movable(square) && below >= 0 && movable(below) ? below : square;
+  function figureAt(square: number, clientX: number, clientY: number): number | null {
+    if (promoting) return null;
+    if (movable(square)) return square;
+    const rect = board.current!.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * 8;
+    const y = ((clientY - rect.top) / rect.height) * 8;
+    const under = (from: number | null, lifted: boolean) =>
+      from !== null && movable(from) && onFigure(from, pieces[from]!, lifted, x, y);
+    // Angehoben reicht die gewählte Figur bis in das übernächste Feld.
+    if (under(selected, true)) return selected;
+    return under(square - 8, false) ? square - 8 : null;
   }
+
+  const drag = useDrag(board, figureAt, attempt);
 
   function choose(square: number, event: MouseEvent) {
     const pointer = event.detail > 0;
     if (pointer && drag.wasDragged()) return;
+    // Ein Tipp neben die offene Umwandlungswahl schließt sie.
+    if (promoting) return setPromoting(null);
     setCursor(square);
-    if (selected !== null && attempt(selected, square)) return;
-    const own = pointer ? meant(square) : square;
-    setSelected(movable(own) && own !== selected ? own : null);
+    const own = pointer
+      ? figureAt(square, event.clientX, event.clientY)
+      : movable(square)
+        ? square
+        : null;
+    // Ein Tipp auf die gewählte Figur, auch auf ihren Kopf, zieht nie.
+    if (selected !== null && own !== selected && attempt(selected, square)) return;
+    setSelected(own === selected ? null : own);
   }
 
   function onKeyDown(event: KeyboardEvent) {

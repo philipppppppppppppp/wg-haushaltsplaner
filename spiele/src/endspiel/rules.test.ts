@@ -64,14 +64,23 @@ describe('Ende der Partie', () => {
     expect(say('6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', 'd1d8')).toBe('Dame nach d8, matt');
   });
 
-  it('ohne Matt zählt der Vorsprung, bei Remis die Hälfte, höchstens 780', () => {
-    expect(points(mate)).toBe(180);
-    const stale = turn(stateFrom('7k/8/5K2/8/8/8/8/6Q1 w - - 0 1'), 'g1g6')!;
+  it('ohne Matt zählt nur, was seit dem Start dazukam, bei Remis die Hälfte', () => {
+    // Sofort beenden bringt trotz Vorsprung nichts.
+    expect(points(mate)).toBe(0);
+    for (let seed = 0; seed < 40; seed++) expect(points(createState(seed))).toBe(0);
+    const fen = '7k/8/5Kp1/8/8/8/8/6Q1 w - - 0 1';
+    const stale = turn(stateFrom(fen), 'g1g6')!;
     expect(stale.outcome).toBe('patt');
-    expect(points(stale)).toBe(90);
-    expect(say('7k/8/5K2/8/8/8/8/6Q1 w - - 0 1', 'g1g6')).toBe('Dame nach g6, patt');
-    expect(points(stateFrom('4k3/8/8/8/8/8/QQQQQQ2/4K3 w - - 0 1'))).toBe(780);
-    expect(points(stateFrom('qqq1k3/8/8/8/8/8/8/4K3 w - - 0 1'))).toBe(0);
+    expect(points(stale)).toBe(10);
+    expect(points({ ...stale, outcome: 'aus' })).toBe(20);
+    expect(say(fen, 'g1g6')).toBe('Dame schlägt g6, patt');
+  });
+
+  it('die Umwandlung zählt mit, höchstens 780, ein Verlust nie unter 0', () => {
+    const state = stateFrom('8/P6k/8/8/8/8/8/4K3 w - - 0 1');
+    expect(points(playMove(state, 'a7a8q')!)).toBe(160);
+    expect(points({ ...state, start: -100 })).toBe(780);
+    expect(points({ ...state, start: 5 })).toBe(0);
   });
 
   it('ungenügendes Material, 50 Züge und dreifache Wiederholung sind remis', () => {

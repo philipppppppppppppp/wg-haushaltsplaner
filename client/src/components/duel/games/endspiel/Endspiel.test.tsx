@@ -122,11 +122,53 @@ describe('Endspiel mit Finger und Maus', () => {
     expect(last(onScore).log).toBe(uci);
   });
 
-  it('wer auf den Kopf einer Figur tippt, wählt sie', () => {
+  /** Turm auf a1, Feld 100 × 100; `up` in Feldhöhen über der Mitte von a1. */
+  function rook() {
     test.fen = '4k3/8/8/8/8/8/8/R3K3 w - - 0 1';
-    open();
-    fireEvent.click(square('a2'), { detail: 1 });
-    expect(square('a1')).toHaveAttribute('aria-selected', 'true');
+    const view = open();
+    const rect = { left: 0, top: 0, width: 800, height: 800 } as DOMRect;
+    vi.spyOn(screen.getByRole('grid'), 'getBoundingClientRect').mockReturnValue(rect);
+    const at = (up: number, x = 50) => ({ detail: 1, clientX: x, clientY: 750 - up * 100 });
+    return { ...view, at };
+  }
+  const selected = () => square('a1').getAttribute('aria-selected');
+
+  it('Kopf: erst wählen, dann abwählen, nie ziehen', () => {
+    const { onScore, at } = rook();
+    fireEvent.click(square('a2'), at(0.6));
+    expect(selected()).toBe('true');
+    fireEvent.click(square('a2'), at(0.6));
+    expect(selected()).toBe('false');
+    expect(last(onScore).log).toBe('');
+  });
+
+  it.each([
+    ['neben dem Kopf', 1, 90],
+    ['über dem Kopf', 1.45, 50],
+  ])('das verdeckte Zielfeld bleibt erreichbar: %s', (_, up, x) => {
+    const { onScore, at } = rook();
+    fireEvent.click(square('a1'), at(0));
+    fireEvent.click(square('a2'), at(up, x));
+    expect(last(onScore).log).toBe('a1a2');
+  });
+
+  it('Ziehen greift auch am Kopf', () => {
+    const { onScore, at } = rook();
+    const pointer = { button: 0, pointerId: 1 };
+    fireEvent.pointerDown(square('a2'), { ...pointer, ...at(0.9) });
+    fireEvent.pointerMove(square('a2'), { ...pointer, ...at(2.9) });
+    fireEvent.pointerUp(square('a2'), { ...pointer, ...at(2.9) });
+    expect(last(onScore).log).toBe('a1a3');
+  });
+
+  it('Zurück bricht das Ziehen ab', () => {
+    const { onScore, at } = rook();
+    const pointer = { button: 0, pointerId: 1 };
+    fireEvent.pointerDown(square('a1'), { ...pointer, ...at(0) });
+    fireEvent.pointerMove(square('a1'), { ...pointer, ...at(2) });
+    fireEvent.popState(window);
+    fireEvent.pointerUp(square('a1'), { ...pointer, ...at(2) });
+    expect(last(onScore).log).toBe('');
   });
 });
 
@@ -140,6 +182,12 @@ describe('Umwandlung, Schach und Ende', () => {
     await actor.keyboard('{Escape}');
     expect(screen.queryByRole('group', { name: 'Bauer umwandeln' })).toBeNull();
     expect(last(onScore).log).toBe('');
+    fireEvent.click(square('a7'), { detail: 1 });
+    fireEvent.click(square('a8'), { detail: 1 });
+    // Ein Tipp daneben schließt die Wahl, ohne zu ziehen.
+    fireEvent.click(square('e1'), { detail: 1 });
+    expect(screen.queryByRole('group', { name: 'Bauer umwandeln' })).toBeNull();
+    expect(square('e1')).toHaveAttribute('aria-selected', 'false');
     fireEvent.click(square('a7'), { detail: 1 });
     fireEvent.click(square('a8'), { detail: 1 });
     await actor.click(screen.getByRole('button', { name: 'Springer' }));

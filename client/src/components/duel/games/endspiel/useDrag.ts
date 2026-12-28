@@ -1,5 +1,5 @@
 /* Ziehen mit Pointer Events (Finger, Stift und Maus gleich). */
-import { useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from 'react';
 import { fileOf, rankOf } from 'spiele/endspiel';
 
 /** So weit darf ein Antippen wackeln, bevor es ein Ziehen ist. */
@@ -23,7 +23,7 @@ export interface Dragged {
 
 export function useDrag(
   board: RefObject<HTMLElement | null>,
-  movable: (square: number) => boolean,
+  figureAt: (square: number, x: number, y: number) => number | null,
   onDrop: (from: number, to: number) => void,
 ) {
   const start = useRef<Start | null>(null);
@@ -44,15 +44,23 @@ export function useDrag(
     setDragged(null);
   }
 
+  useEffect(() => {
+    // Zurück (Rücktaste) bricht das Ziehen ab; das Loslassen danach zieht nicht mehr.
+    window.addEventListener('popstate', stop);
+    return () => window.removeEventListener('popstate', stop);
+  }, []);
+
   const handlers = (square: number) => ({
     onPointerDown(event: PointerEvent<HTMLElement>) {
       moved.current = false;
-      if (event.button !== 0 || start.current || !movable(square)) return;
+      if (event.button !== 0 || start.current) return;
+      const piece = figureAt(square, event.clientX, event.clientY);
+      if (piece === null) return;
       const rect = board.current!.getBoundingClientRect();
-      const dx = rect.left + ((fileOf(square) + 0.5) / 8) * rect.width - event.clientX;
-      const dy = rect.top + ((7.5 - rankOf(square)) / 8) * rect.height - event.clientY;
+      const dx = rect.left + ((fileOf(piece) + 0.5) / 8) * rect.width - event.clientX;
+      const dy = rect.top + ((7.5 - rankOf(piece)) / 8) * rect.height - event.clientY;
       const { clientX: x, clientY: y, pointerId: id } = event;
-      start.current = { from: square, id, x, y, dx, dy };
+      start.current = { from: piece, id, x, y, dx, dy };
       event.currentTarget.setPointerCapture?.(id);
     },
     onPointerMove(event: PointerEvent) {

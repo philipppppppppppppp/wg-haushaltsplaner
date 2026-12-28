@@ -78,7 +78,7 @@ export const GAMES: readonly GameEntry[] = [
     rules: [
       'Du spielst Weiß gegen den Rechner und hast zwölf Züge.',
       'Je früher du mattsetzt, desto mehr Punkte gibt es.',
-      'Ohne Matt zählt dein Vorsprung an Material, bei Remis die Hälfte.',
+      'Ohne Matt zählt, was du mehr schlägst, als du verlierst, bei Remis die Hälfte.',
       'Bist du selbst matt, gibt es nichts.',
     ],
     photo: endspielPhoto,

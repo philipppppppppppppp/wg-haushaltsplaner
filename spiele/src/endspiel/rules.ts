@@ -45,6 +45,8 @@ export interface State {
   outcome: Outcome;
   /** Geschlagene Figuren in der Reihenfolge, wie sie vom Brett kamen (Vorzeichen = Farbe). */
   captured: readonly number[];
+  /** Materialvorsprung von Weiß in der Startstellung. */
+  start: number;
   /** Letzter Zug des Gegners. */
   last: { from: number; to: number } | null;
 }
@@ -88,7 +90,8 @@ export function judge(position: Position, seen: readonly string[]): Outcome {
 export function stateFrom(fen: string): State {
   const position = parseFen(fen);
   const seen = [positionKey(position)];
-  return { position, seen, moves: [], captured: [], last: null, outcome: judge(position, seen) };
+  const outcome = judge(position, seen);
+  return { position, seen, moves: [], captured: [], start: lead(position), last: null, outcome };
 }
 
 export const positionFor = (seed: number) => POSITIONS[(seed >>> 0) % POSITIONS.length]!;
@@ -163,14 +166,17 @@ export const material = ({ board }: Position, color: number) =>
 const POINTS_PER_PAWN = 20;
 const MAX_WITHOUT_MATE = 780;
 
+/** Materialvorsprung von Weiß, negativ bei Rückstand. */
+const lead = (position: Position) => material(position, WHITE) - material(position, BLACK);
+
 /** Die Punkte, die es für diesen Stand gibt, wenn jetzt Schluss ist. */
 export function points(state: State): number {
   const { position, outcome, moves } = state;
   if (outcome === 'verloren') return 0;
-  const own = material(position, WHITE);
-  if (outcome === 'matt') return 1000 + 100 * (MAX_MOVES - moves.length) + own;
-  const lead = Math.max(0, own - material(position, BLACK));
-  const value = Math.min(MAX_WITHOUT_MATE, POINTS_PER_PAWN * lead);
+  if (outcome === 'matt') return 1000 + 100 * (MAX_MOVES - moves.length) + material(position, WHITE);
+  // Ohne Matt zählt nur, was seit dem Start dazugekommen ist: Sofort beenden bringt nichts.
+  const gain = Math.max(0, lead(position) - state.start);
+  const value = Math.min(MAX_WITHOUT_MATE, POINTS_PER_PAWN * gain);
   const draw = outcome !== 'laeuft' && outcome !== 'aus';
   return draw ? Math.floor(value / 2) : value;
 }

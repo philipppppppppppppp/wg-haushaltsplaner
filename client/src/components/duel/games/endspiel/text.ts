@@ -1,5 +1,5 @@
 /* Beschriftungen und Sätze des Spiels. */
-import { inCheck, KING, MAX_MOVES, PIECE_NAMES, squareName, type State } from 'spiele/endspiel';
+import { inCheck, KING, MAX_MOVES, PIECE_NAMES, squareName, WHITE, type State } from 'spiele/endspiel';
 
 export const pieceName = (piece: number) => PIECE_NAMES[Math.abs(piece)]!;
 
@@ -19,7 +19,8 @@ export function restText(state: State): string {
   if (state.outcome !== 'laeuft') return played === 1 ? '1 Zug gespielt' : `${played} Züge gespielt`;
   const left = MAX_MOVES - state.moves.length;
   const rest = left === 1 ? 'Noch 1 Zug' : `Noch ${left} Züge`;
-  if (!inCheck(state.position)) return rest;
+  // Ein Schachgebot an den Gegner steht nicht in der eigenen Leiste.
+  if (state.position.side !== WHITE || !inCheck(state.position)) return rest;
   return `Schach, ${left === 1 ? '1 Zug' : `${left} Züge`}`;
 }
 

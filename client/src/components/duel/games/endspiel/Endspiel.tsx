@@ -25,7 +25,7 @@ export default function Endspiel(props: GameProps) {
   const { state, sprites, open } = party;
   const home = open[0]?.from ?? squareAt('e1');
   const board = useRef<HTMLDivElement>(null);
-  const controls = useControls(board, open, party.play, home);
+  const controls = useControls(board, state.position.board, open, party.play, home);
 
   return (
     <div className="wg-schach" style={IMAGES}>
