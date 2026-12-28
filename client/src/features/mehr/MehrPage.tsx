@@ -1,5 +1,5 @@
 /* Kleiner Anfang von „Mehr“; #18 ergänzt Menü, WG, Konto und Datenschutz. */
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { errorMessage } from '../../api/client';
 import { Avatar } from '../../components/Avatar';
@@ -22,26 +22,21 @@ interface RowProps {
   to: string;
   label: string;
   count: number;
-  text: string;
 }
 
 /**
- * Ganze Zeile als Link; vorgelesen heißt er wie der Titel, der Satz beschreibt ihn. Der Satz ist
- * im Link ausgeblendet, damit er nicht zum sichtbaren Namen zählt (axe: label-content-name-mismatch).
+ * Ganze Zeile als Link. Sichtbarer Text und Name sind derselbe
+ * (axe: label-content-name-mismatch).
  */
-function AreaRow({ to, label, count, text }: RowProps) {
-  const id = useId();
+function AreaRow({ to, label, count }: RowProps) {
   return (
     <li>
-      <Link className="wg-rowbtn" to={to} aria-labelledby={`${id}-name`} aria-describedby={`${id}-text`}>
+      <Link className="wg-rowbtn" to={to}>
         <span className="wg-rowbtn__text">
-          <b id={`${id}-name`}>
+          <b>
             {label}
             {count > 0 && ` (${count} für dich)`}
           </b>
-          <span className="wg-meta" id={`${id}-text`} aria-hidden="true">
-            {text}
-          </span>
         </span>
       </Link>
     </li>
@@ -53,8 +48,8 @@ function PhoneLinks() {
   const { incomingSwaps, incomingDuels } = useRequestCounts();
   return (
     <ul className="wg-list wg-only-phone">
-      <AreaRow to="/duelle" label="Zu den Duellen" count={incomingDuels} text="Schere, Stein, Papier um Aufgaben" />
-      <AreaRow to="/tausch" label="Zum Tausch" count={incomingSwaps} text="Aufgaben untereinander tauschen" />
+      <AreaRow to="/duelle" label="Zu den Duellen" count={incomingDuels} />
+      <AreaRow to="/tausch" label="Zum Tausch" count={incomingSwaps} />
     </ul>
   );
 }
