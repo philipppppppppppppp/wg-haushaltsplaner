@@ -5,6 +5,7 @@ import { findMembership } from '../../domain/members.js';
 import { normalizeEmail } from '../../lib/email.js';
 import { AppError, type FieldErrors } from '../../lib/errors.js';
 import { hashPassword, needsRehash, newPasswordProblem, verifyPassword } from '../../lib/password.js';
+import { cleanText } from '../../lib/text.js';
 import { notLoggedIn, type SessionUser } from '../../middleware/auth.js';
 import {
   endAllSessions,
@@ -80,8 +81,6 @@ const wrongPassword = () => {
   return new AppError(403, 'PASSWORT_FALSCH', message, { currentPassword: message });
 };
 
-const stripControls = (value: string) => value.replace(/\p{Cc}/gu, '').trim();
-
 const nameProblem = (name: string) =>
   name && [...name].length <= NAME_MAX
     ? null
@@ -100,7 +99,7 @@ function check(problems: Record<string, string | null>): void {
 
 /** Name vom Anbieter: säubern, kürzen, notfalls „Neues Mitglied“. */
 function providerName(value: unknown): string {
-  const clean = typeof value === 'string' ? stripControls(value) : '';
+  const clean = typeof value === 'string' ? cleanText(value) : '';
   return [...clean].slice(0, NAME_MAX).join('').trim() || 'Neues Mitglied';
 }
 
@@ -167,7 +166,7 @@ function sessionStarter(db: Db, users: Users, now: () => Date) {
 /** Registrieren, Anmelden und Passwort ändern. */
 function passwordAccounts(db: Db, users: Users, start: ReturnType<typeof sessionStarter>) {
   async function register(input: RegisterInput, ctx: SessionContext): Promise<Session> {
-    const name = stripControls(input.name);
+    const name = cleanText(input.name);
     const email = normalizeEmail(input.email);
     check({
       name: nameProblem(name),
@@ -343,7 +342,7 @@ export function createAuthService(db: Db, deps: AuthDeps) {
     },
 
     updateMe(user: UserRef, input: { name: string }): { user: User } {
-      const name = stripControls(input.name);
+      const name = cleanText(input.name);
       check({ name: nameProblem(name) });
       db.prepare('UPDATE users SET display_name = ? WHERE id = ? AND deleted_at IS NULL').run(
         name,

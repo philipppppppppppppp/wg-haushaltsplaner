@@ -8,6 +8,7 @@ import type { Config } from '../config.js';
 import type { Db } from '../db/database.js';
 import { notFound } from '../domain/errors.js';
 import { AppError, type FieldErrors } from '../lib/errors.js';
+import { cleanText } from '../lib/text.js';
 import type { Guards } from '../middleware/guards.js';
 
 /** Was ein Router braucht; `AppDeps` aus app.ts passt darauf. */
@@ -70,14 +71,14 @@ function between(min: number, max: number) {
 }
 
 /**
- * Text: Steuerzeichen raus, trimmen, dann die Länge prüfen. `min` ist 0, wo der Vertrag
+ * Text: säubern (lib/text.ts), dann die Länge prüfen. `min` ist 0, wo der Vertrag
  * einen leeren Text erlaubt.
  */
 export function text(max: number, message: string, min = 1) {
   return z
     .string({ error: message })
     .max(2 * max + PADDING, { error: message, abort: true }) // vor jeder weiteren Verarbeitung
-    .transform((value) => value.replace(/\p{Cc}/gu, '').trim())
+    .transform(cleanText)
     .refine(between(min, max), { error: message });
 }
 
