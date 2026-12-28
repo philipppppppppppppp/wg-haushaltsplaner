@@ -4,6 +4,7 @@
  */
 import type { Page } from '@playwright/test';
 import { score } from 'spiele/fallobst';
+import { score as rideScore } from 'spiele/ueberschlag';
 import {
   createTask,
   expect,
@@ -320,6 +321,43 @@ test('Fallobst als Duell: die Punkte im Browser sind die nachgerechneten @handy'
   );
   expect(saved.score).toBe(score(seed, saved.log));
   await done.click();
+  const form = page.getByRole('dialog', { name: 'Herausfordern' });
+  await expect(form.locator('.wg-score b')).toHaveText(String(saved.score));
+  await form.getByRole('button', { name: 'An Bodo schicken' }).click();
+  await expect(toast(page, 'Bodo ist herausgefordert.')).toBeVisible();
+});
+
+test('Überschlag als Duell mit der Tastatur: Punkte wie nachgerechnet, axe @handy', async ({
+  newFlat,
+}) => {
+  const { alva } = await flat(newFlat);
+  const page = alva.page;
+  await openDuels(page);
+  await page.getByRole('button', { name: /Überschlag Mit/ }).click();
+  const track = page.getByRole('dialog', { name: 'Überschlag' });
+  await track.getByRole('button', { name: 'Herausfordern' }).click();
+  const started = page.waitForResponse((response) => response.url().endsWith('/api/duels/runs'));
+  await page.getByRole('dialog', { name: 'Herausfordern' }).getByRole('button', { name: 'Spielen' }).click();
+  const { seed, runId } = (await (await started).json()) as { seed: number; runId: number };
+
+  const surface = track.getByRole('application');
+  await expect(surface).toBeFocused();
+  await expect(track.getByText(/^Halten gibt Gas/)).toBeVisible();
+  await expectNoSevereAxe(page, 'Überschlag');
+  // Dauergas endet früher oder später auf dem Dach oder in einer Lücke.
+  const done = track.getByRole('button', { name: 'Zum Ergebnis' });
+  await page.keyboard.down('Space');
+  await expect(done).toBeVisible({ timeout: 60_000 });
+  await page.keyboard.up('Space');
+  // Die eben noch gehaltene Taste hat nichts weiter ausgelöst.
+  await expect(done).toBeFocused();
+  const saved = await page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key)!) as { log: string; score: number },
+    `wg-spiel:run-${runId}`,
+  );
+  expect(saved.score).toBeGreaterThan(0);
+  expect(saved.score).toBe(rideScore(seed, saved.log));
+  await done.press('Enter');
   const form = page.getByRole('dialog', { name: 'Herausfordern' });
   await expect(form.locator('.wg-score b')).toHaveText(String(saved.score));
   await form.getByRole('button', { name: 'An Bodo schicken' }).click();

@@ -11,6 +11,17 @@ export interface GameScore {
    * was „Beenden“ mitten in der Bewegung abschickt.
    */
   settle?: () => number;
+  /**
+   * Zugewinn seit der letzten Meldung, der kurz an der Stelle von „Punkte“ steht. Ohne Angabe ist
+   * es der Unterschied der Punkte (bei Überschlag zählt auch jeder Zentimeter, gezeigt wird nur
+   * der Überschlag).
+   */
+  gain?: number;
+  /**
+   * Läuft das Spiel von selbst weiter: hält es an und meldet den Stand, bevor der Rahmen beim
+   * Beenden nachfragt.
+   */
+  pause?: () => void;
 }
 
 export interface GameProps {

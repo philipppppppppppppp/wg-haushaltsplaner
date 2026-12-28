@@ -694,3 +694,45 @@ button.wg-ablage__platz {
   text-align: center;
   pointer-events: none;
 }
+
+/* Überschlag: Zeichenfläche über die ganze Bühne, gehalten wird irgendwo darauf. */
+.wg-bahn {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  /* Mittel aus raum.webp: steht da, solange die Bilder laden. */
+  background: #d6cfbf;
+}
+.wg-bahn__flaeche {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.wg-bahn__flaeche:focus-visible {
+  outline: 3px solid var(--wg-focus);
+  outline-offset: -3px;
+}
+.wg-bahn__flaeche[data-zeiger]:focus-visible {
+  outline: none;
+}
+.wg-bahn__flaeche canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wg-bahn__hinweis {
+  position: absolute;
+  left: 50%;
+  top: var(--wg-space-4);
+  translate: -50% 0;
+  width: max-content;
+  max-width: min(22rem, 100% - 2 * var(--wg-space-4));
+  padding: var(--wg-space-2) var(--wg-space-4);
+  border-radius: var(--wg-radius-m);
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}

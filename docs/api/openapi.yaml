@@ -5692,6 +5692,7 @@ components:
         - setzkasten
         - endspiel
         - fallobst
+        - ueberschlag
     GameId:
       description: ssp ist Schere, Stein, Papier
       anyOf:

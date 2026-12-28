@@ -1,0 +1,149 @@
+{
+  "einheit": "cm, y nach oben; Bildpixel: (0|0) links oben",
+  "ebenen": ["raum", "boden", "bahn", "schatten", "auto", "raeder"],
+  "bahn": {
+    "pxJeCm": 10,
+    "x0": 0,
+    "yOben": 23.0,
+    "yUnten": -14.0,
+    "bodenY": -11.0,
+    "lage": "linke Bildkante = linke Kante des Teils; Zeile = (yOben - y) * pxJeCm",
+    "teile": {
+      "welle": {
+        "datei": "bahn-welle.webp",
+        "breite": 1000,
+        "hoehe": 370,
+        "laenge": 100
+      },
+      "huegel": {
+        "datei": "bahn-huegel.webp",
+        "breite": 1000,
+        "hoehe": 370,
+        "laenge": 100
+      },
+      "doppelhuegel": {
+        "datei": "bahn-doppelhuegel.webp",
+        "breite": 1000,
+        "hoehe": 370,
+        "laenge": 100
+      },
+      "schanze": {
+        "datei": "bahn-schanze.webp",
+        "breite": 1000,
+        "hoehe": 370,
+        "laenge": 100
+      },
+      "hochschanze": {
+        "datei": "bahn-hochschanze.webp",
+        "breite": 1000,
+        "hoehe": 370,
+        "laenge": 100
+      },
+      "mulde": {
+        "datei": "bahn-mulde.webp",
+        "breite": 1000,
+        "hoehe": 370,
+        "laenge": 100
+      },
+      "muldenschanze": {
+        "datei": "bahn-muldenschanze.webp",
+        "breite": 1000,
+        "hoehe": 370,
+        "laenge": 100
+      },
+      "wellblech": {
+        "datei": "bahn-wellblech.webp",
+        "breite": 1000,
+        "hoehe": 370,
+        "laenge": 100
+      },
+      "plateau": {
+        "datei": "bahn-plateau.webp",
+        "breite": 1000,
+        "hoehe": 370,
+        "laenge": 100
+      },
+      "stufe": {
+        "datei": "bahn-stufe.webp",
+        "breite": 1000,
+        "hoehe": 370,
+        "laenge": 100
+      },
+      "weitsprung": {
+        "datei": "bahn-weitsprung.webp",
+        "breite": 1000,
+        "hoehe": 370,
+        "laenge": 100
+      },
+      "halfpipe": {
+        "datei": "bahn-halfpipe.webp",
+        "breite": 1000,
+        "hoehe": 370,
+        "laenge": 100
+      },
+      "start": {
+        "datei": "bahn-start.webp",
+        "breite": 600,
+        "hoehe": 370,
+        "laenge": 60
+      },
+      "ziel": {
+        "datei": "bahn-ziel.webp",
+        "breite": 1600,
+        "hoehe": 370,
+        "laenge": 160
+      }
+    }
+  },
+  "boden": {
+    "datei": "boden.webp",
+    "breite": 2000,
+    "hoehe": 680,
+    "pxJeCm": 10,
+    "yOben": -3.0,
+    "yUnten": -71.0,
+    "wiederholung": "waagrecht alle 200 cm"
+  },
+  "raum": {
+    "datei": "raum.webp",
+    "breite": 2400,
+    "hoehe": 1000,
+    "horizontZeile": 520,
+    "wiederholung": "waagrecht nahtlos",
+    "empfehlung": "auf Bildschirmhoehe skalieren, mit 0.15- bis 0.3-fachem Weg verschieben"
+  },
+  "auto": {
+    "datei": "auto.webp",
+    "pxJeCm": 18,
+    "bildBreite": 236,
+    "bildHoehe": 236,
+    "spalten": 4,
+    "anzahl": 16,
+    "drehpunkt": [118.0, 118.0],
+    "drehpunktWelt": "Mitte zwischen den Achsen (Ride.x, Ride.y)",
+    "reihenfolge": "zeilenweise; Bild i = i * 22.5 Grad gegen den Uhrzeigersinn (Ride.angle)"
+  },
+  "raeder": {
+    "datei": "raeder.webp",
+    "pxJeCm": 18,
+    "bildBreite": 68,
+    "bildHoehe": 68,
+    "spalten": 6,
+    "anzahl": 12,
+    "radius": 1.75,
+    "drehpunkt": [34.0, 34.0],
+    "achsen": [
+      [-3.7, 0],
+      [3.7, 0]
+    ],
+    "reihenfolge": "zeilenweise; Bild i = i * 30 Grad gegen den Uhrzeigersinn; vorwaerts rollen laeuft rueckwaerts durch die Bilder"
+  },
+  "schatten": {
+    "datei": "schatten.webp",
+    "breite": 240,
+    "hoehe": 48,
+    "breiteCm": 13.0,
+    "hoeheCm": 2.2,
+    "lage": "Mitte auf der Bahnlinie unter dem Auto, entlang der Bahn gedreht"
+  }
+}

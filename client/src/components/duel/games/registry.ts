@@ -16,6 +16,8 @@ import tisch from './setzkasten/bilder/tisch.webp';
 import setzkastenPhoto from './setzkasten/bilder/vorschau.webp';
 import sspPhoto from './ssp/bilder/vorschau.webp';
 import type { GameProps } from './types';
+import ueberschlagPhoto from './ueberschlag/bilder/vorschau.webp';
+import { SOURCES as ueberschlagImages } from './ueberschlag/images';
 
 interface Info {
   name: string;
@@ -48,6 +50,7 @@ export type GameEntry = MiniGameEntry | MovesEntry;
 const loadSetzkasten = () => import('./setzkasten/Setzkasten');
 const loadEndspiel = () => import('./endspiel/Endspiel');
 const loadFallobst = () => import('./fallobst/Fallobst');
+const loadUeberschlag = () => import('./ueberschlag/Ueberschlag');
 
 /** Das `preload` eines Spiels: Code und Spielbilder holen. */
 function preloading(load: () => Promise<unknown>, images: readonly string[]): () => void {
@@ -103,6 +106,21 @@ export const GAMES: readonly GameEntry[] = [
     photoAlt: 'Gartenzwerge auf Kisten und Dosen, davor eine Steinschleuder mit einem Apfel',
     Component: lazy(loadFallobst),
     preload: preloading(loadFallobst, Object.values(fallobstImages)),
+  },
+  {
+    id: 'ueberschlag',
+    name: 'Überschlag',
+    text: 'Mit dem Holzauto über die Bahn',
+    rules: [
+      'Halten gibt Gas, in der Luft dreht Halten das Auto.',
+      'Fällst du aufs Dach oder in eine Lücke, ist die Fahrt vorbei.',
+      'Jeder Zentimeter zählt 1 Punkt, ein Überschlag ab 300, das Ziel 500.',
+      'Mehr Punkte gewinnt.',
+    ],
+    photo: ueberschlagPhoto,
+    photoAlt: 'Blaues Holzauto auf einer Holzbahn über Büchern und Bauklötzen',
+    Component: lazy(loadUeberschlag),
+    preload: preloading(loadUeberschlag, Object.values(ueberschlagImages)),
   },
   {
     id: 'ssp',
