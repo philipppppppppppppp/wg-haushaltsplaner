@@ -78,7 +78,7 @@ Stand der Prüfung am Ende: 137 Browsertests grün und 139 von 141 Abnahmekriter
 - Die doppelte Buchung zeigte erst der Integrationstest. Die erste Behebung, eine Sperre von 60 Sekunden, reichte nicht; erst der mitgeschickte Stand half (Logbuch #30, #62).
 - Die Datenschutzseite versprach an drei Stellen mehr, als der Server hielt. Das kam erst beim Klicken gegen den echten Server heraus (Logbuch #18).
 - Dass es keinen verschlüsselten Betrieb (HTTPS) gibt, steht erst seit der Sicherheitsprüfung als Mangel fest ([Bericht](sicherheit/reviews/2026-12-28-asvs-level-1.md), M2).
-- Lokal grün, auf GitHub rot: ein Zeitlimit (Logbuch #26) und ein zu breiter Bildschirm durch andere Schrift (Logbuch #30).
+- Lokal grün, auf GitHub rot: ein Zeitlimit (Logbuch #26) und eine zu breite Seite durch eine andere Schrift (Logbuch #30).
 
 **Der erste Designentwurf wurde abgelehnt.** Er war fertig gebaut und mit Tests geprüft, bevor der Auftraggeber ihn sah: „Das Design soll echter und moderner wirken“. Danach drei Richtungen als Bilder zur Auswahl und ein zweiter Umbau (Logbuch #74, #75).
 
@@ -97,7 +97,7 @@ Stand der Prüfung am Ende: 137 Browsertests grün und 139 von 141 Abnahmekriter
 
 **Nicht bereit fürs Internet:** kein HTTPS, kein Backup, keine Datenschutzerklärung ([Sicherheitsbericht](sicherheit/reviews/2026-12-28-asvs-level-1.md), [Qualitätsbericht](qa/berichte/2026-12-28-gesamtpruefung.md)).
 
-**Offene Mängel:** unkomprimierte Auslieferung durch den Server ([M4](qa/integrationstests/m4.md#mängel)), Einladungscode läuft nicht ab, keine Obergrenze für Einträge (Sicherheitsbericht M1 und M3), drei CodeQL-Meldungen für Philipp zur Entscheidung (Sicherheitsbericht).
+**Offene Mängel:** unkomprimierte Auslieferung durch den Server ([M4](qa/integrationstests/m4.md#mängel)), Einladungscode läuft nicht ab, keine Obergrenze für Einträge (im Sicherheitsbericht die Mängel „M1“ und „M3“), drei CodeQL-Meldungen für Philipp zur Entscheidung (Sicherheitsbericht).
 
 **Nicht geprüft:** echte Handys, Safari und WebKit, Firefox, native App, Apple und Google mit echten Konten, Lighthouse, Vorlesehilfen, Docker und Capacitor, HTTPS, Backup. Die Anleitung wurde unter Windows und macOS nicht von Hand durchgegangen.
 
