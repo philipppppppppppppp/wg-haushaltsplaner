@@ -24,7 +24,7 @@ Stand: 26.12.2026 · Zielbild: Klickprototyp · Q-FE-1: jede Story hat Given/Whe
 | R3 | Verteilung bei Abwesenheit | Beim Eintragen gehen alle offenen Aufgaben der Person mit Fälligkeit im Zeitraum nach R2 (ohne diese Person) weiter, in der Reihenfolge ihres Anlegens; die Zahl der offenen Aufgaben wird nach jeder Zuteilung neu gezählt. Pausierte Aufgaben und Fälligkeiten außerhalb bleiben. Gibt es niemanden sonst, bleibt alles. |
 | R4 | Abwesende bei Tausch und Duell (Q-SA-2) | Eine Person kann eine Aufgabe nicht erhalten, wenn sie **heute** oder am Tag **max(heute, Fälligkeit der Aufgabe)** abwesend ist. Geprüft wird beim Anbieten bzw. Herausfordern **und** beim Annehmen. |
 | R5 | Verfall | Sobald eine Aufgabe erledigt, gelöscht, pausiert oder anders neu zugewiesen wird (Bearbeiten, Tausch, Duell, Abwesenheit, Austritt), verfallen alle **offenen** Tauschangebote, die sie enthalten (als Angebot oder Gegenaufgabe), und alle offenen Duelle mit ihr als Einsatz. Das angenommene Angebot bzw. gespielte Duell selbst verfällt nicht. Verlässt eine der beiden beteiligten Personen (anbietende oder angesprochene, herausfordernde oder herausgeforderte) die WG oder wird entfernt, verfällt das offene Angebot bzw. Duell **sofort**, auch ohne Gegenaufgabe. |
-| R6 | Duell | Schere schlägt Papier, Papier schlägt Stein, Stein schlägt Schere. 3 Runden mit verdeckt vorab gewählten Zügen; gleiche Züge = Runde unentschieden. Wer mehr Runden gewinnt, gewinnt (auch 1:0). Gleich viele = Unentschieden, alles bleibt. Sonst geht der **Einsatz des Gewinners** an den Verlierer. Nach jeder Auswertung (auch unentschieden) verfallen andere offene Angebote und Duelle zu beiden Einsätzen. |
+| R6 | Duell | Schere schlägt Papier, Papier schlägt Stein, Stein schlägt Schere. 3 Runden mit verdeckt vorab gewählten Zügen; gleiche Züge = Runde unentschieden. Wer mehr Runden gewinnt, gewinnt (auch 1:0). Gleich viele = Unentschieden, alles bleibt. Sonst geht der **Einsatz des Gewinners** an den Verlierer. Nach jeder Auswertung (auch unentschieden) verfallen andere offene Angebote und Duelle zu beiden Einsätzen. Bei einem Minispiel (US-F3-5) entscheiden statt der Runden die Punkte: mehr Punkte gewinnt, bei Gleichstand bleibt alles. |
 | R7 | Cent-Aufteilung (Q-SA-3) | Grundanteil = abgerundet (Betrag / Anzahl). Die Restcents (höchstens Anzahl − 1) gehen je 1 Cent an die ersten Beteiligten in Mitgliederreihenfolge (Ehemalige behalten ihren Platz). Die Summe der Anteile ist exakt der Betrag. Die Anteile werden angezeigt. Beispiel: 10,00 € auf 3 = 3,34 / 3,33 / 3,33 €. |
 | R8 | Saldo | Bezahlte Ausgaben − eigene Anteile + geleistete Zahlungen − erhaltene Zahlungen. Positiv = bekommt Geld. Die Summe aller Salden ist 0. Ehemalige mit Saldo ≠ 0 bleiben als „Ehemaliges Mitglied“ enthalten; beim Bearbeiten alter Ausgaben dürfen sie beteiligt bleiben (AK-F4-1e). |
 | R9 | Ausgleichsvorschlag | Gläubiger und Schuldner je nach Betrag absteigend (Gleichstand: Mitgliederreihenfolge). Wiederholt zahlt der größte Schuldner an den größten Gläubiger den kleineren der beiden Beträge. Ergebnis: höchstens n−1 Überweisungen (n = Personen mit Saldo ≠ 0). |
@@ -156,6 +156,17 @@ Als Person mit Passwort-Konto möchte ich mein Passwort ändern, damit niemand m
 ### US-F3-3 Duelle ansehen
 - **AK-F3-3a** Die Seite zeigt Regeln, „Für dich offen“, „Du wartest auf“ und die letzten 10 abgeschlossenen der WG mit Ergebnis (z. B. „2:1“); beendete lassen sich mit allen Zügen ansehen. Offene Duelle sehen nur die zwei Beteiligten.
 - **AK-F3-3b** Die Auswertung ist animiert, ohne Animation bei „Bewegung reduzieren“; das Ergebnis ist auch als Text lesbar (Q-IA-1).
+
+### US-F3-4 Spiel wählen und üben
+- **AK-F3-4a** When ich herausfordere, Then wähle ich zuerst das Spiel: Schere, Stein, Papier oder ein Minispiel (zurzeit „Setzkasten“).
+- **AK-F3-4b** When ich ein Minispiel für ein Duell starte, Then bekomme ich vom Server eine Startlage; bis ich abschicke, bleibt es beim nächsten Start dieselbe (je Person und Spiel höchstens eine).
+- **AK-F3-4c** When ich ein Spiel übe, Then ohne Einsatz, mit zufälliger Startlage, und nichts wird gespeichert.
+
+### US-F3-5 Punkte-Duell
+- **AK-F3-5a** Given ein Minispiel, When ich herausfordere oder annehme, Then schickt die App nur das Protokoll meiner Eingaben und der Server rechnet die Punkte selbst. Falsch geformte, zu lange, unmögliche oder nicht zum Spiel passende Eingaben ergeben 400, nichts wird gespeichert und die Startlage bleibt; eine fremde oder schon benutzte Startlage ergibt 404.
+- **AK-F3-5b** Solange das Duell offen ist, enthält **keine** API-Antwort mein Protokoll oder meine Punkte.
+- **AK-F3-5c** When die herausgeforderte Person dieselbe Startlage gespielt hat, Then wird sofort ausgewertet: mehr Punkte gewinnt und gibt den eigenen Einsatz ab (R6), bei Gleichstand bleibt alles. Ergebnis und Verlauf zeigen beide Punktestände.
+- **AK-F3-5d** R4 und R5 gelten wie bei Schere, Stein, Papier. Wird ein Duell abgelehnt, zurückgezogen oder verfällt es, werden Protokoll und Punkte gelöscht.
 
 ## F4 · Kosten
 

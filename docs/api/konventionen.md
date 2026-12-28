@@ -196,12 +196,13 @@ Hinweise für BE:
 | Funktion | Eingabe | Rückgabe | Endpunkt |
 |---|---|---|---|
 | `list(actor)` | | `DuelList` | `GET /api/duels` |
+| `startRun(actor, …)` | `DuelRunInput` | `DuelRun` | `POST /api/duels/runs` |
 | `challenge(actor, …)` | `DuelInput` | `UnresolvedDuel` | `POST /api/duels` |
 | `play(actor, …)` | `{ duelId } & DuelPlayInput` | `FinishedDuel` | `POST /api/duels/{duelId}/play` |
 | `decline(actor, …)` | `{ duelId }` | `UnresolvedDuel` | `POST /api/duels/{duelId}/decline` |
 | `withdraw(actor, …)` | `{ duelId }` | `UnresolvedDuel` | `POST /api/duels/{duelId}/withdraw` |
 
-Die Züge offener Duelle dürfen in keiner Rückgabe stehen. `result` ist außer bei `finished` immer `null`.
+Züge, Protokolle und Punkte offener Duelle dürfen in keiner Rückgabe stehen. Ein Minispiel-Protokoll, das nicht zur Startlage passt, ist 400, eine fremde oder benutzte `runId` 404. `result` ist außer bei `finished` immer `null`.
 
 ### kosten · `createKostenService`
 
