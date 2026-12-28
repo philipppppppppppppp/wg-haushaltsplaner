@@ -40,6 +40,12 @@ Ein Prozess liefert auf Port 3000 die API und den gebauten Client aus. Migration
 
 Konfiguration nur über Umgebungsvariablen (Q-FL-2). Alle Variablen mit Standardwerten stehen in `server/.env.example`. Eine Datei `server/.env` wird beim Start gelesen, wenn es sie gibt. Die Datenbank liegt standardmäßig in `server/data/wg.db`.
 
+### Kompression und Caching
+
+Beides macht der Server selbst, ein Proxy davor ist dafür nicht nötig. `npm run build` legt neben die Textdateien in `client/dist` Fassungen mit `.br` und `.gz` (`scripts/komprimiere.mjs`). Der Server sucht sie beim Start, nach einem neuen Build also neu starten. Dateien unter `/assets` darf der Browser ein Jahr behalten, alles andere fragt er jedes Mal nach, die API bleibt `no-store`.
+
+Ein Proxy davor muss `Accept-Encoding` weitergeben, `Vary`, `Cache-Control` und `ETag` unverändert lassen und darf `/api/auth` und `/api/wg` nicht selbst komprimieren (Schutz gegen BREACH). Hält er Verbindungen zum Server offen, muss seine Wartezeit unter 65 Sekunden liegen. Für eine native App gehören die `.br`- und `.gz`-Dateien nicht ins Paket (der Android-Build bricht sonst an doppelten Dateinamen ab), also vor `cap sync` entfernen.
+
 ## Skripte
 
 | Befehl | Zweck |
