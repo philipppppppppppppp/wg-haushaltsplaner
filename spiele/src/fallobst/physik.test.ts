@@ -94,7 +94,8 @@ describe('Welt', () => {
     });
   });
 
-  it('jeder Aufbau steht 5 Sekunden ohne Schuss und schläft dann', () => {
+  // Rechen-Test: mit Abdeckungsmessung auf dem CI-Rechner kann er die üblichen 5 s reißen.
+  it('jeder Aufbau steht 5 Sekunden ohne Schuss und schläft dann', { timeout: 30_000 }, () => {
     LEVELS.forEach(({ name }, level) => {
       const game = createGame(level);
       const bodies = game.pieces.map((piece) => piece.body);
