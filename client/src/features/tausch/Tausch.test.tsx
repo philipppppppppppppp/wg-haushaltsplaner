@@ -34,6 +34,11 @@ async function offerDialog(routes: Routes = {}) {
 }
 
 describe('Tausch anbieten (US-F2-1)', () => {
+  it('#57 setzt den Fokus nach dem Laden auf „Deine Aufgabe“', async () => {
+    const { dialog } = await offerDialog();
+    await vi.waitFor(() => expect(dialog.getByLabelText('Deine Aufgabe')).toHaveFocus());
+  });
+
   it('AK-F2-1a bietet ohne Gegenaufgabe an', async () => {
     const { actor, server, dialog } = await offerDialog({ 'POST /api/swaps': json(offer(), 201) });
     await actor.selectOptions(dialog.getByLabelText('Deine Aufgabe'), 'Müll rausbringen · heute');

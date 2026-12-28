@@ -84,6 +84,11 @@ async function chooseMoves(actor: View['actor'], ...moves: string[]) {
 const options = (label: string) => within(dialog().getByLabelText(label)).getAllByRole('option');
 
 describe('Herausfordern (US-F3-1)', () => {
+  it('#57 setzt den Fokus nach dem Laden auf „Gegen wen?“', async () => {
+    await challengeDialog();
+    await vi.waitFor(() => expect(dialog().getByLabelText('Gegen wen?')).toHaveFocus());
+  });
+
   it('AK-F3-1a sendet Gegner, Einsatz und drei Züge', async () => {
     const { actor, server: mock } = await challengeDialog({
       'POST /api/duels': json(outgoing, 201),

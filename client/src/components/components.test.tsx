@@ -9,6 +9,7 @@ import { Button } from './Button';
 import { Card } from './Card';
 import { Chip } from './Chip';
 import { ConfirmDialog } from './ConfirmDialog';
+import { Dialog } from './Dialog';
 import { ErrorBoundary } from './ErrorBoundary';
 import { SelectField, TextAreaField } from './Field';
 import { PageHeader } from './PageHeader';
@@ -73,6 +74,96 @@ describe('Dialog und Bestätigung', () => {
     dialog.removeAttribute('open');
     fireEvent(dialog, new Event('close'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+/** Dialog, dessen Formular erst nach dem Laden erscheint; `fail` zeigt vorher „Erneut versuchen“. */
+function LateDialog({ state }: { state: 'loading' | 'error' | 'ready' }) {
+  const [retried, setRetried] = useState(false);
+  const shown = state === 'error' && retried ? 'loading' : state;
+  return (
+    <Dialog title="Nachladen" onClose={() => {}}>
+      {shown === 'loading' && <p>Lädt …</p>}
+      {shown === 'error' && <Button onClick={() => setRetried(true)}>Erneut versuchen</Button>}
+      {shown === 'ready' && (
+        <form>
+          <input aria-label="Erstes Feld" data-autofocus />
+          <input aria-label="Zweites Feld" />
+        </form>
+      )}
+    </Dialog>
+  );
+}
+
+describe('Fokus in nachladenden Dialogen (#57)', () => {
+  const first = () => screen.getByRole('textbox', { name: 'Erstes Feld' });
+  const close = () => screen.getByRole('button', { name: 'Schließen' });
+  /** Der MutationObserver meldet erst nach dem Rendern. */
+  const arrive = (view: ReturnType<typeof render>) =>
+    act(async () => view.rerender(<LateDialog state="ready" />));
+
+  it('#57 setzt den Fokus auf das erste Feld, sobald das Formular erscheint', async () => {
+    const view = render(<LateDialog state="loading" />);
+    expect(close()).toHaveFocus();
+    await arrive(view);
+    expect(first()).toHaveFocus();
+  });
+
+  it('#57 nimmt nach einem Klick den Fokus nicht weg', async () => {
+    const actor = userEvent.setup();
+    const view = render(<LateDialog state="loading" />);
+    await actor.click(screen.getByText('Lädt …'));
+    const before = document.activeElement;
+    await arrive(view);
+    expect(first()).not.toHaveFocus();
+    expect(document.activeElement).toBe(before);
+  });
+
+  it('#57 nimmt nach Tab den Fokus nicht weg', async () => {
+    const actor = userEvent.setup();
+    const view = render(<LateDialog state="loading" />);
+    await actor.tab();
+    const before = document.activeElement;
+    await arrive(view);
+    expect(first()).not.toHaveFocus();
+    expect(document.activeElement).toBe(before);
+  });
+
+  it('#57 lässt den Fokus auch ohne Klick dort, wohin er inzwischen gesetzt wurde', async () => {
+    const view = render(
+      <>
+        <LateDialog state="loading" />
+        <button type="button">Woanders</button>
+      </>,
+    );
+    const elsewhere = screen.getByRole('button', { name: 'Woanders' });
+    act(() => elsewhere.focus());
+    await act(async () =>
+      view.rerender(
+        <>
+          <LateDialog state="ready" />
+          <button type="button">Woanders</button>
+        </>,
+      ),
+    );
+    expect(elsewhere).toHaveFocus();
+  });
+
+  it('#57 geht nach „Erneut versuchen“ ins erste Feld, weil der Knopf verschwunden ist', async () => {
+    const actor = userEvent.setup();
+    const view = render(<LateDialog state="error" />);
+    await actor.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
+    await arrive(view);
+    expect(first()).toHaveFocus();
+  });
+
+  it('#57 holt den Fokus nur einmal, nicht bei jeder späteren Änderung', async () => {
+    const view = render(<LateDialog state="loading" />);
+    await arrive(view);
+    act(() => close().focus());
+    await act(async () => view.rerender(<LateDialog state="loading" />));
+    await arrive(view);
+    expect(close()).toHaveFocus();
   });
 });
 
