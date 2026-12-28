@@ -78,7 +78,7 @@ Reihenfolge der Prüfungen: angemeldet (401), in einer WG (409 `KEINE_WG`), Eing
 | `PERSON_ABWESEND` | 409 | Jonas ist gerade weg. Das geht erst wieder, wenn Jonas zurück ist. |
 | `ANGEBOT_NICHT_OFFEN` | 409 | Dieses Angebot gilt nicht mehr. |
 | `DUELL_NICHT_OFFEN` | 409 | Dieses Duell gilt nicht mehr. |
-| `VORSCHLAG_VERALTET` | 409 | Die Salden haben sich geändert. Lade die Seite neu und prüfe den Vorschlag. (Auch, wenn seit der Anzeige eine Zahlung dazukam oder zurückgenommen wurde.) |
+| `VORSCHLAG_VERALTET` | 409 | Die Salden haben sich geändert. Lade die Seite neu und prüfe den Vorschlag. (Auch, wenn sich seit der Anzeige die neueste gültige Zahlung der WG geändert hat.) |
 | `KORB_LEER` | 409 | Im Korb liegt nichts (mehr). Lege zuerst Artikel in den Korb. |
 | `KORB_GEAENDERT` | 409 | Der Korb hat sich geändert. Prüfe die Artikel und den Betrag und rechne dann erneut ab. |
 | `RUECKGAENGIG_NICHT_MOEGLICH` | 409 | Rückgängig geht nicht mehr: Die Zeit ist um oder es hat sich inzwischen etwas geändert. |

@@ -877,7 +877,7 @@ export interface paths {
         put?: never;
         /**
          * Vorschlag als bezahlt eintragen
-         * @description Werte genau wie im Vorschlag, `lastPaymentId` genau wie in der angezeigten `Settlement`. 409, wenn seither eine Zahlung eingetragen oder zurückgenommen wurde, dieselbe Überweisung in den letzten 60 Sekunden gebucht wurde oder der Vorschlag nicht mehr passt. Nur Zahler, Empfänger oder Admin. IDs, die nie zur WG gehörten: 404.
+         * @description Werte genau wie im Vorschlag, `lastPaymentId` genau wie in der angezeigten `Settlement`. 409, wenn sich die neueste gültige Zahlung der WG seit der Anzeige geändert hat (eine neue eingetragen oder die neueste zurückgenommen), dieselbe Überweisung in den letzten 60 Sekunden gebucht wurde oder der Vorschlag nicht mehr passt. Nur Zahler, Empfänger oder Admin. IDs, die nie zur WG gehörten: 404.
          *
          *     AK: AK-F5-2b, AK-F5-2c
          */
