@@ -164,7 +164,7 @@
 .wg-account {
   margin-bottom: var(--wg-space-2);
 }
-.wg-signout {
+.wg-linkrow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

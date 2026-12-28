@@ -456,7 +456,7 @@ Großer Code nach dem Gründen: `wg-invite wg-invite--large`. Der Code bricht ni
 - „Mehr“ hat keine Flächen: Abschnitte durch Abstand, Zeilen durch Linien. Ab 1000 px zwei Spalten, links die WG.
 - Die Zeile „Datenschutz“ steht auf jeder Breite, die anderen nur am Handy.
 - Mitglieder: `wg-list` mit `wg-item wg-member-row`. Verwalten sind Textknöpfe (`wg-link`) in `wg-member-actions`, erst die Nachfrage hat den Knopf. Zwischenüberschrift: `wg-subhead`.
-- Konto: `wg-person wg-account`, darunter Zeilen (`wg-rowbtn`), dann `wg-signout`.
+- Konto: `wg-person wg-account`, darunter zwei Reihen `wg-linkrow`: erst „Name ändern“ und „Passwort ändern“ als unterstrichene Textknöpfe (`wg-link`), dann „Abmelden“ und „Alle Anmeldungen beenden“.
 - Datenschutz: `wg-privacy__part` je Thema, höchstens 38 rem, durch Linien getrennt.
 - Auskunft im Dialog: `wg-facts` (Angaben als Paare), je Art ein `details.wg-details` mit Anzahl, das JSON als `pre.wg-json`.
 - Rot nur für Fehler, Zähler und das endgültige Löschen. Was nicht löscht, bestätigt man mit dem Hauptknopf.

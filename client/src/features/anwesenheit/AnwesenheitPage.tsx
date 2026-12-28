@@ -99,8 +99,13 @@ export default function AnwesenheitPage() {
         text="Wer weg ist, bekommt in dieser Zeit keine Aufgaben."
         backToMore
         actions={
-          <Button disabled={!ready} onClick={() => setOpen({ kind: 'create' })}>
-            Abwesenheit eintragen
+          /* Kurz, damit er am Handy neben der Überschrift steht. */
+          <Button
+            aria-label="Abwesenheit eintragen"
+            disabled={!ready}
+            onClick={() => setOpen({ kind: 'create' })}
+          >
+            Eintragen
           </Button>
         }
       />

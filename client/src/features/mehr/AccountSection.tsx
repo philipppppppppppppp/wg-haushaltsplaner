@@ -31,7 +31,7 @@ function SignOut({ onEverywhere }: { onEverywhere: () => void }) {
   return (
     <>
       <FormAlert message={error} />
-      <div className="wg-signout">
+      <div className="wg-linkrow">
         <Button variant="ghost" busy={busy} onClick={() => void signOut()}>
           Abmelden
         </Button>
@@ -53,7 +53,7 @@ function EverywhereDialog({ onClose }: { onClose: () => void }) {
   return (
     <ConfirmDialog
       title="Alle Anmeldungen beenden?"
-      text="Du wirst auf allen Geräten abgemeldet, auch auf diesem."
+      text="Du wirst auf allen Geräten abgemeldet, auch auf diesem. Nimm das, wenn du ein Gerät verloren hast oder irgendwo angemeldet geblieben bist."
       confirmLabel="Alle beenden"
       variant="primary"
       onConfirm={end}
@@ -80,24 +80,16 @@ export function AccountSection() {
           </span>
         </div>
       </div>
-      <ul className="wg-list">
-        <li>
-          <button type="button" className="wg-item wg-rowbtn" onClick={() => setOpen('name')}>
-            <span className="wg-item__text">
-              <b>Name ändern</b>
-            </span>
-          </button>
-        </li>
+      <div className="wg-linkrow">
+        <button type="button" className="wg-link" onClick={() => setOpen('name')}>
+          Name ändern
+        </button>
         {user.hasPassword && (
-          <li>
-            <button type="button" className="wg-item wg-rowbtn" onClick={() => setOpen('password')}>
-              <span className="wg-item__text">
-                <b>Passwort ändern</b>
-              </span>
-            </button>
-          </li>
+          <button type="button" className="wg-link" onClick={() => setOpen('password')}>
+            Passwort ändern
+          </button>
         )}
-      </ul>
+      </div>
       <SignOut onEverywhere={() => setOpen('everywhere')} />
       {open === 'name' && <NameDialog onClose={close} />}
       {open === 'password' && <PasswordDialog onClose={close} />}

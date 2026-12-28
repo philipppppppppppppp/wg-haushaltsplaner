@@ -65,6 +65,11 @@ describe('Schnellwahl', () => {
 });
 
 describe('Übersicht und Liste (US-F7-1)', () => {
+  it('AK-F7-1a zeigt am Knopf kurz „Eintragen“ und nennt ihn vollständig', async () => {
+    await open();
+    expect(screen.getByRole('button', { name: 'Abwesenheit eintragen' })).toHaveTextContent(/^Eintragen$/);
+  });
+
   it('AK-F7-1d zeigt 21 Tage ab heute je Mitglied, „weg“ gestreift und als Text', async () => {
     await open();
     const table = screen.getByRole('table');

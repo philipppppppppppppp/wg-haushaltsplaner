@@ -62,6 +62,19 @@ describe('Seite (US-D-1)', () => {
     expect(main).toHaveTextContent('Wer den Server betreibt, kann technisch auf die Datenbank zugreifen.');
   });
 
+  it('AK-D-1c verspricht nur, was der Server einhält', async () => {
+    await open();
+    const main = screen.getByRole('main');
+    expect(main).toHaveTextContent('Dein Passwort nur als Prüfwert. Niemand kann es lesen, auch wir nicht.');
+    // Der Zähler der Versuchsgrenzen hält eine Adresse bis zu zwei Fenster lang (je 1 Stunde).
+    expect(main).toHaveTextContent('Deine IP-Adresse merkt sich der Server höchstens zwei Stunden');
+    // Aufgeräumt wird einmal am Tag; Aufgaben mit Tausch oder Duell bleiben.
+    expect(main).toHaveTextContent('wird spätestens einen Tag später entfernt');
+    expect(main).toHaveTextContent('um die getauscht oder gespielt wurde, bleibt im Verlauf');
+    // Die Auskunft enthält die aktuelle WG, nicht frühere.
+    expect(main).toHaveTextContent('die Angaben zu deinem Konto und deine Einträge in deiner WG');
+  });
+
   it('AK-D-1a geht auch ohne WG, vom Onboarding aus', async () => {
     mockServer({ 'GET /api/auth/me': json({ user, wg: null }), 'GET /api/account/export': json(data) });
     const { actor } = renderApp('/onboarding');

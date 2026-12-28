@@ -164,6 +164,7 @@ describe('Konto', () => {
 
   it('AK-A-3b „Alle Anmeldungen beenden“ meldet nach Nachfrage überall ab', async () => {
     const { actor, server } = await ask({ 'POST /api/auth/logout-all': empty() }, 'Alle Anmeldungen beenden');
+    expect(screen.getByRole('dialog')).toHaveTextContent('wenn du ein Gerät verloren hast');
     await actor.click(dialog().getByRole('button', { name: 'Alle beenden' }));
     expect(await screen.findByRole('heading', { name: 'Willkommen zurück' })).toBeInTheDocument();
     expect(server.sent('POST /api/auth/logout-all')).toHaveLength(1);
