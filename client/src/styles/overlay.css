@@ -1,4 +1,4 @@
-/* Dialog: natives <dialog> mit showModal(); unter 760 px Bottom-Sheet, sonst mittig. */
+/* Dialog: natives <dialog> mit showModal(); unter 760 px von unten, sonst mittig. */
 .wg-dialog {
   position: fixed;
   inset: 0;
@@ -16,7 +16,7 @@
   border-radius: var(--wg-radius-xl) var(--wg-radius-xl) 0 0;
   background: var(--wg-surface);
   color: var(--wg-ink);
-  box-shadow: 0 -10px 40px rgb(0 0 0 / 0.25);
+  box-shadow: var(--wg-shadow-2);
 }
 .wg-dialog[open] {
   animation: wg-up var(--wg-dur) ease-out;
@@ -32,21 +32,19 @@ html:has(.wg-dialog[open]) {
   top: 0;
   z-index: 2;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--wg-space-3);
-  padding: var(--wg-space-4) 0 var(--wg-space-3);
+  padding: var(--wg-space-5) 0 var(--wg-space-4);
   background: var(--wg-surface);
 }
-.wg-dialog__head::before {
-  content: '';
-  position: absolute;
-  top: 6px;
-  left: calc(50% - 20px);
-  width: 40px;
-  height: 4px;
-  border-radius: 4px;
-  background: var(--wg-line-strong);
+.wg-dialog__head h2 {
+  font-size: 2rem;
+  line-height: 1.05;
+  padding-top: 5px;
+}
+.wg-dialog__head .wg-icon-btn {
+  margin-right: -10px;
 }
 .wg-dialog__actions {
   display: flex;
@@ -55,6 +53,7 @@ html:has(.wg-dialog[open]) {
   gap: var(--wg-space-2);
   margin-top: var(--wg-space-2);
 }
+/* „Meine Daten anzeigen“ (Datenschutz, folgt mit #18) */
 .wg-code-block {
   max-height: 46dvh;
   overflow: auto;
@@ -69,15 +68,12 @@ html:has(.wg-dialog[open]) {
 @media (min-width: 760px) {
   .wg-dialog {
     margin: auto;
-    width: min(580px, 100% - 48px);
+    width: min(560px, 100% - 48px);
     padding: 0 var(--wg-space-6) var(--wg-space-6);
     border-radius: var(--wg-radius-xl);
   }
   .wg-dialog[open] {
     animation-name: wg-pop;
-  }
-  .wg-dialog__head::before {
-    display: none;
   }
 }
 
@@ -101,7 +97,7 @@ html:has(.wg-dialog[open]) {
   color: var(--wg-bg);
   box-shadow: var(--wg-shadow-2);
   font-size: var(--wg-text-s);
-  font-weight: 600;
+  font-weight: 500;
   animation: wg-pop var(--wg-dur);
 }
 .wg-toast__action {
@@ -113,7 +109,9 @@ html:has(.wg-dialog[open]) {
   border-radius: var(--wg-radius-s);
   background: transparent;
   color: var(--wg-toast-action);
-  font-weight: 800;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .wg-toast :focus-visible {
   outline-color: var(--wg-bg);

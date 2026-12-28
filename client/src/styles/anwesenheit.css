@@ -1,4 +1,7 @@
-/* 3-Wochen-Raster als Tabelle; nur der Kasten scrollt seitlich, nie die Seite. */
+/*
+ * Anwesenheit (Seite kommt in M4): 3-Wochen-Raster als Tabelle; nur der Kasten scrollt seitlich,
+ * nie die Seite. Gelb bleibt „hier klingelt etwas“, Abwesenheit ist deshalb schraffiert.
+ */
 .wg-scroll {
   position: relative;
   overflow-x: auto;
@@ -6,13 +9,13 @@
 .wg-timeline {
   width: 100%;
   border-collapse: separate;
-  border-spacing: 3px 5px;
+  border-spacing: 2px;
 }
 .wg-timeline th {
-  font-size: var(--wg-text-xs);
-  font-weight: 600;
   color: var(--wg-muted);
-  line-height: 1.15;
+  font-size: var(--wg-text-xs);
+  font-weight: 500;
+  line-height: 1.2;
   text-align: center;
 }
 .wg-timeline thead th {
@@ -24,15 +27,17 @@
   padding: 2px 0;
   border-radius: var(--wg-radius-s);
   color: var(--wg-ink);
-  font-size: var(--wg-text-s);
+  font-family: var(--wg-font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
 }
 .wg-timeline thead .is-today b {
   background: var(--wg-primary);
   color: var(--wg-on-primary);
 }
 .wg-timeline thead .is-weekend {
-  background: var(--wg-surface-2);
   border-radius: var(--wg-radius-s);
+  background: var(--wg-surface-2);
 }
 .wg-timeline tbody th {
   position: sticky;
@@ -53,17 +58,18 @@
   position: relative;
   height: 34px;
   padding: 0;
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--wg-primary-soft);
 }
 .wg-day.is-today {
   box-shadow: inset 0 0 0 2px var(--wg-primary);
 }
-.wg-day--away {
+.wg-day--away,
+.wg-swatch.wg-swatch--away {
   background: repeating-linear-gradient(
     135deg,
-    var(--wg-accent) 0 3px,
-    var(--wg-accent-soft) 3px 9px
+    var(--wg-line-strong) 0 3px,
+    var(--wg-surface-2) 3px 8px
   );
 }
 .wg-legend {
@@ -71,8 +77,8 @@
   flex-wrap: wrap;
   gap: var(--wg-space-4);
   margin-top: var(--wg-space-3);
-  font-size: var(--wg-text-s);
   color: var(--wg-muted);
+  font-size: var(--wg-text-s);
 }
 .wg-legend > span {
   display: inline-flex;
@@ -82,13 +88,6 @@
 .wg-swatch {
   width: 18px;
   height: 18px;
-  border-radius: 5px;
+  border-radius: 2px;
   background: var(--wg-primary-soft);
-}
-.wg-swatch.wg-swatch--away {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--wg-accent) 0 3px,
-    var(--wg-accent-soft) 3px 6px
-  );
 }

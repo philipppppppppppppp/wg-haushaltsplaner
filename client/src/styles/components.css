@@ -1,30 +1,27 @@
-/* Knöpfe */
+/* Knöpfe: Schilder mit kleiner Ecke */
 .wg-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--wg-space-2);
-  min-height: var(--wg-tap);
+  min-height: 46px;
   min-width: var(--wg-tap);
-  padding: var(--wg-space-2) var(--wg-space-5);
+  padding: var(--wg-space-2) 18px;
   border: 0;
-  border-radius: var(--wg-radius-pill);
+  border-radius: var(--wg-radius-m);
   background: var(--wg-primary);
   color: var(--wg-on-primary);
-  font-size: var(--wg-text-s);
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 600;
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
-  transition:
-    background-color var(--wg-dur-fast),
-    transform var(--wg-dur-fast);
 }
 .wg-btn:hover {
   background: var(--wg-primary-hover);
 }
-.wg-btn:active {
-  transform: scale(0.98);
+.wg-btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 .wg-btn .wg-icon {
   width: 20px;
@@ -53,12 +50,10 @@
   background: var(--wg-ink);
   color: var(--wg-bg);
 }
-.wg-btn--accent {
-  background: var(--wg-accent);
-  color: var(--wg-on-accent);
-}
+.wg-btn--accent,
 .wg-btn--accent:hover {
-  background: color-mix(in srgb, var(--wg-accent) 90%, var(--wg-ink));
+  background: var(--wg-bell);
+  color: var(--wg-on-bell);
 }
 .wg-btn--danger,
 .wg-btn--danger:hover {
@@ -66,19 +61,20 @@
   color: var(--wg-bad);
 }
 .wg-btn--secondary:hover,
-.wg-btn--apple:hover,
-.wg-btn--danger:hover {
+.wg-btn--accent:hover,
+.wg-btn--danger:hover,
+.wg-btn--apple:hover {
   box-shadow: inset 0 0 0 1.5px currentColor;
 }
 .wg-btn--small {
-  padding-inline: var(--wg-space-3);
+  min-height: var(--wg-tap);
+  padding-inline: 14px;
 }
 .wg-btn--wide {
   width: 100%;
 }
 :is(.wg-btn, .wg-icon-btn):disabled {
   opacity: 0.45;
-  transform: none;
 }
 .wg-icon-btn {
   display: inline-grid;
@@ -88,7 +84,7 @@
   flex: none;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--wg-radius-m);
   background: transparent;
   color: var(--wg-muted);
 }
@@ -99,104 +95,150 @@
 .wg-link {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: var(--wg-tap);
   gap: var(--wg-space-2);
   min-height: var(--wg-tap);
+  min-width: var(--wg-tap);
   padding: 0;
   border: 0;
   background: none;
   color: var(--wg-primary);
   font-size: var(--wg-text-s);
-  font-weight: 650;
+  font-weight: 500;
+  text-align: start;
   text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
-/* Karte */
+/* Fläche */
 .wg-card {
   background: var(--wg-surface);
-  border: 1px solid var(--wg-line);
   border-radius: var(--wg-radius-l);
-  box-shadow: var(--wg-shadow-1);
-  padding: var(--wg-space-4);
+  padding: var(--wg-space-5);
 }
 .wg-card > h2:first-child {
-  margin-bottom: var(--wg-space-3);
+  margin-bottom: var(--wg-space-4);
 }
 .wg-card--warn {
   background: var(--wg-warn-soft);
   color: var(--wg-warn);
-  box-shadow: none;
 }
 .wg-card--soft {
   background: var(--wg-primary-soft);
-  box-shadow: none;
+}
+.wg-card > .wg-btn--wide {
+  margin-top: var(--wg-space-3);
+}
+@media (min-width: 760px) {
+  .wg-card {
+    padding: var(--wg-space-6) 24px;
+  }
 }
 
-/* Chip */
+/* Abschnitt ohne Fläche, Zeilen mit dünner Linie */
+.wg-plain h2 {
+  margin-bottom: var(--wg-space-2);
+}
+.wg-plain .wg-section-head {
+  margin-bottom: var(--wg-space-2);
+}
+.wg-plain .wg-section-head h2 {
+  margin: 0;
+}
+.wg-plain > .wg-invite {
+  margin-top: var(--wg-space-3);
+}
+.wg-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wg-lines > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--wg-space-3);
+  padding: 10px 0;
+  border-top: 1px solid var(--wg-line);
+  overflow-wrap: anywhere;
+}
+.wg-lines > li > .wg-item__text {
+  flex-basis: 8rem;
+}
+
+/* Hinweis im Text: nur ein Wort, gelb nur, wenn etwas klingelt */
 .wg-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: var(--wg-radius-pill);
-  background: var(--wg-surface-2);
   color: var(--wg-muted);
-  font-size: var(--wg-text-xs);
-  font-weight: 650;
+  font-size: var(--wg-text-s);
+  font-weight: 600;
+  line-height: 1.35;
 }
 .wg-chip .wg-icon {
   width: 16px;
   height: 16px;
 }
-.wg-chip--primary {
-  background: var(--wg-primary-soft);
-  color: var(--wg-primary);
-}
 .wg-chip--accent {
-  background: var(--wg-accent-soft);
-  color: var(--wg-accent);
+  padding: 1px 7px;
+  border-radius: 3px;
+  background: var(--wg-bell);
+  color: var(--wg-on-bell);
 }
 .wg-chip--ok {
-  background: var(--wg-ok-soft);
   color: var(--wg-ok);
 }
 .wg-chip--warn {
-  background: var(--wg-warn-soft);
-  color: var(--wg-warn);
+  color: var(--wg-accent);
 }
 .wg-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--wg-space-2);
+  align-items: center;
+  gap: var(--wg-space-1) var(--wg-space-4);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.wg-chips:has(> .wg-filter) {
+  gap: var(--wg-space-2);
 }
 .wg-chips--scroll {
   flex-wrap: nowrap;
   overflow-x: auto;
   padding: 4px;
+  margin-inline: -4px;
+}
+@media (max-width: 759px) {
+  /* Die Filterreihe läuft bis zum Rand, so sieht man, dass es weitergeht. */
+  .wg-page > .wg-chips--scroll {
+    margin-inline: calc(-1 * var(--wg-space-4));
+    padding-inline: var(--wg-space-4);
+  }
 }
 
-/* Filter-Chip (Umschalter) */
+/* Filter (Umschalter und Schnellvorschläge) */
 .wg-filter {
   display: inline-flex;
   align-items: center;
-  gap: var(--wg-space-2);
+  gap: 6px;
   flex: none;
+  max-width: 100%;
   min-height: var(--wg-tap);
-  padding: 0 var(--wg-space-4);
+  min-width: var(--wg-tap);
+  padding: 0 14px;
   border: 1.5px solid var(--wg-line-strong);
-  border-radius: var(--wg-radius-pill);
-  background: var(--wg-surface);
+  border-radius: var(--wg-radius-s);
+  background: transparent;
   font-size: var(--wg-text-s);
-  font-weight: 650;
-  white-space: nowrap;
+  font-weight: 600;
+  text-align: start;
 }
-.wg-filter:hover {
-  background: var(--wg-surface-2);
+.wg-filter .wg-icon {
+  width: 16px;
+  height: 16px;
+}
+.wg-filter:hover:not(:disabled) {
+  background: var(--wg-surface);
 }
 .wg-filter[aria-pressed='true'] {
   background: var(--wg-ink);
@@ -204,38 +246,48 @@
   color: var(--wg-bg);
 }
 
-/* Segment-Umschalter */
+/* Segment: große Text-Reiter */
 .wg-seg {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px;
-  border-radius: var(--wg-radius-xl);
-  background: var(--wg-surface-2);
+  column-gap: clamp(1rem, 6vw - 0.25rem, 1.75rem);
+  box-shadow: inset 0 -1px var(--wg-line);
 }
 .wg-seg__btn {
-  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: var(--wg-tap);
-  padding: 0 var(--wg-space-3);
-  border: 1.5px solid transparent;
-  border-radius: var(--wg-radius-pill);
-  background: transparent;
+  min-height: 48px;
+  min-width: var(--wg-tap);
+  padding: 3px 0 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
   color: var(--wg-muted);
-  font-size: var(--wg-text-s);
-  font-weight: 650;
+  font-family: var(--wg-font-display);
+  font-size: var(--wg-text-l);
+  line-height: 1;
+}
+.wg-seg__btn .wg-icon {
+  width: 18px;
+  height: 18px;
+}
+.wg-seg__btn:hover {
+  color: var(--wg-ink);
 }
 .wg-seg__btn[aria-pressed='true'] {
-  background: var(--wg-surface-raised);
-  border-color: var(--wg-line-strong);
+  border-bottom-color: var(--wg-primary);
   color: var(--wg-ink);
-  font-weight: 800;
+}
+.wg-seg + :not(.wg-section) {
+  margin-top: var(--wg-space-4);
+}
+:is(.wg-card, .wg-dialog) .wg-seg__btn {
+  font-size: 1.25rem;
 }
 
-/* Personen: Farbe über eine Klasse, gilt für Avatar, Punkt und Balken */
+/* Personen: Initialen als kleines Namensschild */
 .wg-member-1 {
   --wg-c: var(--wg-member-1);
 }
@@ -258,49 +310,118 @@
   --wg-c: var(--wg-member-former);
 }
 .wg-avatar {
-  --wg-size: 36px;
+  --wg-size: 34px;
   display: inline-grid;
   place-items: center;
   width: var(--wg-size);
   height: var(--wg-size);
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--wg-radius-s);
   background: var(--wg-c, var(--wg-member-former));
   color: var(--wg-on-member);
-  font-size: calc(var(--wg-size) * 0.42);
-  font-weight: 750;
+  font-family: var(--wg-font-display);
+  font-size: calc(var(--wg-size) * 0.6);
+  font-weight: 400;
   line-height: 1;
 }
 .wg-avatar--small {
-  --wg-size: 28px;
+  --wg-size: 26px;
 }
 .wg-avatar--large {
   --wg-size: 48px;
 }
 .wg-avatar-pair {
   display: flex;
-}
-.wg-avatar-pair > * {
-  box-shadow: 0 0 0 3px var(--wg-surface);
-}
-.wg-avatar-pair > * + * {
-  margin-left: -10px;
-}
-.wg-dot {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
   flex: none;
-  border-radius: 50%;
-  background: var(--wg-c, var(--wg-primary));
+  gap: 2px;
+}
+.wg-person {
+  display: flex;
+  align-items: center;
+  gap: var(--wg-space-3);
+}
+.wg-person__text {
+  flex: 1;
+  display: grid;
+  line-height: 1.35;
 }
 
-/* Listen: Karten-Zeilen (Aufgabe, Artikel, Abwesenheit, Angebot) */
+/* Klingelknopf: Ring und innere Scheibe */
+.wg-bell {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.wg-bell::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.wg-bell--on {
+  border-color: var(--wg-bell);
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-bell);
+  color: var(--wg-on-bell);
+}
+.wg-bell--on::before {
+  content: none;
+}
+
+/* Klingelbrett mit Namensschildern */
+.wg-board {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: var(--wg-radius-l);
+  list-style: none;
+}
+.wg-board__row {
+  display: flex;
+  align-items: center;
+  gap: var(--wg-space-3);
+  min-height: 46px;
+  padding: 8px 12px;
+}
+.wg-board__row + .wg-board__row {
+  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+.wg-board__name {
+  flex: 1;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.wg-board__note {
+  font-size: var(--wg-text-s);
+  line-height: 1.3;
+}
+.wg-board__row .wg-bell {
+  color: var(--wg-c, currentColor);
+  border-color: var(--wg-line-strong);
+}
+.wg-board__row.is-away :is(.wg-board__name, .wg-board__note) {
+  color: var(--wg-muted);
+}
+.wg-board__row.is-away .wg-bell::before {
+  content: none;
+}
+
+/* Listen: Klingelbrett-Zeilen (Aufgabe, Artikel, Ausgabe, Angebot) */
 .wg-list,
 .wg-mini {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--wg-space-2);
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -314,40 +435,69 @@
   align-items: center;
   gap: var(--wg-space-3);
 }
+.wg-mini > li > .wg-item__text {
+  flex-basis: 8rem;
+}
+.wg-item,
+.wg-list > li > .wg-rowbtn {
+  min-height: 72px;
+  border-radius: 2px;
+  background: var(--wg-surface);
+}
+.wg-item:first-child,
+.wg-list > li:first-child > .wg-rowbtn {
+  border-top-left-radius: var(--wg-radius-l);
+  border-top-right-radius: var(--wg-radius-l);
+}
+.wg-item:last-child,
+.wg-list > li:last-child > .wg-rowbtn {
+  border-bottom-left-radius: var(--wg-radius-l);
+  border-bottom-right-radius: var(--wg-radius-l);
+}
 .wg-item {
   display: flex;
   align-items: center;
   gap: var(--wg-space-3);
   padding: var(--wg-space-3) var(--wg-space-2) var(--wg-space-3) var(--wg-space-3);
-  background: var(--wg-surface);
-  border: 1px solid var(--wg-line);
-  border-radius: var(--wg-radius-l);
-  box-shadow: var(--wg-shadow-1);
   transition:
     opacity var(--wg-dur),
     transform var(--wg-dur);
 }
+.wg-card .wg-item,
+.wg-card .wg-list > li > .wg-rowbtn {
+  background: var(--wg-bg);
+}
 .wg-item__text {
   flex: 1;
   display: grid;
+  gap: 2px;
   line-height: 1.35;
 }
 .wg-item__title {
-  font-weight: 650;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.3;
 }
-.wg-mini > li > .wg-item__text {
-  flex-basis: 8rem;
-}
-.wg-card > .wg-btn--wide {
-  margin-top: var(--wg-space-3);
+:is(.wg-mini, .wg-lines) .wg-item__title {
+  font-size: var(--wg-text-m);
 }
 .wg-item__actions {
   display: flex;
   flex: none;
 }
-@media (max-width: 359px) {
+@media (max-width: 379px) {
   .wg-item__actions {
     flex-direction: column;
+  }
+  /* Ein Knopf mit Wort (Zurückziehen, Ansehen) rutscht unter den Text. */
+  .wg-item:has(> .wg-btn) {
+    flex-wrap: wrap;
+  }
+  .wg-item:has(> .wg-btn) > .wg-item__text {
+    flex-basis: 8rem;
+  }
+  .wg-item > .wg-btn {
+    margin-left: auto;
   }
 }
 .wg-item.is-leaving {
@@ -358,62 +508,92 @@
   color: var(--wg-muted);
   text-decoration: line-through;
 }
+
+/* Abhaken als Klingelknopf */
 .wg-check {
   display: grid;
   place-items: center;
-  width: var(--wg-tap);
-  height: var(--wg-tap);
+  width: 46px;
+  height: 46px;
   flex: none;
   padding: 0;
-  border: 2px solid var(--wg-line-strong);
+  border: 1.5px solid var(--wg-line-strong);
   border-radius: 50%;
   background: transparent;
   color: transparent;
+}
+.wg-check::before,
+.wg-check > * {
+  grid-area: 1 / 1;
+}
+.wg-check::before {
+  content: '';
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--wg-surface-2);
   transition:
-    background-color var(--wg-dur),
-    color var(--wg-dur);
+    width var(--wg-dur-fast),
+    height var(--wg-dur-fast),
+    background-color var(--wg-dur-fast);
 }
-.wg-check:hover {
-  border-color: var(--wg-primary);
-  color: var(--wg-primary);
+.wg-check > * {
+  position: relative;
 }
-.wg-check:is([aria-pressed='true'], .is-checked) {
-  background: var(--wg-primary);
+.wg-check:hover:not(:disabled)::before {
+  background: var(--wg-bell);
+}
+.wg-check:is(:active:not(:disabled), [aria-pressed='true'], .is-checked) {
   border-color: var(--wg-primary);
   color: var(--wg-on-primary);
 }
-.wg-due {
-  font-weight: 700;
-  color: var(--wg-ink);
-}
-.wg-due--today {
-  color: var(--wg-primary);
-}
-.wg-due--over {
-  color: var(--wg-accent);
+.wg-check:is(:active:not(:disabled), [aria-pressed='true'], .is-checked)::before {
+  width: 43px;
+  height: 43px;
+  background: var(--wg-primary);
 }
 
-/* Leer-, Fehler- und Ladezustand */
+/* Fälligkeit */
+.wg-due {
+  color: var(--wg-ink);
+  font-weight: 600;
+}
+.wg-due--over {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 3px;
+  background: var(--wg-bell);
+  color: var(--wg-on-bell);
+  line-height: 1.35;
+}
+
+/* Leer-, Fehler- und Ladezustand: linksbündig, ohne Karte */
 .wg-state {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: var(--wg-space-2);
-  padding: var(--wg-space-6) var(--wg-space-4);
-  text-align: center;
+  padding: var(--wg-space-4) 0;
 }
-.wg-state__icon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: var(--wg-space-1);
-  border-radius: var(--wg-radius-l);
-  background: var(--wg-primary-soft);
-  color: var(--wg-primary);
+@media (max-width: 759px) {
+  .wg-page > .wg-state {
+    margin-top: var(--wg-space-4);
+  }
 }
-.wg-state--error .wg-state__icon {
-  background: var(--wg-bad-soft);
-  color: var(--wg-bad);
+.wg-state h3 {
+  font-family: var(--wg-font-display);
+  font-size: var(--wg-text-l);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.wg-state > p {
+  max-width: 32rem;
+}
+.wg-state > .wg-btn {
+  margin-top: var(--wg-space-2);
+}
+.wg-state--error {
+  padding-left: var(--wg-space-4);
+  border-left: 3px solid var(--wg-bad);
 }
 .wg-spinner {
   width: 32px;
@@ -423,11 +603,22 @@
   border-radius: 50%;
   animation: wg-spin 0.8s linear infinite;
 }
+.wg-stack:has(> .wg-skeleton) {
+  gap: 2px;
+}
 .wg-skeleton {
-  height: 68px;
-  border-radius: var(--wg-radius-l);
+  height: 72px;
+  border-radius: 2px;
   background: var(--wg-surface-2);
   animation: wg-pulse 1.2s ease-in-out infinite alternate;
+}
+.wg-skeleton:first-of-type {
+  border-top-left-radius: var(--wg-radius-l);
+  border-top-right-radius: var(--wg-radius-l);
+}
+.wg-skeleton:last-of-type {
+  border-bottom-left-radius: var(--wg-radius-l);
+  border-bottom-right-radius: var(--wg-radius-l);
 }
 @keyframes wg-spin {
   to {
@@ -463,4 +654,10 @@
 }
 .wg-note :is(.wg-btn, .wg-link) {
   color: inherit;
+}
+@media (max-width: 759px) {
+  .wg-page-head + .wg-note,
+  .wg-page-head + .wg-seg {
+    margin-top: calc(-1 * var(--wg-space-2));
+  }
 }

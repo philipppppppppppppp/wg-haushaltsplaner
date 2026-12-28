@@ -1,5 +1,9 @@
-/* App-Rahmen: unter 760 px Tab-Leiste unten, ab 760 px schmale Leiste, ab 1120 px Seitenleiste. */
+/*
+ * Rahmen: unter 760 px Kopfzeile und Tab-Leiste, ab 760 px das Klingelbrett links (184 px),
+ * ab 1120 px breiter (256 px).
+ */
 .wg-app {
+  --wg-rail: calc(184px + env(safe-area-inset-left));
   min-height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -16,72 +20,71 @@
   z-index: 80;
   padding: var(--wg-space-3) var(--wg-space-4);
   background: var(--wg-surface);
-  border-radius: var(--wg-radius-s);
-  font-weight: 700;
+  border-radius: var(--wg-radius-m);
+  font-weight: 600;
 }
 .wg-skip:focus {
   top: calc(var(--wg-space-3) + env(safe-area-inset-top));
 }
 
+/* Kopfzeile (Handy) bzw. Fuß der Seitenleiste */
 .wg-top {
+  --wg-focus: var(--wg-on-hero);
   position: sticky;
   top: 0;
-  z-index: 15;
+  z-index: 25;
   display: flex;
   align-items: center;
   gap: var(--wg-space-2);
-  padding: calc(var(--wg-space-2) + env(safe-area-inset-top))
-    max(var(--wg-space-3), env(safe-area-inset-right)) var(--wg-space-2)
+  min-height: calc(52px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(var(--wg-space-2), env(safe-area-inset-right)) 0
     max(var(--wg-space-4), env(safe-area-inset-left));
-  background: var(--wg-bg);
+  background: var(--wg-hero);
+  color: var(--wg-on-hero);
 }
 .wg-top__title {
   flex: 1;
-  font-weight: 750;
+  font-size: var(--wg-text-s);
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.wg-logo {
-  width: 38px;
-  height: 38px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: var(--wg-radius-s);
-  background: var(--wg-primary);
-  color: var(--wg-on-primary);
+.wg-top .wg-icon-btn {
+  color: var(--wg-on-hero);
 }
-.wg-logo--large {
-  width: 58px;
-  height: 58px;
-  border-radius: var(--wg-radius-l);
-  background: var(--wg-on-hero);
-  color: var(--wg-hero);
+.wg-top .wg-icon-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--wg-on-hero) 10%, transparent);
+}
+.wg-wordmark {
+  font-family: var(--wg-font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
 }
 
 .wg-main {
   flex: 1;
   outline: none;
-  padding: var(--wg-space-1) max(var(--wg-space-4), env(safe-area-inset-right))
+  padding: 0 max(var(--wg-space-4), env(safe-area-inset-right))
     calc(var(--wg-nav-height) + 2.5rem + env(safe-area-inset-bottom))
     max(var(--wg-space-4), env(safe-area-inset-left));
 }
 .wg-page {
   max-width: var(--wg-bp-content);
-  margin: 0 auto;
 }
 .wg-page--narrow {
   max-width: 760px;
 }
 
+/* Seitenkopf */
 .wg-page-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--wg-space-4);
-  margin: var(--wg-space-3) 0 var(--wg-space-5);
+  margin-bottom: var(--wg-space-5);
 }
 .wg-page-head__text {
   flex: 1 1 260px;
@@ -89,14 +92,15 @@
   gap: var(--wg-space-2);
   justify-items: start;
 }
+.wg-page-head__text p {
+  max-width: 34rem;
+}
 .wg-back {
   display: inline-flex;
   align-items: center;
-  gap: var(--wg-space-1);
   min-height: var(--wg-tap);
-  margin-block: -0.5rem -0.25rem;
-  font-weight: 650;
-  text-decoration: none;
+  margin-block: -0.5rem;
+  font-weight: 500;
 }
 
 .wg-section {
@@ -105,24 +109,19 @@
 .wg-section-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--wg-space-3);
+  gap: var(--wg-space-1) var(--wg-space-3);
   margin-bottom: var(--wg-space-3);
 }
-.wg-section-head :is(h2, h3) {
-  display: flex;
-  align-items: center;
-  gap: var(--wg-space-2);
-}
-.wg-section-head .wg-icon {
-  color: var(--wg-primary);
+.wg-section-head .wg-link {
+  margin-block: -0.625rem;
 }
 
-/* Karten nebeneinander, sobald Platz ist */
+/* Flächen nebeneinander, sobald Platz ist */
 .wg-columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: var(--wg-space-4);
   align-items: start;
   margin-top: var(--wg-space-4);
@@ -137,179 +136,212 @@
   align-items: start;
 }
 
-/* Navigation: Handy */
+/* Handy: Der Seitenkopf schließt randlos an die Kopfzeile an. */
+@media (max-width: 759px) {
+  .wg-page-head,
+  .wg-hero {
+    --wg-ink: var(--wg-on-hero);
+    --wg-muted: var(--wg-on-hero);
+    --wg-primary: var(--wg-on-hero);
+    --wg-primary-hover: #ffffff;
+    --wg-on-primary: var(--wg-hero);
+    --wg-line-strong: color-mix(in srgb, var(--wg-on-hero) 60%, var(--wg-hero));
+    --wg-surface-2: color-mix(in srgb, var(--wg-on-hero) 12%, var(--wg-hero));
+    --wg-focus: var(--wg-on-hero);
+    margin-inline: calc(-1 * max(var(--wg-space-4), env(safe-area-inset-left)))
+      calc(-1 * max(var(--wg-space-4), env(safe-area-inset-right)));
+    padding: var(--wg-space-3) max(var(--wg-space-4), env(safe-area-inset-right))
+      var(--wg-space-5) max(var(--wg-space-4), env(safe-area-inset-left));
+    background: var(--wg-hero);
+    color: var(--wg-on-hero);
+  }
+  .wg-page-head .wg-btn--secondary,
+  .wg-page-head .wg-btn--secondary:hover {
+    background: var(--wg-on-hero);
+    color: var(--wg-hero);
+  }
+}
+
+/* Navigation am Handy: fünf Schilder, Klingelknopf über dem Wort */
 .wg-nav {
   position: fixed;
   inset: auto 0 0;
   z-index: 20;
-  display: flex;
   background: var(--wg-surface);
-  border-top: 1px solid var(--wg-line);
   padding: 6px max(4px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom))
     max(4px, env(safe-area-inset-left));
 }
-.wg-nav .wg-nav__brand,
+.wg-nav__board {
+  display: flex;
+  gap: 2px;
+}
+.wg-nav__brand,
 .wg-nav .wg-nav__link--extra {
   display: none;
 }
 .wg-nav__link {
-  position: relative;
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: center;
+  justify-content: center;
   gap: 2px;
-  min-height: 56px;
-  padding: 4px 0;
+  min-height: 52px;
+  padding: 4px 2px;
   border-radius: var(--wg-radius-m);
-  color: var(--wg-muted);
-  font-size: var(--wg-text-xs);
-  font-weight: 650;
+  color: var(--wg-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
   text-decoration: none;
   white-space: nowrap;
 }
-.wg-nav__icon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 32px;
-  border-radius: var(--wg-radius-pill);
-  transition: background-color var(--wg-dur);
-}
 .wg-nav__link:is([aria-current='page'], .is-parent) {
-  color: var(--wg-ink);
-  font-weight: 800;
+  background: var(--wg-primary);
+  color: var(--wg-on-primary);
 }
-.wg-nav__link:is([aria-current='page'], .is-parent) .wg-nav__icon {
-  background: var(--wg-primary-soft);
-  color: var(--wg-primary);
+.wg-nav .wg-bell {
+  width: 14px;
+  height: 14px;
+  margin-block: 3px;
 }
-.wg-badge {
-  position: absolute;
-  top: 0;
-  left: calc(50% + 8px);
-  display: grid;
-  place-items: center;
+.wg-nav .wg-bell::before {
+  width: 6px;
+  height: 6px;
+}
+.wg-nav .wg-bell--on {
+  width: auto;
   min-width: 20px;
   height: 20px;
-  padding: 0 6px;
-  border-radius: var(--wg-radius-pill);
-  background: var(--wg-accent);
-  color: var(--wg-on-accent);
+  margin-block: 0;
+  padding-inline: 4px;
   font-size: var(--wg-text-xs);
-  font-weight: 800;
-  line-height: 1;
 }
 
-/* Tablet */
+/* Ab Tablet: Klingelbrett an der Haustür */
 @media (min-width: 760px) {
   .wg-app {
-    grid-template-columns: calc(104px + env(safe-area-inset-left)) minmax(0, 1fr);
+    grid-template-columns: var(--wg-rail) minmax(0, 1fr);
+    /* Die Leiste bleibt beim Scrollen stehen; die Farbe darunter läuft die ganze Seite durch. */
+    background: linear-gradient(90deg, var(--wg-hero) var(--wg-rail), transparent 0);
   }
   .wg-nav {
+    --wg-focus: var(--wg-on-hero);
     position: sticky;
     inset: 0 auto auto;
     align-self: start;
     height: 100dvh;
-    flex-direction: column;
-    gap: 4px;
     overflow-y: auto;
-    border-top: 0;
-    border-right: 1px solid var(--wg-line);
-    padding: calc(16px + env(safe-area-inset-top)) 8px calc(16px + env(safe-area-inset-bottom))
-      calc(8px + env(safe-area-inset-left));
+    background: var(--wg-hero);
+    color: var(--wg-on-hero);
+    padding: calc(var(--wg-space-6) + env(safe-area-inset-top)) 12px 76px
+      calc(12px + env(safe-area-inset-left));
   }
-  .wg-nav .wg-nav__brand {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: var(--wg-space-3);
-    margin-bottom: var(--wg-space-3);
-    line-height: 1.3;
+  .wg-nav__brand {
+    display: block;
+    margin: 0 0 var(--wg-space-5) 4px;
   }
-  .wg-nav__brand-text {
-    display: none;
+  .wg-nav__board {
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--wg-on-hero) 35%, transparent);
+    border-radius: var(--wg-radius-l);
   }
-  .wg-nav__link,
   .wg-nav .wg-nav__link--extra {
     display: flex;
+  }
+  .wg-nav__link {
+    display: flex;
     flex: none;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: var(--wg-space-2);
+    min-height: 54px;
+    padding: 0 10px 0 12px;
+    border-radius: 0;
+    color: inherit;
+    font-size: 1rem;
+  }
+  .wg-nav__link + .wg-nav__link {
+    border-top: 1px solid color-mix(in srgb, var(--wg-on-hero) 25%, transparent);
+  }
+  .wg-nav__link:focus-visible {
+    outline-offset: -4px;
+  }
+  .wg-nav__link:hover {
+    background: color-mix(in srgb, var(--wg-on-hero) 10%, transparent);
   }
   .wg-nav__link.is-parent:not([aria-current='page']) {
-    color: var(--wg-muted);
-    font-weight: 650;
-  }
-  .wg-nav__link.is-parent:not([aria-current='page']) .wg-nav__icon {
     background: none;
     color: inherit;
   }
-  .wg-top {
-    padding-inline: 28px 20px;
+  .wg-nav__link[aria-current='page'] {
+    background: var(--wg-on-hero);
+    color: var(--wg-hero);
+    --wg-focus: var(--wg-hero);
   }
-  .wg-top .wg-logo,
+  .wg-nav .wg-bell {
+    width: 24px;
+    height: 24px;
+    margin: 0 2px;
+  }
+  .wg-nav .wg-bell::before {
+    width: 10px;
+    height: 10px;
+  }
+  .wg-nav .wg-bell--on {
+    width: auto;
+    min-width: 28px;
+    height: 28px;
+    margin: 0;
+    font-size: var(--wg-text-s);
+  }
+  .wg-top {
+    position: fixed;
+    inset: auto auto 0 0;
+    width: var(--wg-rail);
+    min-height: 64px;
+    gap: 4px;
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom))
+      calc(12px + env(safe-area-inset-left));
+  }
+  .wg-top__title {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: var(--wg-text-xs);
+    line-height: 1.3;
+  }
   .wg-only-phone {
     display: none !important;
   }
   .wg-main {
-    padding: var(--wg-space-2) max(28px, env(safe-area-inset-right))
+    padding: var(--wg-space-6) max(28px, env(safe-area-inset-right))
       calc(48px + env(safe-area-inset-bottom)) 28px;
   }
 }
 
-/* PC */
 @media (min-width: 1120px) {
   .wg-app {
-    grid-template-columns: 264px minmax(0, 1fr);
+    --wg-rail: calc(256px + env(safe-area-inset-left));
   }
   .wg-nav {
-    padding-inline: 14px;
-  }
-  .wg-nav__brand {
-    justify-content: flex-start;
-    padding: 4px 6px;
-  }
-  .wg-nav__brand-text {
-    display: grid;
+    padding-inline: calc(20px + env(safe-area-inset-left)) 20px;
   }
   .wg-nav__link {
-    flex-direction: row;
-    gap: var(--wg-space-3);
-    min-height: 48px;
-    padding: 6px 12px 6px 6px;
-    font-size: var(--wg-text-m);
+    font-size: 1.125rem;
+    padding-left: 16px;
   }
-  .wg-nav__link:hover {
-    background: var(--wg-surface-2);
-  }
-  .wg-nav__link:is([aria-current='page']) {
-    background: var(--wg-primary-soft);
-  }
-  .wg-nav__link:is([aria-current='page']) .wg-nav__icon {
-    background: none;
-  }
-  .wg-nav__icon {
-    width: 40px;
-  }
-  .wg-badge {
-    position: static;
-    margin-left: auto;
+  .wg-top {
+    padding-left: calc(24px + env(safe-area-inset-left));
+    padding-right: 16px;
   }
   .wg-top__title {
-    visibility: hidden;
+    font-size: var(--wg-text-s);
   }
-}
-
-/* Fokussierte Elemente nicht hinter Kopf- oder Tab-Leiste verstecken (WCAG 2.2, 2.4.11) */
-html {
-  scroll-padding-top: 4.5rem;
-  scroll-padding-bottom: calc(var(--wg-nav-height) + 1rem + env(safe-area-inset-bottom));
-}
-@media (min-width: 760px) {
-  html {
-    scroll-padding-bottom: 1rem;
+  .wg-main {
+    padding: 40px max(40px, env(safe-area-inset-right)) 56px 40px;
   }
-}
-
-.wg-nav__label {
-  line-height: 1.25;
 }
