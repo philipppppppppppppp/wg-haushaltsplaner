@@ -27,7 +27,12 @@ function Row({ to, icon, label, text, count = 0, phoneOnly }: RowProps) {
         <span className="wg-item__text">
           <b>
             {label}
-            {count > 0 && <span className="wg-chip wg-chip--accent"> ({count} für dich)</span>}
+            {count > 0 && (
+              <>
+                {' '}
+                <span className="wg-chip wg-chip--accent">({count} für dich)</span>
+              </>
+            )}
           </b>
           <span className="wg-meta">{text}</span>
         </span>
