@@ -15,6 +15,8 @@ export function openDatabase(file: string): Db {
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.pragma('busy_timeout = 5000');
+  // Gelöschtes wird überschrieben, statt in freien Seiten der Datei stehen zu bleiben.
+  db.pragma('secure_delete = ON');
   return db;
 }
 
