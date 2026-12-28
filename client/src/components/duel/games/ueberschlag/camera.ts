@@ -13,6 +13,9 @@ const MIN_HEIGHT = 46;
 const CAR_AT = 0.3;
 /** Vorausschau bei vollem Tempo, Anteil der Breite. */
 const LEAD = 0.08;
+/** Hochkant: Boden der Klötze in cm unter der Bahn und Anteil der Höhe, der darunter bleibt. */
+const BLOCKS = 11;
+const BELOW = 0.2;
 
 export interface Camera {
   width: number;
@@ -30,7 +33,7 @@ export interface Camera {
 export function createCamera(width: number, height: number): Camera {
   const narrow = height > width;
   const scale = narrow ? width / NARROW : Math.min(width / WIDE, height / MIN_HEIGHT);
-  const row = Math.round(height * (narrow ? 0.6 : 0.68));
+  const row = Math.round(narrow ? height * (1 - BELOW) - BLOCKS * scale : height * 0.68);
   return { width, height, scale: scale || 1, row, left: 0, lead: 0, lift: 0 };
 }
 

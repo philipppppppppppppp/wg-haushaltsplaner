@@ -235,12 +235,15 @@ describe('Überschlag bedienen', () => {
     const end = last(onScore);
     expect(end).toMatchObject({ log: solution.log, score: solution.score, rest: 'Noch 0 cm' });
     expect(onDone).toHaveBeenCalledWith(solution.log, 'Im Ziel.');
-    expect([...said]).toContain(`Im Ziel. ${solution.score} Punkte.`);
+    // Der Grund steht in der Statuszeile des Rahmens, angesagt wird er nur dort.
+    expect([...said]).toContain(`${solution.score} Punkte.`);
+    expect([...said].join()).not.toContain('Im Ziel.');
     expect([...said].some((text) => /Überschlag, \d+ Punkte\./.test(text))).toBe(true);
     const gains = (onScore.mock.calls as [Report][]).reduce((sum, [r]) => sum + r.gain, 0);
     // Alles außer Strecke (ab x = 12) und Ziel sind die gezeigten Überschläge.
     const way = createRide(solution.seed).track.finish - 12;
-    expect(gains).toBe(solution.score - way - 500);
+    const spare = Math.floor(60 - total / 120);
+    expect(gains).toBe(solution.score - way - 500 - 20 * spare);
     // Nach dem Ende bewirkt Halten nichts mehr.
     space('keyDown');
     expect(frames.size).toBe(0);
@@ -260,7 +263,7 @@ describe('Überschlag bedienen', () => {
     expect(again.onDone).toHaveBeenCalledWith(end.log, onDone.mock.calls[0]![1]);
   });
 
-  it('Drehen des Geräts lässt los', async () => {
+  it('Drehen des Geräts hält an wie der Hintergrund', async () => {
     let resize = () => {};
     vi.stubGlobal(
       'ResizeObserver',
@@ -278,8 +281,33 @@ describe('Überschlag bedienen', () => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(844);
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(330);
     act(() => resize());
-    play(3);
-    expect(decode(last(onScore).log)!.toggles).toHaveLength(2);
+    expect(screen.getByText(RESUME)).toBeVisible();
+    const paused = steps(last(onScore));
+    play(30);
+    expect(steps(last(onScore))).toBe(paused);
+    expect(frames.size).toBe(0);
+    space('keyDown');
+    play(31);
+    act(() => last(onScore).pause());
+    expect(steps(last(onScore))).toBe(paused + 30);
+  });
+
+  it('nach „Beenden“ und „Abbrechen“ fährt die Leertaste weiter', async () => {
+    const game = findGame('ueberschlag') as MiniGameEntry;
+    render(
+      <GameFrame game={game} seed={1} storageKey="run-8" onLeave={vi.fn()} onFinish={vi.fn()} />,
+    );
+    await screen.findByRole('application');
+    await act(async () => {});
+    space('keyDown');
+    play(30);
+    const end = screen.getByRole('button', { name: 'Beenden' });
+    end.focus();
+    fireEvent.click(end);
+    fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
+    expect(area()).toHaveFocus();
+    space('keyDown');
+    expect(frames.size).toBe(1);
   });
 
   it('„Beenden“ hält die Fahrt an; abgeschickt wird der gezeigte Stand', async () => {

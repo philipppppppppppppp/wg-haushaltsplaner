@@ -724,11 +724,12 @@ button.wg-ablage__platz {
 .wg-bahn__hinweis {
   position: absolute;
   left: 50%;
-  top: var(--wg-space-4);
+  /* Ränder wachsen nicht über die Breite hinaus mit: Bei 200 % Schrift bleibt das Auto sichtbar. */
+  top: min(var(--wg-space-4), 3vw);
   translate: -50% 0;
   width: max-content;
-  max-width: min(22rem, 100% - 2 * var(--wg-space-4));
-  padding: var(--wg-space-2) var(--wg-space-4);
+  max-width: min(22rem, 100% - min(2 * var(--wg-space-4), 5vw));
+  padding: min(var(--wg-space-2), 2vw) min(var(--wg-space-4), 4vw);
   border-radius: var(--wg-radius-m);
   background: var(--wg-surface);
   color: var(--wg-ink);

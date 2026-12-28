@@ -116,7 +116,8 @@ export function createParty(options: Options) {
     options.phase('ende');
     report();
     const reason = END_TEXT[ride.end!];
-    options.say(`${reason} ${ride.score} Punkte.`);
+    // Den Grund sagt schon die Statuszeile des Rahmens an.
+    options.say(`${ride.score} Punkte.`);
     onDone(encode(ride), reason);
   }
 

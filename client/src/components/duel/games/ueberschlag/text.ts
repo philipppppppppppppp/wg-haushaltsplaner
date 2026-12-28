@@ -11,6 +11,7 @@ export const END_TEXT: Record<EndReason, string> = {
   stillstand: 'Stehen geblieben.',
   ziel: 'Im Ziel.',
   zeit: 'Die Zeit ist um.',
+  wechsel: 'Zu oft gedrückt, die Fahrt ist vorbei.',
 };
 
 const FLIPS = ['Überschlag', 'Doppelter Überschlag', 'Dreifacher Überschlag'];

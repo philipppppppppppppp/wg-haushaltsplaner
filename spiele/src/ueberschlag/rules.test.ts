@@ -9,6 +9,7 @@ import {
   MAX_STEPS,
   MAX_TOGGLES,
   step,
+  TIME_POINTS,
   type Ride,
 } from './rules.js';
 
@@ -101,10 +102,27 @@ describe('Ende', () => {
     expect(ride).toMatchObject({ end: 'stillstand', steps: 360, score: 0 });
   });
 
-  it('im Ziel gibt es Strecke und Zielpunkte', () => {
+  it('im Ziel gibt es Strecke, Zielpunkte und Zeitpunkte je voller Sekunde unter 60', () => {
     const ride = run(createRideOn([]), true);
     expect(ride.end).toBe('ziel');
-    expect(ride.score).toBe(Math.floor(ride.track.finish - 12) + GOAL_POINTS);
+    const way = Math.floor(ride.track.finish - 12);
+    const spare = Math.floor(60 - ride.steps / 120);
+    expect(spare).toBeGreaterThan(50);
+    expect(ride.score).toBe(way + GOAL_POINTS + TIME_POINTS * spare);
+  });
+
+  it('ab 60 s Fahrzeit keine Zeitpunkte mehr', () => {
+    for (const [before, spare] of [[60 * 120 - 121, 1], [60 * 120 - 120, 0], [70 * 120, 0]]) {
+      const ride = createRideOn([]);
+      ride.car = run(createRideOn([]), true).car;
+      ride.steps = before!;
+      ride.markStep = before!;
+      step(ride, true);
+      expect(ride.end).toBe('ziel');
+      expect(ride.score).toBe(
+        Math.floor(ride.track.finish - 12) + GOAL_POINTS + TIME_POINTS * spare!,
+      );
+    }
   });
 
   it('spätestens nach 120 s', () => {
@@ -115,7 +133,8 @@ describe('Ende', () => {
     expect(ride.end).toBe('zeit');
   });
 
-  it('Dauergas scheitert im Mittel vor der halben Strecke', () => {
+  // 20 ganze Fahrten; mit Abdeckungsmessung in der CI reichen 5 s nicht sicher.
+  it('Dauergas scheitert im Mittel vor der halben Strecke', { timeout: 30_000 }, () => {
     let sum = 0;
     for (let seed = 0; seed < 20; seed += 1) {
       const ride = run(createRide(seed), true);
@@ -149,15 +168,19 @@ describe('Überschläge und Punkte', () => {
     expect(ride.flips).toEqual([]);
   });
 
-  it('höchstens 99 999 Punkte und höchstens 1500 Tastenwechsel', () => {
+  it('höchstens 99 999 Punkte', () => {
     const rich = drive(1, false);
     rich.flips = Array.from({ length: 100 }, () => ({ step: 1, count: 3 }));
     step(rich, false);
     expect(rich.score).toBe(MAX_SCORE);
-    const busy = drive(1, false);
-    busy.toggles = Array.from({ length: MAX_TOGGLES }, () => 0);
+  });
+
+  it('mit dem 1500. Tastenwechsel endet die Fahrt', () => {
+    const busy = drive(1, true);
+    busy.toggles = Array.from({ length: MAX_TOGGLES - 1 }, () => 0);
+    step(busy, false);
+    expect(busy).toMatchObject({ end: 'wechsel', held: false });
     step(busy, true);
     expect(busy.toggles).toHaveLength(MAX_TOGGLES);
-    expect(busy.held).toBe(false);
   });
 });

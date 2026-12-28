@@ -114,7 +114,8 @@ export const GAMES: readonly GameEntry[] = [
     rules: [
       'Halten gibt Gas, in der Luft dreht Halten das Auto.',
       'Fällst du aufs Dach oder in eine Lücke, ist die Fahrt vorbei.',
-      'Jeder Zentimeter zählt 1 Punkt, ein Überschlag ab 300, das Ziel 500.',
+      'Jeder Zentimeter zählt 1 Punkt, ein Überschlag ab 300. ' +
+        'Im Ziel gibt es 500 Punkte, für eine schnelle Fahrt mehr.',
       'Mehr Punkte gewinnt.',
     ],
     photo: ueberschlagPhoto,

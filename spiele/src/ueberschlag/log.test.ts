@@ -43,7 +43,8 @@ describe('Protokoll', () => {
   });
 });
 
-describe('Die Bahn ist fahrbar (Protokolle aus scripts/ueberschlag-fahrbar.mjs)', () => {
+// Spielt hunderte Fahrten nach; mit Abdeckungsmessung in der CI reichen 5 s nicht.
+describe('Die Bahn ist fahrbar (Protokolle aus scripts/ueberschlag-fahrbar.mjs)', { timeout: 30_000 }, () => {
   it('jedes Teil und jede Nachbarschaft kommt ins Ziel', () => {
     const n = PIECES.length;
     expect(new Set(PARTS.map((p) => p.pieces.join())).size).toBe(n + n * (n - 1));

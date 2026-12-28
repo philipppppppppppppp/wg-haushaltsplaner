@@ -66,8 +66,8 @@ export function useStage({ seed, log, onScore, onDone }: GameProps) {
       phase: setPhase,
     });
     const resize = () => {
-      // Drehen des Geräts lässt los.
-      if (stage.fit()) created.letGo();
+      // Drehen des Geräts hält an wie der Hintergrund.
+      if (stage.fit()) created.pause();
     };
     // Im Hintergrund steht die Fahrt und wartet danach wieder auf Halten.
     const hide = () => {

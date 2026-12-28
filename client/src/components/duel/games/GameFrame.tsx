@@ -140,6 +140,12 @@ export function GameFrame({ game, seed, storageKey, onLeave, onFinish }: Props) 
     };
   }, []);
 
+  // Nach „Abbrechen“ geht es im Spiel weiter, nicht auf „Beenden“ (der Dialog gibt den Fokus
+  // vorher dorthin zurück).
+  useEffect(() => {
+    if (!asking) ref.current!.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+  }, [asking]);
+
   // Nichts geht mehr: weiter mit „Zum Ergebnis“.
   useEffect(() => {
     if (end !== null) ref.current!.querySelector<HTMLElement>('.wg-game__bar button')?.focus();

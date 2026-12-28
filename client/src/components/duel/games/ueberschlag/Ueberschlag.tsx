@@ -7,7 +7,7 @@ import { useHold } from './useHold';
 import { useStage } from './useStage';
 
 const HINTS = {
-  start: 'Halten gibt Gas. In der Luft loslassen, sonst dreht sich das Auto.',
+  start: 'Halten gibt Gas. In der Luft loslassen.',
   pause: 'Halten, um weiterzufahren.',
 };
 

@@ -12,6 +12,9 @@ export const MAX_STEPS = 120 * STEPS_PER_SECOND;
 export const MAX_TOGGLES = 1500;
 export const MAX_SCORE = 99999;
 export const GOAL_POINTS = 500;
+/** Im Ziel je voller Sekunde unter TIME_LIMIT Fahrzeit (nur gefahrene Schritte). */
+export const TIME_POINTS = 20;
+const TIME_LIMIT = 60 * STEPS_PER_SECOND;
 /** Punkte für 1, 2, 3 und mehr Überschläge in einem Sprung. */
 export const FLIP_POINTS = [300, 800, 1500] as const;
 const START_X = 12;
@@ -23,7 +26,7 @@ const LANDING_STEPS = 18;
 /** Ab rund 280° gilt eine Drehung als voller Überschlag, die Landung darf den Rest nehmen. */
 const FLIP_SLACK = (80 * PI) / 180;
 
-export type EndReason = 'dach' | 'sturz' | 'stillstand' | 'ziel' | 'zeit';
+export type EndReason = 'dach' | 'sturz' | 'stillstand' | 'ziel' | 'zeit' | 'wechsel';
 
 export interface Flip {
   /** Schritt, in dem gezählt wurde. */
@@ -103,7 +106,8 @@ function points(ride: Ride): number {
     (sum, flip) => sum + FLIP_POINTS[Math.min(flip.count, FLIP_POINTS.length) - 1]!,
     0,
   );
-  const goal = ride.end === 'ziel' ? GOAL_POINTS : 0;
+  const spare = Math.floor(Math.max(0, TIME_LIMIT - ride.steps) / STEPS_PER_SECOND);
+  const goal = ride.end === 'ziel' ? GOAL_POINTS + TIME_POINTS * spare : 0;
   return Math.min(MAX_SCORE, Math.max(0, way) + flips + goal);
 }
 
@@ -138,13 +142,15 @@ function endOf(ride: Ride): EndReason | null {
   if (ride.y < FALL_Y) return 'sturz';
   if (ride.x >= ride.track.finish) return 'ziel';
   if (ride.steps - ride.markStep >= STALL_STEPS) return 'stillstand';
+  // Mehr Tastenwechsel nimmt das Protokoll nicht auf: Nach dem letzten Loslassen ist Schluss.
+  if (ride.toggles.length >= MAX_TOGGLES && !ride.held) return 'wechsel';
   return ride.steps >= MAX_STEPS ? 'zeit' : null;
 }
 
 /** Ein Schritt mit gedrückter oder losgelassener Taste. Nach dem Ende passiert nichts. */
 export function step(ride: Ride, hold: boolean): void {
   if (ride.end) return;
-  if (hold !== ride.held && ride.toggles.length < MAX_TOGGLES) {
+  if (hold !== ride.held) {
     ride.toggles.push(ride.steps);
     ride.held = hold;
   }

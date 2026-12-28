@@ -25,6 +25,7 @@ export {
   FLIP_POINTS,
   flipCount,
   GOAL_POINTS,
+  TIME_POINTS,
   MAX_SCORE,
   MAX_STEPS,
   MAX_TOGGLES,
