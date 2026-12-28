@@ -1,6 +1,6 @@
 # ER-Modell
 
-Stand: 27.12.2026 · Migrationen `001_auth.sql` (SEC), `002_wg_plan_tausch.sql` und `003_duell.sql` (BE).
+Stand: 28.12.2026 · Migrationen `001_auth.sql` (SEC), `002_wg_plan_tausch.sql`, `003_duell.sql` und `004_kosten_einkauf.sql` (BE).
 
 ```mermaid
 erDiagram
@@ -23,6 +23,18 @@ erDiagram
   wgs ||--o{ absences : "kennt"
   users ||--o{ absences : "ist weg"
   wgs ||--o{ undo_operations : "merkt sich"
+  wgs ||--o{ expenses : "rechnet ab"
+  users ||--o{ expenses : "hat bezahlt"
+  expenses ||--|{ expense_shares : "wird geteilt in"
+  users ||--o{ expense_shares : "schuldet Anteil"
+  wgs ||--o{ payments : "gleicht aus"
+  users ||--o{ payments : "zahlt / erhält"
+  wgs ||--o{ shopping_items : "will kaufen"
+  users ||--o{ shopping_items : "hat eingetragen"
+  wgs ||--o{ shopping_checkouts : "hat abgerechnet"
+  users ||--o{ shopping_checkouts : "rechnet ab"
+  expenses ||--o| shopping_checkouts : "entstand aus"
+  shopping_checkouts |o--o{ shopping_items : "enthält"
 
   users {
     int id PK
@@ -103,10 +115,50 @@ erDiagram
   }
   undo_operations {
     int id PK
-    text kind "task_delete, task_complete, member_remove"
+    text kind "task_delete, task_complete, member_remove, expense_delete, item_remove"
     int target_id
     int actor_id FK
     text snapshot "JSON mit IDs und alten Werten"
+    text undone_at
+  }
+  expenses {
+    int id PK
+    int wg_id FK
+    text title "Zweck, ohne Eingabe der Kategoriename"
+    text category "rent, utilities, groceries, household, leisure, other"
+    text date
+    int amount_cents "1 bis 10.000.000"
+    int payer_id FK
+    int revision "zählt Änderungen"
+    text deleted_at "Soft-Delete"
+  }
+  expense_shares {
+    int expense_id PK
+    int user_id PK
+    int amount_cents "Anteil nach R7"
+  }
+  payments {
+    int id PK
+    int from_user_id FK
+    int to_user_id FK
+    int amount_cents
+    text date
+    int created_by FK
+    text undone_at
+  }
+  shopping_items {
+    int id PK
+    text name
+    text quantity
+    int in_cart
+    int added_by FK
+    text deleted_at "entfernt oder abgerechnet"
+    int checkout_id FK "gesetzt heißt abgerechnet"
+  }
+  shopping_checkouts {
+    int id PK
+    int expense_id FK
+    int actor_id FK
     text undone_at
   }
 ```
@@ -116,15 +168,12 @@ erDiagram
 - **Ehemalige:** Austritt und Entfernen löschen keine Mitgliedschaft, sie setzen `left_at`. Je Person gibt es höchstens eine aktive Mitgliedschaft. Die Mitgliederreihenfolge (Rotation, Zuteilung, Restcents) ist `joined_at`, dann `id`.
 - **Keine Namenskopien:** Verläufe speichern nur die Nutzer-ID. Wer nicht mehr zur WG gehört, erscheint beim Lesen als „Ehemaliges Mitglied“.
 - **Offene Aufgabe:** nicht gelöscht und nicht pausiert.
-- **Rückgängig (R10):** `undo_operations` hält 10 Minuten lang fest, was wiederhergestellt werden muss. `tasks.revision` zeigt, ob sich die Aufgabe seitdem geändert hat.
+- **Rückgängig (R10):** `undo_operations` hält 10 Minuten lang fest, was wiederhergestellt werden muss. `tasks.revision` zeigt, ob sich die Aufgabe seitdem geändert hat. „Bezahlt“ und „Einkauf abrechnen“ merken sich Urheber und Zeitpunkt in `payments` und `shopping_checkouts`; das Abrechnen lässt sich nur zurücknehmen, solange die Ausgabe unverändert ist (`expenses.revision = 1`).
+- **Geld:** immer ganze Cent. Die Anteile stehen in `expense_shares`, ihre Summe ist der Betrag (R7). Salden werden nicht gespeichert, sondern aus Ausgaben, Anteilen und Zahlungen berechnet (R8), Vorschläge daraus (R9).
 - **Verfall (R5):** offene Angebote und Duelle bekommen `status = 'expired'`. Nur das Rückgängig eines Abhakens holt Angebote zurück; Duelle bleiben verfallen, ihre verdeckten Züge sind gelöscht.
 - **WG löschen:** Geht die letzte Person, verschwinden alle Daten der WG über `ON DELETE CASCADE`. Konten bleiben.
 - **Zeit:** Zeitpunkte als ISO 8601 in UTC, Kalendertage als `JJJJ-MM-TT` in Europe/Berlin.
 
 ## Noch offen
 
-Gelöschte Aufgaben, als gelöscht markierte Abwesenheiten (auch die von Entfernten) und abgelaufene `undo_operations` werden noch nicht endgültig entfernt (Datenschutzkonzept: tägliches Aufräumen).
-
-## Geplante Tabellen späterer Meilensteine
-
-Ausgaben mit Beteiligten, Ausgleichszahlungen und Einkaufsartikel samt Abrechnungen. Sie kommen mit eigenen Migrationen. Die Tabelle `absences` gibt es schon, weil Tausch und Zuteilung sie brauchen; ihre Funktionen folgen.
+Gelöschte Aufgaben, Ausgaben und Einkaufsartikel, zurückgenommene Zahlungen, als gelöscht markierte Abwesenheiten (auch die von Entfernten) und abgelaufene `undo_operations` werden noch nicht endgültig entfernt (Datenschutzkonzept: tägliches Aufräumen).

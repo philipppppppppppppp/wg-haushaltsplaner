@@ -2,10 +2,13 @@
  * Demo-WG wie im Klickprototyp, alle Termine relativ zu „heute“. Alles erfunden.
  * Login: anna@wg.local / passwort123, Einladungscode KASTANIE-7K2QXM.
  *
- * Neue Bereiche (Kosten, Einkauf) ergänzen eine eigene seedX(db, context)-Funktion
+ * Neue Bereiche ergänzen eine eigene seedX(db, context)-Funktion
  * und rufen sie am Ende der Transaktion in seedDemo auf.
  */
-import { addDays, dayOf, type Clock } from '../domain/clock.js';
+import { loadBalances } from '../domain/balances.js';
+import { addDays, addMonths, dayOf, type Clock } from '../domain/clock.js';
+import { CATEGORY_NAMES, insertExpense, type Category } from '../domain/expenses.js';
+import { suggestTransfers } from '../domain/money.js';
 import type { Db } from './database.js';
 
 export const DEMO_PASSWORD = 'passwort123';
@@ -181,6 +184,97 @@ function seedAbsences(db: Db, ctx: SeedContext): void {
   }
 }
 
+/** [Zweck, Cent, Kategorie, Tag im Monat, Zahler, Beteiligte (leer: alle)] */
+type DemoExpense = [string, number, Category, number, Person, Person[]?];
+
+const WITHOUT_MIRA: Person[] = ['anna', 'jonas', 'tim'];
+
+const FIXED: DemoExpense[] = [
+  [CATEGORY_NAMES.rent, 240000, 'rent', 1, 'mira'],
+  ['Strom-Abschlag', 9600, 'utilities', 3, 'mira'],
+  ['Internet', 3999, 'utilities', 5, 'anna'],
+];
+
+/** Ein vergangener Monat, `ago` Monate zurück; Beträge und Zahler wechseln wie im Prototyp. */
+function pastMonth(ago: number): DemoExpense[] {
+  const turn = (people: Person[]) => people[ago % people.length]!;
+  const list: DemoExpense[] = [
+    ...FIXED,
+    ['Wocheneinkauf', 5200 + ago * 370, 'groceries', 8, turn(['jonas', 'anna', 'tim', 'mira'])],
+    ['Wocheneinkauf', 4380 + ago * 510, 'groceries', 19, turn(['anna', 'tim', 'mira', 'jonas'])],
+    ['Drogerie', 1650 + ago * 120, 'household', 14, turn(['tim', 'anna', 'jonas', 'mira'])],
+  ];
+  if (ago % 2) list.push(['Pizza-Abend', 3600 + ago * 200, 'leisure', 24, 'tim', WITHOUT_MIRA]);
+  if (ago === 3) list.push(['Neue Pfanne', 3499, 'household', 11, 'anna']);
+  if (ago === 2) list.push(['Getränke WG-Party', 8740, 'leisure', 16, 'jonas']);
+  return list;
+}
+
+const CURRENT_MONTH: DemoExpense[] = [
+  ...FIXED,
+  ['Wocheneinkauf Lidl', 3780, 'groceries', 10, 'anna'],
+  ['Putzmittel', 1845, 'household', 13, 'anna'],
+  ['Pizza-Abend', 4200, 'leisure', 15, 'tim', WITHOUT_MIRA],
+  ['Wocheneinkauf Rewe', 6437, 'groceries', 16, 'jonas'],
+  ['Weihnachtsdeko', 2390, 'leisure', 17, 'mira'],
+];
+
+function seedMonth(db: Db, ctx: SeedContext, month: string, expenses: DemoExpense[]): void {
+  for (const [title, amountCents, category, day, payer, parts] of expenses) {
+    const planned = `${month}-${String(day).padStart(2, '0')}`;
+    // Im laufenden Monat liegt nichts in der Zukunft.
+    const date = planned > ctx.today ? ctx.today : planned;
+    const participantIds = (parts ?? PEOPLE.map((p) => p.key)).map((key) => ctx.userIds[key]);
+    const payerId = ctx.userIds[payer];
+    const data = { title, amountCents, category, date, payerId, participantIds };
+    insertExpense(db, ctx.wgId, data, ctx.now);
+  }
+}
+
+/** Gleicht alle Salden zum Stichtag aus, als hätte die WG am Monatsende abgerechnet. */
+function seedPayments(db: Db, ctx: SeedContext, date: string): void {
+  const insert = db.prepare(
+    `INSERT INTO payments (wg_id, from_user_id, to_user_id, amount_cents, date, created_by,
+                           created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  );
+  for (const t of suggestTransfers(loadBalances(db, ctx.wgId))) {
+    const instant = `${date}T12:00:00.000Z`;
+    insert.run(ctx.wgId, t.fromUserId, t.toUserId, t.amountCents, date, t.fromUserId, instant);
+  }
+}
+
+/** Fünf ausgeglichene Monate und der laufende, offene Monat. */
+function seedExpenses(db: Db, ctx: SeedContext): void {
+  const current = ctx.today.slice(0, 7);
+  for (let ago = 5; ago >= 1; ago -= 1) {
+    seedMonth(db, ctx, addMonths(current, -ago), pastMonth(ago));
+    seedPayments(db, ctx, addDays(`${addMonths(current, -ago + 1)}-01`, -1));
+  }
+  seedMonth(db, ctx, current, CURRENT_MONTH);
+}
+
+/** [Artikel, Menge, im Korb, von] in der Reihenfolge, in der die Liste sie zeigt (neueste oben). */
+const SHOPPING: [string, string, boolean, Person][] = [
+  ['Hafermilch', '2 l', false, 'jonas'],
+  ['Spülmittel', '', false, 'anna'],
+  ['Tomaten', '500 g', false, 'mira'],
+  ['Kaffeebohnen', '1 kg', false, 'tim'],
+  ['Brot', '', true, 'anna'],
+  ['Klopapier', '1 Pack', true, 'jonas'],
+];
+
+function seedShopping(db: Db, ctx: SeedContext): void {
+  const insert = db.prepare(
+    `INSERT INTO shopping_items (wg_id, name, quantity, in_cart, added_by, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+  );
+  for (const [name, quantity, inCart, person] of [...SHOPPING].reverse()) {
+    const flag = inCart ? 1 : 0;
+    insert.run(ctx.wgId, name, quantity, flag, ctx.userIds[person], ctx.now.toISOString());
+  }
+}
+
 /**
  * Legt die Demo-WG an. Gibt es anna@wg.local schon, passiert nichts (null).
  * In der Produktion verboten (Bedrohungsmodell T19).
@@ -199,6 +293,8 @@ export async function seedDemo(db: Db, deps: SeedDeps): Promise<SeedContext | nu
     seedSwaps(db, context);
     seedDuels(db, context);
     seedAbsences(db, context);
+    seedExpenses(db, context);
+    seedShopping(db, context);
     return context;
   })();
 }

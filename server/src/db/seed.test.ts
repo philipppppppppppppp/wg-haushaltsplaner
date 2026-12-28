@@ -1,5 +1,8 @@
+import { createAufteilungService } from '../features/aufteilung/service.js';
 import { createDuellService } from '../features/duell/service.js';
+import { createEinkaufService } from '../features/einkauf/service.js';
 import { createHaushaltsplanService } from '../features/haushaltsplan/service.js';
+import { createKostenService } from '../features/kosten/service.js';
 import { createTauschService } from '../features/tausch/service.js';
 import { createWgService } from '../features/wg/service.js';
 import { contracted, START } from '../test/fixture.js';
@@ -54,6 +57,35 @@ describe('Demo-Daten', () => {
     ]);
     const anna = duell.list(as(context.userIds.anna));
     expect([anna.incoming, anna.outgoing, anna.history]).toEqual([[], [], []]);
+  });
+
+  it('AK-F4-3b, AK-F5-1a, AK-F6-1c: Ausgaben aus 6 Monaten, Zahlungen und Einkaufsliste', async () => {
+    const { db, context } = await seeded();
+    const actor = { userId: context.userIds.anna, wgId: context.wgId, role: 'admin' as const };
+    const cost = createKostenService(db, deps);
+    const page = contracted('ExpensePage', cost.list(actor, { months: 24 }));
+    expect(page.months.map((m) => m.month)).toEqual([
+      '2026-12',
+      '2026-11',
+      '2026-10',
+      '2026-09',
+      '2026-08',
+      '2026-07',
+    ]);
+    expect(page.months.every((m) => m.expenses.every((e) => e.date <= context.today))).toBe(true);
+    const settlement = contracted('Settlement', createAufteilungService(db, deps).get(actor));
+    expect(settlement.payments).toHaveLength(8);
+    expect(settlement.suggestions.length).toBeGreaterThan(0);
+    const list = contracted('ShoppingList', createEinkaufService(db, deps).get(actor));
+    expect(list.items.map((i) => i.name)).toEqual([
+      'Hafermilch',
+      'Spülmittel',
+      'Tomaten',
+      'Kaffeebohnen',
+      'Brot',
+      'Klopapier',
+    ]);
+    expect(list.items.filter((i) => i.inCart)).toHaveLength(2);
   });
 
   it('läuft ein zweites Mal ohne Änderung durch', async () => {

@@ -17,7 +17,12 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 it('WG gründen, beitreten, planen, abhaken, tauschen, abwesend, entfernen, rückgängig', async () => {
   const file = path.join(dir, 'wg.db');
   const db = openDatabase(file);
-  expect(migrate(db)).toEqual(['001_auth.sql', '002_wg_plan_tausch.sql', '003_duell.sql']);
+  expect(migrate(db)).toEqual([
+    '001_auth.sql',
+    '002_wg_plan_tausch.sql',
+    '003_duell.sql',
+    '004_kosten_einkauf.sql',
+  ]);
   let instant = START;
   const clock = { now: () => new Date(instant) };
   // Die Demo-WG liegt daneben und darf von nichts hier berührt werden.
