@@ -2,7 +2,9 @@
 import { migrate, openDatabase } from '../db/database.js';
 import type { Actor } from '../domain/actor.js';
 import { findMembership } from '../domain/members.js';
+import { createAnwesenheitService } from '../features/anwesenheit/service.js';
 import { createAufteilungService } from '../features/aufteilung/service.js';
+import { createDatenschutzService } from '../features/datenschutz/service.js';
 import { createDuellService } from '../features/duell/service.js';
 import { createEinkaufService } from '../features/einkauf/service.js';
 import { createHaushaltsplanService } from '../features/haushaltsplan/service.js';
@@ -32,6 +34,8 @@ export function setup(file = ':memory:') {
   const cost = createKostenService(db, clock);
   const settlement = createAufteilungService(db, clock);
   const shopping = createEinkaufService(db, clock);
+  const absence = createAnwesenheitService(db, clock);
+  const privacy = createDatenschutzService(db, clock);
 
   let users = 0;
   function addUser(name: string): number {
@@ -81,6 +85,8 @@ export function setup(file = ':memory:') {
     cost,
     settlement,
     shopping,
+    absence,
+    privacy,
     addUser,
     actor,
     household,
