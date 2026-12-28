@@ -236,11 +236,11 @@ So spielt man:
 
 - [ ] **Ansehen:** als **Anna** „Anwesenheit“ öffnen. Das solltest du sehen: „Die nächsten 3 Wochen“ mit einer Zeile je Person (gestreift heißt weg) und darunter „Eingetragen“ mit Tim (Konferenz), Jonas (Heimfahrt) und Mira (Urlaub). Die Termine zählen ab dem Tag, an dem du die Demo-Daten angelegt hast.
 
-![Seite „Anwesenheit“: oben die Übersicht der nächsten drei Wochen mit gestreiften Tagen, darunter die eingetragenen Abwesenheiten mit Papierkorb](bilder/anwesenheit.webp)
-
 - [ ] **Eintragen:** „Eintragen“ → bei „Wer?“ steht „Anna (du)“ → „Nächste Woche“ → „Urlaub“ → „Eintragen“. Das solltest du sehen: eine Meldung, die mit „Eingetragen.“ beginnt und sagt, wie viele Aufgaben neu verteilt wurden (je nach Wochentag auch „Keine Aufgabe musste neu verteilt werden.“). Dein Urlaub steht jetzt in der Übersicht und unter „Eingetragen“.
 
 <img src="bilder/abwesenheit-eintragen.webp" width="560" alt="Fenster „Abwesenheit eintragen“ mit den Feldern Wer, Von, Bis und Grund, ausgewählt sind „Nächste Woche“ und „Urlaub“">
+
+![Seite „Anwesenheit“: oben die Übersicht der nächsten drei Wochen mit gestreiften Tagen, darunter die eingetragenen Abwesenheiten mit Papierkorb](bilder/anwesenheit.webp)
 
 - [ ] **Auf „Mein Plan“:** „Mein Plan“ öffnen. Das solltest du sehen: unter „Wer ist weg?“ auch deinen Urlaub, wenn er in den nächsten zwei Wochen beginnt.
 - [ ] **Löschen:** zurück zu „Anwesenheit“, den Papierkorb bei deinem Urlaub anklicken. Das solltest du sehen: die Frage „Abwesenheit löschen?“. Dann „Löschen“: „Abwesenheit gelöscht.“
@@ -286,7 +286,7 @@ Die App überweist kein Geld. „Bezahlt“ heißt nur: Ihr habt das außerhalb 
 - [ ] Im Fenster von Jonas: „Mehr“ → „Abmelden“. Dann „Neu hier? Konto anlegen“ mit erfundenen Angaben: Name `Eins`, E-Mail `test@wg.local`, Passwort `Teekanne-am-Fenster` → „Konto anlegen“. (Ein Passwort braucht mindestens 8 Zeichen; häufige wie `test1234` oder `passwort1` lehnt die App ab.) Das solltest du sehen: „Hallo …! Wo wohnst du?“
 - [ ] Unter „Neue WG gründen“ den Namen `Test-WG` eintragen → „WG gründen“. Das solltest du sehen: ein Einladungscode und der Knopf „Los geht’s“.
 - [ ] „Los geht’s“. Das solltest du sehen: eine leere WG mit „Noch keine Aufgaben“ und „Hol deine WG dazu“. Lass dieses private Fenster so stehen und merke dir den Einladungscode.
-- [ ] **Zweite Person tritt bei:** Im normalen Fenster (Anna): „Mehr“ → „Abmelden“, ein weiteres Konto anlegen (Name `Zwei`, E-Mail `test2@wg.local`, Passwort `Teekanne-am-Fenster`), unter „Einer WG beitreten“ den Code eintragen → „Beitreten“. Dann zurück ins private Fenster wechseln, **ohne** neu zu laden. Das solltest du sehen: Nach einem Moment ist auf „Mein Plan“ der Abschnitt „Hol deine WG dazu“ verschwunden, und unter „WG-Plan“ → „Neue Aufgabe“ lässt sich die neue Person bei „Wer fängt an?“ auswählen. (Ausweg: neu laden.) Lass beide Fenster so stehen, der übernächste Abschnitt braucht sie.
+- [ ] **Zweite Person tritt bei:** Im normalen Fenster (Anna): „Mehr“ → „Abmelden“, ein weiteres Konto anlegen (Name `Zwei`, E-Mail `test2@wg.local`, Passwort `Teekanne-am-Fenster`), unter „Einer WG beitreten“ den Code eintragen → „Beitreten“. Dann zurück ins private Fenster wechseln, **ohne** neu zu laden. Das solltest du sehen: Nach einem Moment ist auf „Mein Plan“ der Abschnitt „Hol deine WG dazu“ verschwunden, und unter „WG-Plan“ → „Neue Aufgabe“ lässt sich die neue Person bei „Wer fängt an?“ auswählen. (Ausweg: neu laden.) Lass beide Fenster so stehen, der nächste Abschnitt braucht sie.
 
 ### Mehr: dein Konto und deine WG
 
@@ -303,7 +303,7 @@ Das Bild zeigt die Demo-WG mit Anna.
 - [ ] **Mitglied entfernen und zurückholen:** bei **Eins** unter Zwei auf „Entfernen“ → „Entfernen“. Das solltest du sehen: „Zwei wurde entfernt.“ und den Hinweis „Zwei kann mit dem alten Code wieder beitreten.“ Dann gleich „Rückgängig“: Zwei steht wieder in der Liste.
 - [ ] **Zum Admin machen:** bei **Eins** unter Zwei „Zum Admin machen“ → „Zum Admin machen“. Das solltest du sehen: „Zwei ist jetzt Admin.“ Das lässt sich nicht zurücknehmen.
 - [ ] **WG verlassen und wieder beitreten:** bei **Zwei** „WG verlassen“. Das solltest du sehen: ein Fenster, das die Folgen erklärt. Dann „WG verlassen“: Du landest wieder bei „Hallo Zwei! Wo wohnst du?“. Trage unter „Einer WG beitreten“ den neuen Code aus dem Fenster von Eins ein → „Beitreten“. Zwei ist jetzt wieder Mitglied, ohne Admin-Rechte.
-- [ ] **Passwort ändern:** im **normalen** Fenster „Abmelden“ und dort als `test@wg.local` anmelden. Nun ist Eins in beiden Fenstern angemeldet. Im **privaten** Fenster „Mehr“ → „Passwort ändern“ → „Bisheriges Passwort“ `Teekanne-am-Fenster`, „Neues Passwort“ `Teekanne-am-Balkon` → „Ändern“. Das solltest du sehen: „Passwort geändert. Andere Geräte wurden abgemeldet.“ Klicke dann im **normalen** Fenster auf „Kosten“: Dort erscheint die Anmeldung mit „Deine Anmeldung ist abgelaufen. Bitte melde dich an.“
+- [ ] **Passwort ändern:** im **normalen** Fenster „Mehr“ → „Abmelden“ und dort als `test@wg.local` anmelden. Nun ist Eins in beiden Fenstern angemeldet. Im **privaten** Fenster „Mehr“ → „Passwort ändern“ → „Bisheriges Passwort“ `Teekanne-am-Fenster`, „Neues Passwort“ `Teekanne-am-Balkon` → „Ändern“. Das solltest du sehen: „Passwort geändert. Andere Geräte wurden abgemeldet.“ Klicke dann im **normalen** Fenster auf „Kosten“: Dort erscheint die Anmeldung mit „Deine Anmeldung ist abgelaufen. Bitte melde dich an.“
 - [ ] **Alle Anmeldungen beenden:** im **normalen** Fenster als `test@wg.local` mit `Teekanne-am-Balkon` anmelden → „Mehr“ → „Alle Anmeldungen beenden“ → „Alle beenden“. Das solltest du sehen: „Alle Anmeldungen sind beendet.“ Auch im privaten Fenster bist du abgemeldet, sobald du dort etwas anklickst.
 
 Die App hat keinen Knopf, der nur die anderen Geräte abmeldet. Dafür änderst du das Passwort.

@@ -92,7 +92,7 @@ Client mit React, Vite und TypeScript; Server mit Node.js, Express und SQLite; d
 ## Kursregeln
 
 - Philipp schreibt keinen Code selbst. Die Agenten liefern vollständige Dateien.
-- Vorgabe: Es arbeiten kleinere KI-Modelle (kein Claude Opus/Fable, kein GPT Astra/Sol). Code, Tests und Doku schreiben Agenten mit Claude Sonnet 5.6. Offen gesagt: Die Koordination von M3 und der Minispiele lief mit Claude Opus 5.6, das Einrichten des Repositorys mit Claude Opus 5.5 (siehe [Logbuch](docs/logbuch.md) und [Kursdokumentation](docs/kursdokumentation.md#welche-modelle)). Jeder Pull Request nennt das genutzte Modell.
+- Vorgabe: Es arbeiten kleinere KI-Modelle (kein Claude Opus/Fable, kein GPT Astra/Sol). Code, Tests und Doku schreiben Agenten mit Claude Sonnet 5.6; eine kleine Folgekorrektur in M4 (#18) schrieb ein Claude-Haiku-Modell. Offen gesagt: Die Koordination von M3, M4 und der Minispiele lief mit Claude Opus 5.6, das Einrichten des Repositorys mit Claude Opus 5.5 (siehe [Logbuch](docs/logbuch.md) und [Kursdokumentation](docs/kursdokumentation.md#welche-modelle)). Jeder Pull Request nennt das genutzte Modell.
 - Kein Agent prüft seine eigene Arbeit.
 
 ## Lizenz
