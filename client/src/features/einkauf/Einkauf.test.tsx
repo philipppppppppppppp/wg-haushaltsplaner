@@ -210,7 +210,7 @@ describe('Abrechnen (US-F6-2)', () => {
     const view = await start({ 'POST /api/shopping/checkout': conflict });
     view.server.routes['GET /api/shopping'] = json(changed);
     act(() => dataChanged()); // wie nach einer eigenen Aktion oder bei Rückkehr zum Fenster
-    await screen.findByText('0 offen · 1 im Korb');
+    await screen.findByText('0 offen, 1 im Korb');
     expect(inCart().getByText('Brot')).toBeInTheDocument();
     await pay(view, '10');
     expect(view.server.sent('POST /api/shopping/checkout')[0]?.body).toMatchObject({

@@ -287,7 +287,7 @@ test('Dialoge: Ausgabe erfassen, bearbeiten, löschen', async ({ newFlat }) => {
   test.setTimeout(90_000);
   const page = (await costFlat(newFlat)).page;
   await page.goto('/kosten');
-  await page.getByRole('button', { name: 'Ausgabe', exact: true }).click();
+  await page.getByRole('button', { name: 'Neue Ausgabe', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Neue Ausgabe' })).toBeVisible();
   await page.getByRole('button', { name: 'Ausgabe speichern' }).click();
   await audit(page, 'Dialog Neue Ausgabe mit Fehlermeldung');
@@ -334,11 +334,12 @@ test('Navigation und Dialog passen sich der Breite an (AK-M-1a)', async ({ newFl
 
   await page.setViewportSize(SIZES[2]!);
   expect((await box()).x).toBe(0);
-  expect((await box()).width).toBeLessThan(120);
+  expect((await box()).width).toBeGreaterThanOrEqual(160);
+  expect((await box()).width).toBeLessThanOrEqual(200);
   await expect(navLink(page, 'Tausch')).toBeVisible();
 
   await page.setViewportSize(SIZES[3]!);
-  expect((await box()).width).toBeGreaterThan(180);
+  expect((await box()).width).toBeCloseTo(256, 0);
   expect((await aside.boundingBox())!.x).toBeGreaterThan((await main.boundingBox())!.x + 300);
 
   await page.setViewportSize(SIZES[1]!);
@@ -369,4 +370,59 @@ test('Überschrift auf „Mein Plan“ bricht neben der Seitenspalte nicht Wort 
     await page.setViewportSize({ width, height: 900 });
     expect.soft(await lines(), `Zeilen bei ${width} px`).toBeLessThanOrEqual(2);
   }
+});
+
+test('Kosten-Übersicht bei 320 px: der gewählte Monat ist beim Öffnen sichtbar (#63)', async ({
+  newFlat,
+}) => {
+  const [alva] = await newFlat(['Alva']);
+  const page = alva!.page;
+  await page.setViewportSize(SIZES[0]!);
+  await page.goto('/kosten?ansicht=uebersicht');
+  const months = page.getByRole('group', { name: 'Monat', exact: true });
+  await expect(months.getByRole('button')).toHaveCount(6);
+  // Ohne seitliches Rollen wäre der laufende (letzte) Monat abgeschnitten.
+  expect(await months.evaluate((row) => row.scrollWidth - row.clientWidth)).toBeGreaterThan(0);
+  const selected = months.getByRole('button', { pressed: true });
+  await expect(selected).toHaveCount(1);
+  await expect(selected).toBeInViewport({ ratio: 0.99 });
+  expect(await page.evaluate(() => window.scrollX + window.scrollY)).toBe(0);
+});
+
+test('eigene Schrift kommt vom eigenen Server, keine Anfrage an fremde Adressen', async ({
+  newFlat,
+  baseURL,
+}) => {
+  const [alva] = await newFlat(['Alva']);
+  const page = alva!.page;
+  const requested: URL[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.protocol !== 'data:' && url.protocol !== 'blob:') requested.push(url);
+  });
+  for (const path of ['/', '/kosten', '/einkauf']) {
+    await page.goto(path);
+    await expect(page.locator('h1')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    // `check` allein meldet auch für unbekannte Namen „wahr“, deshalb zählt der Ladezustand mit.
+    // Der Beispieltext ohne Leerzeichen verlangt nur den Schnitt „latin“, nicht „latin-ext“.
+    const fonts = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const loaded = [...document.fonts]
+        .filter((face) => face.status === 'loaded')
+        .map((face) => face.family.replaceAll('"', ''));
+      return {
+        loaded,
+        text: document.fonts.check('400 16px "Special Gothic"', 'Kosten'),
+        display: document.fonts.check('400 16px "Special Gothic Condensed One"', 'Kosten'),
+      };
+    });
+    expect(fonts.loaded).toEqual(
+      expect.arrayContaining(['Special Gothic', 'Special Gothic Condensed One']),
+    );
+    expect(fonts.text && fonts.display, `Schrift auf ${path}`).toBe(true);
+  }
+  expect(requested.filter((url) => url.pathname.endsWith('.woff2')).length).toBeGreaterThan(0);
+  const own = new URL(baseURL!).origin;
+  expect(requested.filter((url) => url.origin !== own).map(String)).toEqual([]);
 });
