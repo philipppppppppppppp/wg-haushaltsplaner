@@ -10,6 +10,7 @@ import { Icon } from '../../components/Icons';
 import { PageHeader } from '../../components/PageHeader';
 import { EmptyState, ErrorState, Skeleton } from '../../components/States';
 import { useOnDataChange } from '../../lib/changes';
+import { useKeepFocus } from '../../lib/useKeepFocus';
 import { useLoad } from '../../lib/useLoad';
 import { useRefreshOnReturn } from '../../lib/useRefreshOnReturn';
 import { AddForm, QuickPicks } from './AddItem';
@@ -78,6 +79,7 @@ export default function EinkaufPage() {
   const { toggle, remove, isBusy } = useItemActions(data);
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
+  useKeepFocus();
 
   return (
     <>

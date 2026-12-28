@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Expense, ExpensePage, ExpenseStats, Settlement } from '../../api/types';
 import { anna, ben, carla, fullWg } from '../../test-fixtures';
@@ -151,6 +151,20 @@ describe('Liste (US-F4-3)', () => {
     expect(await row('Alt 2026-10')).toBeInTheDocument();
     expect(await row('Wocheneinkauf')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Ältere Monate/ })).not.toBeInTheDocument();
+  });
+
+  it('„Ältere Monate“ lässt den Fokus auf der Monatsüberschrift davor', async () => {
+    const { actor } = await open({
+      'GET /api/expenses?months=24&before=2026-11': json({
+        months: [{ month: '2026-10', totalCents: 1000, expenses: [expense({ id: 1 })] }],
+        olderMonths: 0,
+        nextBefore: null,
+      }),
+    });
+    await actor.click(await screen.findByRole('button', { name: 'Ältere Monate anzeigen (3)' }));
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'Dezember 2026' })).toHaveFocus(),
+    );
   });
 
   it('AK-F4-3d zeigt ohne Ausgaben einen Leerzustand mit „Ausgabe erfassen“', async () => {
@@ -408,6 +422,20 @@ describe('Löschen (US-F4-2)', () => {
     expect(mock.sent('POST /api/expenses/51/restore')).toHaveLength(1);
   });
 
+  it('AK-F4-2b lässt den Fokus nach dem Löschen auf der Monatsüberschrift', async () => {
+    const { actor, server: mock } = await confirm({
+      'DELETE /api/expenses/51': json({ undoUntil: '2026-12-26T12:10:00.000Z' }),
+    });
+    mock.routes['GET /api/expenses'] = json({
+      ...page,
+      months: [{ ...page.months[0]!, expenses: [pizza] }],
+    });
+    await actor.click(dialog().getByRole('button', { name: 'Löschen' }));
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'Dezember 2026' })).toHaveFocus(),
+    );
+  });
+
   it('AK-F4-2a schließt, wenn die Ausgabe schon gelöscht ist', async () => {
     const { actor } = await confirm({
       'DELETE /api/expenses/51': fail(404, 'NICHT_GEFUNDEN', 'Diese Ausgabe gibt es nicht.'),
@@ -470,6 +498,15 @@ describe('Ausgleich (F5)', () => {
       amountCents: 333,
     });
     expect(mock.sent('GET /api/settlement').length).toBeGreaterThan(1);
+  });
+
+  it('AK-F5-2b lässt den Fokus nach „Bezahlt“ auf „Wer schuldet wem?“', async () => {
+    const { actor, server: mock } = await settle(paid);
+    mock.routes['GET /api/settlement'] = json({ ...settlement, suggestions: [] });
+    await actor.click(payButton());
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'Wer schuldet wem?' })).toHaveFocus(),
+    );
   });
 
   it('AK-F5-2b sperrt den Knopf für Unbeteiligte und erklärt warum', async () => {

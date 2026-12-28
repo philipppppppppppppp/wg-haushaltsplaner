@@ -14,6 +14,7 @@ import { dataChanged, useOnDataChange } from '../../lib/changes';
 import { monthName } from '../../lib/format';
 import { formatEuro } from '../../lib/money';
 import { conflictMessage, undoWith } from '../../lib/useAction';
+import { useKeepFocus } from '../../lib/useKeepFocus';
 import { useLoad } from '../../lib/useLoad';
 import { useRefreshOnReturn } from '../../lib/useRefreshOnReturn';
 import { ExpenseDialog } from './ExpenseDialog';
@@ -76,6 +77,7 @@ export default function KostenPage() {
   const remove = useRemove();
   const close = () => setOpen(null);
   const create = () => setOpen({ kind: 'form' });
+  useKeepFocus();
 
   return (
     <>

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { Checkout, ShoppingItem, ShoppingList } from '../../api/types';
 import { anna, ben, fullWg } from '../../test-fixtures';
@@ -76,6 +76,26 @@ describe('Liste pflegen (US-F6-1)', () => {
     expect(mock.sent('POST /api/shopping/items')[0]?.body).toEqual({ name: 'Milch' });
   });
 
+  const focused = (name: string, level: number) =>
+    waitFor(() => expect(screen.getByRole('heading', { level, name })).toHaveFocus());
+
+  it('AK-F6-1b lässt den Fokus nach dem Schnellvorschlag auf der Überschrift', async () => {
+    const { actor, server: mock } = await open({ 'POST /api/shopping/items': json(item(), 201) });
+    mock.routes['GET /api/shopping'] = json({ ...list, suggestions: ['Eier'] });
+    await actor.click(screen.getByRole('button', { name: 'Milch' }));
+    await focused('Einkaufsliste', 1);
+  });
+
+  it('AK-F6-1d lässt den Fokus nach dem Entfernen auf der Abschnittsüberschrift', async () => {
+    const { actor, server: mock } = await open({
+      'DELETE /api/shopping/items/71': json(undoUntil),
+    });
+    await actor.click(screen.getByRole('button', { name: 'Hafermilch entfernen' }));
+    mock.routes['GET /api/shopping'] = json({ ...list, items: [bread] });
+    await actor.click(dialog().getByRole('button', { name: 'Entfernen' }));
+    await focused('Noch zu kaufen', 2);
+  });
+
   it('AK-F6-1c legt in den Korb, zählt beides und nimmt den Fokus mit', async () => {
     const { actor, server: mock } = await open({
       'PATCH /api/shopping/items/71': json(item({ inCart: true })),
@@ -129,6 +149,15 @@ describe('Abrechnen (US-F6-2)', () => {
     await pay(view, '10');
     expect(await screen.findByText(/auf 2 aufgeteilt/)).toBeInTheDocument();
     expect(view.server.sent('POST /api/shopping/checkout')[0]?.body).toEqual({ amountCents: 1000 });
+  });
+
+  it('AK-F6-2a lässt den Fokus nach dem Abrechnen auf „Noch zu kaufen“', async () => {
+    const view = await start({ 'POST /api/shopping/checkout': json(checkout, 201) });
+    view.server.routes['GET /api/shopping'] = json({ ...list, items: [item()] });
+    await pay(view, '10');
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'Noch zu kaufen' })).toHaveFocus(),
+    );
   });
 
   it('AK-F6-2b lehnt einen ungültigen Betrag ab und sendet nichts', async () => {
