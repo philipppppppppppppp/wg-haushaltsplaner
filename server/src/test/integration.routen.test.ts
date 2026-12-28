@@ -258,3 +258,71 @@ it('US-F3: herausfordern, spielen, ablehnen, zurückziehen, Verfall durch Abhake
     'withdrawn',
   ]);
 }, 60_000);
+
+/** Anfrage mit Zeitmessung: Q-LE-1, Antwort mit Demo-Daten unter 300 ms. */
+async function quick(who: Device, method: string, url: string, body?: object, status = 200) {
+  const started = performance.now();
+  const answer = await who.ok(method, url, body, status);
+  expect(performance.now() - started, `${method} ${url}`).toBeLessThan(300);
+  return answer;
+}
+
+async function demoExpenses(anna: Device, payerId: number) {
+  const page = await quick(anna, 'GET', '/api/expenses?months=24');
+  expect(page.months).toHaveLength(6);
+  await quick(anna, 'GET', '/api/expense-stats');
+  const input = {
+    amountCents: 999,
+    category: 'household',
+    date: today,
+    payerId,
+    participantIds: [payerId],
+  };
+  const made = await quick(anna, 'POST', '/api/expenses', input, 201);
+  await quick(anna, 'PUT', `/api/expenses/${made.id}`, {
+    ...input,
+    title: 'Schwamm',
+  });
+  await quick(anna, 'DELETE', `/api/expenses/${made.id}`);
+  await quick(anna, 'POST', `/api/expenses/${made.id}/restore`);
+}
+
+async function demoSettlement(anna: Device) {
+  const { suggestions } = await quick(anna, 'GET', '/api/settlement');
+  const [first] = suggestions;
+  const transfer = {
+    fromUserId: first.from.id,
+    toUserId: first.to.id,
+    amountCents: first.amountCents,
+  };
+  const paid = await quick(anna, 'POST', '/api/settlement/payments', transfer, 201);
+  await quick(anna, 'POST', `/api/settlement/payments/${paid.payment.id}/undo`, undefined, 204);
+}
+
+async function demoShopping(anna: Device) {
+  expect((await quick(anna, 'GET', '/api/shopping')).items).toHaveLength(6);
+  const item = await quick(anna, 'POST', '/api/shopping/items', { name: 'Reis' }, 201);
+  await quick(anna, 'PATCH', `/api/shopping/items/${item.id}`, {
+    inCart: true,
+  });
+  await quick(anna, 'DELETE', `/api/shopping/items/${item.id}`);
+  await quick(anna, 'POST', `/api/shopping/items/${item.id}/restore`);
+  const done = await quick(anna, 'POST', '/api/shopping/checkout', { amountCents: 2000 }, 201);
+  expect(done.removedCount).toBe(3);
+  const url = `/api/shopping/checkouts/${done.checkoutId}/undo`;
+  await quick(anna, 'POST', url, undefined, 204);
+}
+
+it('Demo-Daten: Kosten, Ausgleich und Einkauf antworten unter 300 ms', async () => {
+  const anna = device('web');
+  const { user } = await anna.ok('POST', '/api/auth/login', {
+    email: 'anna@wg.local',
+    password: 'passwort123',
+  });
+  await demoExpenses(anna, user.id);
+  await demoSettlement(anna);
+  await demoShopping(anna);
+  const overview = await quick(anna, 'GET', '/api/overview');
+  expect(overview.shoppingOpenCount).toBe(4);
+  expect(overview.balanceCents).not.toBe(0);
+});

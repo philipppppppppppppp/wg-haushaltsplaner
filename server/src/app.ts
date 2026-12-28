@@ -4,10 +4,13 @@ import cookieParser from 'cookie-parser';
 import express, { Router, type Express } from 'express';
 import type { Config } from './config.js';
 import type { Db } from './db/database.js';
+import { aufteilungRouter } from './features/aufteilung/routes.js';
 import { authRouter } from './features/auth/routes.js';
 import { duellRouter } from './features/duell/routes.js';
+import { einkaufRouter } from './features/einkauf/routes.js';
 import { healthRouter } from './features/health/routes.js';
 import { haushaltsplanRouter } from './features/haushaltsplan/routes.js';
+import { kostenRouter } from './features/kosten/routes.js';
 import { tauschRouter } from './features/tausch/routes.js';
 import { wgRouter } from './features/wg/routes.js';
 import { apiNotFound, errorHandler } from './lib/errors.js';
@@ -36,6 +39,9 @@ export const mountFeatureRoutes: MountRoutes = (api, guards, deps) => {
   api.use(haushaltsplanRouter(deps, guards)); // /tasks und /completions
   api.use('/swaps', tauschRouter(deps, guards));
   api.use('/duels', duellRouter(deps, guards));
+  api.use(kostenRouter(deps, guards)); // /expenses und /expense-stats
+  api.use('/settlement', aufteilungRouter(deps, guards));
+  api.use('/shopping', einkaufRouter(deps, guards));
   api.use('/overview', overviewRouter(deps, guards));
 };
 

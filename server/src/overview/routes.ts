@@ -1,11 +1,13 @@
 /**
  * GET /api/overview: setzt „Mein Plan“ aus den Services der Features zusammen (deshalb außerhalb
- * von features/). Noch nicht gebaute Bereiche (Kosten, Einkauf, Anwesenheit) liefern
- * leere Listen bzw. 0; #29 und #31 ergänzen sie hier.
+ * von features/). Der noch nicht gebaute Bereich Anwesenheit liefert eine leere
+ * Liste; #31 ergänzt ihn hier.
  */
 import { Router } from 'express';
 import type { Actor } from '../domain/actor.js';
+import { createAufteilungService } from '../features/aufteilung/service.js';
 import { createDuellService } from '../features/duell/service.js';
+import { createEinkaufService } from '../features/einkauf/service.js';
 import { createHaushaltsplanService } from '../features/haushaltsplan/service.js';
 import { createTauschService } from '../features/tausch/service.js';
 import { createWgService } from '../features/wg/service.js';
@@ -17,8 +19,9 @@ export function overviewRouter({ db, now }: RouteDeps, guards: Guards): Router {
   const wg = createWgService(db, { now });
   const plan = createHaushaltsplanService(db, { now });
   const tausch = createTauschService(db, { now });
-
   const duell = createDuellService(db, { now });
+  const aufteilung = createAufteilungService(db, { now });
+  const einkauf = createEinkaufService(db, { now });
 
   function overview(actor: Actor) {
     const { today, tasks } = plan.list(actor);
@@ -43,9 +46,8 @@ export function overviewRouter({ db, now }: RouteDeps, guards: Guards): Router {
       incomingSwaps,
       incomingDuels,
       absences: [],
-      balanceCents: 0,
-      shoppingOpenCount: 0,
-      shoppingItems: [],
+      balanceCents: aufteilung.balanceOf(actor),
+      ...einkauf.openSummary(actor),
       recentCompletions: plan.listCompletions(actor, { limit: 5 }).completions,
     };
   }

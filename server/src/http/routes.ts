@@ -69,13 +69,16 @@ function between(min: number, max: number) {
   };
 }
 
-/** Text: Steuerzeichen raus, trimmen, dann die Länge prüfen. */
-export function text(max: number, message: string) {
+/**
+ * Text: Steuerzeichen raus, trimmen, dann die Länge prüfen. `min` ist 0, wo der Vertrag
+ * einen leeren Text erlaubt.
+ */
+export function text(max: number, message: string, min = 1) {
   return z
     .string({ error: message })
     .max(2 * max + PADDING, { error: message, abort: true }) // vor jeder weiteren Verarbeitung
     .transform((value) => value.replace(/\p{Cc}/gu, '').trim())
-    .refine(between(1, max), { error: message });
+    .refine(between(min, max), { error: message });
 }
 
 /** Passwörter und Token: nie trimmen. */

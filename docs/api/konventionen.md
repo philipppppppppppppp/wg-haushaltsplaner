@@ -268,7 +268,7 @@ Vorschlag für die Namen. `ctx = { client: 'web' | 'native', oldToken? }`. Die d
 
 ### Übersicht (`GET /api/overview`)
 
-Kein eigener Service: `server/src/overview/routes.ts` (API, außerhalb von `features/`, weil es mehrere zusammensetzt) baut `Overview` aus `wg.get`, `haushaltsplan.list`, `getStats`, `listCompletions`, `tausch.list`, `duell.list`, `anwesenheit.list`, `aufteilung.get` und `einkauf.get`. Was noch nicht gebaut ist, liefert leere Listen bzw. 0.
+Kein eigener Service: `server/src/overview/routes.ts` (API, außerhalb von `features/`, weil es mehrere zusammensetzt) baut `Overview` aus `wg.get`, `haushaltsplan.list`, `getStats`, `listCompletions`, `tausch.list`, `duell.list`, `anwesenheit.list`, `aufteilung.balanceOf` (eigener Saldo) und `einkauf.openSummary` (Zahl der offenen Artikel und die ersten 6). Was noch nicht gebaut ist, liefert leere Listen bzw. 0.
 
 ## Vertragstests
 

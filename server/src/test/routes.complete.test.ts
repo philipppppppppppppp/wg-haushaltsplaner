@@ -7,7 +7,7 @@ import request from 'supertest';
 import { apiApp, operations, urlOf } from './apiApp.js';
 import { contract } from './contract.js';
 
-const PENDING = ['kosten', 'aufteilung', 'einkauf', 'anwesenheit', 'datenschutz'];
+const PENDING = ['anwesenheit', 'datenschutz'];
 
 const NO_ROUTE = 'Diesen API-Pfad gibt es nicht.';
 
