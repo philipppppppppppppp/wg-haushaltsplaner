@@ -2611,7 +2611,7 @@ paths:
         - aufteilung
       summary: Salden, Vorschläge, letzte Zahlungen
       description: |-
-        Salden nach R8 (Summe 0), Vorschläge nach R9, die letzten 8 Zahlungen.
+        Salden nach R8 (Summe 0), Vorschläge nach R9, die letzten 8 Zahlungen und mit `lastPaymentId` der Stand, den „Bezahlt“ zurückschickt.
 
         AK: AK-F5-1a, AK-F5-1b, AK-F5-2a, AK-F5-2b, AK-F5-2e
       security:
@@ -2654,6 +2654,7 @@ paths:
                     amountCents: 333
                     canPay: true
                 payments: []
+                lastPaymentId: null
         "401":
           $ref: "#/components/responses/Fehler401NichtAngemeldet"
         "409":
@@ -2667,7 +2668,7 @@ paths:
         - aufteilung
       summary: Vorschlag als bezahlt eintragen
       description: |-
-        Werte genau wie im Vorschlag; passt er nicht mehr, 409. Nur Zahler, Empfänger oder Admin. IDs, die nie zur WG gehörten: 404.
+        Werte genau wie im Vorschlag, `lastPaymentId` genau wie in der angezeigten `Settlement`. 409, wenn sich die neueste gültige Zahlung der WG seit der Anzeige geändert hat (eine neue eingetragen oder die neueste zurückgenommen), dieselbe Überweisung in den letzten 60 Sekunden gebucht wurde oder der Vorschlag nicht mehr passt. Nur Zahler, Empfänger oder Admin. IDs, die nie zur WG gehörten: 404.
 
         AK: AK-F5-2b, AK-F5-2c
       security:
@@ -2685,6 +2686,7 @@ paths:
               fromUserId: 2
               toUserId: 1
               amountCents: 333
+              lastPaymentId: null
       responses:
         "201":
           description: Erfolgreich
@@ -3002,7 +3004,7 @@ paths:
         - einkauf
       summary: Einkauf abrechnen
       description: |-
-        Alles im Korb wird zu einer Ausgabe auf alle Mitglieder; alles oder nichts.
+        Alles im Korb wird zu einer Ausgabe auf alle Mitglieder; alles oder nichts. `itemIds` sind die angezeigten Artikel im Korb: Ist der Korb leer, 409 `KORB_LEER`; entspricht er nicht genau `itemIds`, 409 `KORB_GEAENDERT`.
 
         AK: AK-F6-2a, AK-F6-2b
       security:
@@ -3018,6 +3020,8 @@ paths:
               $ref: "#/components/schemas/CheckoutInput"
             example:
               amountCents: 1000
+              itemIds:
+                - 71
       responses:
         "201":
           description: Erfolgreich
@@ -3067,7 +3071,7 @@ paths:
         "403":
           $ref: "#/components/responses/Fehler403Csrf"
         "409":
-          $ref: "#/components/responses/Fehler409KeineWgKorbLeer"
+          $ref: "#/components/responses/Fehler409KeineWgKorbLeerKorbGeaendert"
         "413":
           $ref: "#/components/responses/Fehler413ZuGross"
         "429":
@@ -4850,8 +4854,8 @@ components:
                 error:
                   code: VORSCHLAG_VERALTET
                   message: Die Salden haben sich geändert. Lade die Seite neu und prüfe den Vorschlag.
-    Fehler409KeineWgKorbLeer:
-      description: "Zustand passt nicht: KEINE_WG, KORB_LEER"
+    Fehler409KeineWgKorbLeerKorbGeaendert:
+      description: "Zustand passt nicht: KEINE_WG, KORB_LEER, KORB_GEAENDERT"
       content:
         application/json:
           schema:
@@ -4872,6 +4876,7 @@ components:
                     enum:
                       - KEINE_WG
                       - KORB_LEER
+                      - KORB_GEAENDERT
                   message:
                     type: string
                     minLength: 1
@@ -4890,6 +4895,11 @@ components:
                 error:
                   code: KORB_LEER
                   message: Im Korb liegt nichts (mehr). Lege zuerst Artikel in den Korb.
+            KORB_GEAENDERT:
+              value:
+                error:
+                  code: KORB_GEAENDERT
+                  message: Der Korb hat sich geändert. Prüfe die Artikel und den Betrag und rechne dann erneut ab.
     Fehler400BestaetigungFehltUngueltigeEingabe:
       description: "Ungültige Eingabe: BESTAETIGUNG_FEHLT, UNGUELTIGE_EINGABE"
       content:
@@ -4980,6 +4990,7 @@ components:
         - DUELL_NICHT_OFFEN
         - VORSCHLAG_VERALTET
         - KORB_LEER
+        - KORB_GEAENDERT
         - RUECKGAENGIG_NICHT_MOEGLICH
         - ZU_GROSS
         - ZU_VIELE_VERSUCHE
@@ -5971,6 +5982,7 @@ components:
         - balances
         - suggestions
         - payments
+        - lastPaymentId
       properties:
         balances:
           type: array
@@ -5985,6 +5997,11 @@ components:
           items:
             $ref: "#/components/schemas/Payment"
           maxItems: 8
+        lastPaymentId:
+          anyOf:
+            - $ref: "#/components/schemas/Id"
+            - type: "null"
+          description: Neueste nicht zurückgenommene Zahlung der WG
     PaymentInput:
       type: object
       additionalProperties: false
@@ -5992,6 +6009,7 @@ components:
         - fromUserId
         - toUserId
         - amountCents
+        - lastPaymentId
       properties:
         fromUserId:
           $ref: "#/components/schemas/Id"
@@ -6000,6 +6018,11 @@ components:
         amountCents:
           type: integer
           minimum: 1
+        lastPaymentId:
+          anyOf:
+            - $ref: "#/components/schemas/Id"
+            - type: "null"
+          description: Wert aus der angezeigten Settlement
     PaymentCreated:
       type: object
       additionalProperties: false
@@ -6072,11 +6095,19 @@ components:
       additionalProperties: false
       required:
         - amountCents
+        - itemIds
       properties:
         amountCents:
           type: integer
           minimum: 1
           maximum: 10000000
+        itemIds:
+          type: array
+          description: Die angezeigten Artikel im Korb
+          items:
+            $ref: "#/components/schemas/Id"
+          maxItems: 5000
+          uniqueItems: true
     Checkout:
       type: object
       additionalProperties: false

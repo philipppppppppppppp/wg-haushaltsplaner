@@ -115,3 +115,36 @@ test('zwei Personen rechnen denselben Korb ab: nur eine Ausgabe (AK-F6-2b)', asy
   expect(await shoppingItems(bodo)).toEqual([]);
   expect(await balances(alva)).toEqual([300, -300]);
 });
+
+test('der Korb ändert sich bei offenem Dialog: nichts wird gebucht, neuer Stand (AK-F6-2b)', async ({
+  newFlat,
+}) => {
+  const [alva, bodo, cleo] = (await newFlat(['Alva', 'Bodo', 'Cleo'])) as [Person, Person, Person];
+  await addItem(alva, 'Kaffee', true);
+  await openShopping(alva);
+  await openShopping(bodo);
+  await startCheckout(bodo.page, '6,00');
+  const dialog = bodo.page.getByRole('dialog', { name: 'Einkauf abrechnen' });
+  const cart = dialog.getByRole('list', { name: 'Im Korb' });
+
+  // Alva rechnet ab, danach legt Cleo Neues in den Korb.
+  await startCheckout(alva.page, '6,00');
+  await submitCheckout(alva.page);
+  await expect(toast(alva.page, 'Einkauf über 6,00 €')).toBeVisible();
+  await addItem(cleo, 'Eier', true);
+  await expect(cart.getByRole('listitem')).toHaveText(['Kaffee']);
+
+  await submitCheckout(bodo.page);
+  await expect(dialog.getByRole('alert')).toContainText('Der Korb hat sich geändert.');
+  await expect(cart.getByRole('listitem')).toHaveText(['Eier']);
+  await expect(amountField(bodo.page)).toHaveValue('6,00');
+  expect((await shoppingItems(bodo)).map((item) => item.name)).toEqual(['Eier']);
+  expect(await balances(alva)).toEqual([400, -200, -200]);
+
+  // Erst der bewusste zweite Tipp mit angepasstem Betrag bucht.
+  await amountField(bodo.page).fill('3,00');
+  await submitCheckout(bodo.page);
+  await expect(toast(bodo.page, 'Einkauf über 3,00 €')).toBeVisible();
+  expect(await shoppingItems(bodo)).toEqual([]);
+  expect(await balances(alva)).toEqual([300, 0, -300]);
+});

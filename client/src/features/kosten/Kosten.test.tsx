@@ -69,6 +69,7 @@ const settlement: Settlement = {
     { from: former, to: anna, amountCents: 167, canPay: false },
   ],
   payments: [{ id: 61, from: carla, to: anna, amountCents: 1200, date: '2026-12-26' }],
+  lastPaymentId: 61,
 };
 
 const text = (element: HTMLElement) => element.textContent!.replace(/\s/g, ' ');
@@ -482,7 +483,7 @@ describe('Ausgleich (F5)', () => {
 
   it('AK-F5-2a meldet „Alles ausgeglichen“', async () => {
     await settle({
-      'GET /api/settlement': json({ balances: [], suggestions: [], payments: [] }),
+      'GET /api/settlement': json({ balances: [], suggestions: [], payments: [], lastPaymentId: null }),
     });
     expect(screen.getByRole('heading', { name: 'Alles ausgeglichen' })).toBeInTheDocument();
     expect(screen.getByText('Noch keine Zahlungen eingetragen.')).toBeInTheDocument();
@@ -496,8 +497,21 @@ describe('Ausgleich (F5)', () => {
       fromUserId: 2,
       toUserId: 1,
       amountCents: 333,
+      lastPaymentId: 61,
     });
     expect(mock.sent('GET /api/settlement').length).toBeGreaterThan(1);
+  });
+
+  it('AK-F5-2c schickt nach dem Neuladen den neuen Stand mit', async () => {
+    const { actor, server: mock } = await settle(paid);
+    mock.routes['GET /api/settlement'] = json({ ...settlement, lastPaymentId: 62 });
+    await actor.click(payButton());
+    await waitFor(() => expect(mock.sent('GET /api/settlement').length).toBeGreaterThan(1));
+    await actor.click(payButton());
+    await waitFor(() => expect(mock.sent('POST /api/settlement/payments')).toHaveLength(2));
+    expect(mock.sent('POST /api/settlement/payments')[1]?.body).toMatchObject({
+      lastPaymentId: 62,
+    });
   });
 
   it('AK-F5-2b lässt den Fokus nach „Bezahlt“ auf „Wer schuldet wem?“', async () => {

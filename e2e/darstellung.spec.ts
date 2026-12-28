@@ -12,6 +12,7 @@ import {
   expectNoSevereAxe,
   navLink,
   offerSwap,
+  settlement,
   test,
   type Person,
 } from './support.js';
@@ -242,16 +243,12 @@ async function costFlat(newFlat: (names: string[], wgName?: string) => Promise<P
     title: 'Abschlag für Strom, Wasser und Internet im ganzen Haus',
   });
   await createExpense(third, [first, third], { amountCents: 2599, category: 'leisure' });
+  const { suggestions, lastPaymentId } = await settlement(second);
   await call(second.page, 'post', '/api/settlement/payments', {
     fromUserId: second.userId,
     toUserId: first.userId,
-    amountCents: (
-      await call<{ suggestions: { from: { id: number }; amountCents: number }[] }>(
-        second.page,
-        'get',
-        '/api/settlement',
-      )
-    ).suggestions.find((entry) => entry.from.id === second.userId)!.amountCents,
+    amountCents: suggestions.find((entry) => entry.from.id === second.userId)!.amountCents,
+    lastPaymentId,
   });
   await call(third.page, 'post', '/api/wg/leave', {});
   await addItem(first, 'Geschirrspülmaschinenreinigungstabletten', false, '12 Packungen');

@@ -142,6 +142,7 @@ export interface Settlement {
   balances: { person: { id: number; name: string }; balanceCents: number }[];
   suggestions: { from: { id: number }; to: { id: number }; amountCents: number }[];
   payments: { id: number; amountCents: number }[];
+  lastPaymentId: number | null;
 }
 
 export const settlement = (person: Person) =>
@@ -190,6 +191,16 @@ function withDb(run: (db: Database.Database) => void): void {
   } finally {
     db.close();
   }
+}
+
+/** Macht die von einer Person eingetragenen Zahlungen `minutes` Minuten älter. */
+export function agePayments(userId: number, minutes: number): void {
+  withDb((db) => {
+    const { changes } = db
+      .prepare('UPDATE payments SET created_at = ? WHERE created_by = ?')
+      .run(new Date(Date.now() - minutes * 60_000).toISOString(), userId);
+    expect(changes).toBeGreaterThan(0);
+  });
 }
 
 /** Lässt alle Sitzungen einer Person in der Testdatenbank ablaufen. */

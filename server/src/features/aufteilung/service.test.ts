@@ -18,8 +18,20 @@ function home() {
     participantIds: [anna, ben, cem],
   });
   const get = (by = anna) => env.settlement.get(env.actor(by));
-  const pay = (by: number, from = ben, to = anna, amountCents = 300) =>
-    env.settlement.pay(env.actor(by), { fromUserId: from, toUserId: to, amountCents });
+  /** `lastPaymentId` ist ohne Angabe der aktuelle Stand (frisch geladene Anzeige). */
+  const pay = (
+    by: number,
+    from = ben,
+    to = anna,
+    amountCents = 300,
+    lastPaymentId = get().lastPaymentId,
+  ) =>
+    env.settlement.pay(env.actor(by), {
+      fromUserId: from,
+      toUserId: to,
+      amountCents,
+      lastPaymentId,
+    });
   return { ...env, anna, ben, cem, dora, get, pay };
 }
 
@@ -125,27 +137,40 @@ function fivePeople() {
     });
   }
   const transfer = { fromUserId: c, toUserId: a, amountCents: 200 };
-  const pay = (by = c) => env.settlement.pay(env.actor(by), transfer);
   const get = () => env.settlement.get(env.actor(a));
+  const seen = () => get().lastPaymentId;
+  const pay = (by = c, lastPaymentId = seen()) =>
+    env.settlement.pay(env.actor(by), { ...transfer, lastPaymentId });
   const suggested = () =>
     get().suggestions.some(
       (s) => s.from.id === c && s.to.id === a && s.amountCents === transfer.amountCents,
     );
-  return { ...env, a, c, pay, get, suggested };
+  return { ...env, a, c, pay, get, seen, suggested };
 }
 
 it('AK-F5-2c: derselbe Vorschlag erneut, ein Doppeltipp bucht nur einmal', () => {
   const h = fivePeople();
+  const before = h.seen();
   h.pay();
   expect(h.suggested()).toBe(true);
-  expect(failure(() => h.pay())).toEqual([409, 'VORSCHLAG_VERALTET']);
-  // Auch die andere Seite mit veralteter Anzeige bucht nicht doppelt.
-  expect(() => h.pay(h.a)).toThrow(/gerade schon gebucht.*nach einer Minute/);
+  expect(failure(() => h.pay(h.c, before))).toEqual([409, 'VORSCHLAG_VERALTET']);
+  // Der zweite Tipp kann die neu geladene Anzeige treffen: Dann greift die 60-Sekunden-Sperre.
+  expect(() => h.pay()).toThrow(/gerade schon gebucht.*nach einer Minute/);
   expect(h.get().payments).toHaveLength(1);
   expect(h.settlement.balanceOf(h.actor(h.c))).toBe(-400);
 });
 
-it('AK-F5-2c: nach 60 Sekunden ist die zweite Zahlung möglich', () => {
+it('AK-F5-2c: veraltete Anzeige bucht auch nach über 60 Sekunden nichts', () => {
+  const h = fivePeople();
+  const before = h.seen();
+  h.pay();
+  h.clock.advance(60);
+  expect(h.suggested()).toBe(true);
+  expect(() => h.pay(h.a, before)).toThrow(/eingetragen oder zurückgenommen/);
+  expect(h.get().payments).toHaveLength(1);
+});
+
+it('AK-F5-2c: auf frischer Anzeige ist die zweite Zahlung nach 60 Sekunden möglich', () => {
   const h = fivePeople();
   h.pay();
   h.clock.advance(59 / 60);
@@ -160,6 +185,39 @@ it('AK-F5-2c: nach „Rückgängig“ ist die Zahlung sofort wieder möglich', (
   const h = fivePeople();
   h.settlement.undoPayment(h.actor(h.c), { paymentId: h.pay().payment.id });
   h.pay();
+  expect(h.get().payments).toHaveLength(1);
+});
+
+it('AK-F5-2c: „Rückgängig“ macht nur Anzeigen wieder gültig, seit denen nichts Gültiges dazukam', () => {
+  const h = home();
+  expect(h.get().lastPaymentId).toBeNull();
+  const first = h.pay(h.ben).payment.id;
+  const second = h.pay(h.cem, h.cem).payment.id;
+  expect(h.get().lastPaymentId).toBe(second);
+  h.settlement.undoPayment(h.actor(h.cem), { paymentId: second });
+  // Die ID springt zurück: Wer nur die erste Zahlung gesehen hat, ist wieder aktuell.
+  expect(h.get().lastPaymentId).toBe(first);
+  expect(contracted('PaymentCreated', h.pay(h.cem, h.cem, h.anna, 300, first)).payment.id).toBe(
+    second + 1,
+  );
+  // Wer die zurückgenommene Zahlung gesehen hat, ist veraltet, auch wenn die ID frei wirkt.
+  expect(failure(() => h.pay(h.ben, h.ben, h.anna, 300, second))).toEqual([
+    409,
+    'VORSCHLAG_VERALTET',
+  ]);
+});
+
+it('AK-F5-2c: eine zurückgenommene ältere Zahlung bucht über eine alte Anzeige nichts doppelt', () => {
+  const h = home();
+  const before = h.get().lastPaymentId;
+  const benPaid = h.pay(h.ben).payment.id;
+  h.pay(h.cem, h.cem);
+  h.settlement.undoPayment(h.actor(h.ben), { paymentId: benPaid });
+  // Bens Vorschlag ist wieder offen, aber seit der alten Anzeige gilt Cems Zahlung.
+  expect(failure(() => h.pay(h.anna, h.ben, h.anna, 300, before))).toEqual([
+    409,
+    'VORSCHLAG_VERALTET',
+  ]);
   expect(h.get().payments).toHaveLength(1);
 });
 
