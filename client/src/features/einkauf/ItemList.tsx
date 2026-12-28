@@ -29,7 +29,7 @@ function Row({ item, onToggle, onRemove, isBusy }: ItemActions & { item: Shoppin
       <div className="wg-item__text">
         <span className="wg-item__title">{item.name}</span>
         <span className="wg-meta">
-          {item.quantity && `${item.quantity} · `}von {by}
+          {item.quantity && `${item.quantity}, `}von {by}
         </span>
       </div>
       <div className="wg-item__actions">

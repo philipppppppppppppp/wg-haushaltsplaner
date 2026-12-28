@@ -41,10 +41,7 @@ function CategoryPicker({ expense }: { expense?: Expense }) {
               value={category.id}
               defaultChecked={category.id === (expense?.category ?? 'groceries')}
             />
-            <span>
-              <span className={`wg-dot ${category.tone}`} />
-              {category.label}
-            </span>
+            <span>{category.label}</span>
           </label>
         ))}
       </div>

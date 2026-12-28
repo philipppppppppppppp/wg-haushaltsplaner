@@ -50,27 +50,27 @@ test('Liste pflegen, abrechnen wird Ausgabe und ändert die Salden, rückgängig
 
   // AK-F6-1c: Bodo sieht beides und legt die Haferflocken in den Korb.
   await openShopping(bodo);
-  await expect(bodo.page.getByText('500 g · von Alva')).toBeVisible();
+  await expect(bodo.page.getByText('500 g, von Alva')).toBeVisible();
   await bodo.page.getByRole('button', { name: 'Haferflocken in den Korb' }).click();
-  await expect(bodo.page.getByText('1 offen · 1 im Korb')).toBeVisible();
+  await expect(bodo.page.getByText('1 offen, 1 im Korb')).toBeVisible();
 
   // AK-F6-1d
   await bodo.page.getByRole('button', { name: 'Milch entfernen' }).click();
   await bodo.page.getByRole('dialog').getByRole('button', { name: 'Entfernen' }).click();
-  await expect(bodo.page.getByText('0 offen · 1 im Korb')).toBeVisible();
+  await expect(bodo.page.getByText('0 offen, 1 im Korb')).toBeVisible();
   await toast(bodo.page, 'Von der Liste entfernt.').getByRole('button', { name: 'Rückgängig' }).click();
-  await expect(bodo.page.getByText('1 offen · 1 im Korb')).toBeVisible();
+  await expect(bodo.page.getByText('1 offen, 1 im Korb')).toBeVisible();
 
   // AK-F6-2a: Ausgabe auf alle, offene Artikel bleiben, Salden 3,75 / −3,75.
   await openShopping(alva);
   await startCheckout(page, '7,51');
   await submitCheckout(page);
   await expect(toast(page, 'Einkauf über 7,51 € gespeichert und auf 2 aufgeteilt.')).toBeVisible();
-  await expect(page.getByText('1 offen · 0 im Korb')).toBeVisible();
+  await expect(page.getByText('1 offen, 0 im Korb')).toBeVisible();
   expect(await balances(alva)).toEqual([375, -375]);
   await openExpenses(page);
   const expense = page.getByRole('button', { name: /Einkauf: Haferflocken/ });
-  await expect(expense).toContainText('von dir · für alle');
+  await expect(expense).toContainText('von dir, für alle');
   await expect(expense).toContainText('dein Teil 3,76 €');
   await openCosts(bodo.page);
   await expect(bodo.page.getByText('schuldest 3,75 €')).toBeVisible();
@@ -81,7 +81,7 @@ test('Liste pflegen, abrechnen wird Ausgabe und ändert die Salden, rückgängig
   await startCheckout(page, '2,00');
   await submitCheckout(page);
   await toast(page, 'Einkauf über 2,00 €').getByRole('button', { name: 'Rückgängig' }).click();
-  await expect(page.getByText('0 offen · 1 im Korb')).toBeVisible();
+  await expect(page.getByText('0 offen, 1 im Korb')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Milch zurück auf die Liste' })).toBeVisible();
   expect(await balances(alva)).toEqual([375, -375]);
   await openExpenses(page);

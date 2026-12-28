@@ -34,7 +34,7 @@ function TaskRow({ task, today, busy, onComplete, onSwap, onDuel }: RowProps) {
       <div className="wg-item__text">
         <span className="wg-item__title">{task.title}</span>
         <span className="wg-meta">
-          <DueText dueDate={task.dueDate} today={today} /> · {intervalLabel(task.intervalDays)}
+          <DueText dueDate={task.dueDate} today={today} then={intervalLabel(task.intervalDays)} />
         </span>
       </div>
       <div className="wg-item__actions">
@@ -54,10 +54,7 @@ function NoTasks({ wgHasTasks, onCreate }: { wgHasTasks: boolean; onCreate: () =
       title="Noch keine Aufgaben"
       text="Lege die erste wiederkehrende Aufgabe an, z. B. Bad putzen oder Müll rausbringen."
       action={
-        <Button onClick={onCreate}>
-          <Icon name="plus" />
-          Erste Aufgabe anlegen
-        </Button>
+        <Button onClick={onCreate}>Erste Aufgabe anlegen</Button>
       }
     />
   );

@@ -287,7 +287,7 @@ test('Dialoge: Ausgabe erfassen, bearbeiten, löschen', async ({ newFlat }) => {
   test.setTimeout(90_000);
   const page = (await costFlat(newFlat)).page;
   await page.goto('/kosten');
-  await page.getByRole('button', { name: 'Ausgabe', exact: true }).click();
+  await page.getByRole('button', { name: 'Neue Ausgabe', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Neue Ausgabe' })).toBeVisible();
   await page.getByRole('button', { name: 'Ausgabe speichern' }).click();
   await audit(page, 'Dialog Neue Ausgabe mit Fehlermeldung');
@@ -334,11 +334,11 @@ test('Navigation und Dialog passen sich der Breite an (AK-M-1a)', async ({ newFl
 
   await page.setViewportSize(SIZES[2]!);
   expect((await box()).x).toBe(0);
-  expect((await box()).width).toBeLessThan(120);
+  expect((await box()).width).toBeCloseTo(96, 0);
   await expect(navLink(page, 'Tausch')).toBeVisible();
 
   await page.setViewportSize(SIZES[3]!);
-  expect((await box()).width).toBeGreaterThan(180);
+  expect((await box()).width).toBeCloseTo(240, 0);
   expect((await aside.boundingBox())!.x).toBeGreaterThan((await main.boundingBox())!.x + 300);
 
   await page.setViewportSize(SIZES[1]!);
@@ -368,5 +368,107 @@ test('Überschrift auf „Mein Plan“ bricht neben der Seitenspalte nicht Wort 
   for (const width of [1120, 1200, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect.soft(await lines(), `Zeilen bei ${width} px`).toBeLessThanOrEqual(2);
+  }
+});
+
+test('Kosten-Übersicht bei 320 px: der gewählte Monat ist beim Öffnen sichtbar (#63)', async ({
+  newFlat,
+}) => {
+  const [alva] = await newFlat(['Alva']);
+  const page = alva!.page;
+  await page.setViewportSize(SIZES[0]!);
+  await page.goto('/kosten?ansicht=uebersicht');
+  const months = page.getByRole('group', { name: 'Monat', exact: true });
+  await expect(months.getByRole('button')).toHaveCount(6);
+  // Ohne seitliches Rollen wäre der laufende (letzte) Monat abgeschnitten.
+  expect(await months.evaluate((row) => row.scrollWidth - row.clientWidth)).toBeGreaterThan(0);
+  const selected = months.getByRole('button', { pressed: true });
+  await expect(selected).toHaveCount(1);
+  await expect(selected).toBeInViewport({ ratio: 0.99 });
+  expect(await page.evaluate(() => window.scrollX + window.scrollY)).toBe(0);
+});
+
+test('Schrift und Foto kommen vom eigenen Server, keine Anfrage an fremde Adressen', async ({
+  newPage,
+  newFlat,
+  baseURL,
+}) => {
+  const [alva] = await newFlat(['Alva']);
+  const requested: URL[] = [];
+  const failed: string[] = [];
+  const watch = (page: Page) => {
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (url.protocol !== 'data:' && url.protocol !== 'blob:') requested.push(url);
+    });
+    page.on('response', (response) => {
+      if (/\.(woff2|webp)$/.test(response.url()) && response.status() >= 400) failed.push(response.url());
+    });
+  };
+  const loadedFonts = (page: Page) =>
+    page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts]
+        .filter((face) => face.status === 'loaded')
+        .map((face) => face.family.replaceAll('"', ''));
+    });
+  /** Lädt das Hintergrundbild des Elements noch einmal und liefert seine Breite (0: kaputt). */
+  const photoWidth = (page: Page, selector: string) =>
+    page.locator(selector).evaluate(async (element) => {
+      const source = /url\("([^"]+\.webp)"\)/.exec(getComputedStyle(element).backgroundImage)?.[1];
+      if (!source) return 0;
+      const image = new Image();
+      image.src = source;
+      await image.decode();
+      return image.naturalWidth;
+    });
+
+  const guest = await newPage();
+  watch(guest);
+  await guest.goto('/anmelden');
+  await guest.waitForLoadState('networkidle');
+  expect(await photoWidth(guest, '.wg-brand'), 'Foto auf Anmelden').toBeGreaterThan(0);
+
+  const page = alva!.page;
+  watch(page);
+  for (const path of ['/', '/kosten', '/einkauf']) {
+    await page.goto(path);
+    await expect(page.locator('h1')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    expect(await loadedFonts(page), `Schrift auf ${path}`).toContain('Hanken Grotesk Variable');
+    if (path === '/') {
+      expect(await photoWidth(page, '.wg-hero'), 'Foto auf Mein Plan').toBeGreaterThan(0);
+    }
+  }
+  expect(requested.filter((url) => url.pathname.endsWith('.woff2')).length).toBeGreaterThan(0);
+  expect(requested.filter((url) => url.pathname.endsWith('.webp')).length).toBeGreaterThan(0);
+  expect(failed).toEqual([]);
+  const own = new URL(baseURL!).origin;
+  expect(requested.filter((url) => url.origin !== own).map(String)).toEqual([]);
+});
+
+test('Formularfehler in „Neue Ausgabe“ bei 390 px: Feld und Label bleiben unter dem Kopf sichtbar', async ({
+  newFlat,
+}) => {
+  // Drei Personen: Erst damit ist der Dialog höher als das Fenster und muss rollen.
+  const [alva] = await newFlat(['Alva', 'Bodo', 'Cleo']);
+  const page = alva!.page;
+  await page.setViewportSize(SIZES[1]!);
+  await page.goto('/kosten');
+  await page.getByRole('button', { name: 'Neue Ausgabe', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Neue Ausgabe' });
+  await dialog.getByRole('button', { name: 'Ausgabe speichern' }).click();
+  const field = dialog.getByLabel('Betrag in €');
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+  await expect(field).toBeFocused();
+  const head = (await dialog.locator('.wg-dialog__head').boundingBox())!;
+  for (const [what, target] of [
+    ['Label', dialog.getByText('Betrag in €', { exact: true })],
+    ['Feld', field],
+  ] as const) {
+    await expect(target).toBeInViewport({ ratio: 0.99 });
+    expect((await target.boundingBox())!.y, `${what} unter dem Dialogkopf`).toBeGreaterThanOrEqual(
+      head.y + head.height - 0.5,
+    );
   }
 });

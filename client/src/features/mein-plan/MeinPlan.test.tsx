@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { TaskCompleted } from '../../api/types';
+import { setRequestCounts } from '../../lib/counts';
 import { dueLabel } from '../../lib/format';
 import { anna, bath, ben, carla, fullWg, offer, planOverview, task, taskList, TODAY, trash } from '../../test-fixtures';
 import { fail, json, mockServer, renderApp } from '../../test-utils';
@@ -34,7 +35,7 @@ describe('Mein Plan: ansehen (US-F1-2)', () => {
     const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
     expect(headings).toEqual(['Überfällig', 'Heute', 'Demnächst']);
     const row = screen.getByText('Bad putzen').closest('li')!;
-    expect(row).toHaveTextContent('seit 2 Tagen fällig · Do., 24.12. · wöchentlich');
+    expect(row).toHaveTextContent('seit 2 Tagen fällig, Do., 24.12., wöchentlich');
   });
 
   it.each([
@@ -79,7 +80,7 @@ describe('Mein Plan: ansehen (US-F1-2)', () => {
     expect(await screen.findByRole('heading', { name: 'Offene Anfragen' })).toBeInTheDocument();
     expect(screen.getByText(/bietet dir „Küche wischen“ an/)).toBeInTheDocument();
     const aside = screen.getByRole('complementary', { name: 'Aus der WG' });
-    expect(aside).toHaveTextContent('Anna · Bad putzen');
+    expect(aside).toHaveTextContent('Anna, Bad putzen');
     expect(aside).toHaveTextContent('heute');
     expect(within(aside).queryByText('Hol deine WG dazu')).not.toBeInTheDocument();
   });
@@ -92,6 +93,34 @@ describe('Mein Plan: ansehen (US-F1-2)', () => {
     renderApp();
     const heading = await screen.findByRole('heading', { name: 'Offene Anfragen' });
     expect(heading.nextElementSibling).toHaveTextContent(/^2$/);
+  });
+
+  it('AK-F1-2d der Kopf zeigt alle Mitglieder und dimmt Abwesende', async () => {
+    mockServer({ 'GET /api/wg': json(fullWg([ben.id])), 'GET /api/overview': json(planOverview()) });
+    renderApp();
+    await check();
+    const people = await vi.waitFor(() => {
+      const found = [...document.querySelectorAll('.wg-hero__people > .wg-avatar')];
+      expect(found).toHaveLength(3);
+      return found;
+    });
+    expect(people.map((person) => person.textContent)).toEqual(['A', 'B', 'C']);
+    expect(people.map((person) => person.classList.contains('is-away'))).toEqual([false, true, false]);
+  });
+
+  it('AK-F1-2d der Zähler in der Navigation heißt vorgelesen „2 offene Anfragen“', async () => {
+    mockServer({
+      'GET /api/wg': json(fullWg()),
+      'GET /api/overview': json(planOverview({ counts: { incomingSwaps: 2, incomingDuels: 0 } })),
+    });
+    renderApp();
+    const link = await vi.waitFor(() =>
+      within(screen.getByRole('navigation', { name: 'Hauptnavigation' })).getByRole('link', {
+        name: /^Mein Plan\s*2\s*offene Anfragen$/,
+      }),
+    );
+    expect(link.querySelector('.wg-badge')).toHaveTextContent(/^2 offene Anfragen$/);
+    setRequestCounts();
   });
 
   it('AK-A-4a lädt nur Alleinwohnende mit dem Einladungscode ein', async () => {

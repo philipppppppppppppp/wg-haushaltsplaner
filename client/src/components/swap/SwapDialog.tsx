@@ -28,7 +28,7 @@ const taskOptions = (tasks: Task[], today: string): Option[] =>
   tasks.map((task) => ({
     value: String(task.id),
     label: task.title,
-    note: ` · ${dueLabel(task.dueDate, today)}`,
+    note: `, ${dueLabel(task.dueDate, today)}`,
   }));
 
 const personOptions = (members: Member[]): Option[] =>

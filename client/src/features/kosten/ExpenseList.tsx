@@ -43,6 +43,18 @@ function useParticipants() {
   };
 }
 
+/** Großer Tag am linken Rand; vorgelesen wird das Datum aus der Meta-Zeile. */
+function DayMark({ date }: { date: string }) {
+  // „So., 20.12.“ enthält beides.
+  const [weekday, day] = formatShortDate(date).split(' ');
+  return (
+    <span className="wg-day-mark" aria-hidden="true">
+      <b>{Number(day?.slice(0, 2))}</b>
+      {weekday?.replace(',', '')}
+    </span>
+  );
+}
+
 function Row({ expense, onEdit }: { expense: Expense; onEdit: (expense: Expense) => void }) {
   const { user } = useMember();
   const participants = useParticipants();
@@ -52,14 +64,12 @@ function Row({ expense, onEdit }: { expense: Expense; onEdit: (expense: Expense)
   return (
     <li>
       <button type="button" className="wg-rowbtn" onClick={() => onEdit(expense)}>
-        <span className={`wg-tile ${category.tone}`} aria-hidden="true">
-          {category.label.charAt(0)}
-        </span>
+        <DayMark date={expense.date} />
         <span className="wg-rowbtn__text">
           <b>{expense.title}</b>
           <span className="wg-meta">
-            <span className="wg-sr-only">{category.label}, </span>
-            {formatShortDate(expense.date)} · von {payer} · {participants(expense)}
+            <span className="wg-sr-only">{formatShortDate(expense.date)}, </span>
+            {category.label}, von {payer}, {participants(expense)}
           </span>
         </span>
         <span className="wg-rowbtn__amount">
@@ -80,9 +90,9 @@ function Month({ month, onEdit }: { month: ExpenseMonth; onEdit: (expense: Expen
         <h2>
           {monthName(month.month)} {month.month.slice(0, 4)}
         </h2>
-        <span className="wg-muted">{formatEuro(month.totalCents)}</span>
+        <b className="wg-ledger__sum">{formatEuro(month.totalCents)}</b>
       </div>
-      <ul className="wg-card wg-rows">
+      <ul className="wg-list wg-ledger">
         {month.expenses.map((expense) => (
           <Row key={expense.id} expense={expense} onEdit={onEdit} />
         ))}
@@ -99,7 +109,6 @@ interface Actions {
 function Empty({ filtered, onCreate }: { filtered: boolean; onCreate: () => void }) {
   return (
     <EmptyState
-      icon="kosten"
       title="Keine Ausgaben"
       text={
         filtered
@@ -135,7 +144,7 @@ function Months({ category, onEdit, onCreate }: Actions & { category: Category |
   );
 }
 
-const FILTERS: readonly { id: Category | null; label: string; tone?: string }[] = [
+const FILTERS: readonly { id: Category | null; label: string }[] = [
   { id: null, label: 'Alle' },
   ...CATEGORIES,
 ];
@@ -153,7 +162,6 @@ export function ExpenseList(props: Actions) {
             aria-pressed={category === filter.id}
             onClick={() => setCategory(filter.id)}
           >
-            {filter.tone && <span className={`wg-dot ${filter.tone}`} />}
             {filter.label}
           </button>
         ))}

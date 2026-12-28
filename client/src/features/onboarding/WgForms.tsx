@@ -2,7 +2,6 @@ import { createWg, joinWg } from '../../api/wg';
 import type { Wg } from '../../api/types';
 import { Button } from '../../components/Button';
 import { Field, FormAlert } from '../../components/Field';
-import { Icon } from '../../components/Icons';
 import { useSubmit } from '../../lib/useSubmit';
 
 interface Props {
@@ -18,10 +17,7 @@ export function JoinForm({ onDone }: Props) {
   });
   return (
     <form className="wg-card wg-form" noValidate ref={formRef} onSubmit={onSubmit}>
-      <h2 className="wg-row">
-        <Icon name="key" />
-        Einer WG beitreten
-      </h2>
+      <h2>Einer WG beitreten</h2>
       <p className="wg-muted wg-small">Den Code bekommst du von jemandem aus deiner WG.</p>
       <Field
         label="Einladungscode"
@@ -47,10 +43,7 @@ export function CreateForm({ onDone }: Props) {
   });
   return (
     <form className="wg-card wg-form" noValidate ref={formRef} onSubmit={onSubmit}>
-      <h2 className="wg-row">
-        <Icon name="plus" />
-        Neue WG gründen
-      </h2>
+      <h2>Neue WG gründen</h2>
       <p className="wg-muted wg-small">Du wirst Admin und bekommst einen Code für die anderen.</p>
       <Field label="Name der WG" name="name" maxLength={40} error={fieldErrors.name} />
       <FormAlert message={formError} />

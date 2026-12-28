@@ -40,7 +40,7 @@ test('Ausgabe erfassen, ändern, löschen und rückgängig @handy', async ({ new
   await expect(page.getByRole('heading', { name: 'Keine Ausgaben' })).toBeVisible();
 
   // AK-F4-1a, 1b, 1d: 10,00 € auf drei ergeben 3,34 / 3,33 / 3,33.
-  await page.getByRole('button', { name: 'Ausgabe', exact: true }).click();
+  await page.getByRole('button', { name: 'Neue Ausgabe', exact: true }).click();
   const create = page.getByRole('dialog', { name: 'Neue Ausgabe' });
   await expect(create.getByLabel('Betrag in €')).toBeFocused();
   await create.getByLabel('Betrag in €').fill('10,00');
@@ -50,7 +50,7 @@ test('Ausgabe erfassen, ändern, löschen und rückgängig @handy', async ({ new
   await expect(row(page, 'Wocheneinkauf')).toContainText('dein Teil 3,34 €');
   await expect(page.getByText('bisher 10,00 € ausgegeben')).toBeVisible();
   await openCosts(bodo, 'ausgaben');
-  await expect(row(bodo.page, 'Wocheneinkauf')).toContainText('von Alva · für alle');
+  await expect(row(bodo.page, 'Wocheneinkauf')).toContainText('von Alva, für alle');
   await expect(row(bodo.page, 'Wocheneinkauf')).toContainText('dein Teil 3,33 €');
   expect(await balances(alva)).toEqual([666, -333, -333]);
 
@@ -118,7 +118,7 @@ test('Filter, ältere Monate und Übersicht', async ({ newFlat }) => {
 
   // AK-F4-3b, 3c: Summen des Monats, Kategorien, Zahler, sechs Monate zur Wahl.
   await page.getByRole('group', { name: 'Ansicht' }).getByRole('button', { name: 'Übersicht' }).click();
-  const kpi = page.locator('.wg-kpi');
+  const kpi = page.locator('.wg-total');
   await expect(kpi.filter({ hasText: 'Gesamt' })).toContainText('925,00 €');
   await expect(kpi.filter({ hasText: 'Dein Anteil' })).toContainText('462,50 €');
   await expect(kpi.filter({ hasText: 'Ohne Miete' })).toContainText('25,00 €');
@@ -284,7 +284,7 @@ test('ehemaliges Mitglied: bleibt mit Saldo sichtbar, alte Ausgabe änderbar, ni
   await expect(toast(page, 'Ausgabe gespeichert.')).toBeVisible();
   expect(await balances(alva)).toEqual([2066, -1033, -1033]);
 
-  await page.getByRole('button', { name: 'Ausgabe', exact: true }).click();
+  await page.getByRole('button', { name: 'Neue Ausgabe', exact: true }).click();
   const create = page.getByRole('dialog', { name: 'Neue Ausgabe' });
   await expect(create.getByRole('checkbox')).toHaveCount(2);
   await expect(create.getByLabel('Bezahlt von').locator('option')).toHaveText(['Ich', 'Bodo']);

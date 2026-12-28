@@ -4,7 +4,6 @@ import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { getOverview } from '../api/overview';
 import { getWg } from '../api/wg';
 import { ErrorBoundary } from '../components/ErrorBoundary';
-import { Icon } from '../components/Icons';
 import { ErrorState, Skeleton } from '../components/States';
 import { ThemeButton } from '../components/ThemeButton';
 import { onDataChange } from '../lib/changes';
@@ -92,12 +91,9 @@ export function AppShell({ areas }: { areas: readonly Area[] }) {
         <a className="wg-skip" href="#inhalt">
           Zum Inhalt springen
         </a>
-        <Navigation areas={shown} wgName={wgName} />
+        <Navigation areas={shown} />
         <div className="wg-app__col">
           <header className="wg-top">
-            <span className="wg-logo">
-              <Icon name="wg" />
-            </span>
             <span className="wg-top__title">{wgName || 'WG-Planer'}</span>
             <ThemeButton />
           </header>

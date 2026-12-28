@@ -6,7 +6,6 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Chip } from '../../components/Chip';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
-import { Icon } from '../../components/Icons';
 import { PageHeader } from '../../components/PageHeader';
 import { EmptyState, ErrorState, Skeleton } from '../../components/States';
 import { useOnDataChange } from '../../lib/changes';
@@ -31,7 +30,6 @@ function Items({ list, onCheckout, ...actions }: Lists) {
         </div>
         {open.length === 0 ? (
           <EmptyState
-            icon="einkauf"
             title={cart.length > 0 ? 'Alles im Korb' : 'Liste ist leer'}
             text="Füge oben hinzu, was fehlt."
           />
@@ -53,10 +51,7 @@ function Items({ list, onCheckout, ...actions }: Lists) {
                 Gib den Betrag ein. Er wird als Ausgabe auf alle aufgeteilt.
               </p>
             </div>
-            <Button onClick={onCheckout}>
-              <Icon name="kosten" />
-              Einkauf abrechnen
-            </Button>
+            <Button onClick={onCheckout}>Einkauf abrechnen</Button>
           </Card>
         </section>
       )}
@@ -67,7 +62,7 @@ function Items({ list, onCheckout, ...actions }: Lists) {
 function counts(list: ShoppingList | null): string | undefined {
   if (!list) return undefined;
   const inCart = list.items.filter((item) => item.inCart).length;
-  return `${list.items.length - inCart} offen · ${inCart} im Korb`;
+  return `${list.items.length - inCart} offen, ${inCart} im Korb`;
 }
 
 type Open = { kind: 'remove'; item: ShoppingItem } | { kind: 'checkout' } | null;

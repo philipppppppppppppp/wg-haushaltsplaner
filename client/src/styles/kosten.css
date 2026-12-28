@@ -1,66 +1,131 @@
-.wg-cat--miete {
-  --wg-c: var(--wg-cat-miete);
-}
-.wg-cat--nebenkosten {
-  --wg-c: var(--wg-cat-nebenkosten);
-}
-.wg-cat--lebensmittel {
-  --wg-c: var(--wg-cat-lebensmittel);
-}
-.wg-cat--haushalt {
-  --wg-c: var(--wg-cat-haushalt);
-}
-.wg-cat--freizeit {
-  --wg-c: var(--wg-cat-freizeit);
-}
-.wg-cat--sonstiges {
-  --wg-c: var(--wg-cat-sonstiges);
-}
-
-/* Kennzahlen */
-.wg-kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-  gap: var(--wg-space-3);
-  margin-top: var(--wg-space-4);
-}
-.wg-kpi {
-  display: grid;
-  padding: var(--wg-space-4);
-  background: var(--wg-surface);
-  border: 1px solid var(--wg-line);
-  border-radius: var(--wg-radius-l);
-  box-shadow: var(--wg-shadow-1);
-  font-size: var(--wg-text-s);
+/* Ausgaben als Kontoauszug */
+.wg-ledger__sum {
   color: var(--wg-muted);
+  font-size: var(--wg-text-m);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
 }
-.wg-kpi b,
-.wg-amount-big {
+/* Ganze Zeile als Knopf oder Link; die Fläche beim Überfahren steht 12 px über. */
+.wg-rowbtn {
+  display: flex;
+  align-items: center;
+  gap: var(--wg-space-3);
+  width: calc(100% + 24px);
+  min-height: 64px;
+  margin-inline: -12px;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--wg-radius-m);
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+.wg-rowbtn:hover {
+  background: var(--wg-surface-2);
+}
+.wg-rowbtn:focus-visible {
+  outline-offset: -2px;
+}
+.wg-ledger .wg-rowbtn {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 2px var(--wg-space-3);
+}
+.wg-ledger :is(.wg-rowbtn__text, .wg-rowbtn__amount) {
+  display: contents;
+}
+.wg-ledger .wg-rowbtn__text > b {
+  grid-area: 1 / 2;
+  font-weight: 560;
+  line-height: 1.35;
+}
+.wg-ledger .wg-rowbtn__text > .wg-meta {
+  grid-area: 2 / 2;
+}
+.wg-ledger .wg-rowbtn__amount > b {
+  grid-area: 1 / 3;
+  font-variant-numeric: tabular-nums;
+  font-weight: 640;
+  line-height: 1.35;
+  text-align: end;
+  white-space: nowrap;
+}
+.wg-ledger .wg-rowbtn__amount > .wg-meta {
+  grid-area: 2 / 3;
+  text-align: end;
+  white-space: nowrap;
+}
+.wg-day-mark {
+  grid-area: 1 / 1 / 3;
+  display: grid;
+  color: var(--wg-muted);
+  font-size: var(--wg-text-xs);
+  line-height: 1.3;
+}
+.wg-day-mark b {
   color: var(--wg-ink);
-  font-size: var(--wg-text-xl);
-  font-weight: 800;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 640;
   line-height: 1.2;
 }
-.wg-kpi--main {
-  background: var(--wg-hero);
-  color: var(--wg-on-hero);
-  border-color: transparent;
+/* Sehr schmal: „dein Teil“ rückt unter die Angaben. */
+@media (max-width: 359px) {
+  .wg-ledger .wg-rowbtn__text > .wg-meta {
+    grid-column: 2 / -1;
+  }
+  .wg-ledger .wg-rowbtn__amount > .wg-meta {
+    grid-area: 3 / 2 / auto / -1;
+    text-align: start;
+  }
 }
-.wg-kpi--main b {
-  color: inherit;
+
+/* Übersicht: große Zahlen */
+.wg-totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--wg-space-4) 48px;
+  padding-block: var(--wg-space-2);
 }
-.wg-amount-big.wg-pos {
-  color: var(--wg-ok);
+.wg-total {
+  display: grid;
+  gap: 2px;
+  color: var(--wg-muted);
+  font-size: var(--wg-text-s);
 }
-.wg-amount-big.wg-neg {
-  color: var(--wg-bad);
+.wg-total b {
+  color: var(--wg-ink);
+  font-size: var(--wg-text-l);
+  font-variant-numeric: tabular-nums;
+  font-weight: 660;
+  letter-spacing: var(--wg-tracking-tight);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.wg-total--main {
+  flex-basis: 100%;
+}
+.wg-total--main b {
+  font-size: min(clamp(2.5rem, 1.9rem + 2.4vw, 3.5rem), 13vw);
+  font-weight: 680;
+  line-height: 1.1;
+}
+@media (min-width: 760px) {
+  .wg-total--main {
+    flex-basis: auto;
+  }
 }
 
 /* Waagrechte Balken: Breite über --wg-value (0% bis 100%) */
 .wg-bars {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--wg-space-3);
+  gap: var(--wg-space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -75,7 +140,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--wg-space-2);
+  gap: var(--wg-space-1) var(--wg-space-3);
+  font-variant-numeric: tabular-nums;
 }
 .wg-bar__name {
   display: inline-flex;
@@ -83,17 +149,17 @@
   gap: var(--wg-space-2);
 }
 .wg-bar__track {
-  height: 10px;
+  height: 8px;
   overflow: hidden;
-  border-radius: var(--wg-radius-pill);
-  background: var(--wg-surface-2);
+  border-radius: 4px;
+  background: var(--wg-line);
 }
 .wg-bar__fill {
   display: block;
   width: var(--wg-value, 0%);
   height: 100%;
-  border-radius: var(--wg-radius-pill);
-  background: var(--wg-c, var(--wg-primary));
+  border-radius: 4px;
+  background: var(--wg-ink);
 }
 
 /* Säulen für 6 Monate: Höhe über --wg-value */
@@ -101,26 +167,27 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   height: 200px;
+  margin: 0 -4px var(--wg-space-3);
 }
-.wg-card:has(> .wg-months) {
-  padding-inline: var(--wg-space-2);
-}
-.wg-card:has(> .wg-months) > :not(.wg-months) {
-  padding-inline: var(--wg-space-2);
+@media (max-width: 359px) {
+  .wg-months {
+    margin-inline: -14px; /* jede Säule bleibt mindestens 44 px breit */
+  }
 }
 .wg-month {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 6px;
-  padding: 0 2px;
+  min-width: 0;
+  padding: 0 4px;
   border: 0;
   border-radius: var(--wg-radius-s);
   background: none;
   color: var(--wg-muted);
   font-size: var(--wg-text-xs);
-  font-weight: 600;
-  text-align: center;
+  font-variant-numeric: tabular-nums;
   line-height: 1.25;
+  text-align: center;
 }
 .wg-month__track {
   display: flex;
@@ -129,69 +196,18 @@
 }
 .wg-month__fill {
   width: 100%;
-  max-width: 46px;
+  max-width: 40px;
   height: var(--wg-value, 0%);
-  min-height: 4px;
-  border-radius: 10px 10px 3px 3px;
-  background: var(--wg-line-strong);
-  transition: height var(--wg-dur);
+  min-height: 3px;
+  border-radius: 6px 6px 0 0;
+  background: var(--wg-bar);
 }
 .wg-month[aria-pressed='true'] {
   color: var(--wg-ink);
-  font-weight: 800;
+  font-weight: 700;
 }
 .wg-month[aria-pressed='true'] .wg-month__fill {
-  background: var(--wg-primary);
-}
-
-/* Ausgabenliste */
-.wg-rows {
-  margin: 0;
-  padding: 6px;
-  list-style: none;
-}
-.wg-rows > li + li {
-  border-top: 1px solid var(--wg-line);
-}
-.wg-rowbtn {
-  display: flex;
-  align-items: center;
-  gap: var(--wg-space-3);
-  width: 100%;
-  min-height: 60px;
-  padding: var(--wg-space-2);
-  border: 0;
-  border-radius: var(--wg-radius-m);
-  background: transparent;
-  color: inherit;
-  text-align: start;
-  text-decoration: none;
-}
-.wg-rowbtn:hover {
-  background: var(--wg-surface-2);
-}
-.wg-rowbtn__text {
-  flex: 1;
-  display: grid;
-  line-height: 1.35;
-}
-.wg-rowbtn__amount {
-  display: grid;
-  flex: none;
-  text-align: end;
-  line-height: 1.35;
-  white-space: nowrap;
-}
-.wg-tile {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  flex: none;
-  border-radius: var(--wg-radius-m);
-  background: color-mix(in srgb, var(--wg-c, var(--wg-primary)) 16%, var(--wg-surface));
-  color: color-mix(in srgb, var(--wg-c, var(--wg-primary)) 70%, var(--wg-ink));
-  font-weight: 800;
+  background: var(--wg-ink);
 }
 
 /* Salden: Balken links (schuldet) oder rechts (bekommt) der Mitte, --wg-value 0% bis 100% */
@@ -199,6 +215,7 @@
   display: flex;
   align-items: center;
   gap: var(--wg-space-3);
+  padding-block: var(--wg-space-3);
 }
 .wg-balance__body {
   flex: 1;
@@ -207,15 +224,15 @@
 }
 .wg-diverge {
   position: relative;
-  height: 10px;
-  border-radius: var(--wg-radius-pill);
-  background: var(--wg-surface-2);
+  height: 8px;
+  border-radius: 4px;
+  background: var(--wg-line);
 }
 .wg-diverge::after {
   content: '';
   position: absolute;
-  top: -4px;
-  bottom: -4px;
+  top: -3px;
+  bottom: -3px;
   left: calc(50% - 1px);
   width: 2px;
   background: var(--wg-line-strong);
@@ -228,25 +245,23 @@
 }
 .wg-diverge__plus {
   left: 50%;
-  border-radius: 0 99px 99px 0;
+  border-radius: 0 4px 4px 0;
   background: var(--wg-ok);
 }
 .wg-diverge__minus {
   right: 50%;
-  border-radius: 99px 0 0 99px;
+  border-radius: 4px 0 0 4px;
   background: var(--wg-bad);
 }
 
-/* Ausgleichsvorschläge */
+/* Ausgleich in Satzform: „Jonas zahlt Mira“, Betrag, „Bezahlt“ */
 .wg-transfer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: var(--wg-space-3);
-  padding: var(--wg-space-3);
-  border-radius: var(--wg-radius-m);
-  background: var(--wg-surface-2);
+  justify-content: space-between;
+  gap: var(--wg-space-2) var(--wg-space-3);
+  padding: var(--wg-space-4) 0;
 }
 .wg-transfer__flow {
   display: flex;
@@ -254,44 +269,16 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .wg-transfer__amount {
-  margin-right: auto;
-  font-size: var(--wg-text-l);
-  font-weight: 800;
+  font-size: var(--wg-text-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+  letter-spacing: var(--wg-tracking-tight);
+  line-height: 1.1;
+  white-space: nowrap;
 }
-.wg-transfer .wg-btn--secondary {
-  background: var(--wg-surface);
-}
-
-/* Einkaufsliste */
-.wg-add {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 84px auto;
-  gap: var(--wg-space-2);
-  margin-bottom: var(--wg-space-3);
-  padding: var(--wg-space-2);
-}
-.wg-add__label {
-  display: none;
-}
-.wg-add .wg-btn {
-  padding-inline: var(--wg-space-3);
-}
-@media (min-width: 560px) {
-  .wg-add__label {
-    display: inline;
-  }
-}
-.wg-checkout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--wg-space-3);
-  margin-top: var(--wg-space-3);
-}
-.wg-checkout > div {
-  flex: 1 1 220px;
+.wg-card > .wg-mini {
+  gap: var(--wg-space-4);
 }
