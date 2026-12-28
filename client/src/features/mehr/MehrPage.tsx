@@ -25,7 +25,10 @@ interface RowProps {
   text: string;
 }
 
-/** Ganze Zeile als Link; vorgelesen heißt er wie der Titel, der Satz beschreibt ihn. */
+/**
+ * Ganze Zeile als Link; vorgelesen heißt er wie der Titel, der Satz beschreibt ihn. Der Satz ist
+ * im Link ausgeblendet, damit er nicht zum sichtbaren Namen zählt (axe: label-content-name-mismatch).
+ */
 function AreaRow({ to, label, count, text }: RowProps) {
   const id = useId();
   return (
@@ -36,7 +39,7 @@ function AreaRow({ to, label, count, text }: RowProps) {
             {label}
             {count > 0 && ` (${count} für dich)`}
           </b>
-          <span className="wg-meta" id={`${id}-text`}>
+          <span className="wg-meta" id={`${id}-text`} aria-hidden="true">
             {text}
           </span>
         </span>

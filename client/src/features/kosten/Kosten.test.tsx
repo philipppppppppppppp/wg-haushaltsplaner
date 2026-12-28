@@ -97,7 +97,7 @@ const row = (title: string) => screen.findByRole('button', { name: new RegExp(ti
 async function createDialog(routes: Routes = {}) {
   const view = await open(routes);
   await row('Wocheneinkauf');
-  await view.actor.click(screen.getByRole('button', { name: 'Ausgabe' }));
+  await view.actor.click(screen.getByRole('button', { name: 'Neue Ausgabe' }));
   await screen.findByLabelText('Betrag in €');
   return view;
 }
@@ -324,7 +324,7 @@ describe('Erfassen und bearbeiten (US-F4-1)', () => {
     await actor.selectOptions(dialog().getByLabelText('Bezahlt von'), 'Ben');
     await actor.click(dialog().getByRole('button', { name: 'Ausgabe speichern' }));
     await screen.findByText(/erfasst/);
-    await actor.click(screen.getByRole('button', { name: 'Ausgabe' }));
+    await actor.click(screen.getByRole('button', { name: 'Neue Ausgabe' }));
     expect(dialog().getByLabelText('Bezahlt von')).toHaveValue('2');
     expect(mock.sent('POST /api/expenses')[0]?.body).toMatchObject({ payerId: 2 });
   });

@@ -84,7 +84,7 @@ export default function KostenPage() {
         title="Kosten"
         text={summary}
         actions={
-          <Button onClick={create}>Ausgabe</Button>
+          <Button onClick={create}>Neue Ausgabe</Button>
         }
       />
       <Segment label="Ansicht" options={VIEWS} value={view} onChange={show} />

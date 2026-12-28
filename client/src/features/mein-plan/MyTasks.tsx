@@ -34,7 +34,7 @@ function TaskRow({ task, today, busy, onComplete, onSwap, onDuel }: RowProps) {
       <div className="wg-item__text">
         <span className="wg-item__title">{task.title}</span>
         <span className="wg-meta">
-          <DueText dueDate={task.dueDate} today={today} />, {intervalLabel(task.intervalDays)}
+          <DueText dueDate={task.dueDate} today={today} then={intervalLabel(task.intervalDays)} />
         </span>
       </div>
       <div className="wg-item__actions">
