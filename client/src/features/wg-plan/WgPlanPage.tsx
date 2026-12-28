@@ -23,7 +23,7 @@ function AwayNote() {
   const away = wg?.members.filter((member) => member.away) ?? [];
   if (away.length === 0) return null;
   return (
-    <p className="wg-note">
+    <p className="wg-note wg-note--info">
       <span className="wg-note__text">
         Gerade weg: <b>{away.map((member) => member.name).join(', ')}</b>. Wer weg ist, bekommt in
         der Zeit keine Aufgaben.

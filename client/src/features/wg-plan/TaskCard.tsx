@@ -34,7 +34,7 @@ function Assignee({ task, today }: { task: Task; today: string }) {
           {task.paused ? 'pausiert' : <DueText dueDate={task.dueDate} today={today} />}
         </span>
       </div>
-      {task.assigneeAway && <Chip tone="accent">weg</Chip>}
+      {task.assigneeAway && <Chip>weg</Chip>}
     </div>
   );
 }
@@ -50,13 +50,8 @@ export function TaskCard({ task, today, busy, actions, adminHintId }: Props) {
         <Chip>{intervalLabel(task.intervalDays)}</Chip>
       </div>
       <Assignee task={task} today={today} />
-      {task.upcoming.length > 0 && (
-        <p className="wg-meta wg-task__next">
-          Danach {task.upcoming.map((person) => person.name).join(', ')}
-        </p>
-      )}
-      <div className="wg-task__foot">
-        {mine && !task.paused && (
+      {mine && !task.paused && (
+        <div className="wg-task__done">
           <Button
             small
             busy={busy}
@@ -65,8 +60,14 @@ export function TaskCard({ task, today, busy, actions, adminHintId }: Props) {
           >
             Erledigt
           </Button>
-        )}
-        <span className="wg-grow" />
+        </div>
+      )}
+      {task.upcoming.length > 0 && (
+        <p className="wg-meta wg-task__next">
+          Danach {task.upcoming.map((person) => person.name).join(', ')}
+        </p>
+      )}
+      <div className="wg-task__tools">
         <IconButton icon="edit" label={`${task.title} bearbeiten`} onClick={() => actions.edit(task)} />
         <IconButton
           icon={task.paused ? 'play' : 'pause'}
