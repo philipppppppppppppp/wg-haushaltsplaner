@@ -659,7 +659,7 @@ export interface paths {
         };
         /**
          * Duelle
-         * @description Offene sehen nur die zwei Beteiligten, ohne Züge. history: letzte 10 abgeschlossene der WG; beendete mit allen Zügen.
+         * @description Offene sehen nur die zwei Beteiligten, ohne Züge, Protokolle und Punkte. history: letzte 10 abgeschlossene der WG; beendete mit allen Zügen bzw. den Punkten.
          *
          *     AK: AK-F3-1d, AK-F3-3a, AK-F3-3b
          */
@@ -667,11 +667,33 @@ export interface paths {
         put?: never;
         /**
          * Herausfordern
-         * @description Eigener Einsatz und 3 verdeckte Züge. Die Antwort enthält die Züge nicht. opponentId = ich selbst: 400. „Zufällig wählen“ macht die App.
+         * @description Eigener Einsatz und entweder 3 verdeckte Züge (Schere, Stein, Papier) oder das Protokoll eines Minispiels zu einer offenen Startlage (runId aus /api/duels/runs). Die Punkte rechnet der Server aus dem Protokoll. Die Antwort enthält weder Züge noch Protokoll oder Punkte. opponentId = ich selbst: 400. Unbekannte, fremde oder schon benutzte runId: 404. „Zufällig wählen“ macht die App.
          *
-         *     AK: AK-F3-1a, AK-F3-1b, AK-F3-1c, AK-F3-1d, AK-F7-2c
+         *     AK: AK-F3-1a, AK-F3-1b, AK-F3-1c, AK-F3-1d, AK-F3-5a, AK-F3-5b, AK-F7-2c
          */
         post: operations["createDuel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/duels/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Startlage für ein Minispiel holen
+         * @description Liefert die Zahl (seed), aus der das Spiel entsteht. Je Person und Spiel gibt es höchstens eine offene Startlage: Wer nicht abschickt, bekommt beim nächsten Aufruf dieselbe. Erst POST /api/duels verbraucht sie. Üben ohne Einsatz braucht diesen Aufruf nicht.
+         *
+         *     AK: AK-F3-4b, AK-F3-5a
+         */
+        post: operations["startDuelRun"];
         delete?: never;
         options?: never;
         head?: never;
@@ -689,9 +711,9 @@ export interface paths {
         put?: never;
         /**
          * Annehmen und spielen
-         * @description Nur die herausgeforderte Person. Wertet sofort nach R6 aus. Bei 409 PERSON_ABWESEND bleibt das Duell offen und nichts wird gespeichert.
+         * @description Nur die herausgeforderte Person. Passend zum Spiel des Duells: moves bei ssp, log bei einem Minispiel (die falsche Form ergibt 400). Wertet sofort nach R6 aus. Bei 409 PERSON_ABWESEND bleibt das Duell offen und nichts wird gespeichert.
          *
-         *     AK: AK-F3-2a, AK-F3-2b, AK-F3-2c, AK-F3-2d, AK-F3-2e, AK-F3-2f, AK-F3-2g
+         *     AK: AK-F3-2a, AK-F3-2b, AK-F3-2c, AK-F3-2d, AK-F3-2e, AK-F3-2f, AK-F3-2g, AK-F3-5c, AK-F3-5d
          */
         post: operations["playDuel"];
         delete?: never;
@@ -1129,7 +1151,7 @@ export interface paths {
         };
         /**
          * Meine Daten
-         * @description Nur eigene Daten der aktuellen WG. Ohne Passwort-Hash, Tokens, fremde E-Mails und ohne Züge offener Duelle. Ohne WG sind die Listen leer.
+         * @description Nur eigene Daten der aktuellen WG. Ohne Passwort-Hash, Tokens, fremde E-Mails und ohne Züge, Protokolle oder Punkte offener Duelle. Ohne WG sind die Listen leer.
          *
          *     AK: AK-D-1a, AK-D-1b, AK-D-1c, AK-F3-1d
          */
@@ -1366,12 +1388,39 @@ export interface components {
         /** @enum {string} */
         Move: "rock" | "paper" | "scissors";
         Moves: components["schemas"]["Move"][];
+        /**
+         * @description Kennung eines Minispiels (Paket spiele/, GAME_IDS)
+         * @enum {string}
+         */
+        MiniGameId: "setzkasten";
+        /** @description ssp ist Schere, Stein, Papier */
+        GameId: "ssp" | components["schemas"]["MiniGameId"];
+        /** @description Aus dieser Zahl entsteht das Spiel; beide Seiten bekommen dieselbe */
+        Seed: number;
+        /** @description Protokoll der Eingaben, Aufbau je Spiel. Punkte schickt die App nie. */
+        DuelLog: string;
+        DuelScores: {
+            challenger: components["schemas"]["Score"];
+            opponent: components["schemas"]["Score"];
+        };
+        Score: number;
+        DuelRunInput: {
+            game: components["schemas"]["MiniGameId"];
+        };
+        DuelRun: {
+            runId: components["schemas"]["Id"];
+            game: components["schemas"]["MiniGameId"];
+            seed: components["schemas"]["Seed"];
+        };
         DuelRound: {
             challengerMove: components["schemas"]["Move"];
             opponentMove: components["schemas"]["Move"];
             winner: ("challenger" | "opponent") | null;
         };
         DuelResult: {
+            /** @description Punkte eines Minispiels; bei ssp null */
+            scores: components["schemas"]["DuelScores"] | null;
+            /** @description Die 3 Runden bei ssp; bei Minispielen leer */
             rounds: components["schemas"]["DuelRound"][];
             challengerWins: number;
             opponentWins: number;
@@ -1384,6 +1433,9 @@ export interface components {
             challenger: components["schemas"]["PersonRef"];
             opponent: components["schemas"]["PersonRef"];
             challengerStake: components["schemas"]["TaskBrief"];
+            game: components["schemas"]["GameId"];
+            /** @description Startlage des Minispiels; bei ssp null */
+            seed: components["schemas"]["Seed"] | null;
             opponentStake: null;
             /** @enum {string} */
             status: "open" | "declined" | "withdrawn" | "expired";
@@ -1396,6 +1448,9 @@ export interface components {
             challenger: components["schemas"]["PersonRef"];
             opponent: components["schemas"]["PersonRef"];
             challengerStake: components["schemas"]["TaskBrief"];
+            game: components["schemas"]["GameId"];
+            /** @description Startlage des Minispiels; bei ssp null */
+            seed: components["schemas"]["Seed"] | null;
             opponentStake: components["schemas"]["TaskBrief"];
             /** @enum {string} */
             status: "finished";
@@ -1408,14 +1463,28 @@ export interface components {
             outgoing: components["schemas"]["UnresolvedDuel"][];
             history: components["schemas"]["Duel"][];
         };
-        DuelInput: {
+        DuelInput: components["schemas"]["DuelMovesInput"] | components["schemas"]["DuelLogInput"];
+        DuelMovesInput: {
             opponentId: components["schemas"]["Id"];
+            stakeTaskId: components["schemas"]["Id"];
+            /** @enum {string} */
+            game?: "ssp";
+            moves: components["schemas"]["Moves"];
+        };
+        DuelLogInput: {
+            opponentId: components["schemas"]["Id"];
+            stakeTaskId: components["schemas"]["Id"];
+            runId: components["schemas"]["Id"];
+            log: components["schemas"]["DuelLog"];
+        };
+        DuelPlayInput: components["schemas"]["DuelPlayMovesInput"] | components["schemas"]["DuelPlayLogInput"];
+        DuelPlayMovesInput: {
             stakeTaskId: components["schemas"]["Id"];
             moves: components["schemas"]["Moves"];
         };
-        DuelPlayInput: {
+        DuelPlayLogInput: {
             stakeTaskId: components["schemas"]["Id"];
-            moves: components["schemas"]["Moves"];
+            log: components["schemas"]["DuelLog"];
         };
         /** @enum {string} */
         Category: "rent" | "utilities" | "groceries" | "household" | "leisure" | "other";
@@ -3354,6 +3423,8 @@ export interface operations {
                      *             "title": "Staubsaugen Flur",
                      *             "dueDate": "2026-12-28"
                      *           },
+                     *           "game": "ssp",
+                     *           "seed": null,
                      *           "opponentStake": null,
                      *           "status": "open",
                      *           "createdAt": "2026-12-26T12:00:00.000Z",
@@ -4374,6 +4445,8 @@ export interface operations {
                      *             "title": "Staubsaugen Flur",
                      *             "dueDate": "2026-12-28"
                      *           },
+                     *           "game": "ssp",
+                     *           "seed": null,
                      *           "opponentStake": null,
                      *           "status": "open",
                      *           "createdAt": "2026-12-26T12:00:00.000Z",
@@ -4402,6 +4475,8 @@ export interface operations {
                      *             "title": "Staubsaugen Flur",
                      *             "dueDate": "2026-12-28"
                      *           },
+                     *           "game": "ssp",
+                     *           "seed": null,
                      *           "opponentStake": {
                      *             "id": 11,
                      *             "title": "Bad putzen",
@@ -4411,6 +4486,7 @@ export interface operations {
                      *           "createdAt": "2026-12-26T12:00:00.000Z",
                      *           "resolvedAt": "2026-12-26T12:00:00.000Z",
                      *           "result": {
+                     *             "scores": null,
                      *             "rounds": [
                      *               {
                      *                 "challengerMove": "paper",
@@ -4469,17 +4545,6 @@ export interface operations {
         };
         requestBody: {
             content: {
-                /**
-                 * @example {
-                 *       "opponentId": 2,
-                 *       "stakeTaskId": 11,
-                 *       "moves": [
-                 *         "rock",
-                 *         "paper",
-                 *         "scissors"
-                 *       ]
-                 *     }
-                 */
                 "application/json": components["schemas"]["DuelInput"];
             };
         };
@@ -4510,6 +4575,8 @@ export interface operations {
                      *         "title": "Staubsaugen Flur",
                      *         "dueDate": "2026-12-28"
                      *       },
+                     *       "game": "ssp",
+                     *       "seed": null,
                      *       "opponentStake": null,
                      *       "status": "open",
                      *       "createdAt": "2026-12-26T12:00:00.000Z",
@@ -4525,6 +4592,54 @@ export interface operations {
             403: components["responses"]["Fehler403Csrf"];
             404: components["responses"]["Fehler404NichtGefunden"];
             409: components["responses"]["Fehler409AufgabePausiertKeineWgNichtDeineAufgabePersonAbwesend"];
+            413: components["responses"]["Fehler413ZuGross"];
+            429: components["responses"]["Fehler429ZuVieleVersuche"];
+        };
+    };
+    startDuelRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Die App sendet ihn immer. Ändernde Anfragen ohne Authorization-Header werden ohne ihn mit 403 CSRF abgelehnt (AK-A-3d).
+                 * @example web
+                 */
+                "X-WG-Client"?: components["parameters"]["client"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "game": "setzkasten"
+                 *     }
+                 */
+                "application/json": components["schemas"]["DuelRunInput"];
+            };
+        };
+        responses: {
+            /** @description Erfolgreich */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "runId": 7,
+                     *       "game": "setzkasten",
+                     *       "seed": 2718281828
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DuelRun"];
+                };
+            };
+            400: components["responses"]["Fehler400UngueltigeEingabe"];
+            401: components["responses"]["Fehler401NichtAngemeldet"];
+            403: components["responses"]["Fehler403Csrf"];
+            409: components["responses"]["Fehler409KeineWg"];
             413: components["responses"]["Fehler413ZuGross"];
             429: components["responses"]["Fehler429ZuVieleVersuche"];
         };
@@ -4550,16 +4665,6 @@ export interface operations {
         };
         requestBody: {
             content: {
-                /**
-                 * @example {
-                 *       "stakeTaskId": 11,
-                 *       "moves": [
-                 *         "scissors",
-                 *         "rock",
-                 *         "rock"
-                 *       ]
-                 *     }
-                 */
                 "application/json": components["schemas"]["DuelPlayInput"];
             };
         };
@@ -4590,6 +4695,8 @@ export interface operations {
                      *         "title": "Staubsaugen Flur",
                      *         "dueDate": "2026-12-28"
                      *       },
+                     *       "game": "ssp",
+                     *       "seed": null,
                      *       "opponentStake": {
                      *         "id": 11,
                      *         "title": "Bad putzen",
@@ -4599,6 +4706,7 @@ export interface operations {
                      *       "createdAt": "2026-12-26T12:00:00.000Z",
                      *       "resolvedAt": "2026-12-26T12:00:00.000Z",
                      *       "result": {
+                     *         "scores": null,
                      *         "rounds": [
                      *           {
                      *             "challengerMove": "paper",
@@ -4691,6 +4799,8 @@ export interface operations {
                      *         "title": "Staubsaugen Flur",
                      *         "dueDate": "2026-12-28"
                      *       },
+                     *       "game": "ssp",
+                     *       "seed": null,
                      *       "opponentStake": null,
                      *       "status": "declined",
                      *       "createdAt": "2026-12-26T12:00:00.000Z",
@@ -4757,6 +4867,8 @@ export interface operations {
                      *         "title": "Staubsaugen Flur",
                      *         "dueDate": "2026-12-28"
                      *       },
+                     *       "game": "ssp",
+                     *       "seed": null,
                      *       "opponentStake": null,
                      *       "status": "withdrawn",
                      *       "createdAt": "2026-12-26T12:00:00.000Z",
@@ -6215,6 +6327,8 @@ export interface operations {
                      *             "title": "Staubsaugen Flur",
                      *             "dueDate": "2026-12-28"
                      *           },
+                     *           "game": "ssp",
+                     *           "seed": null,
                      *           "opponentStake": {
                      *             "id": 11,
                      *             "title": "Bad putzen",
@@ -6224,6 +6338,7 @@ export interface operations {
                      *           "createdAt": "2026-12-26T12:00:00.000Z",
                      *           "resolvedAt": "2026-12-26T12:00:00.000Z",
                      *           "result": {
+                     *             "scores": null,
                      *             "rounds": [
                      *               {
                      *                 "challengerMove": "paper",
