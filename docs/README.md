@@ -19,4 +19,6 @@ Alle Dokumente liegen hier, damit Menschen und Agenten sie an einem Ort finden. 
 | [anleitung/](anleitung/) | 10 | DOKU | Die App auf dem eigenen Rechner starten, aktualisieren und testen, mit Bildern |
 | [betrieb/](betrieb/) | nach 9 | OPS, MAINT | Deployment, Backup, Monitoring, Runbooks |
 | [logbuch.md](logbuch.md) | 10 | DOKU | Je Aufgabe: Modell, Ergebnis, Eingriffe und Learning |
+| [kursdokumentation.md](kursdokumentation.md) | 10 | DOKU | Zusammenfassung für Kursleitung und Philipp: Vorgehen, Modelle, Ergebnisse, Probleme |
+| [anleitung/woerterverzeichnis.md](anleitung/woerterverzeichnis.md) | 10 | DOKU | Begriffe wie Pull Request oder Terminal kurz erklärt |
 | [bilder/](bilder/) | alle | PM | Schaubilder als PNG und HTML-Quelle |

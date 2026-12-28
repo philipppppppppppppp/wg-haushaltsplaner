@@ -2,6 +2,8 @@
 
 Stand: 26.12.2026 · Philipp hat alle Aufgaben M0 bis M4 freigegeben. Jedes Issue hat einen eigenen Branch und Pull Request ([Entscheidung 0001](../entscheidungen/0001-ein-branch-und-pr-je-issue.md)).
 
+**Projektstand 28.12.2026:** M0 bis M3 und die Minispiele sind fertig. In M4 sind die Muss-Aufgaben #17, #31, #18, #23, #22 und #24 fertig. Offen sind die Soll- und Kann-Aufgaben #19, #20, #21, #32, #33, #34 und #35. Die App ist noch nicht bereit fürs Internet (kein HTTPS, kein Backup), siehe [Qualitätsbericht](../qa/berichte/2026-12-28-gesamtpruefung.md).
+
 **Priorität:** **Muss** = ohne das ist die App nicht fertig · **Soll** = wichtig, die App läuft aber auch ohne · **Kann** = Zusatz, wenn Zeit bleibt.
 
 Die Tabellen stehen in der Reihenfolge der Abarbeitung. „Braucht zuerst“ nennt, was vorher fertig sein muss.
