@@ -58,10 +58,17 @@ async function transcript(hidden: Hidden, finish = false) {
     return res.body as { id: number };
   }
   const mini = !Array.isArray(hidden);
-  /** Die eigene Startlage (seed ist Zufall) wird vorab fest gesetzt, damit zwei Läufe gleich sind. */
-  async function entry(who: Person, pieces: number) {
+  const startRun = async (who: Person) => {
     const run = await send(who, 'post', '/api/duels/runs', { game: 'setzkasten' });
-    const { runId } = run as unknown as { runId: number };
+    return run as unknown as { runId: number; score: number | null };
+  };
+  /**
+   * Die eigene Startlage (seed ist Zufall) wird vorab fest gesetzt, damit zwei Läufe gleich sind.
+   * Eine schon gespielte wird ohne Protokoll erneut eingesetzt.
+   */
+  async function entry(who: Person, pieces: number) {
+    const { runId, score } = await startRun(who);
+    if (score !== null) return { runId };
     api.db.prepare('UPDATE duel_runs SET seed = ? WHERE id = ?').run(SEED, runId);
     return { runId, log: logFor(SEED, pieces) };
   }
@@ -95,8 +102,11 @@ async function transcript(hidden: Hidden, finish = false) {
   if (finish) {
     await send(ben, 'post', `${url}/play`, play);
     await readAll();
-    return { answers, api };
+    return { answers, api, owner: anna.id };
   }
+
+  // Startlagen, solange offen: Anna wird abgewiesen, die anderen bekommen nur ihre eigene.
+  if (mini) for (const who of [anna, ben, cleo, fremd!]) await startRun(who);
 
   // Fehlertexte: falsche Person, falsche Eingaben, falscher Einsatz, abwesend.
   await send(anna, 'post', `${url}/play`, play);
@@ -131,21 +141,30 @@ async function transcript(hidden: Hidden, finish = false) {
   await challenge(first);
   await send(anna, 'delete', `/api/wg/members/${ben.id}`);
   await readAll();
-  return { answers, api };
+  if (mini) for (const who of [anna, cleo, fremd!]) await startRun(who);
+  return { answers, api, owner: anna.id };
 }
 
-/** Einladungscodes und frische Startlagen sind zufällig und in jedem Lauf anders. */
-const normalized = (answers: string[]) =>
-  answers.map((answer) =>
-    answer
+/** Die Antworten auf die eigene Startlage: Nur sie dürfen das eigene Ergebnis enthalten. */
+const isOwnRun = (answer: string, owner: number) =>
+  answer.startsWith(`${owner} post /api/duels/runs `);
+
+/**
+ * Einladungscodes und frische Startlagen sind zufällig und in jedem Lauf anders. Das eigene
+ * Ergebnis unterscheidet sich gewollt, aber nur in der Antwort an die eigene Person.
+ */
+const normalized = ({ answers, owner }: { answers: string[]; owner: number }) =>
+  answers.map((answer) => {
+    const same = answer
       .replaceAll(/[A-Z]+-[A-Z0-9]{6}\b/g, 'CODE')
-      .replaceAll(/("runId":\d+,"game":"setzkasten","seed":)\d+/g, '$1SEED'),
-  );
+      .replaceAll(/("runId":\d+,"game":"setzkasten","seed":)\d+/g, '$1SEED');
+    return isOwnRun(answer, owner) ? same.replace(/"score":\d+/, '"score":OWN') : same;
+  });
 
 it('AK-F3-1d: keine Antwort hängt von den Zügen offener oder ungespielter Duelle ab', async () => {
   const rocks = await transcript(['rock', 'rock', 'rock']);
   const mixed = await transcript(['scissors', 'paper', 'scissors']);
-  expect(normalized(mixed.answers)).toEqual(normalized(rocks.answers));
+  expect(normalized(mixed)).toEqual(normalized(rocks));
   expect(rocks.answers.join('\n')).not.toMatch(/rock|paper|scissors|challengerMove|_moves/);
   expect(rocks.answers.join('\n')).toContain('"status":"expired"');
   expect(rocks.api.logs.join('\n')).not.toMatch(/rock|paper|scissors/);
@@ -154,23 +173,29 @@ it('AK-F3-1d: keine Antwort hängt von den Zügen offener oder ungespielter Duel
 it('Gegenprobe: nach dem Spiel unterscheiden sich die Antworten', async () => {
   const rocks = await transcript(['rock', 'rock', 'rock'], true);
   const mixed = await transcript(['scissors', 'paper', 'scissors'], true);
-  expect(normalized(mixed.answers)).not.toEqual(normalized(rocks.answers));
+  expect(normalized(mixed)).not.toEqual(normalized(rocks));
 });
 
 it('AK-F3-5b: ebenso hängt keine Antwort von Protokoll oder Punkten eines Minispiels ab', async () => {
   const few = await transcript({ pieces: 1 });
   const many = await transcript({ pieces: 7 });
-  expect(normalized(many.answers)).toEqual(normalized(few.answers));
+  expect(normalized(many)).toEqual(normalized(few));
   const all = few.answers.join('\n');
   expect(all).toContain('"game":"setzkasten"');
   expect(all).toContain('"status":"expired"');
   expect(all).not.toMatch(/"scores":\{|_log|_score|challengerScore|"log":"\d/);
   expect(few.api.logs.join('\n')).not.toContain(logFor(SEED, 1));
+  // Das feste Ergebnis sieht nur die eigene Person.
+  const own = few.answers.filter((answer) => isOwnRun(answer, few.owner));
+  expect(own.join('\n')).toMatch(/"score":\d/);
+  expect(own.join('\n')).toContain('DUELL_LAEUFT');
+  const others = few.answers.filter((answer) => !isOwnRun(answer, few.owner));
+  expect(others.join('\n')).not.toMatch(/"score":\d/);
 });
 
 it('Gegenprobe Minispiel: nach dem Spiel unterscheiden sich die Antworten', async () => {
   const few = await transcript({ pieces: 1 }, true);
   const many = await transcript({ pieces: 7 }, true);
-  expect(normalized(many.answers)).not.toEqual(normalized(few.answers));
+  expect(normalized(many)).not.toEqual(normalized(few));
   expect(many.answers.join('\n')).toContain('"scores":{');
 });

@@ -1,7 +1,8 @@
 /**
  * Verfall offener Tausch-Angebote und Duelle (R5), an einer Stelle, damit Haushaltsplan, Tausch,
  * Duell und WG nichts voneinander importieren müssen. Duelle leben nie wieder auf (Züge bzw. Protokoll
- * und Punkte werden dabei gelöscht), auch nicht durch ein Rückgängig.
+ * und Punkte werden dabei gelöscht), auch nicht durch ein Rückgängig. Die Startlage eines Minispiels
+ * und ihr Ergebnis in `duel_runs` bleiben bewusst bestehen.
  */
 import type { Db } from '../db/database.js';
 

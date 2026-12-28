@@ -46,7 +46,12 @@ export function DuelRequest({ duel, actions, onPlay }: Props) {
         </p>
       </div>
       {hint && <p className="wg-meta">{hint}</p>}
-      {!playable && <p className="wg-meta">Dieses Spiel lässt sich hier noch nicht spielen.</p>}
+      {!playable && (
+        <p className="wg-meta">
+          Dieses Spiel gibt es in deiner Version noch nicht. Lehne ab oder warte auf das nächste
+          Update.
+        </p>
+      )}
       <div className="wg-row">
         {playable && (
           <Button

@@ -159,14 +159,17 @@ Als Person mit Passwort-Konto möchte ich mein Passwort ändern, damit niemand m
 
 ### US-F3-4 Spiel wählen und üben
 - **AK-F3-4a** When ich herausfordere, Then wähle ich zuerst das Spiel: Schere, Stein, Papier oder ein Minispiel (zurzeit „Setzkasten“).
-- **AK-F3-4b** When ich ein Minispiel für ein Duell starte, Then bekomme ich vom Server eine Startlage; bis ich abschicke, bleibt es beim nächsten Start dieselbe (je Person und Spiel höchstens eine).
+- **AK-F3-4b** When ich ein Minispiel für ein Duell starte, Then bekomme ich vom Server eine Startlage. Sie gehört zu mir, meiner WG und dem Spiel und bleibt dieselbe, bis jemand dagegen gespielt oder das Duell abgelehnt hat.
 - **AK-F3-4c** When ich ein Spiel übe, Then ohne Einsatz, mit zufälliger Startlage, und nichts wird gespeichert.
+- **AK-F3-4d** Given meine Herausforderung in einem Spiel ist offen, When ich dieses Spiel neu starte oder erneut herausfordere, Then 409 `DUELL_LAEUFT` mit dem Hinweis, zu warten oder zurückzuziehen. Je Person und Spiel ist höchstens ein Minispiel-Duell offen.
 
 ### US-F3-5 Punkte-Duell
-- **AK-F3-5a** Given ein Minispiel, When ich herausfordere oder annehme, Then schickt die App nur das Protokoll meiner Eingaben und der Server rechnet die Punkte selbst. Falsch geformte, zu lange, unmögliche oder nicht zum Spiel passende Eingaben ergeben 400, nichts wird gespeichert und die Startlage bleibt; eine fremde oder schon benutzte Startlage ergibt 404.
+- **AK-F3-5a** Given ein Minispiel, When ich herausfordere oder annehme, Then schickt die App nur das Protokoll meiner Eingaben und der Server rechnet die Punkte selbst. Falsch geformte, zu lange, unmögliche oder nicht zum Spiel passende Eingaben ergeben 400; eine fremde oder freigegebene Startlage ergibt 404. Bei jedem Fehler (auch 409 `PERSON_ABWESEND` oder ein unpassender Einsatz) wird nichts gespeichert, dasselbe Protokoll lässt sich erneut schicken.
 - **AK-F3-5b** Solange das Duell offen ist, enthält **keine** API-Antwort mein Protokoll oder meine Punkte.
 - **AK-F3-5c** When die herausgeforderte Person dieselbe Startlage gespielt hat, Then wird sofort ausgewertet: mehr Punkte gewinnt und gibt den eigenen Einsatz ab (R6), bei Gleichstand bleibt alles. Ergebnis und Verlauf zeigen beide Punktestände.
-- **AK-F3-5d** R4 und R5 gelten wie bei Schere, Stein, Papier. Wird ein Duell abgelehnt, zurückgezogen oder verfällt es, werden Protokoll und Punkte gelöscht.
+- **AK-F3-5d** R4 und R5 gelten wie bei Schere, Stein, Papier. Wird ein Duell abgelehnt, zurückgezogen oder verfällt es, werden Protokoll und Punkte im Duell gelöscht.
+- **AK-F3-5e** When ich abschicke, Then gilt mein Ergebnis endgültig. Wird das Duell zurückgezogen oder verfällt es (R5, Austritt), bleiben Startlage und Ergebnis: Ich sehe meine Punkte beim nächsten Start (nur ich), und die nächste Herausforderung in diesem Spiel setzt genau dieses Ergebnis ein. Ein neues Protokoll ergibt 400 am Feld `log`.
+- **AK-F3-5f** When jemand gegen meine Startlage gespielt oder das Duell abgelehnt hat, Then bekomme ich beim nächsten Start eine neue.
 
 ## F4 · Kosten
 

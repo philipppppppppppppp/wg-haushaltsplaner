@@ -199,6 +199,18 @@ function seedGameDuels(db: Db, ctx: SeedContext): void {
         instant,
       ) as number;
   add(OPEN_GAME, ctx.now.toISOString());
+  // Die Startlage des offenen Duells bleibt: Zieht Mira zurück, gilt ihr Ergebnis weiter.
+  db.prepare(
+    `INSERT INTO duel_runs (wg_id, user_id, game, seed, log, score, created_at)
+     VALUES (?, ?, 'setzkasten', ?, ?, ?, ?)`,
+  ).run(
+    ctx.wgId,
+    ctx.userIds[OPEN_GAME.from],
+    OPEN_GAME.seed,
+    OPEN_GAME.log,
+    played(OPEN_GAME),
+    ctx.now.toISOString(),
+  );
 
   const yesterday = `${addDays(ctx.today, -1)}T12:00:00.000Z`;
   const { seed, replyStake, replyLog } = FINISHED_GAME;

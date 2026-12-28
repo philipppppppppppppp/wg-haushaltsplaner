@@ -11,6 +11,7 @@ on:
       - .nvmrc
       - tsconfig.base.json
       - server/**
+      - spiele/**
       - client/package.json
       - client/vite.config.ts
       - client/tsconfig.json

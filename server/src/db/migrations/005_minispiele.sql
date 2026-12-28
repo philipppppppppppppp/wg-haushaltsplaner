@@ -19,9 +19,11 @@ CREATE TABLE duels_new (
   opponent_moves     TEXT CHECK (opponent_moves GLOB '[rps][rps][rps]'),
   challenger_log     TEXT CHECK (length(challenger_log) <= 20000),
   opponent_log       TEXT CHECK (length(opponent_log) <= 20000),
-  -- Vom Server aus dem Protokoll gerechnet.
-  challenger_score   INTEGER CHECK (challenger_score BETWEEN 0 AND 99999),
-  opponent_score     INTEGER CHECK (opponent_score BETWEEN 0 AND 99999),
+  -- Vom Server aus dem Protokoll gerechnet, immer ganze Zahlen.
+  challenger_score   INTEGER CHECK (challenger_score IS NULL OR
+                     (typeof(challenger_score) = 'integer' AND challenger_score BETWEEN 0 AND 99999)),
+  opponent_score     INTEGER CHECK (opponent_score IS NULL OR
+                     (typeof(opponent_score) = 'integer' AND opponent_score BETWEEN 0 AND 99999)),
   status             TEXT NOT NULL DEFAULT 'open'
                      CHECK (status IN ('open', 'finished', 'declined', 'withdrawn', 'expired')),
   created_at         TEXT NOT NULL,
@@ -58,6 +60,9 @@ CREATE INDEX duels_wg_open ON duels (wg_id, status);
 CREATE INDEX duels_wg_resolved ON duels (wg_id, resolved_at DESC, id DESC) WHERE status <> 'open';
 CREATE INDEX duels_challenger_task ON duels (challenger_task_id);
 CREATE INDEX duels_opponent_task ON duels (opponent_task_id);
+-- Je Person und Spiel höchstens ein offenes Minispiel-Duell.
+CREATE UNIQUE INDEX duels_open_game ON duels (wg_id, challenger_id, game)
+  WHERE status = 'open' AND game <> 'ssp';
 
 -- Kein Weg öffnet ein beendetes Duell wieder, auch kein Rückgängig (R5, R10).
 CREATE TRIGGER duels_closed_stay_closed
@@ -67,13 +72,19 @@ BEGIN
   SELECT RAISE(ABORT, 'Ein beendetes Duell ändert seinen Status nicht mehr');
 END;
 
--- Offene Startlagen: höchstens eine je Person und Spiel. Beim Abschicken wird sie gelöscht.
+-- Startlagen: höchstens eine je Person, WG und Spiel. Mit dem Abschicken kommen Protokoll und
+-- Punkte dazu und gelten endgültig. Die Zeile verschwindet erst, wenn jemand dagegen gespielt oder
+-- abgelehnt hat; Zurückziehen und Verfall lassen sie stehen.
 CREATE TABLE duel_runs (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   wg_id      INTEGER NOT NULL REFERENCES wgs (id) ON DELETE CASCADE,
   user_id    INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
   game       TEXT NOT NULL CHECK (length(game) BETWEEN 1 AND 32),
   seed       INTEGER NOT NULL CHECK (seed BETWEEN 0 AND 4294967295),
+  log        TEXT CHECK (length(log) <= 20000),
+  score      INTEGER CHECK (score IS NULL OR
+             (typeof(score) = 'integer' AND score BETWEEN 0 AND 99999)),
   created_at TEXT NOT NULL,
-  UNIQUE (wg_id, user_id, game)
+  UNIQUE (wg_id, user_id, game),
+  CHECK ((log IS NULL) = (score IS NULL))
 );

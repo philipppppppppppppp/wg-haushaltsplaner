@@ -21,7 +21,7 @@ erDiagram
   tasks |o--o{ duels : "ist Gegeneinsatz"
   users ||--o{ duels : "fordert heraus / wird gefordert"
   wgs ||--o{ duel_runs : "hat"
-  users ||--o{ duel_runs : "spielt gerade"
+  users ||--o{ duel_runs : "hat Startlage"
   wgs ||--o{ absences : "kennt"
   users ||--o{ absences : "ist weg"
   wgs ||--o{ undo_operations : "merkt sich"
@@ -117,8 +117,10 @@ erDiagram
     int id PK
     int wg_id FK
     int user_id FK
-    text game "je Person und Spiel höchstens eine"
+    text game "je Person, WG und Spiel höchstens eine"
     int seed
+    text log "nach dem Abschicken, verdeckt"
+    int score "ganze Zahl, nur für die eigene Person"
   }
   absences {
     int id PK
@@ -185,8 +187,8 @@ erDiagram
 - **Offene Aufgabe:** nicht gelöscht und nicht pausiert.
 - **Rückgängig (R10):** `undo_operations` hält 10 Minuten lang fest, was wiederhergestellt werden muss. `tasks.revision` zeigt, ob sich die Aufgabe seitdem geändert hat. „Bezahlt“ und „Einkauf abrechnen“ merken sich Urheber und Zeitpunkt in `payments` und `shopping_checkouts`; das Abrechnen lässt sich nur zurücknehmen, solange die Ausgabe unverändert ist (`expenses.revision = 1`).
 - **Geld:** immer ganze Cent. Die Anteile stehen in `expense_shares`, ihre Summe ist der Betrag (R7). Salden werden nicht gespeichert, sondern aus Ausgaben, Anteilen und Zahlungen berechnet (R8), Vorschläge daraus (R9).
-- **Verfall (R5):** offene Angebote und Duelle bekommen `status = 'expired'`. Nur das Rückgängig eines Abhakens holt Angebote zurück; Duelle bleiben verfallen, ihre verdeckten Züge bzw. Protokolle und Punkte sind gelöscht.
-- **Startlagen:** `duel_runs` hält die Zahl fest, bis sie abgeschickt wird; danach ist die Zeile weg und die Zahl steht im Duell.
+- **Verfall (R5):** offene Angebote und Duelle bekommen `status = 'expired'`. Nur das Rückgängig eines Abhakens holt Angebote zurück; Duelle bleiben verfallen, ihre verdeckten Züge bzw. Protokolle und Punkte sind im Duell gelöscht. Bei Minispielen bleibt das Ergebnis in `duel_runs`.
+- **Startlagen:** `duel_runs` hält die Zahl und nach dem Abschicken auch Protokoll und Punkte fest. Die Zeile verschwindet erst, wenn gegen sie gespielt oder das Duell abgelehnt wurde (in derselben Transaktion). Zurückziehen und Verfall lassen sie stehen. Der eindeutige Index `duels_open_game` erlaubt je Person und Spiel nur ein offenes Minispiel-Duell. Punkte sind ganze Zahlen (`typeof = 'integer'`).
 - **WG löschen:** Geht die letzte Person, verschwinden alle Daten der WG über `ON DELETE CASCADE`. Konten bleiben.
 - **Zeit:** Zeitpunkte als ISO 8601 in UTC, Kalendertage als `JJJJ-MM-TT` in Europe/Berlin.
 

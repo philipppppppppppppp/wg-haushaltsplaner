@@ -1906,9 +1906,9 @@ paths:
         - duell
       summary: Herausfordern
       description: |-
-        Eigener Einsatz und entweder 3 verdeckte Züge (Schere, Stein, Papier) oder das Protokoll eines Minispiels zu einer offenen Startlage (runId aus /api/duels/runs). Die Punkte rechnet der Server aus dem Protokoll. Die Antwort enthält weder Züge noch Protokoll oder Punkte. opponentId = ich selbst: 400. Unbekannte, fremde oder schon benutzte runId: 404. „Zufällig wählen“ macht die App.
+        Eigener Einsatz und entweder 3 verdeckte Züge (Schere, Stein, Papier) oder eine Startlage eines Minispiels (runId aus /api/duels/runs). Ist sie noch nicht gespielt, ist log Pflicht; die Punkte rechnet der Server daraus und hält beides an der Startlage fest. Ist sie schon gespielt (nach Zurückziehen oder Verfall), fehlt log und das gespeicherte Ergebnis zählt, sonst 400 am Feld log. Je Person und Spiel ist höchstens ein Minispiel-Duell offen (409 DUELL_LAEUFT). Bei jedem Fehler wird nichts gespeichert. Die Antwort enthält weder Züge noch Protokoll oder Punkte. opponentId = ich selbst: 400. Unbekannte, fremde oder freigegebene runId (dagegen gespielt oder abgelehnt): 404. „Zufällig wählen“ macht die App.
 
-        AK: AK-F3-1a, AK-F3-1b, AK-F3-1c, AK-F3-1d, AK-F3-5a, AK-F3-5b, AK-F7-2c
+        AK: AK-F3-1a, AK-F3-1b, AK-F3-1c, AK-F3-1d, AK-F3-4d, AK-F3-5a, AK-F3-5b, AK-F3-5e, AK-F7-2c
       security:
         - bearerAuth: []
         - cookieAuth: []
@@ -1976,7 +1976,7 @@ paths:
         "404":
           $ref: "#/components/responses/Fehler404NichtGefunden"
         "409":
-          $ref: "#/components/responses/Fehler409AufgabePausiertKeineWgNichtDeineAufgabePersonAbwesend"
+          $ref: "#/components/responses/Fehler409AufgabePausiertDuellLaeuftKeineWgNichtDeineAufgabePersonAbwesend"
         "413":
           $ref: "#/components/responses/Fehler413ZuGross"
         "429":
@@ -1988,9 +1988,9 @@ paths:
         - duell
       summary: Startlage für ein Minispiel holen
       description: |-
-        Liefert die Zahl (seed), aus der das Spiel entsteht. Je Person und Spiel gibt es höchstens eine offene Startlage: Wer nicht abschickt, bekommt beim nächsten Aufruf dieselbe. Erst POST /api/duels verbraucht sie. Üben ohne Einsatz braucht diesen Aufruf nicht.
+        Liefert die Zahl (seed), aus der das Spiel entsteht. Je Person, WG und Spiel gibt es höchstens eine Startlage. Sie bleibt, bis jemand dagegen gespielt oder das Duell abgelehnt hat. score ist null, solange nicht abgeschickt, sonst das eigene feste Ergebnis (nur die eigene Person bekommt es). Ist schon ein eigenes Duell in diesem Spiel offen: 409 DUELL_LAEUFT. Üben ohne Einsatz braucht diesen Aufruf nicht.
 
-        AK: AK-F3-4b, AK-F3-5a
+        AK: AK-F3-4b, AK-F3-4d, AK-F3-5a, AK-F3-5e
       security:
         - bearerAuth: []
         - cookieAuth: []
@@ -2015,6 +2015,7 @@ paths:
                 runId: 7
                 game: setzkasten
                 seed: 2718281828
+                score: null
         "400":
           $ref: "#/components/responses/Fehler400UngueltigeEingabe"
         "401":
@@ -2022,7 +2023,7 @@ paths:
         "403":
           $ref: "#/components/responses/Fehler403Csrf"
         "409":
-          $ref: "#/components/responses/Fehler409KeineWg"
+          $ref: "#/components/responses/Fehler409DuellLaeuftKeineWg"
         "413":
           $ref: "#/components/responses/Fehler413ZuGross"
         "429":
@@ -4215,6 +4216,46 @@ components:
                 error:
                   code: KEINE_WG
                   message: Gründe zuerst eine WG oder tritt mit einem Code bei.
+    Fehler409DuellLaeuftKeineWg:
+      description: "Zustand passt nicht: DUELL_LAEUFT, KEINE_WG"
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - error
+            properties:
+              error:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    enum:
+                      - DUELL_LAEUFT
+                      - KEINE_WG
+                  message:
+                    type: string
+                    minLength: 1
+                  fields:
+                    type: object
+                    additionalProperties:
+                      type: string
+          examples:
+            DUELL_LAEUFT:
+              value:
+                error:
+                  code: DUELL_LAEUFT
+                  message: Deine Herausforderung in diesem Spiel ist noch offen. Warte, bis die andere Person gespielt hat, oder zieh sie zurück.
+            KEINE_WG:
+              value:
+                error:
+                  code: KEINE_WG
+                  message: Gründe zuerst eine WG oder tritt mit einem Code bei.
     Fehler409BereitsInWg:
       description: "Zustand passt nicht: BEREITS_IN_WG"
       content:
@@ -4747,8 +4788,8 @@ components:
                 error:
                   code: KEINE_WG
                   message: Gründe zuerst eine WG oder tritt mit einem Code bei.
-    Fehler409AufgabePausiertKeineWgNichtDeineAufgabePersonAbwesend:
-      description: "Zustand passt nicht: AUFGABE_PAUSIERT, KEINE_WG, NICHT_DEINE_AUFGABE, PERSON_ABWESEND"
+    Fehler409AufgabePausiertDuellLaeuftKeineWgNichtDeineAufgabePersonAbwesend:
+      description: "Zustand passt nicht: AUFGABE_PAUSIERT, DUELL_LAEUFT, KEINE_WG, NICHT_DEINE_AUFGABE, PERSON_ABWESEND"
       content:
         application/json:
           schema:
@@ -4768,6 +4809,7 @@ components:
                     type: string
                     enum:
                       - AUFGABE_PAUSIERT
+                      - DUELL_LAEUFT
                       - KEINE_WG
                       - NICHT_DEINE_AUFGABE
                       - PERSON_ABWESEND
@@ -4784,6 +4826,11 @@ components:
                 error:
                   code: AUFGABE_PAUSIERT
                   message: Diese Aufgabe ist pausiert. Setze sie zuerst fort.
+            DUELL_LAEUFT:
+              value:
+                error:
+                  code: DUELL_LAEUFT
+                  message: Deine Herausforderung in diesem Spiel ist noch offen. Warte, bis die andere Person gespielt hat, oder zieh sie zurück.
             KEINE_WG:
               value:
                 error:
@@ -5071,6 +5118,7 @@ components:
         - PERSON_ABWESEND
         - ANGEBOT_NICHT_OFFEN
         - DUELL_NICHT_OFFEN
+        - DUELL_LAEUFT
         - VORSCHLAG_VERALTET
         - KORB_LEER
         - KORB_GEAENDERT
@@ -5689,6 +5737,7 @@ components:
         - runId
         - game
         - seed
+        - score
       properties:
         runId:
           $ref: "#/components/schemas/Id"
@@ -5696,6 +5745,11 @@ components:
           $ref: "#/components/schemas/MiniGameId"
         seed:
           $ref: "#/components/schemas/Seed"
+        score:
+          description: Das eigene feste Ergebnis; null, solange die Startlage nicht gespielt ist
+          anyOf:
+            - $ref: "#/components/schemas/Score"
+            - type: "null"
     DuelRound:
       type: object
       additionalProperties: false
@@ -5733,7 +5787,7 @@ components:
             - type: "null"
         rounds:
           type: array
-          description: Die 3 Runden bei ssp; bei Minispielen leer
+          description: Bei ssp genau 3 Runden; bei Minispielen leer
           items:
             $ref: "#/components/schemas/DuelRound"
           maxItems: 3
@@ -5898,7 +5952,6 @@ components:
         - opponentId
         - stakeTaskId
         - runId
-        - log
       properties:
         opponentId:
           $ref: "#/components/schemas/Id"
@@ -5907,6 +5960,7 @@ components:
         runId:
           $ref: "#/components/schemas/Id"
         log:
+          description: Pflicht, solange die Startlage nicht gespielt ist; danach weglassen
           $ref: "#/components/schemas/DuelLog"
     DuelPlayInput:
       oneOf:

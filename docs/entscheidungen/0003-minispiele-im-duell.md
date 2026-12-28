@@ -19,7 +19,10 @@ Der Duell-Modus soll neben Schere, Stein, Papier weitere Minispiele bekommen (Vo
 
 Gewählt wurde **B**:
 
-- **Punkte-Duelle mit gleicher Startlage.** Der Server vergibt eine Zahl (`seed`); beide bekommen daraus dasselbe Spiel. Wer nicht abschickt, bekommt beim nächsten Start dieselbe Zahl. Mehr Punkte gewinnt, bei Gleichstand bleibt alles (R6).
+- **Punkte-Duelle mit gleicher Startlage.** Der Server vergibt eine Zahl (`seed`); beide bekommen daraus dasselbe Spiel. Mehr Punkte gewinnt, bei Gleichstand bleibt alles (R6).
+- **Eine Startlage gehört zu Person, WG und Spiel.** Sie bleibt bestehen, bis jemand dagegen gespielt oder das Duell abgelehnt hat. Erst dann gibt es eine neue.
+- **Abgeschickt gilt.** Protokoll und Punkte werden an der Startlage gespeichert. Wird das Duell zurückgezogen oder verfällt es (R5, Austritt), bleiben beide, und die nächste Herausforderung in diesem Spiel benutzt genau dieses Ergebnis. Sonst ließe sich die Startlage durch Abschicken und Zurückziehen beliebig oft neu würfeln oder wiederholen.
+- **Je Person und Spiel höchstens ein offenes Minispiel-Duell** (409 `DUELL_LAEUFT`). Schere, Stein, Papier bleibt unbegrenzt.
 - **Der Server spielt das Protokoll nach.** Die Regeln stehen im neuen npm-Workspace `spiele/`, den Server und Client gemeinsam benutzen: reines TypeScript ohne DOM, ohne Uhr, ohne eigenen Zufall und ohne Funktionen, die je Browser anders runden dürfen.
 - **Vorab gerenderte Bilder.** Die Spiele sehen wie Fotos aus, die Bilder werden mit Blender aus CC0-Quellen gerendert. Kein 3D im Browser, keine Spiele-Engine, keine neuen Laufzeit-Pakete.
 - **Ein Agent baut ein Spiel vollständig** (Regeln, Bilder, Oberfläche). Das weicht bewusst von Regel 1 in `AGENTS.md` („Ein Issue, eine Rolle“) ab, um das Nutzungslimit zu schonen. QA prüft weiter jeden Pull Request.
@@ -28,5 +31,7 @@ Gewählt wurde **B**:
 
 - Neues Verzeichnis `spiele/` (zuständig: BE). Ein neues Spiel braucht einen Ordner darin, eine Zeile in `SCORERS` (`spiele/src/index.ts`) und seine Kennung im Enum `MiniGameId` des Vertrags, keine Migration.
 - Migration 005 baut die Tabelle `duels` neu auf und legt `duel_runs` an.
+- Zurückgezogene und verfallene Duelle stehen mit ihrer Startlage im Verlauf der WG, die Punkte nicht. Weil die Startlage erhalten bleibt, kann die andere Person sie vor der nächsten Herausforderung kennen und üben. Bei einem offenen Duell kann sie das ohnehin.
+- Ändert jemand die Regeln eines Spiels, bleiben auch gespeicherte, noch nicht gespielte Ergebnisse mit ihren alten Punkten gültig.
 - Ändert jemand die Regeln eines Spiels, werden Protokolle offener Duelle nicht erneut gespielt: Die Punkte sind beim Abschicken gespeichert. Beide Seiten eines offenen Duells könnten dann aber verschiedene Regeln haben.
 - Grenze des Verfahrens: Der Server prüft, dass ein Protokoll zur Startlage und zu den Regeln passt, nicht wie es entstanden ist. Wer die Schnittstelle selbst bedient, kann eine Startlage vorher beliebig oft durchrechnen oder ein Programm spielen lassen. Für eine WG, die sich kennt, wird das hingenommen.

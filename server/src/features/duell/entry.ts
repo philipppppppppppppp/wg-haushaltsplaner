@@ -16,6 +16,11 @@ export const LOG_MESSAGE = 'Dieses Spielprotokoll passt nicht zum Spiel. Spiel b
 export const NO_MOVES_MESSAGE = 'Bei diesem Spiel schickst du das Spielprotokoll, keine Züge.';
 export const NO_LOG_MESSAGE = 'Bei Schere, Stein, Papier schickst du Züge, kein Spielprotokoll.';
 
+export const MISSING_LOG_MESSAGE =
+  'Diese Startlage hast du noch nicht gespielt. Spiel sie und schick das Protokoll mit.';
+export const PLAYED_MESSAGE =
+  'Diese Startlage hast du schon gespielt. Dein Ergebnis steht fest, schick kein Protokoll mit.';
+
 export type Entry = { moves: Move[] } | { log: string };
 
 export const invalid = (field: string, message: string) =>

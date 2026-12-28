@@ -63,6 +63,22 @@ describe('Vertrag', () => {
     expect(contract.components.schemas.MiniGameId!.enum).toEqual(GAME_IDS);
   });
 
+  it('sagt und zeigt, dass Schere, Stein, Papier genau 3 Runden hat', () => {
+    const { rounds } = (contract.components.schemas.DuelResult as { properties?: unknown }).properties as {
+      rounds: { description: string; maxItems: number };
+    };
+    expect(rounds.description).toMatch(/Bei ssp genau 3 Runden/);
+    expect(rounds.maxItems).toBe(3);
+    const finished = successExamples
+      .flatMap(({ value }) => (value as { history?: object[] }).history ?? [value])
+      .filter((duel) => (duel as { game?: string; status?: string }).status === 'finished')
+      .filter((duel) => (duel as { game: string }).game === 'ssp');
+    expect(finished.length).toBeGreaterThan(0);
+    for (const duel of finished) {
+      expect((duel as { result: { rounds: unknown[] } }).result.rounds).toHaveLength(3);
+    }
+  });
+
   it('führt jeden Fehlercode mit derselben Meldung in konventionen.md', () => {
     const doc = readFileSync(
       new URL('../../../docs/api/konventionen.md', import.meta.url),

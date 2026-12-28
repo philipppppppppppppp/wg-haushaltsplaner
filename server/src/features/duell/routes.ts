@@ -47,7 +47,14 @@ const movesInput = {
   play: z.strictObject({ stakeTaskId, moves }),
 };
 const logInput = {
-  duel: z.strictObject({ opponentId, stakeTaskId, runId, log, moves: not(NO_MOVES_MESSAGE) }),
+  duel: z.strictObject({
+    opponentId,
+    stakeTaskId,
+    runId,
+    // Fehlt, wenn die Startlage schon gespielt ist; das prüft der Service.
+    log: log.optional(),
+    moves: not(NO_MOVES_MESSAGE),
+  }),
   play: z.strictObject({ stakeTaskId, log, moves: not(NO_MOVES_MESSAGE) }),
 };
 const runInput = z.strictObject({

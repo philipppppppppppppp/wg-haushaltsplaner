@@ -481,7 +481,9 @@ describe('Minispiele im Verlauf (bis die Spiele selbst da sind)', () => {
 
   it('ein offenes Minispiel lässt sich nur ablehnen', async () => {
     await open({ 'GET /api/duels': json(played) });
-    expect(screen.getByText('Dieses Spiel lässt sich hier noch nicht spielen.')).toBeVisible();
+    expect(screen.getByText(
+      'Dieses Spiel gibt es in deiner Version noch nicht. Lehne ab oder warte auf das nächste Update.',
+    )).toBeVisible();
     expect(screen.queryByRole('button', { name: /^Spielen gegen/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Ablehnen:/ })).toBeEnabled();
   });

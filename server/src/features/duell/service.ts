@@ -17,7 +17,7 @@ import { AppError } from '../../lib/errors.js';
 import { invalid, logEntry, movesEntry, type Entry, type Stored } from './entry.js';
 import { evaluate, higherScore, type Move, type Side } from './evaluate.js';
 import { unpackMoves } from './moves.js';
-import { startRun, takeRun, type DuelRun } from './runs.js';
+import { releaseRun, startRun, submitRun, type DuelRun } from './runs.js';
 import {
   duelViewer,
   selectDuels,
@@ -29,7 +29,7 @@ import {
 
 /** Schere-Stein-Papier mit Zügen, oder ein Minispiel mit Startlage und Protokoll. */
 export type DuelInput = { opponentId: number; stakeTaskId: number } & (
-  { game?: 'ssp'; moves: Move[] } | { runId: number; log: string }
+  { game?: 'ssp'; moves: Move[] } | { runId: number; log?: string }
 );
 
 export type DuelPlayInput = { duelId: number; stakeTaskId: number } & Entry;
@@ -49,11 +49,10 @@ interface NewDuel {
   entry: Stored;
 }
 
-/** Was die herausfordernde Person einreicht. Ein Minispiel verbraucht dabei seine Startlage. */
+/** Was die herausfordernde Person einsetzt. Bei Minispielen hält die Startlage das Ergebnis fest. */
 function newDuel(db: Db, actor: Actor, input: DuelInput): NewDuel {
   if (!('runId' in input)) return { game: 'ssp', seed: null, entry: movesEntry(input) };
-  const { game, seed } = takeRun(db, actor, input.runId);
-  return { game, seed, entry: logEntry(input, game, seed) };
+  return submitRun(db, actor, input);
 }
 
 /** Prüft die Eingabe der herausgeforderten Person und wertet gegen die verdeckte Seite aus. */
@@ -91,11 +90,17 @@ export function createDuellService(db: Db, deps: Clock) {
     return row;
   }
 
-  /** Beendet ohne Spiel. Verdeckte Züge, Protokoll und Punkte werden dabei gelöscht. */
+  /**
+   * Beendet ohne Spiel. Verdeckte Züge, Protokoll und Punkte verschwinden aus dem Duell. Nach
+   * Ablehnen ist die Startlage frei, nach Zurückziehen bleibt sie samt Ergebnis.
+   */
   function close(actor: Actor, duelId: number, action: 'decline' | 'withdraw'): UnresolvedDuelView {
     return db
       .transaction(() => {
-        openDuel(actor, duelId, action);
+        const duel = openDuel(actor, duelId, action);
+        if (action === 'decline' && duel.game !== 'ssp') {
+          releaseRun(db, actor.wgId, duel.challengerId, duel.game);
+        }
         db.prepare(
           `UPDATE duels SET status = ?, challenger_moves = NULL, challenger_log = NULL,
            challenger_score = NULL, resolved_at = ? WHERE id = ?`,
@@ -141,7 +146,7 @@ export function createDuellService(db: Db, deps: Clock) {
       return { incoming: open('opponent_id'), outgoing: open('challenger_id'), history };
     },
 
-    /** AK-F3-4b: die offene Startlage, sonst eine neue. */
+    /** AK-F3-4b: die bestehende Startlage, sonst eine neue. */
     startRun(actor: Actor, input: { game: GameId }): DuelRun {
       return db.transaction(() => startRun(db, actor, input.game, deps.now())).immediate();
     },
@@ -215,6 +220,8 @@ export function createDuellService(db: Db, deps: Clock) {
             now.toISOString(),
             duel.id,
           );
+          // Gegen die Startlage ist gespielt: Die nächste Herausforderung bekommt eine neue.
+          if (duel.game !== 'ssp') releaseRun(db, actor.wgId, duel.challengerId, duel.game);
           transfer(winner, duel, stakes);
           // R6: auch bei Unentschieden verfällt alles andere zu beiden Einsätzen.
           expireOffersForTask(db, stakes.challenger.id, now);

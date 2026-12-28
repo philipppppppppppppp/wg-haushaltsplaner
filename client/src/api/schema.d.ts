@@ -667,9 +667,9 @@ export interface paths {
         put?: never;
         /**
          * Herausfordern
-         * @description Eigener Einsatz und entweder 3 verdeckte Züge (Schere, Stein, Papier) oder das Protokoll eines Minispiels zu einer offenen Startlage (runId aus /api/duels/runs). Die Punkte rechnet der Server aus dem Protokoll. Die Antwort enthält weder Züge noch Protokoll oder Punkte. opponentId = ich selbst: 400. Unbekannte, fremde oder schon benutzte runId: 404. „Zufällig wählen“ macht die App.
+         * @description Eigener Einsatz und entweder 3 verdeckte Züge (Schere, Stein, Papier) oder eine Startlage eines Minispiels (runId aus /api/duels/runs). Ist sie noch nicht gespielt, ist log Pflicht; die Punkte rechnet der Server daraus und hält beides an der Startlage fest. Ist sie schon gespielt (nach Zurückziehen oder Verfall), fehlt log und das gespeicherte Ergebnis zählt, sonst 400 am Feld log. Je Person und Spiel ist höchstens ein Minispiel-Duell offen (409 DUELL_LAEUFT). Bei jedem Fehler wird nichts gespeichert. Die Antwort enthält weder Züge noch Protokoll oder Punkte. opponentId = ich selbst: 400. Unbekannte, fremde oder freigegebene runId (dagegen gespielt oder abgelehnt): 404. „Zufällig wählen“ macht die App.
          *
-         *     AK: AK-F3-1a, AK-F3-1b, AK-F3-1c, AK-F3-1d, AK-F3-5a, AK-F3-5b, AK-F7-2c
+         *     AK: AK-F3-1a, AK-F3-1b, AK-F3-1c, AK-F3-1d, AK-F3-4d, AK-F3-5a, AK-F3-5b, AK-F3-5e, AK-F7-2c
          */
         post: operations["createDuel"];
         delete?: never;
@@ -689,9 +689,9 @@ export interface paths {
         put?: never;
         /**
          * Startlage für ein Minispiel holen
-         * @description Liefert die Zahl (seed), aus der das Spiel entsteht. Je Person und Spiel gibt es höchstens eine offene Startlage: Wer nicht abschickt, bekommt beim nächsten Aufruf dieselbe. Erst POST /api/duels verbraucht sie. Üben ohne Einsatz braucht diesen Aufruf nicht.
+         * @description Liefert die Zahl (seed), aus der das Spiel entsteht. Je Person, WG und Spiel gibt es höchstens eine Startlage. Sie bleibt, bis jemand dagegen gespielt oder das Duell abgelehnt hat. score ist null, solange nicht abgeschickt, sonst das eigene feste Ergebnis (nur die eigene Person bekommt es). Ist schon ein eigenes Duell in diesem Spiel offen: 409 DUELL_LAEUFT. Üben ohne Einsatz braucht diesen Aufruf nicht.
          *
-         *     AK: AK-F3-4b, AK-F3-5a
+         *     AK: AK-F3-4b, AK-F3-4d, AK-F3-5a, AK-F3-5e
          */
         post: operations["startDuelRun"];
         delete?: never;
@@ -1204,7 +1204,7 @@ export interface components {
         /** @description Betrag in ganzen Cent */
         Cents: number;
         /** @enum {string} */
-        ErrorCode: "UNGUELTIGE_EINGABE" | "BESTAETIGUNG_FEHLT" | "NICHT_ANGEMELDET" | "ANMELDUNG_FEHLGESCHLAGEN" | "TOKEN_UNGUELTIG" | "CSRF" | "NUR_ADMIN" | "NICHT_BERECHTIGT" | "NICHT_ZUSTAENDIG" | "NUR_URHEBER_ODER_ADMIN" | "PASSWORT_FALSCH" | "NICHT_GEFUNDEN" | "CODE_UNBEKANNT" | "ANBIETER_NICHT_AKTIV" | "EMAIL_VERGEBEN" | "KONTO_VORHANDEN" | "KEIN_PASSWORT" | "KEINE_WG" | "BEREITS_IN_WG" | "SELBST_ENTFERNEN" | "AUFGABE_PAUSIERT" | "AUFGABE_VERAENDERT" | "NICHT_DEINE_AUFGABE" | "GEGENAUFGABE_PASST_NICHT" | "PERSON_ABWESEND" | "ANGEBOT_NICHT_OFFEN" | "DUELL_NICHT_OFFEN" | "VORSCHLAG_VERALTET" | "KORB_LEER" | "KORB_GEAENDERT" | "RUECKGAENGIG_NICHT_MOEGLICH" | "ZU_GROSS" | "ZU_VIELE_VERSUCHE" | "ANBIETER_NICHT_ERREICHBAR" | "INTERNER_FEHLER";
+        ErrorCode: "UNGUELTIGE_EINGABE" | "BESTAETIGUNG_FEHLT" | "NICHT_ANGEMELDET" | "ANMELDUNG_FEHLGESCHLAGEN" | "TOKEN_UNGUELTIG" | "CSRF" | "NUR_ADMIN" | "NICHT_BERECHTIGT" | "NICHT_ZUSTAENDIG" | "NUR_URHEBER_ODER_ADMIN" | "PASSWORT_FALSCH" | "NICHT_GEFUNDEN" | "CODE_UNBEKANNT" | "ANBIETER_NICHT_AKTIV" | "EMAIL_VERGEBEN" | "KONTO_VORHANDEN" | "KEIN_PASSWORT" | "KEINE_WG" | "BEREITS_IN_WG" | "SELBST_ENTFERNEN" | "AUFGABE_PAUSIERT" | "AUFGABE_VERAENDERT" | "NICHT_DEINE_AUFGABE" | "GEGENAUFGABE_PASST_NICHT" | "PERSON_ABWESEND" | "ANGEBOT_NICHT_OFFEN" | "DUELL_NICHT_OFFEN" | "DUELL_LAEUFT" | "VORSCHLAG_VERALTET" | "KORB_LEER" | "KORB_GEAENDERT" | "RUECKGAENGIG_NICHT_MOEGLICH" | "ZU_GROSS" | "ZU_VIELE_VERSUCHE" | "ANBIETER_NICHT_ERREICHBAR" | "INTERNER_FEHLER";
         Error: {
             error: {
                 code: components["schemas"]["ErrorCode"];
@@ -1411,6 +1411,8 @@ export interface components {
             runId: components["schemas"]["Id"];
             game: components["schemas"]["MiniGameId"];
             seed: components["schemas"]["Seed"];
+            /** @description Das eigene feste Ergebnis; null, solange die Startlage nicht gespielt ist */
+            score: components["schemas"]["Score"] | null;
         };
         DuelRound: {
             challengerMove: components["schemas"]["Move"];
@@ -1420,7 +1422,7 @@ export interface components {
         DuelResult: {
             /** @description Punkte eines Minispiels; bei ssp null */
             scores: components["schemas"]["DuelScores"] | null;
-            /** @description Die 3 Runden bei ssp; bei Minispielen leer */
+            /** @description Bei ssp genau 3 Runden; bei Minispielen leer */
             rounds: components["schemas"]["DuelRound"][];
             challengerWins: number;
             opponentWins: number;
@@ -1475,7 +1477,8 @@ export interface components {
             opponentId: components["schemas"]["Id"];
             stakeTaskId: components["schemas"]["Id"];
             runId: components["schemas"]["Id"];
-            log: components["schemas"]["DuelLog"];
+            /** @description Pflicht, solange die Startlage nicht gespielt ist; danach weglassen */
+            log?: components["schemas"]["DuelLog"];
         };
         DuelPlayInput: components["schemas"]["DuelPlayMovesInput"] | components["schemas"]["DuelPlayLogInput"];
         DuelPlayMovesInput: {
@@ -1963,6 +1966,24 @@ export interface components {
                 };
             };
         };
+        /** @description Zustand passt nicht: DUELL_LAEUFT, KEINE_WG */
+        Fehler409DuellLaeuftKeineWg: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    error: {
+                        /** @enum {string} */
+                        code: "DUELL_LAEUFT" | "KEINE_WG";
+                        message: string;
+                        fields?: {
+                            [key: string]: string;
+                        };
+                    };
+                };
+            };
+        };
         /** @description Zustand passt nicht: BEREITS_IN_WG */
         Fehler409BereitsInWg: {
             headers: {
@@ -2197,8 +2218,8 @@ export interface components {
                 };
             };
         };
-        /** @description Zustand passt nicht: AUFGABE_PAUSIERT, KEINE_WG, NICHT_DEINE_AUFGABE, PERSON_ABWESEND */
-        Fehler409AufgabePausiertKeineWgNichtDeineAufgabePersonAbwesend: {
+        /** @description Zustand passt nicht: AUFGABE_PAUSIERT, DUELL_LAEUFT, KEINE_WG, NICHT_DEINE_AUFGABE, PERSON_ABWESEND */
+        Fehler409AufgabePausiertDuellLaeuftKeineWgNichtDeineAufgabePersonAbwesend: {
             headers: {
                 [name: string]: unknown;
             };
@@ -2206,7 +2227,7 @@ export interface components {
                 "application/json": {
                     error: {
                         /** @enum {string} */
-                        code: "AUFGABE_PAUSIERT" | "KEINE_WG" | "NICHT_DEINE_AUFGABE" | "PERSON_ABWESEND";
+                        code: "AUFGABE_PAUSIERT" | "DUELL_LAEUFT" | "KEINE_WG" | "NICHT_DEINE_AUFGABE" | "PERSON_ABWESEND";
                         message: string;
                         fields?: {
                             [key: string]: string;
@@ -4591,7 +4612,7 @@ export interface operations {
             401: components["responses"]["Fehler401NichtAngemeldet"];
             403: components["responses"]["Fehler403Csrf"];
             404: components["responses"]["Fehler404NichtGefunden"];
-            409: components["responses"]["Fehler409AufgabePausiertKeineWgNichtDeineAufgabePersonAbwesend"];
+            409: components["responses"]["Fehler409AufgabePausiertDuellLaeuftKeineWgNichtDeineAufgabePersonAbwesend"];
             413: components["responses"]["Fehler413ZuGross"];
             429: components["responses"]["Fehler429ZuVieleVersuche"];
         };
@@ -4630,7 +4651,8 @@ export interface operations {
                      * @example {
                      *       "runId": 7,
                      *       "game": "setzkasten",
-                     *       "seed": 2718281828
+                     *       "seed": 2718281828,
+                     *       "score": null
                      *     }
                      */
                     "application/json": components["schemas"]["DuelRun"];
@@ -4639,7 +4661,7 @@ export interface operations {
             400: components["responses"]["Fehler400UngueltigeEingabe"];
             401: components["responses"]["Fehler401NichtAngemeldet"];
             403: components["responses"]["Fehler403Csrf"];
-            409: components["responses"]["Fehler409KeineWg"];
+            409: components["responses"]["Fehler409DuellLaeuftKeineWg"];
             413: components["responses"]["Fehler413ZuGross"];
             429: components["responses"]["Fehler429ZuVieleVersuche"];
         };

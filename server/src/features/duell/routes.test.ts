@@ -50,8 +50,15 @@ function away(who: Person) {
 
 genericCases(log, ['duell']);
 
-it('AK-F3-4b: eine Startlage holen', async () => {
-  await log.check(post(cleo!, '/api/duels/runs', { game: 'setzkasten' }), 200);
+it('AK-F3-4b, AK-F3-4d: Startlage holen; mit offener Herausforderung 409', async () => {
+  // Eigene WG, damit das offene Duell die übrigen Fälle nicht berührt.
+  const [eva, fritz] = api.household('Eva', 'Fritz') as [Person, Person];
+  const start = () => post(eva, '/api/duels/runs', { game: 'setzkasten' });
+  const { runId } = (await log.check(start(), 200)).body as { runId: number };
+  const input = { opponentId: fritz.id, stakeTaskId: await task(eva), runId, log: '' };
+  await log.check(post(eva, '/api/duels', input), 201);
+  await log.check(start(), 409, 'DUELL_LAEUFT');
+  await log.check(post(eva, '/api/duels', input), 409, 'DUELL_LAEUFT');
 });
 
 it('AK-F3-2a, AK-F3-2b: spielen wertet aus und gibt die Aufgabe weiter', async () => {

@@ -54,7 +54,7 @@ it('Zeilen, Fremdschlüssel, Trigger, Indizes und ID-Zählung bleiben', () => {
   expect(migrate(db)).toEqual(['005_minispiele.sql']);
 
   expect(rows()).toEqual(old);
-  expect(indexes()).toEqual(oldIndexes);
+  expect(indexes()).toEqual([...oldIndexes, 'duels_open_game'].sort());
   expect(db.pragma('foreign_key_check')).toEqual([]);
   expect(db.prepare('SELECT DISTINCT game, seed FROM duels').all()).toEqual([
     { game: 'ssp', seed: null },
@@ -80,4 +80,37 @@ it.each([
   const db = before();
   migrate(db);
   expect(() => db.exec(`UPDATE duels SET ${change} WHERE id = 1`)).toThrow(/CHECK/);
+});
+
+it.each([
+  "UPDATE duels SET challenger_score = 5.5 WHERE id = 20",
+  "UPDATE duels SET challenger_score = 'viel' WHERE id = 20",
+  "UPDATE duel_runs SET score = 5.5",
+  "UPDATE duel_runs SET score = NULL",
+  "UPDATE duel_runs SET log = NULL",
+])('nur ganze Punkte, Protokoll und Punkte nur zusammen: %s', (change) => {
+  const db = before();
+  migrate(db);
+  db.exec(`
+    INSERT INTO duels (id, wg_id, challenger_id, opponent_id, challenger_task_id, game, seed,
+                       challenger_log, challenger_score, created_at)
+    VALUES (20, 1, 1, 2, 1, 'setzkasten', 1, '000', 5, 'x');
+    INSERT INTO duel_runs (wg_id, user_id, game, seed, log, score, created_at)
+    VALUES (1, 1, 'setzkasten', 1, '000', 5, 'x');
+  `);
+  expect(() => db.exec(change)).toThrow(/CHECK/);
+});
+
+it('je Person und Spiel höchstens ein offenes Minispiel-Duell, bei ssp beliebig viele', () => {
+  const db = before();
+  migrate(db);
+  const add = db.prepare(
+    `INSERT INTO duels (wg_id, challenger_id, opponent_id, challenger_task_id, game, seed,
+                        challenger_log, challenger_score, challenger_moves, created_at)
+     VALUES (1, 1, 2, 1, ?, ?, ?, ?, ?, 'x')`,
+  );
+  const mini = () => add.run('setzkasten', 1, '000', 5, null);
+  mini();
+  expect(mini).toThrow(/UNIQUE/);
+  expect(() => add.run('ssp', null, null, null, 'rps')).not.toThrow();
 });

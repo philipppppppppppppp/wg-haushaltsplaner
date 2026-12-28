@@ -76,6 +76,11 @@ describe('Demo-Daten', () => {
         },
       },
     ]);
+    // Zieht Mira zurück, gilt ihr Ergebnis weiter.
+    const mira = as(context.userIds.mira);
+    duell.withdraw(mira, { duelId: open[0]!.id });
+    const run = duell.startRun(mira, { game: 'setzkasten' });
+    expect(run).toMatchObject({ seed: open[0]!.seed, score: expect.any(Number) });
   });
 
   it('AK-F4-3b, AK-F5-1a, AK-F6-1c: Ausgaben aus 6 Monaten, Zahlungen und Einkaufsliste', async () => {
