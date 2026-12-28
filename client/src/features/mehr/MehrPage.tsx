@@ -6,6 +6,7 @@ import { Avatar } from '../../components/Avatar';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { FormAlert } from '../../components/Field';
+import { Icon, type IconName } from '../../components/Icons';
 import { PageHeader } from '../../components/PageHeader';
 import { Segment } from '../../components/Segment';
 import { useToast } from '../../components/toastContext';
@@ -20,6 +21,7 @@ const THEMES = (['system', 'light', 'dark'] as const).map((value: Theme) => ({
 
 interface RowProps {
   to: string;
+  icon: IconName;
   label: string;
   count: number;
 }
@@ -28,11 +30,12 @@ interface RowProps {
  * Ganze Zeile als Link. Sichtbarer Text und Name sind derselbe
  * (axe: label-content-name-mismatch).
  */
-function AreaRow({ to, label, count }: RowProps) {
+function AreaRow({ to, icon, label, count }: RowProps) {
   return (
     <li>
-      <Link className="wg-rowbtn" to={to}>
-        <span className="wg-rowbtn__text">
+      <Link className="wg-item wg-rowbtn" to={to}>
+        <Icon name={icon} />
+        <span className="wg-item__text">
           <b>
             {label}
             {count > 0 && ` (${count} für dich)`}
@@ -48,8 +51,8 @@ function PhoneLinks() {
   const { incomingSwaps, incomingDuels } = useRequestCounts();
   return (
     <ul className="wg-list wg-only-phone">
-      <AreaRow to="/duelle" label="Zu den Duellen" count={incomingDuels} />
-      <AreaRow to="/tausch" label="Zum Tausch" count={incomingSwaps} />
+      <AreaRow to="/duelle" icon="duel" label="Zu den Duellen" count={incomingDuels} />
+      <AreaRow to="/tausch" icon="swap" label="Zum Tausch" count={incomingSwaps} />
     </ul>
   );
 }

@@ -1,5 +1,5 @@
 import type { Overview } from '../../api/types';
-import { MemberBoard } from '../../components/Doorbells';
+import { Avatar } from '../../components/Avatar';
 import { formatLongDate } from '../../lib/format';
 import { useWg } from '../../lib/wg';
 import { headline } from './plan';
@@ -27,7 +27,14 @@ export function Hero({ overview, name }: { overview: Overview; name: string }) {
           ))}
         </ul>
       </div>
-      {wg && <MemberBoard members={wg.members} />}
+      {/* Zierde: wer in der WG wohnt und wer gerade weg ist. */}
+      {wg && (
+        <div className="wg-hero__people" aria-hidden="true">
+          {wg.members.map((member) => (
+            <Avatar key={member.id} person={member} away={member.away} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

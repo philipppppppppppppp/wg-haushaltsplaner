@@ -95,20 +95,20 @@ describe('Mein Plan: ansehen (US-F1-2)', () => {
     expect(heading.nextElementSibling).toHaveTextContent(/^2$/);
   });
 
-  it('AK-F1-2d das Klingelbrett nennt alle Mitglieder und bei Abwesenden „weg“', async () => {
+  it('AK-F1-2d der Kopf zeigt alle Mitglieder und dimmt Abwesende', async () => {
     mockServer({ 'GET /api/wg': json(fullWg([ben.id])), 'GET /api/overview': json(planOverview()) });
     renderApp();
     await check();
-    const rows = await vi.waitFor(() => {
-      const found = [...document.querySelectorAll('.wg-board__row')];
+    const people = await vi.waitFor(() => {
+      const found = [...document.querySelectorAll('.wg-hero__people > .wg-avatar')];
       expect(found).toHaveLength(3);
       return found;
     });
-    expect(rows.map((row) => row.textContent)).toEqual(['Anna', 'Benweg', 'Carla']);
-    expect(rows[1]).toHaveClass('is-away');
+    expect(people.map((person) => person.textContent)).toEqual(['A', 'B', 'C']);
+    expect(people.map((person) => person.classList.contains('is-away'))).toEqual([false, true, false]);
   });
 
-  it('AK-F1-2d der Klingelknopf mit Zähler heißt vorgelesen „2 offene Anfragen“', async () => {
+  it('AK-F1-2d der Zähler in der Navigation heißt vorgelesen „2 offene Anfragen“', async () => {
     mockServer({
       'GET /api/wg': json(fullWg()),
       'GET /api/overview': json(planOverview({ counts: { incomingSwaps: 2, incomingDuels: 0 } })),
@@ -119,7 +119,7 @@ describe('Mein Plan: ansehen (US-F1-2)', () => {
         name: /^Mein Plan\s*2\s*offene Anfragen$/,
       }),
     );
-    expect(link.querySelector('.wg-bell--on')).toHaveTextContent(/^2 offene Anfragen$/);
+    expect(link.querySelector('.wg-badge')).toHaveTextContent(/^2 offene Anfragen$/);
     setRequestCounts();
   });
 

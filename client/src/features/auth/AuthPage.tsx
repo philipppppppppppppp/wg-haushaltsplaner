@@ -1,16 +1,8 @@
-import { TextBoard } from '../../components/Doorbells';
 import { ThemeButton } from '../../components/ThemeButton';
 import { useSession } from '../../lib/session';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
 import { AuthForm } from './AuthForm';
 import { SocialButtons } from './SocialButtons';
-
-const FEATURES = [
-  ['Putzplan', 'dreht sich von selbst weiter'],
-  ['Kosten', 'auf den Cent geteilt'],
-  ['Einkauf', 'eine Liste für alle'],
-  ['Tausch und Duell', 'wenn du nicht dran sein willst'],
-] as const;
 
 function Brand() {
   return (
@@ -18,7 +10,6 @@ function Brand() {
       <div className="wg-brand__inner">
         <h1>WG-Planer</h1>
         <p>Putzplan, Kosten, Einkauf und wer gerade weg ist. Für WGs mit 3 bis 6 Leuten.</p>
-        <TextBoard rows={FEATURES} />
       </div>
     </section>
   );
