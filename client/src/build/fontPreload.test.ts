@@ -24,6 +24,7 @@ describe('Schrift vorab laden', () => {
       rel: 'preload',
       as: 'font',
       type: 'font/woff2',
+      fetchpriority: 'low',
       href: '/assets/hanken-grotesk-latin-wght-normal-BB-q_1.woff2',
       crossorigin: true,
     });

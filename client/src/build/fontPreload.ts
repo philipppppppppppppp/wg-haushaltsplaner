@@ -25,6 +25,9 @@ export function fontPreload(): Plugin {
               rel: 'preload',
               as: 'font',
               type: 'font/woff2',
+              // Früh anfragen, aber hinter CSS und Code: Mit voller Vorfahrt kam das erste Bild
+              // bei Fast 3G rund 0,15 s später.
+              fetchpriority: 'low',
               href: `${base}${file}`,
               // Schriften holt der Browser immer im CORS-Modus; sonst lüde er zweimal.
               crossorigin: true,
