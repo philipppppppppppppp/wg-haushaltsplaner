@@ -116,7 +116,7 @@ Melde dich mit einem der Demo-Konten an. Die Personen sind erfunden.
 
 **Geklappt hat es, wenn** du „Hallo Anna“ und ihre Aufgaben siehst:
 
-![„Mein Plan“ von Anna: links die Navigation, in der Mitte die Zahlen zu offenen Aufgaben und ein Tauschangebot von Jonas, rechts „Zuletzt erledigt“](bilder/mein-plan.png)
+![„Mein Plan“ von Anna: links die Navigation mit Kosten und Einkauf, in der Mitte die Zahlen zu offenen Aufgaben und ein Tauschangebot von Jonas, rechts „Dein Saldo“, die Einkaufsliste und „Zuletzt erledigt“](bilder/mein-plan.png)
 
 ### App beenden
 
@@ -132,16 +132,21 @@ Ins Terminal klicken und **Strg+C** drücken (auf dem Mac ebenfalls **Control+C*
 2. **Terminal → New Terminal** (Windows: wieder **Command Prompt**).
 3. `npm run dev` eingeben.
 
-Deine Testdaten sind noch da. Die Termine der Demo-WG zählen ab dem Tag, an dem du sie angelegt hast. Nach ein paar Tagen ist also einiges überfällig oder eine Person „weg“. Für einen sauberen Stand siehe [Demo-Daten zurücksetzen](#demo-daten-zurücksetzen).
+Deine Testdaten sind noch da. Die Termine der Demo-WG zählen ab dem Tag, an dem du sie angelegt hast. Nach ein paar Tagen ist also einiges überfällig oder eine Person „weg“, und in einem neuen Monat sind unter „Kosten“ noch keine neuen Ausgaben da. Für einen sauberen Stand siehe [Demo-Daten zurücksetzen](#demo-daten-zurücksetzen).
 
 ### Neuen Stand von GitHub holen
+
+Du hast die App schon von einem früheren Mal auf dem Rechner? Dann musst du nicht neu klonen:
 
 1. Läuft die App, zuerst mit **Strg+C** beenden.
 2. Links auf das Symbol **Source Control** klicken (drei verbundene Punkte).
 3. Oben in dieser Ansicht auf **…** und dann **Pull** klicken. (Steht dort ein Knopf **Sync Changes**, tut er hier dasselbe.)
 4. Im Terminal `npm install`, danach `npm run dev`.
+5. Die Seite im Browser neu laden.
 
-**Geklappt hat es, wenn** keine Fehlermeldung erscheint und die App wie gewohnt startet.
+**Geklappt hat es, wenn** keine Fehlermeldung erscheint und in der App die neuen Bereiche zu sehen sind (seit Meilenstein M3 „Kosten“ und „Einkauf“).
+
+**Wichtig bei einer schon vorhandenen Demo-WG:** Ein Update behält deine Daten. Neue Beispieldaten kommen nicht von selbst dazu. Hast du die Demo-WG vor M3 angelegt, sind „Kosten“ und „Einkauf“ leer. Auch `npm run db:seed` ändert daran nichts, es meldet nur `Demo-WG ist schon da, nichts geändert`. Die Beispieldaten bekommst du, wenn du die [Demo-Daten zurücksetzt](#demo-daten-zurücksetzen).
 
 ## 5 Testliste
 
@@ -180,7 +185,40 @@ Schere, Stein, Papier um Aufgaben: Wer mehr von drei Runden gewinnt, gibt den ei
 - [ ] **Ablehnen:** Anna fordert Jonas noch einmal heraus, Einsatz „Kühlschrank ausmisten“. Jonas öffnet „Duelle“ (in der schmalen Ansicht: „Mehr“ → „Zu den Duellen“) → „Ablehnen“. Erwartet: „Duell abgelehnt. Alles bleibt, wie es ist.“, bei Anna steht im Verlauf „Abgelehnt“.
 - [ ] **Zurückziehen:** Anna fordert Jonas ein drittes Mal heraus, diesmal mit „Zufällig wählen“, und klickt dann unter „Du wartest auf“ auf „Zurückziehen“. Erwartet: „Duell zurückgezogen.“, im Verlauf steht „Zurückgezogen“.
 
-Die Demo-WG bringt ein offenes Duell mit: Jonas hat Mira um „Pflanzen gießen“ herausgefordert, bei Jonas steht es unter „Du wartest auf“. Hast du deine Demo-WG angelegt, bevor es die Duelle gab, fehlt es, bis du die [Demo-Daten zurücksetzt](#demo-daten-zurücksetzen).
+Die Demo-WG bringt ein offenes Duell mit: Jonas hat Mira um „Pflanzen gießen“ herausgefordert, bei Jonas steht es unter „Du wartest auf“. Fehlt es, stammt deine Demo-WG von früher: [zurücksetzen](#demo-daten-zurücksetzen).
+
+### Kosten
+
+Für die Beträge unten brauchst du **frisch angelegte** Demo-Daten ([zurücksetzen](#demo-daten-zurücksetzen)). Anna ist wieder im normalen Fenster angemeldet, Jonas im privaten.
+
+- [ ] **Ansehen:** als **Anna** „Kosten“ anklicken. Erwartet: oben „… bisher 2.722,51 € ausgegeben“ mit dem Namen des laufenden Monats, darunter die Ausgaben dieses und des letzten Monats, bei jeder „dein Teil …“.
+- [ ] **Filtern:** auf „Lebensmittel“ klicken. Erwartet: nur Einkäufe von Lebensmitteln, beim laufenden Monat die Summe 102,17 €. Dann „Alle“ und ganz unten „Ältere Monate anzeigen (4)“. Erwartet: Es kommen vier weitere Monate dazu.
+- [ ] **Auswertung:** oben „Übersicht“. Erwartet: „Gesamt“ 2.722,51 €, „Dein Anteil“ 684,15 €, „Ohne Miete“ 322,51 €, dazu Balken nach Kategorie und danach, wer bezahlt hat. Klick auf eine andere Säule unter „Letzte 6 Monate ohne Miete“: Die Zahlen wechseln zu diesem Monat.
+- [ ] **Ausgabe erfassen:** oben „Ausgabe“ (mit dem Plus) → Betrag `10,00`, Wofür „Kaffee“, unter „Aufgeteilt auf“ **Tim** abwählen → „Ausgabe speichern“. Erwartet: „10,00 € für „Kaffee“ erfasst.“ Unter „Ausgaben“ steht „Kaffee“ mit „dein Teil 3,34 €“ (10 € lassen sich nicht glatt durch drei teilen, einer zahlt einen Cent mehr).
+- [ ] **Ändern:** die Zeile „Kaffee“ anklicken. Erwartet: die gespeicherten Anteile 3,34 €, 3,33 €, 3,33 €. Betrag auf `12` ändern → „Speichern“. Erwartet: „Ausgabe gespeichert.“, dein Teil ist jetzt 4,00 €.
+- [ ] **Löschen:** „Kaffee“ anklicken → „Ausgabe löschen“ → „Löschen“. Erwartet: „Ausgabe gelöscht.“ Mit „Rückgängig“ ist sie wieder da. Danach noch einmal löschen, damit die nächsten Beträge stimmen.
+
+### Ausgleich: wer schuldet wem
+
+![Kosten, Ansicht „Ausgleich“: links die Salden der vier Personen, rechts drei Überweisungen an Mira mit dem Knopf „Bezahlt“](bilder/kosten.png)
+
+Die App überweist kein Geld. „Bezahlt“ heißt nur: Ihr habt das außerhalb der App erledigt und tragt es ein.
+
+- [ ] **Salden:** als **Anna** „Kosten“ → „Ausgleich“. Erwartet: „Du schuldest 587,91 €“, Mira bekommt 1.849,78 €, und drei Überweisungen reichen.
+- [ ] **Rechte:** als **Jonas** (kein Admin) dieselbe Ansicht öffnen. Erwartet: Nur bei seiner eigenen Überweisung lässt sich „Bezahlt“ anklicken. Darunter steht, warum.
+- [ ] **Bezahlt und zurück:** als **Anna** bei „Tim → Mira“ auf „Bezahlt“. Erwartet: „Tim an Mira: 642,11 € als bezahlt eingetragen.“ Gleich „Rückgängig“: Die Überweisung steht wieder da.
+- [ ] **Alles ausgleichen:** als **Anna** nacheinander alle drei „Bezahlt“. Erwartet: „Alles ausgeglichen“, alle vier Salden „ausgeglichen“, unter „Bisherige Ausgleiche“ stehen die drei Zahlungen. Unter „Mein Plan“ zeigt „Dein Saldo“ 0,00 €.
+
+### Einkaufsliste
+
+- [ ] **Hinzufügen:** als **Anna** „Einkauf“ → bei „Was fehlt?“ `Milch`, bei „Menge“ `2 l` → Knopf mit dem Plus („Hinzufügen“). Erwartet: „Milch“ steht unter „Noch zu kaufen“.
+- [ ] **Schnellvorschlag:** eines der Wörter mit Plus darüber anklicken, zum Beispiel „Eier“. Erwartet: „Eier steht auf der Liste.“
+- [ ] **In den Korb:** den Kreis links neben „Milch“ anklicken. Erwartet: „Milch“ steht unter „Im Korb“. Jonas sieht das in seinem Fenster unter „Einkauf“ auch.
+- [ ] **Entfernen:** das **×** bei „Tomaten“ → „Entfernen“. Erwartet: „Von der Liste entfernt.“ Mit „Rückgängig“ sind die Tomaten wieder da.
+- [ ] **Liste hat sich inzwischen geändert:** als **Anna** „Einkauf abrechnen“ anklicken und das Fenster mit dem Betrag offen lassen. Als **Jonas** „Hafermilch“ in den Korb legen. Zurück zu **Anna**: Betrag `12,50` eintragen → „Abrechnen“. Erwartet: Es wird noch nichts gebucht. Du liest „Der Korb hat sich geändert. …“, und „Hafermilch“ steht jetzt mit in der Aufzählung.
+- [ ] **Abrechnen:** noch einmal „Abrechnen“. Erwartet: „Einkauf über 12,50 € gespeichert und auf 4 aufgeteilt.“ Die Artikel aus dem Korb sind verschwunden.
+- [ ] **Abrechnen zurücknehmen:** gleich auf „Rückgängig“. Erwartet: Die Artikel liegen wieder im Korb, und unter „Kosten“ gibt es die Ausgabe nicht mehr.
+- [ ] **Als Ausgabe ansehen:** noch einmal „Einkauf abrechnen“ → `12,50` → „Abrechnen“, dann „Kosten“ → „Ausgaben“. Erwartet: eine Ausgabe „Einkauf: …“ mit den Artikelnamen, bezahlt von dir, für alle.
 
 ### Eigenes Konto und eigene WG
 
@@ -192,20 +230,21 @@ Die Demo-WG bringt ein offenes Duell mit: Jonas hat Mira um „Pflanzen gießen�
 ### Aussehen
 
 - [ ] **Hell und Dunkel:** „Mehr“ → „Darstellung“ → „Dunkel“, dann „Hell“, dann „System“. Erwartet: Die Farben wechseln sofort. Die Wahl bleibt nach dem Neuladen.
-- [ ] **Handy-Ansicht:** das Browserfenster ganz schmal ziehen, oder F12 drücken und dann Strg+Umschalt+M (Mac, Chrome: Cmd+Option+I, dann Cmd+Umschalt+M). Erwartet: Die Navigation ist unten mit „Mein Plan“, „WG-Plan“ und „Mehr“. „Duelle“ und „Tausch“ findest du unter „Mehr“. Nichts ragt seitlich heraus.
+- [ ] **Handy-Ansicht:** das Browserfenster ganz schmal ziehen, oder F12 drücken und dann Strg+Umschalt+M (Mac, Chrome: Cmd+Option+I, dann Cmd+Umschalt+M). Erwartet: Die Navigation ist unten mit „Mein Plan“, „WG-Plan“, „Kosten“, „Einkauf“ und „Mehr“. „Duelle“ und „Tausch“ findest du unter „Mehr“. Nichts ragt seitlich heraus.
 
-<img src="bilder/handy.png" width="260" alt="Handy-Ansicht von „Mein Plan“ mit Tauschangebot und der Navigation am unteren Rand">
+<img src="bilder/handy.png" width="260" alt="Handy-Ansicht von „Mein Plan“ mit Tauschangebot und der Navigation mit fünf Punkten am unteren Rand">
 
 ### Das fehlt noch und ist kein Fehler
 
 Diese Teile kommen in späteren Schritten:
 
-- Kosten und wer wem etwas schuldet
-- Einkaufsliste
 - Anwesenheit eintragen (die Demo zeigt nur, wer „weg“ ist)
 - Datenschutz-Seite und Datenexport
 - Anmeldung mit Apple oder Google
-- Verwaltung von WG und Konto unter „Mehr“ (dort gibt es bisher Duelle, Tausch, Abmelden und Darstellung)
+- Verwaltung von WG und Konto unter „Mehr“ (dort gibt es bisher Abmelden und Darstellung, am Handy auch Duelle und Tausch)
+- Apps für iPhone und Android
+
+**Schon bekannt** ([Issue #63](https://github.com/philipppppppppppppp/wg-haushaltsplaner/issues/63)), du musst es nicht melden: Am schmalen Bildschirm ist unter „Kosten“ → „Übersicht“ der gewählte Monat in der oberen Knopfreihe erst nach seitlichem Schieben zu sehen, und bei sehr schmalen Fenstern bricht das Wort „Ausgleich“ um.
 
 ## 6 Probleme und Lösungen
 
@@ -271,4 +310,4 @@ Dafür brauchst du ein kostenloses GitHub-Konto.
 
 ---
 
-*Stand 26.12.2026. Die Befehle wurden in einem frischen Klon unter Linux ausgeführt und die Testliste in Chrome per Skript durchgeklickt (der Fensterwechsel wurde dabei nachgestellt). Unter Windows und macOS prüft ein automatischer Lauf auf GitHub `npm install`, `npm run db:seed` und `npm run dev`. Die Installationsprogramme und die Klickwege in VS Code wurden nicht an einem echten Rechner nachgespielt.*
+*Stand 28.12.2026. Die Befehle wurden in einer frischen Kopie des Projekts unter Linux ausgeführt und die Testliste in Chrome per Skript durchgeklickt (der Fensterwechsel wurde dabei nachgestellt). Auch das Aktualisieren einer Kopie vom Stand M2 und das Zurücksetzen wurden ausprobiert, mit Git im Terminal und durch Löschen des Ordners, nicht mit den Knöpfen in VS Code. Unter Windows und macOS prüft ein automatischer Lauf auf GitHub `npm install`, `npm run db:seed` und `npm run dev`. Die Installationsprogramme und die Klickwege in VS Code wurden nicht an einem echten Rechner nachgespielt.*

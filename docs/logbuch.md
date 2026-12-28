@@ -2,7 +2,7 @@
 
 **Schritt 10 im Schaubild · Alle Agenten schreiben, Philipp liest**
 
-Jeder Pull Request liefert Modell, Ergebnis, Eingriff und Learning; der DOKU-Agent führt die Einträge hier zusammen, der neueste steht oben. Das Logbuch ist das Rohmaterial für die Kursdokumentation: welches Modell gearbeitet hat, was funktioniert hat und wo ein Mensch eingreifen musste.
+Jeder Pull Request liefert Modell, Ergebnis, Eingriff und Learning; der DOKU-Agent führt die Einträge gesammelt hier zusammen (nicht sofort nach jedem Merge), der neueste steht oben. Das Logbuch ist das Rohmaterial für die Kursdokumentation: welches Modell gearbeitet hat, was funktioniert hat und wo ein Mensch eingreifen musste.
 
 **Vorlage für neue Einträge:**
 
@@ -17,12 +17,105 @@ Jeder Pull Request liefert Modell, Ergebnis, Eingriff und Learning; der DOKU-Age
 
 ---
 
+### 2026-12-28 · #60 Logbuch, Projektstand und Anleitung nach M3
+- Rolle und Modell: DOKU, Claude Sonnet 5.6
+- Ergebnis: Logbuch für M2 und M3 nachgetragen, README auf Stand M3, Anleitung um Kosten, Ausgleich, Einkaufsliste und das Aktualisieren einer vorhandenen Kopie ergänzt, drei Bilder neu und eines vom Bereich Kosten.
+- Lief gut: Die Testliste, auch die alten Schritte zu Aufgaben, Tausch und Duell, lief per Skript in Chrome durch; an der App fiel dabei kein neuer Fehler auf. Die Demo-Daten ergeben feste Beträge, die sich in die Anleitung schreiben lassen.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Der Versuch, eine Kopie vom Stand M2 zu aktualisieren, zeigte: „Kosten“ und „Einkauf“ bleiben dort leer, weil `npm run db:seed` eine vorhandene Demo-WG nicht ergänzt. Das steht jetzt in der Anleitung. Eigene Fehler: Die ersten Prüfskripte warteten auf falsche Elemente und brachen ab; korrigiert. Offen: Die Klicks in VS Code, Windows, macOS und ein echtes Handy wurden nicht ausprobiert; das Logbuch war seit M1 nicht nachgeführt worden.
+- Learning: Eine Anleitung auch mit einer alten Kopie durchspielen, nicht nur mit einer frischen.
+
+### 2026-12-28 · M3 Koordination: Kosten, Ausgleich, Einkaufsliste
+- Rolle und Modell: Koordinator, Claude Opus 5.6; Fach-Agenten Claude Sonnet 5.6. Offen gesagt: Die Kursvorgabe sind kleinere Modelle. Deshalb schreiben nur die Sonnet-Agenten Code, Tests und Doku, der Koordinator verteilt, prüft den Stand, lädt hoch und merged.
+- Ergebnis: M3 (#15, #29, #16, #57, #30, #62) gebaut und im Integrationstest bestanden. Philipp hatte M3 am 28.12. freigegeben.
+- Lief gut: Die Agenten arbeiteten auf aufeinander gestapelten Branches vor, jeder auf dem Stand des vorherigen, ohne auf dessen Merge zu warten. Review und Integrationstest von QA fanden eine doppelte Buchung beim Ausgleich, die keiner der Einzeltests gesehen hatte.
+- Eingriff nötig (was, warum, wie gelöst): (1) Aus der Arbeitsumgebung durfte nur ein einziger GitHub-Branch benutzt werden. Die Issue-Branches gab es deshalb nur lokal, die Pull Requests liefen nacheinander. (2) Die erste Behebung der doppelten Buchung, eine Sperre von 60 Sekunden (Entscheidung des Koordinators, um den Vertrag nicht zu ändern), reichte nicht: Eine veraltete Anzeige buchte danach immer noch. Erst das Mitschicken des gesehenen Standes löste es (#62). (3) Ein Prüfkommentar landete versehentlich kurz unter einer falschen Issue-Nummer und wurde korrigiert.
+- Learning: Gestapelte Branches sparen Wartezeit, aber ein Fund im unteren Stand muss durch alle darüber nachgezogen werden. Fehler zwischen den Teilen findet nur, wer sie zusammen prüft.
+
+### 2026-12-28 · #62 Veraltete Anzeige darf kein Geld buchen
+- Rolle und Modell: BE (ausnahmsweise auch Vertrag, Routen, Client und Tests), Claude Sonnet 5.6
+- Ergebnis: „Bezahlt“ schickt `lastPaymentId`, Abrechnen die `itemIds`; bei Abweichung 409 ohne Buchung, der Dialog zeigt den neuen Korb. 666 Server-, 275 Client- und 68 Browsertests grün, Mängel 1 und 2 aus M3 behoben.
+- Lief gut: Die Schritte aus dem Integrationstest ließen sich direkt in Browsertests übersetzen. Die Gegenprobe (Vergleich im Server abgeschaltet) lässt die neuen Tests fehlschlagen.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Die erwartete Streichung der 60-Sekunden-Sperre wurde nicht umgesetzt: Sie fängt noch den Doppeltipp auf der schon neu geladenen Anzeige ab. Eigene Fehler: Ein Testhelfer als `async` gab statt der Anfrage schon die Antwort zurück (umgebaut); ein Client-Test wollte das Nachladen über `focus` auslösen und lief in den 5-Sekunden-Abstand von `useRefreshOnReturn` (jetzt über `dataChanged`).
+- Learning: Ein Stand-Vergleich schützt gegen alte Anzeigen, nicht gegen einen zweiten Tipp auf die neue; beides braucht einen eigenen Test.
+
+### 2026-12-28 · #30 Integrationstest M3
+- Rolle und Modell: QA-Agent, Claude Sonnet 5.6
+- Ergebnis: M3 bestanden. 66 Browsertests grün (vorher 42), Protokoll `docs/qa/integrationstests/m3.md`, QA-Review zu #57 bestanden. Zwei Mängel mittlerer Schwere offen (doppeltes „Bezahlt“ nach 60 s, veralteter Abrechnen-Dialog), zwei niedrige.
+- Lief gut: Die angehaltene Server-Antwort statt einer festen Verzögerung macht die Fokus-Tests schnell und eindeutig; die Gegenprobe mit dem alten Code zeigt, dass sie den Fehler finden. Testdaten über die API.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Eigener Fehler: Die Tippziel-Prüfung meldete die gewollt scrollbaren Chip-Zeilen; sie prüft dort jetzt nur noch die Größe. Ein selbst gemachtes Bildschirmfoto sah im Dunkelmodus nach Kontrastfehler aus, war aber mitten im Farbübergang aufgenommen.
+- Learning: „Jemand anderes war schneller“ braucht neben dem leeren Korb auch den neu gefüllten: Was der Dialog zeigt, muss die Anfrage mitschicken.
+
+### 2026-12-28 · #57 FE: Fokus in nachladenden Dialogen
+- Rolle und Modell: FE, Claude Sonnet 5.6
+- Ergebnis: Zentral in `Dialog.tsx` gelöst: Der Fokus geht auf das erste Feld, sobald das Formular erscheint, außer jemand hat inzwischen selbst geklickt oder mit Tab den Fokus bewegt. 270 Client-Tests und 42 vorhandene Browsertests grün, Bundle 134,94 kB gzip.
+- Lief gut: Alle Dialoge markieren ihr erstes Feld schon mit `data-autofocus`, deshalb blieb jeder Dialog selbst unverändert. Das Nachsehen in Chrome mit verzögerter Antwort bestätigte beide Abnahmekriterien bei „Herausfordern“ und „Tausch anbieten“.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Bedacht beim Entwurf: „Nicht wegnehmen“ darf nicht heißen, dass der Fokus nach „Erneut versuchen“ im Leeren bleibt, weil der Knopf verschwindet; dafür gibt es eine Ausnahme mit eigenem Test. Offen: Browsertest für #57 schreibt QA in #30; WebKit, echte Geräte und Vorleseprogramm nicht geprüft.
+- Learning: Ein nachträglich gesetzter Fokus braucht zwei Tests: dass er kommt, und dass er ausbleibt, wenn jemand selbst gehandelt hat.
+
+### 2026-12-28 · #16 FE: Kosten, Ausgleich, Einkaufsliste
+- Rolle und Modell: FE, Claude Sonnet 5.6
+- Ergebnis: Bereiche Kosten (Ausgaben, Übersicht, Ausgleich) und Einkauf, zwei Karten auf „Mein Plan“, Betragseingabe in Cent. 262 Client-Tests grün (vor dem QA-Review 253), Zeilenabdeckung 99,6 %, Bundle 135 kB gzip. Gebaut gegen den Vertrag mit nachgestellten Antworten; der echte Server folgt in #30.
+- Lief gut: Vertragstypen, UX-Klassen und die Bausteine aus früheren Aufgaben passten; keine neuen Pakete, keine neuen CSS-Klassen. Die neuen Tests liefen beim ersten Lauf grün.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Selbst gelöst: (1) axe im Browser meldete bei den Monatssäulen, dass der sichtbare Text nicht im Namen steht, obwohl das aria-label ihn enthielt: Zwischen den beiden Spans fehlte ein Leerzeichen. (2) Beim Ansehen-Lauf blieb der erste Vorschau-Server liegen, weil nur der npx-Prozess beendet wurde; per PID nachträglich beendet. Offen: Bei sehr großen Beträgen (100.000 €) wird der Zweck in der Liste bei 320 px sehr schmal umbrochen (Übergabe an UX). Keine Prüfung auf echten Geräten oder WebKit.
+- QA-Fund und Nachbesserung: Das QA-Review gab „nachbessern“. Zwei eigene Fehler, beide von meinen Tests nicht abgedeckt: (1) In `useLoad` blieb das Kennzeichen „still“ nach dem Nachladen beim Fenster-Fokus gesetzt und galt auch für den nächsten Filter oder Monat: endlos gesperrter Knopf ohne Meldung. (2) Der automatisch vergebene Titel (Kategoriename) wurde beim Bearbeiten als eigener Zweck zurückgeschickt. Dazu der Hinweis: Fokus auf `body` nach Löschen, Bezahlt, Abrechnen, Schnellvorschlag und „Ältere Monate“; das Zurückgeben durch den Dialog reicht nicht, weil der Auslöser erst später verschwindet. Gelöst mit einer gemeinsamen Hilfe `useKeepFocus`. Noch offen: die zwei Umbrüche bei 320 px aus dem Review; Fokus beim Öffnen nachladender Dialoge ist eine eigene Aufgabe (#57).
+- Learning: „Der Name enthält den sichtbaren Text“ prüft man am besten mit dem Werkzeug, nicht durch Lesen des Codes. Und: Tests je Ablauf einzeln übersehen Folgen über zwei Schritte (erst still nachladen, dann wechseln).
+
+### 2026-12-28 · #29 API: Routen und Vertragstests Kosten, Ausgleich, Einkauf
+- Rolle und Modell: API, Claude Sonnet 5.6
+- Ergebnis: 16 Operationen hinter der API, Übersicht mit echtem Saldo und Einkauf, Vertragstests für jeden Status und Fehlercode. 656 Server-Tests grün. Mit Demo-Daten lagen die neuen Anfragen lokal zwischen 2 und 10 ms.
+- Lief gut: Die Übergabetabelle aus #15 (Aufruf, Eingabe, Fehler) ließ sich direkt in Routen übersetzen; die Services mussten nicht angefasst werden. Die gemeinsamen Routentests (401, CSRF, kaputtes JSON, 413, 429) deckten die neuen Bereiche ohne Zusatzaufwand ab.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Eigene Fehler: In einem Test falsch gerechnet, welche Person beim Teilen den Restcent bekommt (1250 auf drei: die ersten zwei je 417). Prettier zuerst ohne die Projekteinstellungen laufen lassen und danach mit Einzelanführungszeichen neu formatiert; eine erste Textersetzung griff deshalb nicht. Der gemeinsame Test für „ohne WG“ kennt die neuen Bereiche nicht, der Fall steht jetzt in den drei neuen Testdateien.
+- Learning: Eine Liste „jeder Fehlercode des Vertrags kam vor“ als letzter Test macht Lücken sofort sichtbar.
+
+### 2026-12-28 · #15 BE: Nachbesserung Doppeltipp beim Bezahlen
+- Rolle und Modell: BE, Claude Sonnet 5.6
+- Ergebnis: `pay` lehnt dieselbe Zahlung (Zahler, Empfänger, Betrag, nicht zurückgenommen) innerhalb von 60 Sekunden mit 409 ab. Drei neue Tests mit dem Fall aus dem Review; betroffene Tests 23 von 23, lint und typecheck grün.
+- Lief gut: `created_at` war schon da und die Uhr ist injiziert, deshalb ohne Vertrags- oder Schemaänderung.
+- Eingriff nötig (was, warum, wie gelöst): QA hat den Fehler gefunden, nicht BE. Ich hatte angenommen, dass ein bezahlter Vorschlag nicht wiederkommt, und nur diesen Fall getestet; bei fünf Personen ergibt R9 ihn aber erneut. Der Koordinator hat die 60-Sekunden-Sperre statt einer Vertragsänderung entschieden. Restgrenze: Eine veraltete Bestätigung nach mehr als 60 Sekunden bucht weiterhin ein zweites Mal.
+- Learning: Eine Prüfung gegen berechnete Vorschläge ist kein Schutz vor doppeltem Absenden; dafür einen Fall testen, in dem der Vorschlag nach der Zahlung bestehen bleibt.
+
+### 2026-12-28 · #15 BE: Kosten, Ausgleich und Einkauf
+- Rolle und Modell: BE, Claude Sonnet 5.6
+- Ergebnis: Migration 004, Services für Kosten, Aufteilung und Einkauf, gemeinsame Geld- und Saldenlogik, Demo-Daten aus 6 Monaten. 609 Server-Tests grün, lint, typecheck, depcheck und Build ohne Fehler.
+- Lief gut: Vertrag, Funktionsnamen in den API-Konventionen und das Muster aus dem Duell gaben fast alles vor. Ein Zufallstest für die Anteilssumme und ein absichtlich ausgelöster Datenbankfehler beim Abrechnen belegen „nie gerundet“ und „alles oder nichts“.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Aufgefallen: Der Prototyp berechnet die Ausgleichsvorschläge etwas anders als die Fachregel R9 (er sortiert nur einmal); umgesetzt ist die Fachregel. Die Übersicht liegt vollständig in einer `routes.ts`, deshalb ging sie als Übergabe an API. Prettier ist nicht Teil des Projekts; drei Dateien wichen vom Stil ab und wurden mit passenden Optionen über `npx prettier` nachformatiert.
+- Learning: Wenn Prototyp und Fachregel dasselbe Verfahren beschreiben, beide nebeneinander lesen, sonst fällt eine Abweichung erst beim Vergleich der Beträge auf.
+
+### 2026-12-27 · #28 QA: Integrationstest M2 (Duell)
+- Rolle und Modell: QA, Claude Sonnet 5.6
+- Ergebnis: Neue Browsertests für das Duell und die Darstellung der Duell-Seiten, 42 Browsertests zweimal grün, Protokoll m2.md, Testliste um fünf Duell-Punkte ergänzt. Ein Mangel niedrig (Fokus in nachgeladenen Dialogen), sonst keine App-Fehler gefunden.
+- Lief gut: Muster und Helfer aus M1 ließen sich direkt weiterverwenden; die Darstellungsprüfung nahm die neuen Seiten ohne Umbau auf.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Eigene Fehler im ersten Testlauf, alle in den Tests und dort berichtigt: auf die Beschriftung statt auf die darüberliegende Auswahlschaltfläche geklickt (Zeitüberschreitungen), Textsuche „Abgelehnt“ traf auch die Meldung unten, beim 3:0 den falschen Einsatz erwartet (es wechselt der Einsatz der Person, die gewinnt).
+- Learning: `data-autofocus` wirkt nicht, wenn der Dialoginhalt erst nachgeladen wird; FE hatte das in #14 schon notiert, als Mangel stand es noch nirgends.
+
+### 2026-12-27 · #14 FE: Oberfläche für Duelle
+- Rolle und Modell: FE, Claude Sonnet 5.6
+- Ergebnis: Bereich „Duelle“, Herausfordern, Spielen, Ergebnis mit überspringbarer Animation, Verlauf, Einbindung in Mein Plan, Mehr und Navigation. 30 neue Tests. Ohne die Routen aus #27 noch nicht benutzbar; im Browser nur gegen einen vertragskonformen Mock geprüft.
+- Lief gut: Die Stile (`duell.css`) und Typen lagen schon vor, der Tausch-Bereich diente als Muster. Den Mock mit ajv gegen den Vertrag zu prüfen kostete wenige Zeilen.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Selbst korrigiert: Ein Tastatur-Test aus #11 brauchte wegen des neuen Navigationspunkts einen Tabulatorschritt mehr; der Test zum Animationsende schlug fehl, weil React in jsdom auf `webkitAnimationEnd` hört; das Prüfskript tippte am falschen Fokus, weil in den Dialogen der Fokus nach dem Laden auf „Schließen“ bleibt (besteht auch beim Tausch, nicht geändert).
+- Learning: `data-autofocus` wirkt nicht, wenn der Dialoginhalt erst nachgeladen wird; so etwas zeigt nur der echte Browser.
+
+### 2026-12-27 · #27 API: Routen für das Duell
+- Rolle und Modell: API, Claude Sonnet 5.6
+- Ergebnis: `/api/duels*` eingehängt, offene Duelle in der Übersicht; HTTP-, Geheimhaltungs- und Integrationstests; Zusammenspiel mit der Oberfläche (#14) im Browser geprüft.
+- Lief gut: Die Muster aus #10 (gemeinsame Fälle, Vertragsprotokoll, Ausstehend-Liste) passten fast ohne Änderung.
+- Eingriff nötig (was, warum, wie gelöst): Nein. Eigene Fehler: `prettier` ohne die Projekteinstellungen über den Feature-Ordner laufen lassen (fremde Dateien umformatiert, vor dem Commit zurückgesetzt); im Playwright-Skript zuerst auf den Kacheltext statt auf das Optionsfeld geklickt.
+- Learning: Verdeckte Daten prüft man am besten durch den Vergleich zweier Läufe, die sich nur im Geheimnis unterscheiden.
+
+### 2026-12-27 · #13 Duell: verdeckte Züge, Auswertung, Verfall
+- Rolle und Modell: BE, Claude Sonnet 5.6
+- Ergebnis: Migration 003, `createDuellService`, Auswertung nach R6 (alle 27 × 27 Fälle getestet), Verfall nach R5 zusammen mit den Tausch-Angeboten, offenes Duell in den Demo-Daten. 550 Server-Tests grün, Abdeckung Zeilen 99,72 %. Noch nicht über HTTP erreichbar.
+- Lief gut: Die gemeinsame Verfallsstelle aus #8 (`domain/offers.ts`) deckte alle Auslöser ab, Plan und WG blieben unverändert. Die Review-Lehre aus #8 (was entsteht zwischen Aktion und Rückgängig?) gab die Tests vor.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff von Philipp. Beim vollen Lauf schlug der M1-Integrationstest fehl, weil er die Liste der Migrationen fest erwartet; um `003_duell.sql` ergänzt.
+- Learning: Zwei gleichzeitige Annahmen lassen sich ohne Threads nachstellen: zweite Verbindung zur selben Datei, Aufruf aus der injizierten Uhr heraus, während die erste Transaktion die Schreibsperre hält. Ohne „immediate“ hätte die zweite dort gewonnen.
+
 ### 2026-12-26 · #51 FE: WG ohne Neuladen aktuell halten
 - Rolle und Modell: FE, Claude Sonnet 5.6
-- Ergebnis: WG, Listen und Zähler laden beim Bereichswechsel, bei Rückkehr zum Fenster und beim Öffnen der Auswahldialoge still nach. 145 Client-Tests, 27 Browsertests grün.
+- Ergebnis: WG, Listen und Zähler laden beim Bereichswechsel, bei Rückkehr zum Fenster und beim Öffnen der Auswahldialoge still nach. 145 Client-Tests, 27 Browsertests grün (Stand vor dem Review).
 - Lief gut: Der Integrationstest von QA hatte Ursache und Schritte genau beschrieben, der Browsertest musste nur sein Neuladen verlieren. Ein gemeinsamer Hook reichte für alle Seiten.
-- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Den Fehler hatte FE in #11 und #12 selbst übersehen: Die WG wurde nur beim Start geladen, und kein Test ließ eine zweite Person beitreten, während die App offen war. Beim Beheben aufgefallen: Ein nachgeladener Mitgliederstand hätte die Auswahl im offenen Dialog still auf jemand anderen setzen können.
+- Eingriff nötig (was, warum, wie gelöst): Zunächst kein Eingriff (siehe Nachbesserung). Den Fehler hatte FE in #11 und #12 selbst übersehen: Die WG wurde nur beim Start geladen, und kein Test ließ eine zweite Person beitreten, während die App offen war. Beim Beheben aufgefallen: Ein nachgeladener Mitgliederstand hätte die Auswahl im offenen Dialog still auf jemand anderen setzen können.
 - Learning: Daten, die andere ändern, brauchen einen Test mit zwei Personen und einer offen gelassenen App.
+- Nachbesserung nach dem QA-Review: QA stellte im Browser nach, dass „Im Gegenzug“ nach dem Nachladen still auf „Nichts“ sprang und das Angebot ohne Gegenleistung rausging. Eingriff nötig: ja, durch das Review. FE hatte nur die Personenfelder abgesichert und das Nachladen der Aufgaben im Tausch-Dialog gar nicht getestet. Behoben mit einem gemeinsamen Baustein für alle Auswahlfelder; 152 Client- und 28 Browsertests grün. Learning: Wer einen Fehler an einem Feld behebt, prüft alle gleichartigen Felder.
 
 ### 2026-12-26 · #26 Integrationstest M1
 - Rolle und Modell: QA-Agent, Claude Sonnet 5.6
