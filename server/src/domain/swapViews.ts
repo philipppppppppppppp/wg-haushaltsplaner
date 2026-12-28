@@ -1,6 +1,6 @@
 /** Aufbereitung der Tausch-Angebote in die Form des API-Vertrags. */
-import type { Db } from '../../db/database.js';
-import { listMembers, personResolver, type PersonRef } from '../../domain/members.js';
+import type { Db } from '../db/database.js';
+import { listMembers, personResolver, type PersonRef } from './members.js';
 
 export type SwapStatus = 'open' | 'accepted' | 'declined' | 'withdrawn' | 'expired';
 

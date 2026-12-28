@@ -5,8 +5,8 @@
  */
 import { GAMES, type GameId } from 'spiele';
 import { AppError } from '../../lib/errors.js';
-import { isMoves, type Move } from './evaluate.js';
-import { packMoves } from './moves.js';
+import { isMoves, type Move } from '../../domain/duelRules.js';
+import { packMoves } from '../../domain/duelMoves.js';
 
 export const MAX_LOG_LENGTH = 20_000;
 const LOG_FORMAT = /^[!-~]*$/;

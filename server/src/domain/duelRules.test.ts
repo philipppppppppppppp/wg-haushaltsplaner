@@ -1,5 +1,5 @@
-import { evaluate, isMoves, MOVES, type Move, type Side } from './evaluate.js';
-import { packMoves, unpackMoves } from './moves.js';
+import { evaluate, isMoves, MOVES, type Move, type Side } from './duelRules.js';
+import { packMoves, unpackMoves } from './duelMoves.js';
 
 /** Unabhängig nachgerechnet: In der Reihe Stein, Papier, Schere schlägt jeder seinen Vorgänger. */
 function expected(a: Move, b: Move): Side | null {

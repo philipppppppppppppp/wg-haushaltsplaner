@@ -132,7 +132,7 @@ erDiagram
   }
   undo_operations {
     int id PK
-    text kind "task_delete, task_complete, member_remove, expense_delete, item_remove"
+    text kind "task_delete, task_complete, member_remove, expense_delete, item_remove, absence_delete"
     int target_id
     int actor_id FK
     text snapshot "JSON mit IDs und alten Werten"
@@ -191,7 +191,10 @@ erDiagram
 - **Startlagen:** `duel_runs` hält die Zahl und nach dem Abschicken auch Protokoll und Punkte fest. Die Zeile verschwindet erst, wenn gegen sie gespielt oder das Duell abgelehnt wurde (in derselben Transaktion). Zurückziehen und Verfall lassen sie stehen. Der eindeutige Index `duels_open_game` erlaubt je Person und Spiel nur ein offenes Minispiel-Duell. Punkte sind ganze Zahlen (`typeof = 'integer'`).
 - **WG löschen:** Geht die letzte Person, verschwinden alle Daten der WG über `ON DELETE CASCADE`. Konten bleiben.
 - **Zeit:** Zeitpunkte als ISO 8601 in UTC, Kalendertage als `JJJJ-MM-TT` in Europe/Berlin.
+- **Konto löschen:** Die Zeile in `users` bleibt anonymisiert (ohne E-Mail und Passwort, Name „Ehemaliges Mitglied“, `deleted_at`), weil Verläufe auf sie verweisen. Sitzungen, Identitäten, Abwesenheiten (auch aus früheren WGs) und Startlagen (`duel_runs`) der Person werden gelöscht.
+- **Tägliches Aufräumen:** `server/src/domain/cleanup.ts` läuft beim Serverstart und alle 24 Stunden. Es entfernt weich gelöschte Aufgaben, Ausgaben, Artikel und Abwesenheiten sowie `undo_operations`, die älter als 10 Minuten sind, und abgelaufene Sitzungen und Nonces. Mit Ausgaben gehen ihre Anteile und Abrechnungen (`ON DELETE CASCADE`), in Salden zählten sie nicht mehr. Erledigtes behält den Titel einer entfernten Aufgabe (`task_id` wird leer).
 
 ## Noch offen
 
-Gelöschte Aufgaben, Ausgaben und Einkaufsartikel, zurückgenommene Zahlungen, als gelöscht markierte Abwesenheiten (auch die von Entfernten) und abgelaufene `undo_operations` werden noch nicht endgültig entfernt (Datenschutzkonzept: tägliches Aufräumen).
+- Gelöschte Aufgaben, auf die ein Tausch oder Duell verweist, bleiben als Teil des Verlaufs in der Datenbank (sonst löschte `ON DELETE CASCADE` den Verlauf mit).
+- Zurückgenommene Zahlungen, Erledigt-Einträge und Abrechnungen bleiben mit Zeitpunkt der Rücknahme gespeichert.

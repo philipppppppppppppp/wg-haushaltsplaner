@@ -1,5 +1,5 @@
 import { contracted, failure, setup, TODAY } from '../../test/fixture.js';
-import type { Move } from './evaluate.js';
+import type { Move } from '../../domain/duelRules.js';
 
 const ROCK: Move[] = ['rock', 'rock', 'rock'];
 const PAPER: Move[] = ['paper', 'paper', 'paper'];

@@ -5,10 +5,16 @@ import { dayOf, type Clock } from '../../domain/clock.js';
 import { notFound } from '../../domain/errors.js';
 import { listMembers, requireMember } from '../../domain/members.js';
 import { expireOffersForTask } from '../../domain/offers.js';
+import {
+  selectSwaps,
+  swapViewer,
+  type SwapRow,
+  type SwapStatus,
+  type SwapView,
+} from '../../domain/swapViews.js';
 import { requireTask, setAssignee } from '../../domain/tasks.js';
 import { AppError } from '../../lib/errors.js';
 import { assertPresent, assertTradable, type Trade } from './rules.js';
-import { selectSwaps, swapViewer, type SwapRow, type SwapStatus, type SwapView } from './view.js';
 
 export interface SwapInput {
   taskId: number;

@@ -20,7 +20,7 @@ import {
   NO_LOG_MESSAGE,
   NO_MOVES_MESSAGE,
 } from './entry.js';
-import { isMoves, type Move } from './evaluate.js';
+import { isMoves, type Move } from '../../domain/duelRules.js';
 import { createDuellService } from './service.js';
 
 const stakeTaskId = bodyId('Bitte wähle eine deiner Aufgaben als Einsatz.');

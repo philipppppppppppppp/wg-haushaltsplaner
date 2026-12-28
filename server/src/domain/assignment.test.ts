@@ -54,8 +54,20 @@ describe('R2 und R3 Zuteilung', () => {
       { id: 12, dueDate: DAY, paused: false },
       { id: 13, dueDate: DAY, paused: false },
     ];
-    const result = distribute(tasks, [1, 2], new Map(), nobody);
+    const result = distribute(tasks, [1, 2], new Map(), nobody, DAY);
     expect([...result.values()]).toEqual([1, 2, 2, 1]);
-    expect(distribute(tasks, [], new Map(), nobody).size).toBe(0);
+    expect(distribute(tasks, [], new Map(), nobody, DAY).size).toBe(0);
+  });
+
+  it('AK-F7-2c: bei Überfälligem zählt, wer heute da ist, sonst die Fälligkeit', () => {
+    const today = '2027-01-10';
+    const away = awayChecker([{ userId: 1, from: today, to: today }]);
+    const tasks = [
+      { id: 10, dueDate: DAY, paused: false },
+      { id: 11, dueDate: today, paused: false },
+      { id: 12, dueDate: '2027-01-11', paused: false },
+    ];
+    const result = distribute(tasks, [1, 2], new Map([[2, 9]]), away, today);
+    expect([...result.values()]).toEqual([2, 2, 1]);
   });
 });

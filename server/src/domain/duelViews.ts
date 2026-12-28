@@ -3,10 +3,10 @@
  * gespielten Duellen, Protokolle nie: Verdecktes gelangt so in keine Antwort (AK-F3-1d).
  */
 import type { GameId } from 'spiele';
-import type { Db } from '../../db/database.js';
-import { listMembers, personResolver, type PersonRef } from '../../domain/members.js';
-import { evaluate, higherScore, type Round, type Side } from './evaluate.js';
-import { unpackMoves } from './moves.js';
+import type { Db } from '../db/database.js';
+import { listMembers, personResolver, type PersonRef } from './members.js';
+import { evaluate, higherScore, type Round, type Side } from './duelRules.js';
+import { unpackMoves } from './duelMoves.js';
 
 export type UnresolvedStatus = 'open' | 'declined' | 'withdrawn' | 'expired';
 

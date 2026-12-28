@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { migrate, openDatabase } from '../../db/database.js';
 import { contracted, failure, setup, TODAY } from '../../test/fixture.js';
-import type { Move } from './evaluate.js';
+import type { Move } from '../../domain/duelRules.js';
 import { createDuellService } from './service.js';
 
 const ROCK: Move[] = ['rock', 'rock', 'rock'];

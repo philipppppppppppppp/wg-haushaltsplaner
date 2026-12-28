@@ -19,10 +19,11 @@ Die App merkt sich, wie du heißt, deine E-Mail-Adresse und was ihr in der WG ei
 | Mitgliedschaft (Beitritt, Austritt), Rolle | Rechte, Abrechnung, Reihenfolge der Restcents | deine WG | Ende der WG; bei Austritt oder Kontolöschung bleibt sie als „ehemalig“, weil Abrechnungen darauf verweisen |
 | Aufgaben, Erledigtes, Tausch, Duelle, Einkauf | Kernfunktionen | deine WG (offene Duelle: zwei Beteiligte) | Ende der WG |
 | Ausgaben, Zahlungen | Abrechnung | deine WG | Ende der WG |
+| Ergebnisse gespielter Minispiele (`duel_runs`): Startwert, Spielprotokoll, Punkte deiner Startlage | faires Duell, nur ein Versuch | Punkte nur du, Protokoll niemand (nur Server) | jemand dagegen gespielt oder das Duell abgelehnt hat; sonst (auch nach Zurückziehen, Verfall oder Austritt) bis Kontolöschung oder Ende der WG |
 | Abwesenheiten mit Grund | Aufgaben verteilen | deine WG | Löschen, Austritt, Kontolöschung |
 | IP-Adresse | Versuchsgrenzen | niemand | höchstens 1 Stunde, nur im Arbeitsspeicher |
 
-Gelöschte Einträge, die noch wiederherstellbar sind (R10), werden nach Ablauf der 10 Minuten endgültig entfernt, spätestens beim nächsten täglichen Aufräumen. In Backups bleiben gelöschte Daten, bis das Backup überschrieben wird; die Dauer legt `docs/betrieb/` fest.
+Gelöschte Einträge, die noch wiederherstellbar sind (R10), werden nach Ablauf der 10 Minuten endgültig entfernt, spätestens beim nächsten täglichen Aufräumen. Ausnahme: Aufgaben, zu denen es einen Tausch oder ein Duell gibt, bleiben als Teil des Verlaufs bis zum Ende der WG. Die Vorgänge für „Rückgängig“ (keine Namen, nur Nummern, Termine und Rolle) werden nach 30 Tagen entfernt, damit ein zu spätes „Rückgängig“ eine passende Meldung bekommt. In Backups bleiben gelöschte Daten, bis das Backup überschrieben wird; die Dauer legt `docs/betrieb/` fest.
 
 Nicht erhoben: Telefon, Adresse, Geburtsdatum, Standort, Kontakte, Kontodaten, Werbe-ID. Keine Analytics, keine Schriften oder Skripte von Dritten. Ausnahme: Die Anmeldeskripte von Apple bzw. Google, wenn der Betreiber den Anbieter einschaltet. Von ihnen übernimmt die App nur Kennung, E-Mail und Name; kein Foto.
 

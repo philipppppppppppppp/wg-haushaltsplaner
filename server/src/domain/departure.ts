@@ -1,16 +1,11 @@
-/** Austritt, Entfernen (und später Kontolöschung): Aufgaben weitergeben, Angebote verfallen. */
+/** Austritt, Entfernen und Kontolöschung: Aufgaben weitergeben, Angebote verfallen. */
 import type { Db } from '../db/database.js';
-import { loadAway } from './absences.js';
-import { distribute } from './assignment.js';
-import { dayOf } from './clock.js';
 import { listMembers, personResolver, type PersonRef } from './members.js';
-import { expireOffersForTask, expireOffersOfUser } from './offers.js';
-import { listTasks, openCounts, setAssignee } from './tasks.js';
+import { expireOffersOfUser } from './offers.js';
+import { redistribute, type MovedTask } from './redistribute.js';
+import { listTasks } from './tasks.js';
 
-export interface MovedTask {
-  taskId: number;
-  revision: number;
-}
+export type { MovedTask } from './redistribute.js';
 
 /**
  * Markiert die Person als ehemalig und verteilt ihre Aufgaben (auch pausierte) nach R2.
@@ -27,12 +22,7 @@ export function removeFromWg(db: Db, wgId: number, userId: number, now: Date): M
     .filter((t) => t.assigneeId === userId)
     .sort((a, b) => a.id - b.id);
   const candidates = listMembers(db, wgId).map((m) => m.id);
-  const away = loadAway(db, wgId, dayOf(now));
-  const targets = distribute(mine, candidates, openCounts(db, wgId), away);
-  return [...targets].map(([taskId, next]) => {
-    expireOffersForTask(db, taskId, now);
-    return { taskId, revision: setAssignee(db, taskId, next) };
-  });
+  return redistribute(db, wgId, mine, candidates, now);
 }
 
 export interface LeaveResult {
