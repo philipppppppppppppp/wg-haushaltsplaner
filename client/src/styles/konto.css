@@ -187,8 +187,11 @@
     grid-template-rows: auto 1fr;
     column-gap: 56px;
   }
+  /* Eine einzelne Zeile: auf Höhe des WG-Namens, ohne Linie darüber. */
   .wg-more > .wg-menu {
     grid-area: menu;
+    margin-top: -12px;
+    border-top: 0;
   }
   .wg-more__wg {
     grid-area: wg;

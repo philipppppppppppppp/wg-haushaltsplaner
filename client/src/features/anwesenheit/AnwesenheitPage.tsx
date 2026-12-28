@@ -42,7 +42,7 @@ function RemoveDialog({ absence, onClose }: { absence: Absence; onClose: () => v
   return (
     <ConfirmDialog
       title="Abwesenheit löschen?"
-      text={`${person.name}, ${reason}, ${formatRange(from, to)}. Schon neu verteilte Aufgaben bleiben, wo sie sind.`}
+      text={`„${reason}“ von ${person.name} (${formatRange(from, to)}) verschwindet. Schon neu verteilte Aufgaben bleiben, wo sie sind.`}
       confirmLabel="Löschen"
       onConfirm={() => remove(absence)}
       onClose={onClose}

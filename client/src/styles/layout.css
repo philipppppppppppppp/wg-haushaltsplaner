@@ -108,6 +108,8 @@
 }
 .wg-page-head > .wg-btn {
   order: 2;
+  /* Rutscht der Knopf unter die Überschrift, klebt er nicht an ihr. */
+  margin-top: var(--wg-space-1);
   min-height: var(--wg-tap);
 }
 .wg-page-head__text > p {
