@@ -20,16 +20,17 @@ Dann [http://localhost:5173](http://localhost:5173) öffnen und mit dem erfunden
 
 ## Projektstand
 
-Stand 28.12.2026:
+Stand 28.12.2026, mit den Minispielen:
 
 - **M0 (Planung und Grundgerüst): fertig.** Anforderungen, Design, Sicherheitskonzept, API-Vertrag, Monorepo und automatische Prüfungen.
 - **M1 (Anmeldung, Haushaltsplan, Tausch): fertig.** Konto anlegen, WG gründen oder beitreten, Aufgaben anlegen, abhaken, pausieren, löschen, Aufgaben tauschen. [Integrationstest](docs/qa/integrationstests/m1.md).
 - **M2 (Duell-Minispiel): fertig.** Schere, Stein, Papier um Aufgaben, mit verdeckten Zügen. [Integrationstest](docs/qa/integrationstests/m2.md).
 - **M3 (Kosten, Ausgleich, Einkaufsliste): fertig.** Ausgaben erfassen, ändern, löschen und je Monat auswerten; Salden und Vorschläge, wer wem wie viel überweist; gemeinsame Einkaufsliste, die sich als Ausgabe abrechnen lässt. [Integrationstest](docs/qa/integrationstests/m3.md).
 - **Neues Erscheinungsbild (Meilenstein 7):** „Zuhause“ mit Küchenfoto, neuer Schrift und ruhigen Listen ([Beschreibung](docs/design/erscheinungsbild.md), [Entscheidung 0003](docs/entscheidungen/0003-erscheinungsbild-zuhause.md)).
+- **Minispiele im Duell:** Setzkasten, Endspiel, Fallobst, Überschlag und Trödelschlacht ([Anleitung](docs/anleitung/lokal-testen.md#minispiele-ausprobieren), [Entscheidung 0004](docs/entscheidungen/0004-minispiele-im-duell.md), [Bildquellen](docs/design/spiele/quellen.md)). Geprüft und bestanden, mit Vorbehalt zur Ladezeit ([Integrationstest](docs/qa/integrationstests/minispiele.md)).
 - **Als Nächstes M4:** Anwesenheit eintragen, Datenschutz und Datenexport, WG- und Kontoverwaltung, Anmeldung mit Apple und Google, Apps für iOS und Android, Gesamttest.
 
-Noch nicht geprüft: Safari/WebKit, echte Handys und Vorleseprogramme.
+Noch nicht geprüft: Safari/WebKit, Firefox, echte Handys und Vorleseprogramme.
 
 ## So wird hier entwickelt
 
@@ -48,11 +49,22 @@ Wie diese Schritte in GitHub umgesetzt sind (Vorlagen, Labels, Board-Spalten, Pr
 |---|---|---|---|
 | F1 | Persönlicher Haushaltsplan | Jeder sieht seine Aufgaben mit Fälligkeit und Status | M1 |
 | F2 | Aufgaben tauschen | Tausch anbieten, annehmen oder ablehnen | M1 |
-| F3 | Duell-Minispiel | Wer gewinnt, gibt eine Aufgabe an den Verlierer ab | M2 |
+| F3 | Duell mit Minispielen | Wer gewinnt, gibt eine Aufgabe an den Verlierer ab | M2, Minispiele danach |
 | F4 | Kosten-Monitoring | Alle WG-Ausgaben erfassen und auswerten | M3 |
 | F5 | Kostenaufteilung | Wer schuldet wem wie viel | M3 |
 | F6 | Einkaufsliste | Gemeinsame Liste, Einkauf als Ausgabe übernehmen | M3 |
 | F7 | Anwesenheitsplan | Wer ist wann nicht da; Abwesende bekommen keine Aufgaben | M4 |
+
+Im Duell kann man zwischen diesen Spielen wählen:
+
+- **Setzkasten:** Steine in einen Holzkasten legen und volle Reihen räumen.
+- **Endspiel:** Schach gegen den Rechner, matt in höchstens zwölf Zügen.
+- **Fallobst:** mit einer Steinschleuder Obst auf Gartenzwerge schießen.
+- **Überschlag:** mit einem Holzauto über eine Bahn fahren und in der Luft Überschläge drehen.
+- **Trödelschlacht:** Trödelfiguren losschicken, die die Uhren des Gegners umwerfen.
+- **Schere, Stein, Papier:** drei Züge, verdeckt gewählt.
+
+Bei den ersten fünf spielen beide nacheinander dieselbe Ausgangslage. Mehr Punkte gewinnt. Jedes davon lässt sich auch ohne Einsatz üben. Die Bilder sind aus freien Vorlagen berechnet, siehe [Bildquellen](docs/design/spiele/quellen.md).
 
 ## Wo finde ich was?
 
@@ -69,12 +81,12 @@ Wie diese Schritte in GitHub umgesetzt sind (Vorlagen, Labels, Board-Spalten, Pr
 
 ## Technik
 
-Client mit React, Vite und TypeScript; Server mit Node.js, Express und SQLite; Tests mit Vitest und Playwright. Die Apps für iOS und Android über Capacitor folgen in Meilenstein M4.
+Client mit React, Vite und TypeScript; Server mit Node.js, Express und SQLite; die Regeln der Minispiele für beide in `spiele/`; Tests mit Vitest und Playwright. Die Apps für iOS und Android über Capacitor folgen in Meilenstein M4.
 
 ## Kursregeln
 
 - Philipp schreibt keinen Code selbst. Die Agenten liefern vollständige Dateien.
-- Vorgabe: Es arbeiten kleinere KI-Modelle (kein Claude Opus/Fable, kein GPT Astra/Sol). Code, Tests und Doku schreiben in M3 Agenten mit Claude Sonnet 5.6. Offen gesagt: Die Koordination von M3 lief mit Claude Opus 5.6, das Einrichten des Repositorys mit Claude Opus 5.5 (siehe [Logbuch](docs/logbuch.md)). Jeder Pull Request nennt das genutzte Modell.
+- Vorgabe: Es arbeiten kleinere KI-Modelle (kein Claude Opus/Fable, kein GPT Astra/Sol). Code, Tests und Doku schreiben in M3 und bei den Minispielen Agenten mit Claude Sonnet 5.6. Offen gesagt: Die Koordination von M3 und der Minispiele lief mit Claude Opus 5.6, das Einrichten des Repositorys mit Claude Opus 5.5 (siehe [Logbuch](docs/logbuch.md)). Jeder Pull Request nennt das genutzte Modell.
 - Kein Agent prüft seine eigene Arbeit.
 
 ## Lizenz

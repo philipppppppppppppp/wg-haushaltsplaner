@@ -37,6 +37,21 @@ Die Tabellen stehen in der Reihenfolge der Abarbeitung. „Braucht zuerst“ nen
 | #14 | FE | Duell (F3) | Muss | #11 |
 | #28 | QA | Integrationstest M2 (Duell) | Muss | #14, #26, #27 |
 
+## Minispiele im Duell (Nachtrag vom 28.12.2026, nach M3)
+
+Erweitert F3 um fünf Spiele um Punkte, [Entscheidung 0004](../entscheidungen/0004-minispiele-im-duell.md). Das Bild unten zeigt diesen Nachtrag nicht.
+
+| Issue | Rolle | Aufgabe | Braucht zuerst |
+|---|---|---|---|
+| #64 | BE | Grundlage: Paket `spiele/`, Punkte-Duell, Regeln für Setzkasten | #14 |
+| #65 | FE | Spielauswahl, Spielrahmen, Setzkasten | #64 |
+| #66 | FE | Endspiel (Schach) | #65 |
+| #67 | FE | Fallobst | #65 |
+| #68 | FE | Überschlag | #65 |
+| #69 | FE | Trödelschlacht | #65 |
+| #70 | QA | Integrationstest der Minispiele | #66 bis #69 |
+| #71 | DOKU | Dokumentation der Minispiele | #66 bis #69 |
+
 ## M3 · Kosten und Einkauf
 
 | Issue | Rolle | Aufgabe | Priorität | Braucht zuerst |

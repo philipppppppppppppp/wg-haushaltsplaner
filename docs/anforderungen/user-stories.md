@@ -158,10 +158,12 @@ Als Person mit Passwort-Konto möchte ich mein Passwort ändern, damit niemand m
 - **AK-F3-3b** Die Auswertung ist animiert, ohne Animation bei „Bewegung reduzieren“; das Ergebnis ist auch als Text lesbar (Q-IA-1).
 
 ### US-F3-4 Spiel wählen und üben
-- **AK-F3-4a** When ich herausfordere, Then wähle ich zuerst das Spiel: Schere, Stein, Papier oder ein Minispiel (zurzeit „Setzkasten“).
+- **AK-F3-4a** When ich herausfordere, Then wähle ich zuerst das Spiel: Schere, Stein, Papier oder ein Minispiel („Setzkasten“, „Endspiel“, „Fallobst“, „Überschlag“, „Trödelschlacht“).
 - **AK-F3-4b** When ich ein Minispiel für ein Duell starte, Then bekomme ich vom Server eine Startlage. Sie gehört zu mir, meiner WG und dem Spiel und bleibt dieselbe, bis jemand dagegen gespielt oder das Duell abgelehnt hat.
 - **AK-F3-4c** When ich ein Spiel übe, Then ohne Einsatz, mit zufälliger Startlage, und nichts wird gespeichert.
 - **AK-F3-4d** Given meine Herausforderung in einem Spiel ist offen, When ich dieses Spiel neu starte oder erneut herausfordere, Then 409 `DUELL_LAEUFT` mit dem Hinweis, zu warten oder zurückzuziehen. Je Person und Spiel ist höchstens ein Minispiel-Duell offen.
+- **AK-F3-4e** Given ein Minispiel im Duell, When ich „Beenden“ wähle, Then fragt die App nach und nennt den Stand, der abgeschickt würde. Beim Üben schließt sich das Spiel ohne Nachfrage.
+- **AK-F3-4f** Given eine unterbrochene, noch nicht beendete Partie, When ich sie auf demselben Gerät wieder öffne, Then geht sie am gespeicherten Stand weiter. Überschlag und Trödelschlacht halten bei „Beenden“ und beim Wechsel in den Hintergrund an.
 
 ### US-F3-5 Punkte-Duell
 - **AK-F3-5a** Given ein Minispiel, When ich herausfordere oder annehme, Then schickt die App nur das Protokoll meiner Eingaben und der Server rechnet die Punkte selbst. Falsch geformte, zu lange, unmögliche oder nicht zum Spiel passende Eingaben ergeben 400; eine fremde oder freigegebene Startlage ergibt 404. Bei jedem Fehler (auch 409 `PERSON_ABWESEND` oder ein unpassender Einsatz) wird nichts gespeichert, dasselbe Protokoll lässt sich erneut schicken.
