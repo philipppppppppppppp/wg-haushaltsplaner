@@ -17,6 +17,24 @@ it('Q-SE-4: ein unsichtbarer Titel wird abgewiesen, ein Emoji-Titel angenommen',
   expect([emoji.status, emoji.body.name]).toEqual([201, '👩‍🍳']);
 });
 
+it('Q-SE-4: eine E-Mail mit unsichtbaren oder Richtungs-Zeichen wird am Feld abgewiesen', async () => {
+  const api = apiApp();
+  const register = (email: string) =>
+    request(api.app)
+      .post('/api/auth/register')
+      .set('X-WG-Client', 'native')
+      .send({ name: 'Eva', email, password: 'ganz-langes-passwort' });
+
+  for (const hidden of ['\u200B', '\u202E', '\u200F', '\u00AD', '\u2066', '\u0000']) {
+    const res = await register(`e${hidden}va@example.org`);
+    expect([res.status, Object.keys(res.body.error.fields)], JSON.stringify(hidden)).toEqual([
+      400,
+      ['email'],
+    ]);
+  }
+  expect((await register('eva@example.org')).status).toBe(201);
+});
+
 it('Q-SE-4: Daten außerhalb von 2000 bis 2099 werden verständlich abgewiesen', async () => {
   const api = apiApp();
   const [anna] = api.household('Anna');

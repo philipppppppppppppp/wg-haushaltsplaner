@@ -13,6 +13,7 @@ Stand: 28.12.2026 · Wer darf was. Der Server prüft jede Zeile; ausgeblendete K
 
 - Datumsangaben nur von 2000-01-01 bis 2099-12-31 (`calendarDay` in `server/src/http/routes.ts`), sonst 400.
 - Freitexte verlieren Steuerzeichen und Zeichen, die die Schreibrichtung umdrehen. Text nur aus unsichtbaren Zeichen gilt als leer (`server/src/lib/text.ts`).
+- E-Mail-Adressen mit unsichtbaren Zeichen, Steuer- oder Richtungszeichen werden abgewiesen (400 am Feld `email`, `server/src/lib/email.ts`).
 
 ## Kurz: Admin und Mitglied
 

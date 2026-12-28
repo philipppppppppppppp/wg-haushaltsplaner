@@ -22,7 +22,7 @@ Stand: 28.12.2026 · **Verbindlich** für API (Vertrag #7), BE, FE und die Umset
 | Geltung | nur beim Registrieren und Ändern. Anmelden prüft die Liste nicht; die Demo-Daten setzen `passwort123` direkt, obwohl es als neues Passwort abgelehnt würde. |
 | Eingabefeld (FE) | `type=password`, Einfügen und Passwort-Manager erlaubt, `autocomplete` wie im Prototyp |
 
-**E-Mail-Adresse:** Der Service normalisiert sie vor jedem Speichern, Suchen und Zählen (Registrieren, Anmelden, Apple/Google, Versuchsgrenzen): trimmen, `normalize('NFC')`, `toLowerCase()`. `COLLATE NOCASE` in der Datenbank wirkt nur auf ASCII (`ä@…` und `Ä@…` gälten sonst als zwei Konten). #9 testet das mit Umlauten.
+**E-Mail-Adresse:** Der Service normalisiert sie vor jedem Speichern, Suchen und Zählen (Registrieren, Anmelden, Apple/Google, Versuchsgrenzen): trimmen, `normalize('NFC')`, `toLowerCase()`. `COLLATE NOCASE` in der Datenbank wirkt nur auf ASCII (`ä@…` und `Ä@…` gälten sonst als zwei Konten). #9 testet das mit Umlauten. Unsichtbare Zeichen, Steuer- und Richtungszeichen sind in Adressen nicht erlaubt (`lib/email.ts`).
 
 **Passwort ändern (US-A-7):** `PUT /api/auth/password` mit `currentPassword` und `newPassword`.
 

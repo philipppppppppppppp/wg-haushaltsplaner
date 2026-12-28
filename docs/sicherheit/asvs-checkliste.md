@@ -1,6 +1,6 @@
 # OWASP ASVS Level 1 · Checkliste (Q-SE-4)
 
-Grundlage: **OWASP ASVS 5.0.0**, Level 1, Nummern abgeglichen mit der offiziellen CSV (Tag `v5.0.0` in `OWASP/ASVS`). Die Texte sind sinngemäß gekürzt; maßgeblich ist das Original. Geprüft in #23 am 28.12.2026, jeweils mit Nachweis (Test, Datei oder Begründung). Pfade ohne Ordner am Anfang liegen in `server/src/`. „Versuch N“ und die Mängel M1, M2 stehen im Bericht [`reviews/2026-12-28-asvs-level-1.md`](reviews/2026-12-28-asvs-level-1.md).
+Grundlage: **OWASP ASVS 5.0.0**, Level 1, Nummern abgeglichen mit der offiziellen CSV (Tag `v5.0.0` in `OWASP/ASVS`). Die Texte sind sinngemäß gekürzt; maßgeblich ist das Original. Geprüft in #23 am 28.12.2026, jeweils mit Nachweis (Test, Datei oder Begründung). Pfade ohne Ordner am Anfang liegen in `server/src/`. Die Mängel M1, M2 stehen im Bericht [`reviews/2026-12-28-asvs-level-1.md`](reviews/2026-12-28-asvs-level-1.md), die Liste zu „Versuch N“ in [`docs/qa/integrationstests/m4.md`](../qa/integrationstests/m4.md) (kommt mit #22).
 
 **Ergebnis:** 70 Anforderungen auf Level 1. 52 erfüllt, 4 nicht erfüllt, 14 nicht anwendbar.
 
@@ -14,13 +14,13 @@ Status: **offen** · erfüllt · nicht erfüllt · nicht anwendbar
 | 1.2.4 | Parametrisierte Datenbankabfragen | BE | erfüllt | nur `db.prepare` mit `?` oder `@name`; die wenigen `${…}` im SQL sind feste Spalten- und Tabellennamen aus dem Code (Suche) |
 | 1.2.5 | Kein Einschleusen von Betriebssystembefehlen | keine Shell-Aufrufe | erfüllt | kein `child_process` außerhalb der Tests (Suche) |
 | 1.3.2 | Kein `eval` oder dynamische Code-Ausführung | ESLint, CSP | erfüllt | kein `eval`, kein `new Function` in `server/`, `client/`, `spiele/` (Suche); CSP erlaubt kein `unsafe-eval` |
-| 2.1.1 | Regeln zur Eingabeprüfung dokumentiert | `openapi.yaml` | erfüllt | `docs/api/openapi.yaml`, `konventionen.md`. Die neuen Regeln aus #23 (Datum 2000 bis 2099, Unsichtbares gilt als leer) stehen in `berechtigungen.md`; Vertrag zieht API nach |
+| 2.1.1 | Regeln zur Eingabeprüfung dokumentiert | `openapi.yaml` | erfüllt | `docs/api/openapi.yaml`, `konventionen.md`. Die neuen Regeln aus #23 (Datum 2000 bis 2099, Unsichtbares gilt als leer) stehen in `berechtigungen.md`; die Datumsgrenze nennt auch der Vertrag am Schema `Date` |
 | 2.2.1 | Eingaben gegen erwartete Struktur und Grenzen prüfen | zod | erfüllt | zod `strictObject` in jedem `routes.ts` über `http/routes.ts`; `test/integration.m4.test.ts`, `features/*/routes.test.ts`, `test/sicherheit.test.ts`; Versuche 9 und 10 |
 | 2.2.2 | Prüfung auf dem Server | zod, Services | erfüllt | alle Prüfungen liegen im Server; die Versuche gingen ohne Client direkt an die API |
 | 2.3.1 | Abläufe nur in der richtigen Reihenfolge (Status von Tausch, Duell) | Services | erfüllt | Zustand wird in der Transaktion geprüft (z. B. `openDuel` in `features/duell/service.ts`); `features/tausch/service.test.ts` und `features/duell/service.test.ts` (409 bei beendetem Angebot) |
 | 3.2.1 | Antworten nicht im falschen Kontext darstellbar | `nosniff`, CSP | erfüllt | `nosniff`, CSP, `Content-Type` JSON; `middleware/http.test.ts`; Versuch 1 |
 | 3.2.2 | Text als Text rendern | React | erfüllt | React-Ausgabe; Versuch 12 im Browser |
-| 3.3.1 | Cookie `Secure` und Präfix `__Host-` | Login-Konzept 3 | erfüllt | `__Host-wg_session`, `Secure`: `features/auth/http.test.ts` „in Produktion heißt das Cookie __Host-wg_session“, `test/sicherheit.test.ts` (auch beim Löschen); Versuch 2 |
+| 3.3.1 | Cookie `Secure` und Präfix `__Host-` | Login-Konzept 3 | erfüllt | `__Host-wg_session`, `Secure`: `middleware/http.test.ts` „in Produktion heißt das Cookie __Host-wg_session“, `test/sicherheit.test.ts` (auch beim Löschen); Versuch 2 |
 | 3.4.1 | HSTS mit mindestens 1 Jahr | helmet | erfüllt | `max-age=31536000; includeSubDomains` (`middleware/http.test.ts`, Versuch 1). Wirkt erst über HTTPS, siehe 12.2.1 |
 | 3.4.2 | CORS nur mit Liste erlaubter Ursprünge | Login-Konzept 5 | erfüllt | feste Liste, nie `*`: `middleware/http.test.ts` „fremde Seiten bekommen keine Freigabe“; Versuch 3 |
 | 3.5.1 | CSRF-Schutz | Login-Konzept 4 | erfüllt | `middleware/csrf.ts`; `middleware/http.test.ts` „Cookie ohne X-WG-Client wird abgelehnt“; Versuch 4 |
@@ -40,16 +40,16 @@ Status: **offen** · erfüllt · nicht erfüllt · nicht anwendbar
 | 6.3.2 | Keine Standardkonten | Seed nicht in Produktion | erfüllt | `db/seed-cli.test.ts` „bricht in der Produktion ab“; keine Konten in den Migrationen |
 | 6.4.1 | Vom System erzeugte Codes zufällig und befristet | Einladungscode ist zufällig, läuft aber nicht ab | **nicht erfüllt** | Der Einladungscode ist zufällig (`crypto.randomInt`, rund 1 Milliarde Möglichkeiten), läuft aber nicht ab. Er ersetzt kein Passwort, nur ein angemeldetes Konto kann ihn nutzen. Mangel M1 |
 | 6.4.2 | Keine Sicherheitsfragen | nicht vorhanden | erfüllt | keine Sicherheitsfragen vorhanden (Vertrag, Client) |
-| 7.2.1 | Sitzungsprüfung im Server | `requireAuth` | erfüllt | `requireAuth` in `middleware/auth.ts`; `features/auth/http.test.ts` „ohne, mit abgelaufener oder manipulierter Sitzung 401“ |
+| 7.2.1 | Sitzungsprüfung im Server | `requireAuth` | erfüllt | `requireAuth` in `middleware/auth.ts`; `middleware/http.test.ts` „ohne, mit abgelaufener oder manipulierter Sitzung 401“ |
 | 7.2.2 | Dynamische Sitzungstokens | Login-Konzept 2 | erfüllt | zufälliges Token je Anmeldung, kein fester Schlüssel: `middleware/sessions.ts` |
 | 7.2.3 | Zufällig, mindestens 128 Bit | 256 Bit | erfüllt | 32 Zufallsbytes (`randomToken`), nur als SHA-256 gespeichert: `features/auth/service.test.ts` „nur Hashes“ |
 | 7.2.4 | Neues Token bei Anmeldung, altes endet | Login-Konzept 2 | erfüllt | `features/auth/service.test.ts` „jedes Mal mit neuem Token; die alte Sitzung endet“ |
-| 7.4.1 | Beendete Sitzung serverseitig ungültig | Login-Konzept 2 | erfüllt | `features/auth/http.test.ts` „nach dem Abmelden ist das alte Cookie wertlos“ |
+| 7.4.1 | Beendete Sitzung serverseitig ungültig | Login-Konzept 2 | erfüllt | `middleware/http.test.ts` „nach dem Abmelden ist das alte Cookie wertlos“ |
 | 7.4.2 | Alle Sitzungen enden bei Kontolöschung | Datenschutz | erfüllt | `features/datenschutz/service.ts` (`endAllSessions`), `features/datenschutz/routes.test.ts` |
 | 8.1.1 | Zugriffsregeln dokumentiert | `berechtigungen.md` | erfüllt | `berechtigungen.md` |
 | 8.2.1 | Funktionen nur mit Recht | Middleware | erfüllt | `requireAuth`, `requireWg`, `requireAdmin`; `features/*/routes.test.ts` (401, 403, 409) |
-| 8.2.2 | Daten nur mit Recht (IDOR/BOLA) | Q-SE-3-Tests | erfüllt | `test/integration.zweiwgs.test.ts`: jede Operation aus `openapi.yaml` mit Mitgliedern einer zweiten WG |
-| 8.3.1 | Durchsetzung im Server | Middleware, Services | erfüllt | Rolle und WG je Anfrage aus der Datenbank; `features/auth/http.test.ts` „Entfernen wirkt sofort“ |
+| 8.2.2 | Daten nur mit Recht (IDOR/BOLA) | Q-SE-3-Tests | erfüllt | `test/integration.zweiwgs.test.ts`: jede Operation aus `openapi.yaml` mit Mitgliedern einer zweiten WG; Monate, Summen und Salden der zweiten WG exakt geprüft |
+| 8.3.1 | Durchsetzung im Server | Middleware, Services | erfüllt | Rolle und WG je Anfrage aus der Datenbank; `middleware/http.test.ts` „Entfernen wirkt sofort“ |
 | 9.1.1 | Signatur der ID-Tokens prüfen | jose | erfüllt | `features/auth/social.test.ts` „401 bei fremder Signatur, manipuliertem Inhalt“ (mit Testschlüsseln, nicht mit Apple/Google) |
 | 9.1.2 | Algorithmen-Liste, nie `none` | nur RS256 | erfüllt | nur `RS256`; derselbe Test mit HS256 und `none` |
 | 9.1.3 | Schlüssel nur aus festen Quellen | feste JWKS-URLs | erfüllt | feste JWKS-URLs in `features/auth/social.ts`, Header des Tokens bestimmt keine Quelle |
@@ -60,7 +60,7 @@ Status: **offen** · erfüllt · nicht erfüllt · nicht anwendbar
 | 12.2.2 | Öffentlich vertrauenswürdige Zertifikate | Betrieb | **nicht erfüllt** | wie 12.1.1; Mangel M2 |
 | 13.4.1 | Keine `.git`-Daten im Betrieb erreichbar | Docker-Image | erfüllt | ausgeliefert wird nur `client/dist`; `/.git/config` und `/.env` liefern die Startseite (Versuch 8). Ein Docker-Image gibt es noch nicht; dann erneut prüfen |
 | 14.2.1 | Keine sensiblen Daten in URL oder Query | Vertrag | erfüllt | Token nur in Cookie oder Header, Passwort und Code nur im Body; Query enthält nur Monate und Anzahl (`openapi.yaml`) |
-| 14.3.1 | Daten im Client nach Abmelden entfernt | FE | erfüllt | nach dem Abmelden kein Token, Cookie oder Inhalt mehr (Versuch 13, `client/src/app/App.test.tsx`). Es bleiben nur Spielstände und „letzter Zahler“ (Nummern) im Browser, Übergabe an FE |
+| 14.3.1 | Daten im Client nach Abmelden entfernt | FE | erfüllt | nach dem Abmelden kein Token, Cookie oder Inhalt mehr (Versuch 13, `client/src/app/App.test.tsx`). Der letzte Zahler wird beim Abmelden gelöscht, Spielstände bleiben absichtlich im Browser (`client/src/features/mehr/Mehr.test.tsx` „AK-A-3a vergisst den letzten Zahler, Spielstände bleiben“) |
 | 15.1.1 | Fristen für verwundbare Pakete festgelegt | `bedrohungsmodell.md` | erfüllt | `bedrohungsmodell.md`, „Fristen für Abhängigkeiten“ |
 | 15.2.1 | Keine Pakete über der Frist | `npm audit` | erfüllt | `npm audit` am 28.12.2026: 0 Funde; CI prüft `--audit-level=high` (`quality-gate.yml`) |
 | 15.3.1 | Antworten nur mit nötigen Feldern | Vertragstests | erfüllt | Vertragsschemas mit `additionalProperties: false`, jede Antwort wird in den Tests dagegen geprüft (`test/contract.ts`) |

@@ -2,6 +2,10 @@
  * Zwei WGs über alle Endpunkte (#23, AK-A-4g, Q-SE-3): In WG 1 liegt je Ressource ein Eintrag,
  * Mitglieder von WG 2 rufen jede Operation aus openapi.yaml mit diesen fremden IDs auf. Nichts
  * davon darf sichtbar oder änderbar sein. Eine neue Operation ohne Eintrag lässt den Test scheitern.
+ *
+ * Summen, Monate und Salden tragen keine Marke. Dafür hat WG 2 eigene Ausgaben mit anderen
+ * Beträgen und Monaten, und ihre Antworten werden exakt geprüft. Wanda hat in WG 1 gezahlt und
+ * wohnt jetzt in WG 2: Nur bei ihr fiele eine Abfrage der Salden ohne WG-Filter auf.
  */
 import request from 'supertest';
 import { apiApp, call, operations, type Person } from './apiApp.js';
@@ -23,6 +27,7 @@ const [a1, a2, a3] = api.household(`${MARK}-A1`, `${MARK}-A2`, `${MARK}-A3`) as 
 const wg1 = api.db.prepare('SELECT wg_id FROM memberships WHERE user_id = ?').pluck().get(a1.id);
 api.db.prepare('UPDATE wgs SET name = ? WHERE id = ?').run(`WG ${MARK}`, wg1);
 const [b1, b2, b3] = api.household('Berta', 'Bruno', 'Bea') as [Person, Person, Person];
+const wanda = api.user('Wanda');
 
 type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 
@@ -65,18 +70,55 @@ const newAbsence = async () => {
   return (made.absence as { id: number }).id;
 };
 
-/** Eine vorgeschlagene Überweisung als bezahlt festhalten. */
-async function paySuggestion() {
-  const { suggestions, lastPaymentId } = (await send(a1, 'get', '/api/settlement')) as unknown as {
+interface Spent {
+  cents: number;
+  date: string;
+  by: Person;
+  for: Person[];
+  category?: string;
+}
+
+const spend = (who: Person, spent: Spent, title: string) =>
+  send(who, 'post', '/api/expenses', {
+    amountCents: spent.cents,
+    category: spent.category ?? 'household',
+    date: spent.date,
+    payerId: spent.by.id,
+    participantIds: spent.for.map((p) => p.id),
+    title,
+  });
+
+const join = async (who: Person, member: Person) => {
+  const { inviteCode } = await send(member, 'get', '/api/wg');
+  api.clock.advance(1);
+  await send(who, 'post', '/api/wg/join', { code: inviteCode });
+};
+
+/** Die erste vorgeschlagene Überweisung (auf Wunsch die von `from`) als bezahlt festhalten. */
+async function paySuggestion(who = a1, from?: Person) {
+  const { suggestions, lastPaymentId } = (await send(who, 'get', '/api/settlement')) as unknown as {
     suggestions: { from: { id: number }; to: { id: number }; amountCents: number }[];
     lastPaymentId: number | null;
   };
-  const { from, to, amountCents } = suggestions[0]!;
-  const body = { fromUserId: from.id, toUserId: to.id, amountCents, lastPaymentId };
-  await send(a1, 'post', '/api/settlement/payments', body);
+  const chosen = suggestions.find((s) => !from || s.from.id === from.id)!;
+  const { to, amountCents } = chosen;
+  const body = { fromUserId: chosen.from.id, toUserId: to.id, amountCents, lastPaymentId };
+  await send(who, 'post', '/api/settlement/payments', body);
+}
+
+/** Wanda wohnt erst in WG 1, hinterlässt dort Ausgaben und Zahlungen und zieht aus. */
+async function wandaInFirstHousehold() {
+  await join(wanda, a1);
+  const owed = { cents: 400_000, date: '2026-08-03', by: a1, for: [wanda] };
+  await spend(a1, owed, `${MARK} Kaution`);
+  await paySuggestion(a1, wanda);
+  const lent = { cents: 300_000, date: '2026-10-04', by: wanda, for: [a2] };
+  await spend(wanda, lent, `${MARK} Sofa`);
+  await send(wanda, 'post', '/api/wg/leave');
 }
 
 async function fillFirstHousehold() {
+  await wandaInFirstHousehold();
   const task = await newTask(a1, a1, `${MARK} Bad`);
   const taskOfA2 = await newTask(a1, a2, `${MARK} Flur`);
   const deletedTask = await newTask(a1, a1, `${MARK} Keller`);
@@ -128,6 +170,24 @@ async function fillFirstHousehold() {
       .pluck()
       .all(a1.id, a2.id, a3.id) as string[],
   };
+}
+
+/** Eigene, feste Zahlen von WG 2; Monate und Beträge kommen in WG 1 nicht vor. */
+async function fillSecondHousehold() {
+  await join(wanda, b1);
+  const all = [b1, b2, b3, wanda];
+  await spend(b1, { cents: 4_000, date: '2026-12-10', by: b1, for: all }, 'Putzzeug');
+  const food = { cents: 1_200, date: '2026-11-05', by: wanda, for: [wanda, b1] };
+  await spend(b1, { ...food, category: 'groceries' }, 'Einkauf');
+  const rent = { cents: 90_000, date: '2026-09-01', by: b2, for: all };
+  await spend(b1, { ...rent, category: 'rent' }, 'Miete');
+  await paySuggestion(b1, b3);
+  for (const name of ['Hafer', 'Seife', 'Senf']) {
+    const item = await send(b1, 'post', '/api/shopping/items', { name });
+    if (name === 'Senf') {
+      await send(b1, 'patch', `/api/shopping/items/${item.id as number}`, { inCart: true });
+    }
+  }
 }
 
 type Ids = Awaited<ReturnType<typeof fillFirstHousehold>>;
@@ -311,6 +371,7 @@ let table: Record<string, Attempt[]>;
 
 beforeAll(async () => {
   ids = await fillFirstHousehold();
+  await fillSecondHousehold();
   const own = {
     task: await newTask(b1, b1, 'Balkon'),
     taskOfB2: await newTask(b1, b2, 'Herd'),
@@ -348,6 +409,87 @@ it('AK-A-4g: die Probe erkennt Daten aus WG 1 in einer Antwort an WG 1', async (
 
 it('AK-A-4g: jede Operation des Vertrags hat einen Versuch aus WG 2', () => {
   expect(Object.keys(table).sort()).toEqual([...contractKeys].sort());
+});
+
+interface Month {
+  month: string;
+  totalCents: number;
+  expenses: { title: string; amountCents: number }[];
+}
+interface Share {
+  person: { id: number };
+  totalCents: number;
+}
+
+it('AK-A-4g: Monatsliste und Statistik von WG 2 zählen nur eigene Ausgaben', async () => {
+  const list = await send(wanda, 'get', '/api/expenses?months=24');
+  const months = (list.months as Month[]).map((m) => ({
+    month: m.month,
+    totalCents: m.totalCents,
+    expenses: m.expenses.map((e) => `${e.title} ${e.amountCents}`),
+  }));
+  expect(months).toEqual([
+    { month: '2026-12', totalCents: 4_000, expenses: ['Putzzeug 4000'] },
+    { month: '2026-11', totalCents: 1_200, expenses: ['Einkauf 1200'] },
+    { month: '2026-09', totalCents: 90_000, expenses: ['Miete 90000'] },
+  ]);
+  expect([list.olderMonths, list.nextBefore]).toEqual([0, null]);
+  const newest = await send(wanda, 'get', '/api/expenses?months=1');
+  expect([newest.olderMonths, newest.nextBefore]).toEqual([2, '2026-12']);
+
+  const stats = await send(wanda, 'get', '/api/expense-stats');
+  expect({
+    ...stats,
+    byPayer: (stats.byPayer as Share[]).map((p) => [p.person.id, p.totalCents]),
+  }).toEqual({
+    month: '2026-12',
+    totalCents: 4_000,
+    myShareCents: 1_000,
+    totalWithoutRentCents: 4_000,
+    byCategory: [{ category: 'household', totalCents: 4_000 }],
+    byPayer: [
+      [b1.id, 4_000],
+      [b2.id, 0],
+      [b3.id, 0],
+      [wanda.id, 0],
+    ],
+    history: [
+      ['2026-07', 0],
+      ['2026-08', 0],
+      ['2026-09', 0],
+      ['2026-10', 0],
+      ['2026-11', 1_200],
+      ['2026-12', 4_000],
+    ].map(([month, totalWithoutRentCents]) => ({ month, totalWithoutRentCents })),
+  });
+});
+
+it('AK-A-4g: Ausgleich und Übersicht von WG 2 rechnen nur mit eigenen Daten', async () => {
+  const settlement = (await send(wanda, 'get', '/api/settlement')) as unknown as {
+    balances: { person: { id: number }; balanceCents: number }[];
+    suggestions: { from: { id: number }; to: { id: number }; amountCents: number }[];
+    payments: { amountCents: number }[];
+    lastPaymentId: number;
+  };
+  expect(settlement.balances.map((b) => [b.person.id, b.balanceCents])).toEqual([
+    [b1.id, -20_100],
+    [b2.id, 43_000],
+    [b3.id, 0],
+    [wanda.id, -22_900],
+  ]);
+  expect(settlement.suggestions.map((s) => [s.from.id, s.to.id, s.amountCents])).toEqual([
+    [wanda.id, b2.id, 22_900],
+    [b1.id, b2.id, 20_100],
+  ]);
+  expect(settlement.payments.map((p) => p.amountCents)).toEqual([23_500]);
+  const newest = 'SELECT MAX(id) FROM payments WHERE from_user_id = ?';
+  expect(settlement.lastPaymentId).toBe(column(newest, b3.id));
+
+  const overview = await send(wanda, 'get', '/api/overview');
+  const items = overview.shoppingItems as { name: string }[];
+  expect(overview.balanceCents).toBe(-22_900);
+  expect(overview.shoppingOpenCount).toBe(2);
+  expect(items.map((i) => i.name).sort()).toEqual(['Hafer', 'Seife']);
 });
 
 it('AK-A-4g: WG 2 liest und ändert über keinen Endpunkt etwas aus WG 1', async () => {

@@ -2,7 +2,7 @@
 import type { Db } from '../../db/database.js';
 import type { User as UserRef } from '../../domain/actor.js';
 import { findMembership } from '../../domain/members.js';
-import { normalizeEmail } from '../../lib/email.js';
+import { HIDDEN_IN_EMAIL, normalizeEmail } from '../../lib/email.js';
 import { AppError, type FieldErrors } from '../../lib/errors.js';
 import { hashPassword, needsRehash, newPasswordProblem, verifyPassword } from '../../lib/password.js';
 import { cleanText } from '../../lib/text.js';
@@ -87,7 +87,7 @@ const nameProblem = (name: string) =>
     : `Bitte gib einen Namen mit 1 bis ${NAME_MAX} Zeichen ein.`;
 
 const emailProblem = (email: string) =>
-  email.length <= 254 && EMAIL_SHAPE.test(email)
+  email.length <= 254 && EMAIL_SHAPE.test(email) && !HIDDEN_IN_EMAIL.test(email)
     ? null
     : 'Bitte gib eine gültige E-Mail-Adresse ein.';
 
@@ -100,7 +100,8 @@ function check(problems: Record<string, string | null>): void {
 /** Name vom Anbieter: säubern, kürzen, notfalls „Neues Mitglied“. */
 function providerName(value: unknown): string {
   const clean = typeof value === 'string' ? cleanText(value) : '';
-  return [...clean].slice(0, NAME_MAX).join('').trim() || 'Neues Mitglied';
+  // Nach dem Kürzen kann nur Unsichtbares übrig sein, deshalb noch einmal säubern.
+  return cleanText([...clean].slice(0, NAME_MAX).join('')) || 'Neues Mitglied';
 }
 
 /** Die vom Anbieter bestätigte E-Mail; ohne sie entsteht kein Konto. */
