@@ -201,7 +201,7 @@ Als Person mit Passwort-Konto möchte ich mein Passwort ändern, damit niemand m
 ### US-F5-2 Ausgleichen
 - **AK-F5-2a** Then schlägt die App nach R9 höchstens n−1 Überweisungen vor; nach allen ist jeder Saldo 0. Bei 0: „Alles ausgeglichen“.
 - **AK-F5-2b** Given ich bin beteiligt oder Admin, When ich bei einem Vorschlag „Bezahlt“ wähle, Then entsteht eine Zahlung mit heutigem Datum, und Salden und Vorschläge rechnen neu. Andere: Knopf deaktiviert, Server 403. (Bei Ehemaligen darf die verbleibende Seite oder ein Admin.)
-- **AK-F5-2c** Given der Vorschlag passt nicht mehr (Daten geändert, Doppeltipp), Then 409 und keine Zahlung.
+- **AK-F5-2c** Given der Vorschlag passt nicht mehr (Daten geändert, Doppeltipp), Then 409 und keine Zahlung. „Bezahlt“ schickt dafür den gesehenen Stand mit (`lastPaymentId`); 409 gibt es auch, wenn sich die neueste gültige Zahlung seither geändert hat oder dieselbe Überweisung in den letzten 60 Sekunden gebucht wurde.
 - **AK-F5-2d** Given gerade „Bezahlt“, When „Rückgängig“ (R10), Then ist die Zahlung entfernt.
 - **AK-F5-2e** Die letzten 8 Zahlungen werden mit Datum angezeigt.
 
@@ -215,7 +215,7 @@ Als Person mit Passwort-Konto möchte ich mein Passwort ändern, damit niemand m
 
 ### US-F6-2 Einkauf abrechnen
 - **AK-F6-2a** Given Artikel im Korb und ein Betrag > 0, When ich abrechne, Then entsteht eine Ausgabe „Einkauf: <Artikel>“ (Artikelnamen nach 40 Zeichen mit „ …“ gekürzt), Kategorie Lebensmittel, heute, von mir bezahlt, auf **alle** Mitglieder; diese Artikel verschwinden, offene bleiben.
-- **AK-F6-2b** Given nichts im Korb (auch: jemand anderes hat schon abgerechnet), Then 409 und keine Ausgabe; ungültiger Betrag: 400. Beides ändert nichts (alles oder nichts).
+- **AK-F6-2b** Given nichts im Korb (auch: jemand anderes hat schon abgerechnet), Then 409 und keine Ausgabe; ungültiger Betrag: 400. Beides ändert nichts (alles oder nichts). Das Abrechnen schickt die angezeigten Artikel im Korb mit (`itemIds`); passt der Korb nicht genau dazu, Then ebenfalls 409 und keine Ausgabe.
 - **AK-F6-2c** When ich „Rückgängig“ wähle (R10), Then ist die Ausgabe weg und die Artikel sind wieder im Korb.
 
 ## F7 · Anwesenheit
