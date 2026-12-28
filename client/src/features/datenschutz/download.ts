@@ -12,6 +12,8 @@ async function shareFile(name: string, text: string): Promise<void> {
     import('@capacitor/filesystem'),
     import('@capacitor/share'),
   ]);
+  // Die Datei bleibt nach dem Teilen liegen, weil die Ziel-App sie unter Android sonst noch nicht gelesen haben könnte.
+  await clearExportFiles();
   const { uri } = await Filesystem.writeFile({
     path: name,
     data: text,
@@ -23,7 +25,6 @@ async function shareFile(name: string, text: string): Promise<void> {
   } catch (error) {
     // So meldet das Plugin auf iOS und Android, dass die Person abgebrochen hat.
     if (!(error instanceof Error && error.message === 'Share canceled')) throw error;
-  } finally {
     await clearExportFiles();
   }
 }

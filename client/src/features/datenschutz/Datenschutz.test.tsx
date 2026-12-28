@@ -4,14 +4,22 @@ import type { AccountExport } from '../../api/types';
 import { anna, ben, bath, finishedDuel, offer } from '../../test-fixtures';
 import { empty, fail, json, meInWg, mockServer, offline, renderApp, unauthorized, user, type Routes } from '../../test-utils';
 
-const native = vi.hoisted(() => ({
-  writeFile: vi.fn(async () => ({ uri: 'file:///cache/daten.json' })),
-  deleteFile: vi.fn(async () => {}),
-  share: vi.fn(async () => {}),
-  readdir: vi.fn(async () => ({
-    files: ['wg-planer-daten-2026-12-20.json', 'wg-planer-daten-2026-12-26.json', 'anderes.json'].map((name) => ({ name })),
-  })),
-}));
+// Ein kleiner Cache-Ordner im Speicher, damit die Tests sehen, was nach jedem Schritt noch liegt.
+const native = vi.hoisted(() => {
+  const files = new Set<string>();
+  return {
+    files,
+    writeFile: vi.fn(async ({ path }: { path: string }) => {
+      files.add(path);
+      return { uri: 'file:///cache/daten.json' };
+    }),
+    deleteFile: vi.fn(async ({ path }: { path: string }) => {
+      files.delete(path);
+    }),
+    share: vi.fn(async () => {}),
+    readdir: vi.fn(async () => ({ files: [...files].map((name) => ({ name })) })),
+  };
+});
 vi.mock('@capacitor/filesystem', () => ({
   Filesystem: { writeFile: native.writeFile, deleteFile: native.deleteFile, readdir: native.readdir },
   Directory: { Cache: 'CACHE' },
@@ -202,11 +210,15 @@ describe('Konto löschen (US-D-2)', () => {
 describe('Native App', () => {
   const stored = new Map<string, string>();
   const removed = () => native.deleteFile.mock.calls.map((call) => (call as unknown as [{ path: string }])[0].path);
-  const copies = ['wg-planer-daten-2026-12-20.json', 'wg-planer-daten-2026-12-26.json'];
+  const exportFiles = () => [...native.files].filter((name) => /^wg-planer-daten-.*\.json$/.test(name));
 
   beforeEach(() => {
     stored.set('wg.token', 'geheim');
+    native.files.clear();
+    ['wg-planer-daten-2026-12-20.json', 'anderes.json'].forEach((name) => native.files.add(name));
     native.deleteFile.mockClear();
+    native.writeFile.mockClear();
+    native.share.mockClear();
     vi.doMock('../../lib/platform', () => ({ clientKind: () => 'native' }));
     vi.doMock('@capacitor/preferences', () => ({
       Preferences: {
@@ -239,16 +251,18 @@ describe('Native App', () => {
     return view;
   }
 
-  it('AK-D-1a teilt die Datei und entfernt danach alle Kopien', async () => {
+  it('AK-D-1a teilt die Datei und lässt sie nach dem Teilen liegen; der alte Export ist vorher weg', async () => {
     await saveFile();
-    await vi.waitFor(() => expect(removed()).toEqual(copies));
+    await vi.waitFor(() => expect(native.share).toHaveBeenCalled());
     expect(native.share).toHaveBeenCalledWith({ title: 'wg-planer-daten-2026-12-26.json', files: ['file:///cache/daten.json'] });
+    expect(removed()).toEqual(['wg-planer-daten-2026-12-20.json']);
+    expect(exportFiles()).toEqual(['wg-planer-daten-2026-12-26.json']);
   });
 
-  it('AK-D-1a abgebrochenes Teilen ist kein Fehler', async () => {
+  it('AK-D-1a abgebrochenes Teilen ist kein Fehler und entfernt die Datei', async () => {
     native.share.mockRejectedValueOnce(new Error('Share canceled'));
     await saveFile();
-    await vi.waitFor(() => expect(removed()).toEqual(copies));
+    await vi.waitFor(() => expect(exportFiles()).toEqual([]));
     expect(dialog().queryByRole('alert')).not.toBeInTheDocument();
   });
 
@@ -256,13 +270,14 @@ describe('Native App', () => {
     native.share.mockRejectedValueOnce(new Error('kaputt'));
     await saveFile();
     expect(await dialog().findByRole('alert')).toHaveTextContent('ließ sich nicht speichern');
+    expect(exportFiles()).toEqual(['wg-planer-daten-2026-12-26.json']);
   });
 
   it('AK-A-3a beim Abmelden sind alle Kopien weg, auch von früher', async () => {
     const { actor } = await openNative('/mehr', { 'POST /api/auth/logout': empty() });
     await actor.click(await screen.findByRole('button', { name: 'Abmelden' }));
     expect(await screen.findByRole('heading', { name: 'Willkommen zurück' })).toBeInTheDocument();
-    expect(removed()).toEqual(copies);
+    expect(exportFiles()).toEqual([]);
   });
 
   it('AK-D-2a sind nach dem Löschen Token und Auskunft weg, auch ohne Export in dieser Sitzung', async () => {
@@ -273,6 +288,6 @@ describe('Native App', () => {
     await actor.click(dialog().getByRole('button', { name: 'Konto endgültig löschen' }));
     expect(await screen.findByText('Dein Konto ist gelöscht.')).toBeInTheDocument();
     expect(stored.size).toBe(0);
-    expect(removed()).toEqual(copies);
+    expect(exportFiles()).toEqual([]);
   });
 });
