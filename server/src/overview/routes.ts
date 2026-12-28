@@ -1,10 +1,11 @@
 /**
  * GET /api/overview: setzt „Mein Plan“ aus den Services der Features zusammen (deshalb außerhalb
- * von features/). Der noch nicht gebaute Bereich Anwesenheit liefert eine leere
- * Liste; #31 ergänzt ihn hier.
+ * von features/).
  */
 import { Router } from 'express';
 import type { Actor } from '../domain/actor.js';
+import { addDays } from '../domain/clock.js';
+import { createAnwesenheitService } from '../features/anwesenheit/service.js';
 import { createAufteilungService } from '../features/aufteilung/service.js';
 import { createDuellService } from '../features/duell/service.js';
 import { createEinkaufService } from '../features/einkauf/service.js';
@@ -15,6 +16,9 @@ import { memberOnly, type RouteDeps } from '../http/routes.js';
 import { currentActor } from '../middleware/auth.js';
 import type { Guards } from '../middleware/guards.js';
 
+/** „Wer ist weg?“ zeigt jetzt und die nächsten 14 Tage (AK-F1-2d). */
+const ABSENCE_DAYS = 14;
+
 export function overviewRouter({ db, now }: RouteDeps, guards: Guards): Router {
   const wg = createWgService(db, { now });
   const plan = createHaushaltsplanService(db, { now });
@@ -22,6 +26,14 @@ export function overviewRouter({ db, now }: RouteDeps, guards: Guards): Router {
   const duell = createDuellService(db, { now });
   const aufteilung = createAufteilungService(db, { now });
   const einkauf = createEinkaufService(db, { now });
+  const anwesenheit = createAnwesenheitService(db, { now });
+
+  /** Die Liste enthält nur laufende und künftige, es fehlt nur die obere Grenze. */
+  function awaySoon(actor: Actor) {
+    const { today, absences } = anwesenheit.list(actor);
+    const last = addDays(today, ABSENCE_DAYS);
+    return absences.filter((absence) => absence.from <= last);
+  }
 
   function overview(actor: Actor) {
     const { today, tasks } = plan.list(actor);
@@ -45,7 +57,7 @@ export function overviewRouter({ db, now }: RouteDeps, guards: Guards): Router {
       myTasks,
       incomingSwaps,
       incomingDuels,
-      absences: [],
+      absences: awaySoon(actor),
       balanceCents: aufteilung.balanceOf(actor),
       ...einkauf.openSummary(actor),
       recentCompletions: plan.listCompletions(actor, { limit: 5 }).completions,
