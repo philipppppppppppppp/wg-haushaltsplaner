@@ -8,7 +8,7 @@ import { LazyDuelDialogs, loadDuelDialogs } from './LazyDuelDialogs';
 import type { OpenDialog } from './openDialog';
 
 /** Kurz nach der Seite, damit das erste Antippen nicht auf den Code wartet. */
-const PRELOAD_AFTER_MS = 1500;
+const PRELOAD_AFTER_MS = 200;
 
 export function useDuelDialogs() {
   const [open, setOpen] = useState<OpenDialog | null>(null);
