@@ -10,6 +10,8 @@ import { assertMayUndo, assertStillUndoable, undoUntil } from '../../domain/undo
 import { AppError } from '../../lib/errors.js';
 
 const RECENT_PAYMENTS = 8;
+/** So lange gilt dieselbe Überweisung als Doppeltipp. */
+const REPEAT_BLOCK_MS = 60_000;
 
 export interface PaymentInput {
   fromUserId: number;
@@ -54,7 +56,32 @@ export function createAufteilungService(db: Db, deps: Clock) {
     });
   }
 
-  /** 404 für IDs, die nie zur WG gehörten; 403; 409, wenn der Vorschlag nicht mehr passt. */
+  /**
+   * Nach einer Zahlung kann R9 denselben Vorschlag erneut ergeben. Die Salden allein erkennen
+   * einen Doppeltipp deshalb nicht.
+   */
+  function assertNotJustPaid(wgId: number, input: PaymentInput): void {
+    const since = new Date(deps.now().getTime() - REPEAT_BLOCK_MS).toISOString();
+    const recent = db
+      .prepare(
+        `SELECT 1 FROM payments WHERE wg_id = ? AND from_user_id = ? AND to_user_id = ?
+           AND amount_cents = ? AND undone_at IS NULL AND created_at > ?`,
+      )
+      .get(wgId, input.fromUserId, input.toUserId, input.amountCents, since);
+    if (recent) {
+      throw new AppError(
+        409,
+        'VORSCHLAG_VERALTET',
+        'Diese Zahlung wurde gerade schon gebucht. Ist wirklich eine zweite gemeint, ' +
+          'tippe nach einer Minute noch einmal auf „Bezahlt“.',
+      );
+    }
+  }
+
+  /**
+   * 404 für IDs, die nie zur WG gehörten; 403; 409, wenn dieselbe Zahlung gerade gebucht wurde
+   * oder der Vorschlag nicht mehr passt.
+   */
   function assertPayable(actor: Actor, input: PaymentInput): void {
     const known = memberOrder(db, actor.wgId);
     if (![input.fromUserId, input.toUserId].every((id) => known.includes(id))) throw notFound();
@@ -65,6 +92,7 @@ export function createAufteilungService(db: Db, deps: Clock) {
         'Das dürfen nur die betroffenen Personen. Bitte sie darum.',
       );
     }
+    assertNotJustPaid(actor.wgId, input);
     const open = suggestTransfers(loadBalances(db, actor.wgId));
     if (!open.some((t) => sameTransfer(t, input))) {
       throw new AppError(
@@ -106,7 +134,7 @@ export function createAufteilungService(db: Db, deps: Clock) {
       return own?.balanceCents ?? 0;
     },
 
-    /** AK-F5-2c: Die Prüfung und das Eintragen laufen zusammen, ein Doppeltipp zahlt nur einmal. */
+    /** AK-F5-2c: Die Prüfungen und das Eintragen laufen in einer Transaktion. */
     pay(actor: Actor, input: PaymentInput) {
       return db
         .transaction(() => {

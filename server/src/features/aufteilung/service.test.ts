@@ -97,6 +97,72 @@ it('AK-F5-2c: veralteter Vorschlag oder Doppeltipp ergibt 409 und keine Zahlung'
   expect(h.get().payments).toHaveLength(1);
 });
 
+/**
+ * A legt 6 € für B und 4 € für C aus, D 2 € für C und 8 € für E. Nachdem C an A 2 € gezahlt
+ * hat, schlägt R9 genau diese Zahlung noch einmal vor.
+ */
+function fivePeople() {
+  const env = setup();
+  const [a, b, c, d, e] = env.household('A', 'B', 'C', 'D', 'E') as [
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
+  for (const [payerId, debtor, amountCents] of [
+    [a, b, 600],
+    [a, c, 400],
+    [d, c, 200],
+    [d, e, 800],
+  ] as const) {
+    env.cost.create(env.actor(payerId), {
+      amountCents,
+      category: 'household',
+      date: TODAY,
+      payerId,
+      participantIds: [debtor],
+    });
+  }
+  const transfer = { fromUserId: c, toUserId: a, amountCents: 200 };
+  const pay = (by = c) => env.settlement.pay(env.actor(by), transfer);
+  const get = () => env.settlement.get(env.actor(a));
+  const suggested = () =>
+    get().suggestions.some(
+      (s) => s.from.id === c && s.to.id === a && s.amountCents === transfer.amountCents,
+    );
+  return { ...env, a, c, pay, get, suggested };
+}
+
+it('AK-F5-2c: derselbe Vorschlag erneut, ein Doppeltipp bucht nur einmal', () => {
+  const h = fivePeople();
+  h.pay();
+  expect(h.suggested()).toBe(true);
+  expect(failure(() => h.pay())).toEqual([409, 'VORSCHLAG_VERALTET']);
+  // Auch die andere Seite mit veralteter Anzeige bucht nicht doppelt.
+  expect(() => h.pay(h.a)).toThrow(/gerade schon gebucht.*nach einer Minute/);
+  expect(h.get().payments).toHaveLength(1);
+  expect(h.settlement.balanceOf(h.actor(h.c))).toBe(-400);
+});
+
+it('AK-F5-2c: nach 60 Sekunden ist die zweite Zahlung möglich', () => {
+  const h = fivePeople();
+  h.pay();
+  h.clock.advance(59 / 60);
+  expect(failure(() => h.pay())).toEqual([409, 'VORSCHLAG_VERALTET']);
+  h.clock.advance(1 / 60);
+  h.pay();
+  expect(h.get().payments).toHaveLength(2);
+  expect(h.settlement.balanceOf(h.actor(h.c))).toBe(-200);
+});
+
+it('AK-F5-2c: nach „Rückgängig“ ist die Zahlung sofort wieder möglich', () => {
+  const h = fivePeople();
+  h.settlement.undoPayment(h.actor(h.c), { paymentId: h.pay().payment.id });
+  h.pay();
+  expect(h.get().payments).toHaveLength(1);
+});
+
 it('AK-F5-2d: Rückgängig entfernt die Zahlung; nur Urheber oder Admin, 10 Minuten, einmal', () => {
   const h = home();
   const ref = { paymentId: h.pay(h.ben).payment.id };
