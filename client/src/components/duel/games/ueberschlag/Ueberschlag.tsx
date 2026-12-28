@@ -1,6 +1,6 @@
 /* Überschlag: ein Holzauto auf einer Holzbahn über Bücherstapeln und Bauklötzen. */
 import { useEffect, useRef } from 'react';
-import { Loading } from '../../../States';
+import { ImageNotice } from '../images';
 import { byPointer } from '../lastInput';
 import type { GameProps } from '../types';
 import { useHold } from './useHold';
@@ -12,7 +12,7 @@ const HINTS = {
 };
 
 export default function Ueberschlag(props: GameProps) {
-  const { canvas, party, news, phase, failed } = useStage(props);
+  const { canvas, party, news, phase, images, retry } = useStage(props);
   const controls = useHold(party);
   const area = useRef<HTMLDivElement>(null);
   // Kommt der Code erst nach dem Öffnen, hat der Rahmen noch nichts zum Fokussieren gefunden.
@@ -38,9 +38,8 @@ export default function Ueberschlag(props: GameProps) {
       >
         <canvas ref={canvas} aria-hidden="true" />
       </div>
-      {failed && <p className="wg-bahn__hinweis">Die Bilder konnten nicht geladen werden.</p>}
-      {!failed && !party && <Loading />}
-      {!failed && hint && <p className="wg-bahn__hinweis">{hint}</p>}
+      <ImageNotice state={images} onRetry={retry} />
+      {images === 'da' && hint && <p className="wg-bahn__hinweis">{hint}</p>}
       <p className="wg-sr-only" aria-live="polite">
         {news}
       </p>

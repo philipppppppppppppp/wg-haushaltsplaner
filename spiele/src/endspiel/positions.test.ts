@@ -31,7 +31,8 @@ describe('Startstellungen', () => {
     }
   });
 
-  it('die gespeicherte Lösung setzt in 4 bis 10 Zügen matt', () => {
+  // Spielt alle Lösungen samt Rechengegner nach: unter Abdeckung auf langsamen Rechnern über 5 s.
+  it('die gespeicherte Lösung setzt in 4 bis 10 Zügen matt', { timeout: 30_000 }, () => {
     SOLUTIONS.forEach((line, seed) => {
       const state = replay(seed, line)!;
       expect(state.outcome).toBe('matt');

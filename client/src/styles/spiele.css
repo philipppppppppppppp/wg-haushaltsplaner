@@ -737,3 +737,388 @@ button.wg-ablage__platz {
   text-wrap: balance;
   pointer-events: none;
 }
+
+/*
+ * Trödelschlacht: das Feld (zwei Zeichenflächen übereinander) und die Hand, hochkant darunter,
+ * quer rechts daneben.
+ */
+.wg-troedel {
+  /* Seitenfarben wie die Standscheiben in den Fotos: nur für dieses Spiel. */
+  --tr-spieler: #4c8fe0;
+  --tr-gegner: #ea5a46;
+  /* Breite einer Karte: richtet sich nach Breite und Höhe, damit dem Feld genug bleibt. */
+  --karte: clamp(52px, min((100cqw - 6rem) / 3, 13cqh), 104px);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.wg-troedel__feld {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  /* Pflaster: steht da, solange die Bilder laden. */
+  background: #1d1b18;
+}
+.wg-troedel__flaeche {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.wg-troedel__flaeche:focus-visible {
+  outline: 3px solid var(--wg-focus);
+  outline-offset: -3px;
+}
+.wg-troedel__flaeche[data-zeiger]:focus-visible {
+  outline: none;
+}
+.wg-troedel__flaeche canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.wg-troedel__hinweis {
+  position: absolute;
+  left: 50%;
+  /* Über der Lücke: Dort steht am Anfang nichts, was er verdecken könnte. */
+  top: 50%;
+  translate: -50% -50%;
+  width: max-content;
+  max-width: min(22rem, 100% - 2 * var(--wg-space-4));
+  padding: var(--wg-space-2) var(--wg-space-4);
+  border-radius: var(--wg-radius-m);
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+.wg-troedel__weiter {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--wg-shade-large);
+}
+.wg-hand {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--wg-space-2);
+  padding: var(--wg-space-2) max(var(--wg-space-3), env(safe-area-inset-right))
+    calc(var(--wg-space-2) + env(safe-area-inset-bottom))
+    max(var(--wg-space-3), env(safe-area-inset-left));
+  border-top: 1px solid var(--wg-line);
+  background: var(--wg-surface);
+}
+.wg-hand__karten {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--wg-space-2);
+}
+.wg-karte {
+  display: grid;
+  gap: 2px;
+  width: var(--karte);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wg-ink);
+  touch-action: none;
+  cursor: grab;
+}
+.wg-karte__foto {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: var(--wg-radius-s);
+  background-color: var(--wg-surface-2);
+  background-size: 300% 200%;
+  background-position: var(--spalte) calc(var(--reihe) * 100%);
+}
+.wg-karte[aria-pressed='true'] .wg-karte__foto {
+  outline: 3px solid var(--wg-ink);
+  outline-offset: 1px;
+}
+.wg-karte[aria-pressed='true'] .wg-karte__name {
+  font-weight: 750;
+}
+.wg-karte:focus-visible {
+  outline: none;
+}
+.wg-karte:focus-visible .wg-karte__foto {
+  outline: 3px solid var(--wg-focus);
+  outline-offset: 2px;
+}
+/* Noch zu teuer: das Foto gedämpft, unten wächst der Balken bis „bezahlbar“. */
+.wg-karte.is-teuer .wg-karte__foto {
+  filter: saturate(0.35) brightness(0.72);
+}
+.wg-karte__preis {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  background: var(--wg-hero);
+  color: var(--wg-on-hero);
+  font-size: var(--wg-text-s);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.wg-karte__voll {
+  position: absolute;
+  inset: auto 0 0;
+  height: 6px;
+  background: var(--wg-hero);
+}
+.wg-karte__voll::after {
+  content: '';
+  display: block;
+  width: calc(var(--voll) * 100%);
+  height: 100%;
+  background: var(--wg-on-hero);
+}
+/* Im Text steht der Name vor dem Preis, zu sehen ist er unter dem Foto. */
+.wg-karte > .wg-karte__name {
+  order: 1;
+}
+.wg-karte__name {
+  display: block;
+  min-height: 2.3em;
+  font-size: var(--wg-text-xs);
+  line-height: 1.15;
+  text-align: center;
+  hyphens: manual;
+}
+.wg-hand__next {
+  width: calc(var(--karte) * 0.6);
+  color: var(--wg-muted);
+}
+.wg-hand__next .wg-karte__name {
+  font-size: 0.6875rem;
+}
+.wg-geld {
+  display: flex;
+  align-items: center;
+  gap: var(--wg-space-2);
+  width: 100%;
+  max-width: 24rem;
+  font-variant-numeric: tabular-nums;
+}
+.wg-geld__reihe {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+}
+.wg-geld__reihe > span {
+  flex: 1;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--wg-surface-2);
+  box-shadow: inset 0 0 0 1px var(--wg-line-strong);
+}
+.wg-geld__reihe > span.is-da {
+  background: var(--wg-ink);
+  box-shadow: none;
+}
+.wg-geld b {
+  min-width: 2ch;
+  text-align: right;
+}
+
+/*
+ * Wenig Höhe in rem (große Schrift, sehr kleine Fenster): flachere Karten ohne sichtbaren Namen
+ * und feste Abstände, damit dem Feld Platz bleibt. Die Namen bleiben für Vorlesehilfen.
+ */
+@container (max-aspect-ratio: 1 / 1) and (max-height: 24rem) {
+  .wg-troedel {
+    --karte: clamp(44px, min((100cqw - 56px) / 3.6, 17cqh), 104px);
+  }
+  .wg-hand {
+    gap: 6px;
+    padding-block: 6px calc(6px + env(safe-area-inset-bottom));
+  }
+  .wg-geld {
+    line-height: 1.1;
+  }
+  /* Ganz im Feld: kleiner als die eingestellte Schrift, aber vollständig lesbar. */
+  .wg-troedel__hinweis {
+    max-width: calc(100% - 16px);
+    padding: 6px 10px;
+    font-size: min(var(--wg-text-m), 18px);
+    line-height: 1.3;
+  }
+}
+/* Quer: Feld links, Hand rechts als schmale Spalte. */
+@container (min-aspect-ratio: 1 / 1) {
+  .wg-troedel {
+    --karte: clamp(36px, (100cqh - 76px) / 4.8, 80px);
+    flex-direction: row;
+  }
+  .wg-hand {
+    justify-content: center;
+    gap: 6px;
+    width: calc(var(--karte) + 2 * var(--wg-space-3));
+    min-width: 76px;
+    padding-block: 4px;
+    border-top: 0;
+    border-left: 1px solid var(--wg-line);
+    overflow: hidden;
+  }
+  .wg-hand__karten {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .wg-geld {
+    flex-direction: column;
+    gap: 2px;
+    width: auto;
+    line-height: 1;
+  }
+  .wg-geld__reihe {
+    display: grid;
+    grid-template-columns: repeat(5, 8px);
+    gap: 2px;
+  }
+  .wg-geld__reihe > span {
+    height: 6px;
+  }
+}
+/* Flache Karten ohne Namen: bei wenig Höhe und quer am Handy. */
+@container (max-aspect-ratio: 1 / 1) and (max-height: 24rem) {
+  .wg-karte__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .wg-karte__foto {
+    aspect-ratio: 5 / 4;
+    background-size: 300% auto;
+    background-position: var(--spalte) calc(14.3% + var(--reihe) * 71.4%);
+  }
+  .wg-karte__preis {
+    font-size: min(var(--wg-text-s), var(--karte) * 0.28);
+  }
+}
+@container (min-aspect-ratio: 1 / 1) {
+  .wg-karte__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .wg-karte__preis {
+    font-size: min(var(--wg-text-s), var(--karte) * 0.28);
+  }
+}
+/*
+ * PC: eine Spalte mit drei großen Karten, Name daneben, oben bündig mit dem Feld. Feld und Hand
+ * stehen zusammen in der Mitte.
+ */
+@media (min-width: 900px) and (min-height: 600px) {
+  .wg-troedel {
+    --karte: clamp(72px, (100cqh - 10rem) / 4.8, 120px);
+    flex-direction: row;
+    justify-content: center;
+    background: #1d1b18;
+  }
+  .wg-troedel__feld {
+    flex: 0 1 90cqh;
+  }
+  .wg-hand {
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: var(--wg-space-3);
+    width: calc(var(--karte) + 8.5rem);
+    padding: var(--wg-space-3);
+    border: 0;
+    overflow: auto;
+  }
+  .wg-hand__karten {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--wg-space-3);
+  }
+  .wg-karte,
+  .wg-hand__next {
+    grid-template-columns: var(--karte) 1fr;
+    align-items: center;
+    gap: var(--wg-space-3);
+    width: auto;
+    text-align: left;
+  }
+  .wg-karte__name {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    font-size: var(--wg-text-s);
+    text-align: left;
+  }
+  .wg-karte__preis {
+    font-size: var(--wg-text-s);
+  }
+  .wg-hand__next {
+    display: grid;
+    grid-template-columns: calc(var(--karte) * 0.6) 1fr;
+    padding-top: var(--wg-space-3);
+    border-top: 1px solid var(--wg-line);
+  }
+  .wg-hand__next .wg-karte__name {
+    font-size: var(--wg-text-xs);
+  }
+  .wg-geld {
+    flex-direction: row;
+    gap: var(--wg-space-2);
+    width: 100%;
+  }
+  .wg-geld__reihe {
+    display: flex;
+    gap: 3px;
+  }
+  .wg-geld__reihe > span {
+    height: 10px;
+  }
+}
+
+/* Ladehinweis und Ladefehler über einer Spielbühne. */
+.wg-bilder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--wg-space-3);
+  overflow: auto;
+  pointer-events: none;
+}
+.wg-bilder > .wg-state {
+  justify-items: center;
+  max-width: 22rem;
+  padding: var(--wg-space-4);
+  border-radius: var(--wg-radius-m);
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  text-align: center;
+  pointer-events: auto;
+}

@@ -10,6 +10,7 @@ import {
   type Shot,
 } from 'spiele/fallobst';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadImages } from './images';
 import { SOLUTIONS } from '../../../../../../spiele/src/fallobst/solutions.fixture';
 import { GameFrame } from '../GameFrame';
 import { findGame, type MiniGameEntry } from '../registry';
@@ -31,8 +32,9 @@ import { waitingPlaces } from './waiting';
 
 vi.mock('./images', () => ({
   SOURCES: {},
-  loadImages: () =>
+  loadImages: vi.fn(() =>
     Promise.resolve({ buehne: {}, gegenstaende: {}, schatten: {}, hinten: {}, vorn: {} }),
+  ),
 }));
 
 const WIDTH = 850;
@@ -357,5 +359,21 @@ describe('Zielen und Kamera', () => {
     const flying = createGame(0);
     shoot(flying, { angle: 0, power: 50 });
     expect(replay(0, encode(flying.shots))).not.toBeNull();
+  });
+});
+
+describe('Fallobst ohne Bilder', () => {
+  it('schießt nicht blind und lädt auf Knopfdruck neu', async () => {
+    vi.mocked(loadImages).mockRejectedValueOnce(new Error('Bild fehlt'));
+    const { onScore } = await open();
+    expect(screen.getByRole('alert')).toHaveTextContent('Die Bilder konnten nicht geladen werden.');
+    fireEvent.keyDown(area(), { key: 'Enter' });
+    expect(last(onScore).log).toBe(onScore.mock.calls[0]![0].log);
+    await act(async () =>
+      void fireEvent.click(screen.getByRole('button', { name: 'Noch einmal laden' })),
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.keyDown(area(), { key: 'Enter' });
+    expect(last(onScore).log).not.toBe(onScore.mock.calls[0]![0].log);
   });
 });

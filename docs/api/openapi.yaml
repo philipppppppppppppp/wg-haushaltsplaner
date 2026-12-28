@@ -5693,6 +5693,7 @@ components:
         - endspiel
         - fallobst
         - ueberschlag
+        - troedelschlacht
     GameId:
       description: ssp ist Schere, Stein, Papier
       anyOf:

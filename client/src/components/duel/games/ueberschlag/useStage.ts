@@ -1,5 +1,6 @@
 /* Verbindet die Fahrt mit der Zeichenfläche: Größe, Bilder, Fenster und Lebensdauer. */
 import { useEffect, useRef, useState } from 'react';
+import { loadGameImages, type ImageState } from '../images';
 import type { GameProps } from '../types';
 import { createCamera, follow, type Camera } from './camera';
 import { createPainter, type View } from './draw';
@@ -47,7 +48,8 @@ export function useStage({ seed, log, onScore, onDone }: GameProps) {
   const [party, setParty] = useState<Party | null>(null);
   const [news, setNews] = useState('');
   const [phase, setPhase] = useState<Phase | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [images, setImages] = useState<ImageState>('laedt');
+  const retry = useRef<() => void>(() => {});
   // Protokoll und Startzahl gelten nur beim ersten Anzeigen.
   const [start] = useState(() => ({ seed, log }));
 
@@ -55,7 +57,6 @@ export function useStage({ seed, log, onScore, onDone }: GameProps) {
     const element = canvas.current!;
     const still = calm();
     const stage = createStage(element, still);
-    let gone = false;
     const created = createParty({
       ...start,
       calm: still,
@@ -80,15 +81,18 @@ export function useStage({ seed, log, onScore, onDone }: GameProps) {
     window.addEventListener('pagehide', created.pause);
     created.start();
     created.redraw();
-    setParty(created);
-    stage.load().then(
+    // Gefahren wird erst, wenn man die Bahn sieht.
+    const loading = loadGameImages(
+      () => stage.load(),
       () => {
-        if (!gone) created.redraw();
+        created.redraw();
+        setParty(created);
       },
-      () => setFailed(true),
+      setImages,
     );
+    retry.current = loading.retry;
     return () => {
-      gone = true;
+      loading.cancel();
       observer?.disconnect();
       document.removeEventListener('visibilitychange', hide);
       window.removeEventListener('pagehide', created.pause);
@@ -96,5 +100,5 @@ export function useStage({ seed, log, onScore, onDone }: GameProps) {
     };
   }, [start, onScore, onDone]);
 
-  return { canvas, party, news, phase, failed };
+  return { canvas, party, news, phase, images, retry: () => retry.current() };
 }

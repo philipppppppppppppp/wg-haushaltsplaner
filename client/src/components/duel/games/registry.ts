@@ -15,6 +15,8 @@ import steine from './setzkasten/bilder/steine.webp';
 import tisch from './setzkasten/bilder/tisch.webp';
 import setzkastenPhoto from './setzkasten/bilder/vorschau.webp';
 import sspPhoto from './ssp/bilder/vorschau.webp';
+import { SOURCES as troedelImages } from './troedelschlacht/images';
+import troedelPhoto from './troedelschlacht/bilder/vorschau.webp';
 import type { GameProps } from './types';
 import ueberschlagPhoto from './ueberschlag/bilder/vorschau.webp';
 import { SOURCES as ueberschlagImages } from './ueberschlag/images';
@@ -51,6 +53,7 @@ const loadSetzkasten = () => import('./setzkasten/Setzkasten');
 const loadEndspiel = () => import('./endspiel/Endspiel');
 const loadFallobst = () => import('./fallobst/Fallobst');
 const loadUeberschlag = () => import('./ueberschlag/Ueberschlag');
+const loadTroedelschlacht = () => import('./troedelschlacht/Troedelschlacht');
 
 /** Das `preload` eines Spiels: Code und Spielbilder holen. */
 function preloading(load: () => Promise<unknown>, images: readonly string[]): () => void {
@@ -122,6 +125,21 @@ export const GAMES: readonly GameEntry[] = [
     photoAlt: 'Blaues Holzauto auf einer Holzbahn über Büchern und Bauklötzen',
     Component: lazy(loadUeberschlag),
     preload: preloading(loadUeberschlag, Object.values(ueberschlagImages)),
+  },
+  {
+    id: 'troedelschlacht',
+    name: 'Trödelschlacht',
+    text: 'Figuren gegen Uhren, zwei Minuten',
+    rules: [
+      'Wähle eine Karte und setze die Figur auf deinen Tisch.',
+      'Sie läuft über die Bretter zu den Uhren des Gegners.',
+      'Nach zwei Minuten ist Schluss, mit einer Tischuhr sofort.',
+      'Umgeworfene und beschädigte Uhren zählen, mehr Punkte gewinnt.',
+    ],
+    photo: troedelPhoto,
+    photoAlt: 'Zwei Holztische mit Uhren und Figuren, verbunden durch zwei Bretter',
+    Component: lazy(loadTroedelschlacht),
+    preload: preloading(loadTroedelschlacht, Object.values(troedelImages)),
   },
   {
     id: 'ssp',
