@@ -5,8 +5,6 @@ import type { useSwapActions } from '../../lib/useSwapActions';
 import { useWg } from '../../lib/wg';
 import { Avatar } from '../Avatar';
 import { Button } from '../Button';
-import { Chip } from '../Chip';
-import { Icon } from '../Icons';
 
 /** Warum „Annehmen“ gerade scheitern wird (R4). */
 function useAwayHint({ from, counterTask }: SwapOffer): string | null {
@@ -34,11 +32,6 @@ export function SwapRequest({ swap, actions }: Props) {
       <div className="wg-request__body">
         <Avatar person={from} />
         <p>
-          <Chip tone="primary">
-            <Icon name="swap" />
-            Tausch
-          </Chip>
-          <br />
           <b>{from.name}</b> bietet dir „{task.title}“ an
           {counterTask && ` und möchte dafür „${counterTask.title}“`}.
         </p>

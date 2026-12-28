@@ -64,10 +64,10 @@ export function CheckoutDialog({ items, onClose }: { items: ShoppingItem[]; onCl
   return (
     <Dialog title="Einkauf abrechnen" onClose={onClose}>
       <form className="wg-form" ref={formRef} onSubmit={onSubmit} noValidate>
-        <ul className="wg-chips" aria-label="Im Korb">
+        <ul className="wg-list wg-cart" aria-label="Im Korb">
           {seen.map((item) => (
-            <li key={item.id} className="wg-chip">
-              {item.name}
+            <li key={item.id} className="wg-item">
+              <span className="wg-item__text">{item.name}</span>
             </li>
           ))}
         </ul>

@@ -51,7 +51,7 @@ describe('Betragseingabe', () => {
 
   it('AK-F4-3c schreibt Cent genau aus', () => {
     expect(plain(123456)).toBe('1.234,56 €');
-    expect(plain(-5)).toBe('-0,05 €');
+    expect(plain(-5)).toBe('\u22120,05 €');
     expect(amountInput(5)).toBe('0,05');
     expect(amountInput(123456)).toBe('1234,56');
   });

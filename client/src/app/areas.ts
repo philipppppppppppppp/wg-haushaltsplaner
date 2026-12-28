@@ -23,6 +23,7 @@ export interface Area {
   path: string;
   /** Beschriftung in der Navigation und Seitentitel. */
   label: string;
+  /** Icon in der Navigation. */
   icon: IconName;
   /**
    * main: immer in der Navigation. extra: ab Tablet, am Handy über „Mehr“.
@@ -52,7 +53,7 @@ export const AREAS: readonly Area[] = [
     id: 'wg-plan',
     path: '/wg-plan',
     label: 'WG-Plan',
-    icon: 'wg',
+    icon: 'list',
     placement: 'main',
     load: () => import('../features/wg-plan/WgPlanPage'),
   },
@@ -60,7 +61,7 @@ export const AREAS: readonly Area[] = [
     id: 'kosten',
     path: '/kosten',
     label: 'Kosten',
-    icon: 'kosten',
+    icon: 'card',
     placement: 'main',
     load: () => import('../features/kosten/KostenPage'),
   },
@@ -68,7 +69,7 @@ export const AREAS: readonly Area[] = [
     id: 'einkauf',
     path: '/einkauf',
     label: 'Einkauf',
-    icon: 'einkauf',
+    icon: 'bag',
     placement: 'main',
     narrow: true,
     load: () => import('../features/einkauf/EinkaufPage'),
@@ -77,7 +78,7 @@ export const AREAS: readonly Area[] = [
     id: 'anwesenheit',
     path: '/anwesenheit',
     label: 'Anwesenheit',
-    icon: 'anw',
+    icon: 'calendar',
     placement: 'extra',
     description: 'Wer ist wann nicht da?',
   },
@@ -107,7 +108,7 @@ export const AREAS: readonly Area[] = [
     id: 'datenschutz',
     path: '/datenschutz',
     label: 'Datenschutz',
-    icon: 'shield',
+    icon: 'lock',
     placement: 'sub',
     narrow: true,
   },
@@ -115,7 +116,7 @@ export const AREAS: readonly Area[] = [
     id: 'mehr',
     path: '/mehr',
     label: 'Mehr',
-    icon: 'mehr',
+    icon: 'more',
     placement: 'main',
     load: () => import('../features/mehr/MehrPage'),
   },

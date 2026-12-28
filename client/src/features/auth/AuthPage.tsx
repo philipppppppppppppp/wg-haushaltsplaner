@@ -1,35 +1,15 @@
-import { House } from '../../components/House';
-import { Icon, type IconName } from '../../components/Icons';
 import { ThemeButton } from '../../components/ThemeButton';
 import { useSession } from '../../lib/session';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
 import { AuthForm } from './AuthForm';
 import { SocialButtons } from './SocialButtons';
 
-const FEATURES: [IconName, string][] = [
-  ['repeat', 'Ein Plan, der sich selbst weiterdreht'],
-  ['duel', 'Aufgaben tauschen oder darum spielen'],
-  ['kosten', 'Wer schuldet wem, auf einen Blick'],
-];
-
 function Brand() {
   return (
     <section className="wg-brand">
       <div className="wg-brand__inner">
-        <span className="wg-logo wg-logo--large">
-          <Icon name="wg" />
-        </span>
         <h1>WG-Planer</h1>
         <p>Putzplan, Kosten, Einkauf und wer gerade weg ist. Für WGs mit 3 bis 6 Leuten.</p>
-        <House className="wg-brand__art" />
-        <ul className="wg-features">
-          {FEATURES.map(([icon, text]) => (
-            <li key={icon}>
-              <Icon name={icon} />
-              <span>{text}</span>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );

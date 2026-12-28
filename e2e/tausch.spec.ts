@@ -85,7 +85,7 @@ test('offener Tausch-Dialog: die Gegenaufgabe ändert sich, nichts geht still oh
   await page.goto('/tausch');
   await page.getByRole('button', { name: 'Tausch anbieten' }).click();
   const counter = page.getByLabel('Im Gegenzug');
-  await counter.selectOption({ label: 'Bad wischen · heute' });
+  await counter.selectOption({ label: 'Bad wischen, heute' });
 
   // Bodo hakt seine Aufgabe in seinem Fenster ab, sie wandert zu Alva.
   await bodo.page.goto('/');

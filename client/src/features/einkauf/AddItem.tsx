@@ -3,7 +3,6 @@ import { useId } from 'react';
 import { addShoppingItem } from '../../api/shopping';
 import { Button } from '../../components/Button';
 import { FormAlert } from '../../components/Field';
-import { Icon } from '../../components/Icons';
 import { dataChanged } from '../../lib/changes';
 import { useAction } from '../../lib/useAction';
 import { useSubmit, type FieldErrors } from '../../lib/useSubmit';
@@ -40,7 +39,7 @@ export function AddForm() {
 
   return (
     <div className="wg-stack">
-      <form className="wg-card wg-add" ref={formRef} onSubmit={onSubmit} noValidate>
+      <form className="wg-add" ref={formRef} onSubmit={onSubmit} noValidate>
         <input
           className="wg-input"
           name="name"
@@ -59,9 +58,8 @@ export function AddForm() {
           autoComplete="off"
           {...describe('quantity')}
         />
-        <Button type="submit" busy={busy} aria-label="Hinzufügen">
-          <Icon name="plus" />
-          <span className="wg-add__label">Hinzufügen</span>
+        <Button type="submit" busy={busy}>
+          Hinzufügen
         </Button>
       </form>
       {(['name', 'quantity'] as const).map(
@@ -95,7 +93,6 @@ export function QuickPicks({ suggestions }: { suggestions: string[] }) {
           disabled={busy.has(name)}
           onClick={() => void add(name)}
         >
-          <Icon name="plus" />
           {name}
         </button>
       ))}

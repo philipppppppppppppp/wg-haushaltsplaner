@@ -6,7 +6,6 @@ import { deleteExpense, getExpenseStats, restoreExpense } from '../../api/expens
 import type { Expense } from '../../api/types';
 import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
-import { Icon } from '../../components/Icons';
 import { PageHeader } from '../../components/PageHeader';
 import { Segment } from '../../components/Segment';
 import { useToast } from '../../components/toastContext';
@@ -85,10 +84,7 @@ export default function KostenPage() {
         title="Kosten"
         text={summary}
         actions={
-          <Button onClick={create}>
-            <Icon name="plus" />
-            Ausgabe
-          </Button>
+          <Button onClick={create}>Neue Ausgabe</Button>
         }
       />
       <Segment label="Ansicht" options={VIEWS} value={view} onChange={show} />

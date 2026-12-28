@@ -11,6 +11,7 @@ function linkClass(area: Area, current: Area | undefined): string {
   return classes.join(' ');
 }
 
+/** Zähler offener Anfragen; vorgelesen „2 offene Anfragen“. */
 function Badge({ count }: { count: number }) {
   if (count === 0) return null;
   return (
@@ -33,26 +34,23 @@ function AreaLink({ area, className, counts }: { area: Area; className: string; 
   );
 }
 
-export function Navigation({ areas, wgName }: { areas: readonly Area[]; wgName: string }) {
+export function Navigation({ areas }: { areas: readonly Area[] }) {
   const counts = useRequestCounts();
   const { pathname } = useLocation();
   const current = areas.find((area) => area.path === pathname);
   return (
     <nav className="wg-nav" aria-label="Hauptnavigation">
       <div className="wg-nav__brand">
-        <span className="wg-logo">
-          <Icon name="wg" />
-        </span>
-        <span className="wg-nav__brand-text">
-          <b>WG-Planer</b>
-          <span className="wg-meta">{wgName}</span>
-        </span>
+        <img className="wg-logo" src="/icon.svg" alt="" width="32" height="32" />
+        <b className="wg-wordmark">WG-Planer</b>
       </div>
-      {areas
-        .filter((area) => area.placement !== 'sub')
-        .map((area) => (
-          <AreaLink key={area.id} area={area} counts={counts} className={linkClass(area, current)} />
-        ))}
+      <div className="wg-nav__list">
+        {areas
+          .filter((area) => area.placement !== 'sub')
+          .map((area) => (
+            <AreaLink key={area.id} area={area} counts={counts} className={linkClass(area, current)} />
+          ))}
+      </div>
     </nav>
   );
 }

@@ -1,17 +1,160 @@
-/* Mein Plan */
+/*
+ * Mein Plan. Ab Tablet steht das Foto als Fläche über allem; ab 1120 px darunter zwei Spalten.
+ */
 .wg-dash {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0 var(--wg-space-6);
+  align-content: start;
 }
 .wg-dash__aside {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--wg-space-4);
+  gap: var(--wg-space-6);
   align-content: start;
-  margin-top: var(--wg-space-6);
+  margin-top: 40px;
+}
+
+/* Kopf mit Küchenfoto. Die Abdunklung liegt am Text und wächst mit ihm. */
+.wg-hero {
+  --wg-focus: var(--wg-on-hero);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  min-height: calc(350px + env(safe-area-inset-top));
+  margin-inline: calc(-1 * max(var(--wg-gutter), env(safe-area-inset-left)))
+    calc(-1 * max(var(--wg-gutter), env(safe-area-inset-right)));
+  padding-top: calc(72px + env(safe-area-inset-top));
+  background: var(--wg-hero) url('./fotos/kueche-breit-1560.webp') 50% 0 / cover no-repeat;
+  color: var(--wg-on-hero);
+}
+.wg-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  /* Oben für WG-Name und Knopf, dazu im Dunkeln etwas über dem ganzen Foto. */
+  background:
+    linear-gradient(
+      var(--wg-shade-top) calc(56px + env(safe-area-inset-top)),
+      var(--wg-shade-none) calc(128px + env(safe-area-inset-top))
+    ),
+    linear-gradient(var(--wg-shade-dim), var(--wg-shade-dim));
+}
+.wg-hero__text {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wg-space-3);
+  padding: 80px max(var(--wg-gutter), env(safe-area-inset-right)) var(--wg-space-5)
+    max(var(--wg-gutter), env(safe-area-inset-left));
+  border-radius: inherit;
+  background: linear-gradient(
+    var(--wg-shade-none),
+    var(--wg-shade-large) 52px,
+    var(--wg-shade-text) 80px,
+    var(--wg-shade-deep)
+  );
+}
+.wg-hero__greeting {
+  line-height: 1.4;
+}
+.wg-hero__people {
+  display: none;
+}
+.wg-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--wg-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wg-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: var(--wg-text-s);
+  font-variant-numeric: tabular-nums;
+}
+.wg-stat b {
+  font-size: var(--wg-text-m);
+  font-weight: 680;
+}
+@media (max-width: 480px) and (max-resolution: 1dppx) {
+  .wg-hero {
+    background-image: url('./fotos/kueche-breit-900.webp');
+  }
+}
+/*
+ * Handy: Das Foto ist so groß, dass das Regal mit den Tassen zwischen WG-Name und Überschrift
+ * steht. Die Abdunklung endet oben früh und beginnt unten erst knapp über der Überschrift.
+ */
+@media (max-width: 759px) {
+  .wg-hero {
+    min-height: calc(400px + env(safe-area-inset-top));
+    background-position: 46% 0;
+    background-size: auto max(100%, calc(440px + env(safe-area-inset-top)));
+  }
+  .wg-hero::before {
+    background:
+      linear-gradient(
+        var(--wg-shade-top) calc(44px + env(safe-area-inset-top)),
+        var(--wg-shade-none) calc(80px + env(safe-area-inset-top))
+      ),
+      linear-gradient(var(--wg-shade-dim), var(--wg-shade-dim));
+  }
+  .wg-hero__text {
+    padding-top: 40px;
+    background: linear-gradient(
+      var(--wg-shade-none),
+      var(--wg-shade-large) 36px,
+      var(--wg-shade-text) 80px,
+      var(--wg-shade-deep)
+    );
+  }
+  /* Am Handy liegt die Kopfzeile durchsichtig über dem Foto und scrollt mit. */
+  .wg-app:has(.wg-page > .wg-dash:first-child .wg-hero) .wg-top {
+    --wg-focus: var(--wg-on-hero);
+    position: absolute;
+    inset: 0 0 auto;
+    background: transparent;
+    color: var(--wg-on-hero);
+  }
 }
 @media (min-width: 760px) {
+  .wg-hero {
+    min-height: 300px;
+    margin: 0;
+    padding-top: 0;
+    border-radius: var(--wg-radius-xl);
+    background-position: 50% 30%;
+  }
+  .wg-hero::before {
+    background: linear-gradient(var(--wg-shade-dim), var(--wg-shade-dim));
+  }
+  .wg-hero__text {
+    border-radius: 0 0 var(--wg-radius-xl) var(--wg-radius-xl);
+    /* Rechts bleibt Platz für die Initialen der WG. */
+    padding: 80px 18rem var(--wg-space-6) var(--wg-space-6);
+  }
+  .wg-hero__people {
+    grid-area: 1 / 1;
+    justify-self: end;
+    display: flex;
+    padding: 0 var(--wg-space-6) var(--wg-space-6) 0;
+  }
+  .wg-hero__people .wg-avatar {
+    --wg-size: 44px;
+  }
+  .wg-hero__people .wg-avatar + .wg-avatar {
+    margin-left: -8px;
+  }
+  .wg-hero__people .wg-avatar.is-away {
+    opacity: 0.45;
+  }
   .wg-dash__aside {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
@@ -19,160 +162,224 @@
 }
 @media (min-width: 1120px) {
   .wg-dash {
-    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 48px;
+  }
+  /* Foto über beide Spalten, Anfragen und Aufgaben links. */
+  .wg-dash > :first-child:not(.wg-dash__aside) {
+    display: contents;
+  }
+  .wg-dash .wg-hero {
+    grid-column: 1 / -1;
+  }
+  .wg-dash .wg-section {
+    grid-column: 1;
   }
   .wg-dash__aside {
+    grid-area: 2 / 2 / 5 / 3;
     grid-template-columns: minmax(0, 1fr);
-    margin-top: var(--wg-space-3);
-  }
-}
-.wg-hero {
-  --wg-focus: var(--wg-on-hero);
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--wg-space-5);
-  overflow: hidden;
-  margin-top: var(--wg-space-3);
-  padding: var(--wg-space-5);
-  border-radius: var(--wg-radius-xl);
-  background: var(--wg-hero);
-  color: var(--wg-on-hero);
-}
-.wg-hero h1 {
-  max-width: 15ch;
-}
-.wg-hero__greeting {
-  margin-bottom: var(--wg-space-2);
-  font-weight: 600;
-}
-.wg-hero__art {
-  position: absolute;
-  right: -6px;
-  bottom: -10px;
-  display: none;
-  width: 220px;
-  height: auto;
-}
-.wg-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--wg-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wg-stat {
-  display: grid;
-  align-content: start;
-  padding: var(--wg-space-3);
-  border-radius: var(--wg-radius-l);
-  background: rgb(255 255 255 / 0.1);
-  font-size: var(--wg-text-xs);
-  line-height: 1.3;
-}
-.wg-stat b {
-  font-size: var(--wg-text-xl);
-  line-height: 1.1;
-}
-/* Die Zeichnung richtet sich nach der Breite der Spalte, nicht des Fensters: Neben der
-   Seitenspalte (ab 1120 px) wäre für die Überschrift sonst kaum Platz. */
-.wg-dash > :first-child {
-  container-type: inline-size;
-}
-@container (min-width: 560px) {
-  .wg-hero:has(.wg-hero__art) {
-    padding-right: 240px;
-  }
-  .wg-hero__art {
-    display: block;
+    margin-top: var(--wg-space-6);
   }
 }
 
-/* Anfrage (Tausch, Duell) */
+/* Gruppen „Überfällig“, „Heute“, „Demnächst“ */
+.wg-section .wg-stack > .wg-stack {
+  gap: 0;
+}
+.wg-section .wg-stack > .wg-stack > h3 {
+  color: var(--wg-muted);
+  font-size: var(--wg-text-s);
+}
+
+/* Saldo in der rechten Spalte */
+.wg-amount-big {
+  font-size: var(--wg-text-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+  letter-spacing: var(--wg-tracking-tight);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.wg-dash__aside .wg-card .wg-link {
+  justify-self: start;
+}
+
+/* Offene Anfrage */
+.wg-list:has(> .wg-request) {
+  gap: var(--wg-space-3);
+}
+.wg-list > .wg-request + .wg-request {
+  border-top: 0;
+}
 .wg-request {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--wg-space-3);
-  padding: var(--wg-space-4);
-  border: 2px solid var(--wg-primary);
-  border-radius: var(--wg-radius-l);
-  background: var(--wg-surface);
-  box-shadow: var(--wg-shadow-1);
-}
-.wg-request--duel {
-  border-color: var(--wg-accent);
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--wg-surface-2);
 }
 .wg-request__body {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--wg-space-3);
 }
-.wg-request__body .wg-chip {
-  margin-bottom: 6px;
+/* Steht noch eine Art über dem Satz (Duell), bleibt die Initiale oben. */
+.wg-request__body:has(.wg-chip) {
+  align-items: flex-start;
 }
-.wg-request .wg-btn {
-  flex: 1 1 140px;
+.wg-request .wg-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  max-width: 420px;
+}
+.wg-request .wg-btn--ghost {
+  border-color: var(--wg-line);
+  background: var(--wg-surface);
+}
+.wg-request .wg-btn--ghost:hover:not(:disabled) {
+  border-color: var(--wg-line-strong);
 }
 
-/* WG-Plan */
+/* WG-Plan: Putzplan als Liste */
 .wg-tasks {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: var(--wg-space-3);
-  margin: var(--wg-space-4) 0 0;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 .wg-task {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   align-content: start;
-  gap: var(--wg-space-3);
-  padding: var(--wg-space-4) var(--wg-space-4) var(--wg-space-2);
-  background: var(--wg-surface);
-  border: 1px solid var(--wg-line);
-  border-radius: var(--wg-radius-l);
-  box-shadow: var(--wg-shadow-1);
+  align-items: center;
+  gap: 0 var(--wg-space-3);
+  padding: var(--wg-space-4) 0 var(--wg-space-2);
 }
-.wg-task.is-paused {
-  background: var(--wg-surface-2);
-  border-style: dashed;
-  border-color: var(--wg-line-strong);
-  box-shadow: none;
+@media (max-width: 999px) {
+  .wg-task:first-child {
+    padding-top: 0;
+  }
 }
-.wg-task.is-paused .wg-chip {
-  background: var(--wg-surface);
+.wg-task + .wg-task {
+  border-top: 1px solid var(--wg-line);
 }
 .wg-task.is-paused .wg-avatar {
   filter: grayscale(1);
 }
+.wg-task.is-paused :is(h2, h3, .wg-person__text b) {
+  color: var(--wg-muted);
+}
 .wg-task__head {
   display: flex;
+  flex: 0 0 100%;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: baseline;
   justify-content: space-between;
+  gap: 2px var(--wg-space-3);
+  margin-bottom: var(--wg-space-3);
+}
+.wg-task__head :is(h2, h3) {
+  font-size: 1.1875rem;
+  font-weight: 620;
+  letter-spacing: var(--wg-tracking);
+  line-height: 1.3;
+  text-wrap: wrap;
+}
+.wg-task__head .wg-chip {
+  font-weight: 400;
+}
+/* Schmal: Titel, dann Person und Knopf, dann „Danach“ und Werkzeuge. */
+.wg-task > .wg-person {
+  flex: 1 1 0;
+}
+/* „weg“ steht direkt beim Namen, nicht am Spaltenrand. */
+.wg-task .wg-person__text {
+  flex: 0 1 auto;
+}
+.wg-task::after {
+  content: '';
+  order: 1;
+  width: 100%;
+  height: var(--wg-space-1);
+}
+.wg-task__next {
+  order: 2;
+  flex: 1 1 0;
+  overflow-wrap: anywhere;
+}
+.wg-task__tools {
+  order: 2;
+  display: flex;
+  margin-left: auto;
+  margin-right: -11px;
+}
+/* Ab 1000 px eine Zeile: Knopf und Symbole haben je eine feste Spalte und stehen untereinander. */
+@media (min-width: 1000px) {
+  .wg-task {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.4fr) minmax(0, 1.1fr) 104px 132px;
+    grid-template-areas: 'head person next done tools';
+    align-content: center;
+    min-height: 82px;
+    padding-block: var(--wg-space-3);
+  }
+  .wg-task::after {
+    display: none;
+  }
+  .wg-task__head {
+    grid-area: head;
+    display: grid;
+    justify-items: start;
+    margin-bottom: 0;
+  }
+  .wg-task > .wg-person {
+    grid-area: person;
+  }
+  .wg-task__done {
+    grid-area: done;
+    justify-self: end;
+  }
+  .wg-task__next {
+    grid-area: next;
+  }
+  .wg-task__tools {
+    grid-area: tools;
+    justify-self: end;
+  }
+}
+
+/* Einkaufsliste */
+.wg-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px auto;
   gap: var(--wg-space-2);
 }
-.wg-person {
-  display: flex;
-  align-items: center;
-  gap: var(--wg-space-3);
+.wg-add .wg-btn {
+  min-height: 50px;
+  padding-inline: 16px;
 }
-.wg-person__text {
-  flex: 1;
-  display: grid;
-  line-height: 1.35;
+@media (max-width: 429px) {
+  .wg-add {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .wg-add .wg-input:first-child {
+    grid-column: 1 / -1;
+  }
 }
-.wg-task__foot {
+.wg-stack + .wg-chips {
+  margin-top: var(--wg-space-3);
+}
+.wg-checkout {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 2px;
-  padding-top: var(--wg-space-2);
-  border-top: 1px solid var(--wg-line);
+  justify-content: space-between;
+  gap: var(--wg-space-3);
+  margin-top: var(--wg-space-3);
 }
-.wg-task__foot > .wg-btn {
-  margin-right: auto;
+.wg-checkout > div {
+  flex: 1 1 220px;
 }

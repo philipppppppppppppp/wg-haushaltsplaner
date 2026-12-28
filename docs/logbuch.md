@@ -17,6 +17,20 @@ Jeder Pull Request liefert Modell, Ergebnis, Eingriff und Learning; der DOKU-Age
 
 ---
 
+### 2026-12-28 · #75 FE: Alle Bildschirme auf das neue Erscheinungsbild umstellen
+- Rolle und Modell: FE, Claude Sonnet 5.6
+- Ergebnis: Das Markup folgt zuerst dem Entwurf „Klingelbrett“, nach dem Richtungswechsel dem festen HTML-Vertrag „Zuhause“. Im ersten Entwurf außerdem Mangel #63 behoben (die Monatsauswahl rollt zum gewählten Monat) und nach der Durchsicht die Aufgabenzeile neu gegliedert, echtes Minuszeichen, Komma statt Mittelpunkt. Zuletzt ist „Erledigt“ nur bei Fälligem hervorgehoben. Zahlen der Abschlussprüfung stehen im Pull Request.
+- Lief gut: Mit einem festen HTML-Vertrag arbeiteten FE und UX gleichzeitig. Die Namen der Bedienelemente blieben weitgehend gleich, deshalb brachen nur wenige funktionale Browsertests.
+- Eingriff nötig (was, warum, wie gelöst): Siehe #74: Der Auftraggeber wollte ein anderes Aussehen, das Markup wurde ein zweites Mal umgebaut. Selbst gefunden: axe zählt sichtbaren Zusatztext zum Namen eines Links, auch mit `aria-hidden`; die Zeilen zu Duelle und Tausch unter „Mehr“ nennen jetzt nur ihren Namen.
+- Learning: Prüft der Test die Zierde über ihre Klassen, bleibt ein Gestaltungswechsel auf eine Teständerung begrenzt. Trennzeichen in Auswahlfeldern sind Teil dessen, was Browsertests auswählen; auch eine reine Optik-Änderung kann sie brechen.
+
+### 2026-12-28 · #74 UX: Neues Erscheinungsbild
+- Rolle und Modell: UX, Claude Sonnet 5.6; Koordination und Gestaltungsvorgabe Claude Opus 5.6; QA prüft
+- Ergebnis: Auftrag (Meilenstein 7): „Mache das gesamte Front End design der App so das es nicht nach KI aussieht und elegant und Hipp aussieht“. Entwurf 1 „Klingelbrett“ (Ochsenblut-Rot, Kachelblau, Schmalschrift, Klingelknöpfe) wurde komplett gebaut und mit 279 App-Tests und 70 Browsertests geprüft. Gebaut ist jetzt „Zuhause“: echtes Küchenfoto, neue Schrift, ruhige Listen ([Entscheidung 0003](entscheidungen/0003-erscheinungsbild-zuhause.md)). Zahlen der Abschlussprüfung stehen im Pull Request.
+- Lief gut: Für die zweite Runde gab es zuerst drei Richtungen nur als Bilder, mit Wegwerf-CSS über der echten App: A Zuhause mit echtem Foto, B Kobaltblau, C Weinrot modern. Der Auftraggeber wählte A per Karte. UX und FE bauten dann gleichzeitig nach einem festen HTML-Vertrag; eine Nachbesserungsrunde reichte (Reiterabstände, Filterrand, Fotokopf am Handy, „Erledigt“).
+- Eingriff nötig (was, warum, wie gelöst): Eingriff durch den Auftraggeber. Von Entwurf 1 gab es erst Bilder, als er fertig gebaut und getestet war. Die Rückmeldung: „Das Design soll echter und moderner wirken“. Gelöst durch drei Richtungen zur Auswahl und einen zweiten Umbau.
+- Learning: Erst Bilder mehrerer Richtungen zeigen, dann bauen und testen. Liegt die Abdunklung am Textblock statt am Foto, wächst sie mit dem Text mit, und der Kontrast lässt sich für jedes Foto vorab über Weiß nachrechnen.
+
 ### 2026-12-28 · #60 Logbuch, Projektstand und Anleitung nach M3
 - Rolle und Modell: DOKU, Claude Sonnet 5.6
 - Ergebnis: Logbuch für M2 und M3 nachgetragen, README auf Stand M3, Anleitung um Kosten, Ausgleich, Einkaufsliste und das Aktualisieren einer vorhandenen Kopie ergänzt, drei Bilder neu und eines vom Bereich Kosten.

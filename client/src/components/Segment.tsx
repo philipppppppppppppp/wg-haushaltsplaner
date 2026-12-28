@@ -1,9 +1,6 @@
-import { Icon, type IconName } from './Icons';
-
 export interface SegmentOption<T extends string> {
   value: T;
   label: string;
-  icon?: IconName;
 }
 
 interface Props<T extends string> {
@@ -24,7 +21,6 @@ export function Segment<T extends string>({ label, options, value, onChange }: P
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
         >
-          {option.icon && <Icon name={option.icon} />}
           {option.label}
         </button>
       ))}

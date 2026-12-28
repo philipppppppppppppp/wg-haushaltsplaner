@@ -3,7 +3,7 @@ import { IconButton } from './Button';
 import type { IconName } from './Icons';
 import { useToast } from './toastContext';
 
-export const THEME_ICONS: Record<Theme, IconName> = { system: 'auto', light: 'sun', dark: 'moon' };
+const THEME_ICONS: Record<Theme, IconName> = { system: 'auto', light: 'sun', dark: 'moon' };
 
 export function ThemeButton() {
   const theme = useTheme();

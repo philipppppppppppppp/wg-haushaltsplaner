@@ -39,9 +39,9 @@ export function parseAmount(input: string): Amount {
 
 const EURO = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 
-/** „1.234,56 €“ */
+/** „1.234,56 €“, negativ mit echtem Minuszeichen (U+2212). */
 export function formatEuro(cents: number): string {
-  return EURO.format(cents / 100);
+  return EURO.format(cents / 100).replace('-', '\u2212');
 }
 
 /** „1234,56“ zum Vorbelegen eines Eingabefelds. */

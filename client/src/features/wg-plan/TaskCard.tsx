@@ -3,9 +3,8 @@ import type { Task } from '../../api/types';
 import { Avatar } from '../../components/Avatar';
 import { Button, IconButton } from '../../components/Button';
 import { Chip } from '../../components/Chip';
-import { Icon } from '../../components/Icons';
 import { DueText } from '../../components/task/DueText';
-import { intervalLabel } from '../../lib/format';
+import { daysBetween, intervalLabel } from '../../lib/format';
 import { useMember } from '../../lib/session';
 
 export interface TaskActions {
@@ -35,7 +34,7 @@ function Assignee({ task, today }: { task: Task; today: string }) {
           {task.paused ? 'pausiert' : <DueText dueDate={task.dueDate} today={today} />}
         </span>
       </div>
-      {task.assigneeAway && <Chip tone="accent">weg</Chip>}
+      {task.assigneeAway && <Chip>weg</Chip>}
     </div>
   );
 }
@@ -44,32 +43,34 @@ export function TaskCard({ task, today, busy, actions, adminHintId }: Props) {
   const { user, isAdmin } = useMember();
   const mine = task.assignee.id === user.id;
   const pause = task.paused ? 'fortsetzen' : 'pausieren';
+  // Hervorgehoben nur, was heute dran oder überfällig ist.
+  const due = daysBetween(today, task.dueDate) <= 0;
   return (
     <li className={task.paused ? 'wg-task is-paused' : 'wg-task'}>
       <div className="wg-task__head">
         <h2>{task.title}</h2>
-        <Chip>
-          <Icon name="repeat" />
-          {intervalLabel(task.intervalDays)}
-        </Chip>
+        <Chip>{intervalLabel(task.intervalDays)}</Chip>
       </div>
       <Assignee task={task} today={today} />
-      {task.upcoming.length > 0 && (
-        <p className="wg-meta">Danach: {task.upcoming.map((person) => person.name).join(' → ')}</p>
-      )}
-      <div className="wg-task__foot">
-        {mine && !task.paused && (
+      {mine && !task.paused && (
+        <div className="wg-task__done">
           <Button
             small
+            variant={due ? 'primary' : 'secondary'}
             busy={busy}
             onClick={() => actions.complete(task)}
             aria-label={`${task.title} erledigt`}
           >
-            <Icon name="check" />
             Erledigt
           </Button>
-        )}
-        <span className="wg-grow" />
+        </div>
+      )}
+      {task.upcoming.length > 0 && (
+        <p className="wg-meta wg-task__next">
+          Danach {task.upcoming.map((person) => person.name).join(', ')}
+        </p>
+      )}
+      <div className="wg-task__tools">
         <IconButton icon="edit" label={`${task.title} bearbeiten`} onClick={() => actions.edit(task)} />
         <IconButton
           icon={task.paused ? 'play' : 'pause'}

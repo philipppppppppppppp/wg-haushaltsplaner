@@ -29,7 +29,7 @@ describe('WG-Plan: ansehen und filtern (US-F1-4)', () => {
     expect(bathCard.getByText('wöchentlich')).toBeInTheDocument();
     expect(bathCard.getByText('Du')).toBeInTheDocument();
     expect(bathCard.getByText('seit 2 Tagen fällig')).toBeInTheDocument();
-    expect(bathCard.getByText('Danach: Ben → Carla')).toBeInTheDocument();
+    expect(bathCard.getByText('Danach Ben, Carla')).toBeInTheDocument();
     expect(card('Fenster putzen').getByText('pausiert')).toBeInTheDocument();
   });
 

@@ -97,7 +97,7 @@ const row = (title: string) => screen.findByRole('button', { name: new RegExp(ti
 async function createDialog(routes: Routes = {}) {
   const view = await open(routes);
   await row('Wocheneinkauf');
-  await view.actor.click(screen.getByRole('button', { name: 'Ausgabe' }));
+  await view.actor.click(screen.getByRole('button', { name: 'Neue Ausgabe' }));
   await screen.findByLabelText('Betrag in €');
   return view;
 }
@@ -112,12 +112,21 @@ async function editDialog(routes: Routes = {}, title = 'Wocheneinkauf') {
 describe('Liste (US-F4-3)', () => {
   it('AK-F4-3a zeigt je Monat die Summe und je Eintrag Zahler, Beteiligte und Anteil', async () => {
     await open();
-    expect(text(await row('Wocheneinkauf'))).toContain('So., 20.12. · von dir · für alle');
+    expect(text(await row('Wocheneinkauf'))).toContain('So., 20.12., Lebensmittel, von dir, für alle');
     expect(text(await row('Wocheneinkauf'))).toContain('10,00 €dein Teil 3,34 €');
-    expect(text(await row('Pizza'))).toContain('von Ben · für Ben10,00 €ohne dich');
+    expect(text(await row('Pizza'))).toContain('von Ben, für Ben10,00 €ohne dich');
     const month = screen.getByRole('heading', { name: 'Dezember 2026' }).parentElement!;
     expect(text(month)).toContain('20,00 €');
     expect(text(screen.getByRole('main'))).toContain('Dezember bisher 2.420,00 € ausgegeben');
+  });
+
+  it('AK-F4-3a die Ausgabenzeile nennt Datum und Kategorie für Screenreader', async () => {
+    await open();
+    const button = await row('Wocheneinkauf');
+    // Der große Tag am Rand ist Zierde; vorgelesen wird das volle Datum.
+    expect(button).toHaveAccessibleName(/^Wocheneinkauf\s*So\., 20\.12\.,\s*Lebensmittel, von dir/);
+    expect(button.querySelector('.wg-day-mark')).toHaveAttribute('aria-hidden', 'true');
+    expect(button.querySelector('.wg-day-mark')).toHaveTextContent(/^20So\.$/);
   });
 
   it('AK-F4-3a filtert nach Kategorie', async () => {
@@ -188,9 +197,9 @@ describe('Übersicht (US-F4-3)', () => {
   it('AK-F4-3b zeigt Gesamt, Anteil, ohne Miete, Kategorien und Zahler', async () => {
     await overview();
     const main = text(screen.getByRole('main'));
-    expect(main).toContain('Gesamt im Dezember2.420,00 €');
-    expect(main).toContain('Dein Anteil806,67 €');
-    expect(main).toContain('Ohne Miete20,00 €');
+    expect(main).toContain('2.420,00 €gesamt im Dezember');
+    expect(main).toContain('806,67 €dein Anteil');
+    expect(main).toContain('20,00 €ohne Miete');
     expect(main).toContain('Miete2.400,00 €');
     expect(main).toContain('CCarla2.400,00 €');
   });
@@ -203,8 +212,20 @@ describe('Übersicht (US-F4-3)', () => {
     expect(chips).toHaveLength(6);
     expect(chips[5]).toHaveAttribute('aria-pressed', 'true');
     await actor.click(screen.getByRole('button', { name: 'Nov. 26' }));
-    expect(await screen.findByText('Gesamt im November')).toBeInTheDocument();
+    expect(await screen.findByText('gesamt im November')).toBeInTheDocument();
     expect(mock.sent('GET /api/expense-stats?month=2026-11')).toHaveLength(1);
+  });
+
+  it('#63 rollt die Auswahlzeile zum gewählten Monat, ohne die Seite zu verschieben', async () => {
+    // jsdom rechnet kein Layout: Die Zeile ist 300 px breit, der gewählte Monat endet bei 420 px.
+    const box = (left: number, right: number) => ({ left, right }) as DOMRect;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return this.getAttribute('aria-pressed') === 'true' ? box(360, 420) : box(0, 300);
+    });
+    const scrollPage = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    await overview();
+    expect(screen.getByRole('group', { name: 'Monat' }).scrollLeft).toBe(120);
+    expect(scrollPage).not.toHaveBeenCalled();
   });
 
   it('AK-F4-3c Säulen nennen den Betrag; der Name beginnt mit dem sichtbaren Text', async () => {
@@ -303,7 +324,7 @@ describe('Erfassen und bearbeiten (US-F4-1)', () => {
     await actor.selectOptions(dialog().getByLabelText('Bezahlt von'), 'Ben');
     await actor.click(dialog().getByRole('button', { name: 'Ausgabe speichern' }));
     await screen.findByText(/erfasst/);
-    await actor.click(screen.getByRole('button', { name: 'Ausgabe' }));
+    await actor.click(screen.getByRole('button', { name: 'Neue Ausgabe' }));
     expect(dialog().getByLabelText('Bezahlt von')).toHaveValue('2');
     expect(mock.sent('POST /api/expenses')[0]?.body).toMatchObject({ payerId: 2 });
   });
@@ -479,6 +500,8 @@ describe('Ausgleich (F5)', () => {
     await settle();
     expect(screen.getByText(/2 Überweisungen reichen/)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /^Bezahlt/ })).toHaveLength(2);
+    // Vorschläge stehen als Satz, für mich in der zweiten Person.
+    expect(text(screen.getByRole('main'))).toContain('BBen zahlt Adir');
   });
 
   it('AK-F5-2a meldet „Alles ausgeglichen“', async () => {

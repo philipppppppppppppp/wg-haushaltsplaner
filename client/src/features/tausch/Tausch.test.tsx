@@ -41,7 +41,7 @@ describe('Tausch anbieten (US-F2-1)', () => {
 
   it('AK-F2-1a bietet ohne Gegenaufgabe an', async () => {
     const { actor, server, dialog } = await offerDialog({ 'POST /api/swaps': json(offer(), 201) });
-    await actor.selectOptions(dialog.getByLabelText('Deine Aufgabe'), 'Müll rausbringen · heute');
+    await actor.selectOptions(dialog.getByLabelText('Deine Aufgabe'), 'Müll rausbringen, heute');
     await actor.click(dialog.getByRole('button', { name: 'Angebot senden' }));
     expect(await screen.findByText('Angebot an Ben geschickt.')).toBeInTheDocument();
     expect(server.sent('POST /api/swaps')[0]?.body).toEqual({ taskId: 12, toUserId: 2 });
@@ -49,7 +49,7 @@ describe('Tausch anbieten (US-F2-1)', () => {
 
   it('AK-F2-1a bietet gegen eine offene Aufgabe der anderen Person an', async () => {
     const { actor, server, dialog } = await offerDialog({ 'POST /api/swaps': json(offer(), 201) });
-    await actor.selectOptions(dialog.getByLabelText('Im Gegenzug'), `${kitchen.title} · morgen`);
+    await actor.selectOptions(dialog.getByLabelText('Im Gegenzug'), `${kitchen.title}, morgen`);
     await actor.click(dialog.getByRole('button', { name: 'Angebot senden' }));
     await screen.findByText('Angebot an Ben geschickt.');
     expect(server.sent('POST /api/swaps')[0]?.body).toEqual({ taskId: 11, toUserId: 2, counterTaskId: 14 });
@@ -155,8 +155,8 @@ describe('Angebote beantworten (US-F2-2)', () => {
 
   it('AK-F2-2f zeigt „Für dich“, „Von dir“ und den Verlauf mit Status', async () => {
     await open();
-    expect(screen.getByText(/an Carla: „Pflanzen gießen“/).closest('li')).toHaveTextContent('ohne Gegenleistung · gestern');
-    expect(screen.getByText('Ben an dich: „Küche wischen“').closest('li')).toHaveTextContent('Abgelehnt · vor 2 Tagen');
+    expect(screen.getByText(/an Carla: „Pflanzen gießen“/).closest('li')).toHaveTextContent('ohne Gegenleistung, gestern');
+    expect(screen.getByText('Ben an dich: „Küche wischen“').closest('li')).toHaveTextContent('Abgelehnt, vor 2 Tagen');
   });
 
   it('AK-F2-2f zeigt Leerzustände', async () => {

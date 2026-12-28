@@ -32,7 +32,7 @@ export function Outgoing({ swaps, today, actions }: OutgoingProps) {
               an {swap.to.name}: „{swap.task.title}“
             </span>
             <span className="wg-meta">
-              {swap.counterTask ? `gegen „${swap.counterTask.title}“` : 'ohne Gegenleistung'} ·{' '}
+              {swap.counterTask ? `gegen „${swap.counterTask.title}“` : 'ohne Gegenleistung'},{' '}
               {relativeDay(localDate(swap.createdAt), today)}
             </span>
           </div>
@@ -65,7 +65,7 @@ export function History({ swaps, today }: { swaps: SwapOffer[]; today: string })
               {swap.to.id === user.id ? 'dich' : swap.to.name}: „{swap.task.title}“
             </span>
             <span className="wg-meta">
-              {STATUS[swap.status]} ·{' '}
+              {STATUS[swap.status]},{' '}
               {relativeDay(localDate(swap.resolvedAt ?? swap.createdAt), today)}
             </span>
           </div>

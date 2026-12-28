@@ -1,4 +1,5 @@
 /* WG-Planer: Einstieg in die Styles (Vertrag mit FE, siehe docs/design/komponenten.md). */
+@import './fonts.css';
 @import './tokens.css';
 @import './base.css';
 @import './layout.css';

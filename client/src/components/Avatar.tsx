@@ -13,8 +13,16 @@ export function memberClass(person: AvatarPerson): string {
 }
 
 /** Zierde: Der Name steht immer als Text daneben. */
-export function Avatar({ person, size }: { person: AvatarPerson; size?: 'small' | 'large' }) {
-  const classes = ['wg-avatar', size && `wg-avatar--${size}`, memberClass(person)]
+export function Avatar({
+  person,
+  size,
+  away,
+}: {
+  person: AvatarPerson;
+  size?: 'small' | 'large';
+  away?: boolean;
+}) {
+  const classes = ['wg-avatar', size && `wg-avatar--${size}`, memberClass(person), away && 'is-away']
     .filter(Boolean)
     .join(' ');
   return (

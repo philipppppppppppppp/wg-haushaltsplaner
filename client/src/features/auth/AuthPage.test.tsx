@@ -132,7 +132,7 @@ describe('Konto anlegen und anmelden (US-A-1)', () => {
     await actor.click(screen.getByRole('link', { name: 'Neu hier? Konto anlegen' }));
     expect(await heading('Konto anlegen')).toBeInTheDocument();
     expect(screen.getByLabelText('E-Mail')).not.toHaveAttribute('aria-invalid');
-    expect(document.title).toBe('Konto anlegen · WG-Planer');
+    expect(document.title).toBe('Konto anlegen – WG-Planer');
   });
 });
 
