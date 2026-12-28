@@ -2,7 +2,10 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test('Startseite erreicht den Server und hat keine schweren axe-Befunde', async ({ page }) => {
-  expect((await page.request.get('/api/health')).ok()).toBe(true);
+  const health = await page.request.get('/api/health');
+  expect(health.ok()).toBe(true);
+  // Der wirklich gestartete Server hält Verbindungen 65 s offen.
+  expect(health.headers()['keep-alive']).toBe('timeout=65');
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'WG-Planer' })).toBeVisible();
 

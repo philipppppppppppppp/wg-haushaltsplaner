@@ -138,6 +138,32 @@ describe('Vorkomprimierte Dateien', () => {
     },
   );
 
+  it.each([
+    ['/assets/index-abc.js', 'br', 'If-Match', '"falsch"', 412],
+    ['/assets/index-abc.js', 'identity', 'If-Match', '"falsch"', 412],
+    ['/assets/index-abc.js', 'br', 'Range', 'bytes=999999-', 416],
+    ['/', 'br', 'If-Match', '"falsch"', 412],
+  ])('%s (%s) mit %s %s: %i, den sich niemand merkt', async (url, encoding, name, value, status) => {
+    const res = await get(url, encoding).set(name, value);
+    expect(res.status).toBe(status);
+    expect(res.headers['cache-control']).toBe('no-store');
+    expect(res.headers['content-type']).toBe('application/json; charset=utf-8');
+    expect(res.headers['content-encoding']).toBeUndefined();
+  });
+
+  it('meldet eine inzwischen fehlende Startseite als JSON', async () => {
+    const dir = build('ohne-seite', true);
+    const server = app(dir);
+    for (const file of ['index.html', 'index.html.br', 'index.html.gz']) {
+      unlinkSync(path.join(dir, file));
+    }
+    const res = await get('/kosten', 'br', server);
+    expect(res.status).toBe(404);
+    expect(res.headers['content-type']).toBe('application/json; charset=utf-8');
+    expect(res.headers['cache-control']).toBe('no-store');
+    expect(res.headers['content-encoding']).toBeUndefined();
+  });
+
   it('liefert ohne vorkomprimierte Dateien normal aus', async () => {
     const res = await get('/assets/index-abc.js', 'br, gzip', app(folders.plain));
     expect(res.status).toBe(200);
