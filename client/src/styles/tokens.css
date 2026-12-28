@@ -12,7 +12,6 @@
   --wg-bg: light-dark(#ffffff, #17191a);
   --wg-surface: light-dark(#ffffff, #202324);
   --wg-surface-2: light-dark(#f3f3f1, #282c2d);
-  --wg-surface-raised: light-dark(#ffffff, #2b2f31);
   --wg-line: light-dark(#e6e6e3, #34393b);
   --wg-line-strong: light-dark(#85898a, #858b8d);
   --wg-ink: light-dark(#16181a, #f3f4f3);
@@ -28,12 +27,10 @@
   --wg-signal: light-dark(#d0301c, #ff6a52);
   --wg-on-signal: light-dark(#ffffff, #16181a);
   --wg-accent: var(--wg-signal);
-  --wg-on-accent: var(--wg-on-signal);
   --wg-accent-soft: light-dark(#fdece8, #47201a);
 
   /* Bedeutung */
   --wg-warn: light-dark(#7a4d00, #f0c065);
-  --wg-warn-soft: light-dark(#fbf1da, #3d3015);
   --wg-ok: light-dark(#1c6b43, #84d3a5);
   --wg-ok-soft: light-dark(#e4f2e9, #1b3728);
   --wg-bad: light-dark(#c22a17, #ff8b78);
@@ -99,7 +96,6 @@
   --wg-bp-content: 1120px;
   --wg-nav-height: 62px;
   --wg-gutter: 20px;
-  --wg-shadow-1: none;
   --wg-shadow-2: 0 16px 48px var(--wg-shadow-color); /* nur Dialog und Toast */
   --wg-dur-fast: 0.16s;
   --wg-dur: 0.25s;

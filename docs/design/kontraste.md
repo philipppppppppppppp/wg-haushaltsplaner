@@ -4,14 +4,13 @@ Erzeugt von `node docs/design/kontrast.mjs` aus `client/src/styles/tokens.css`. 
 
 Mindestwerte: Text 4,5:1; große Schrift, Ränder von Bedienelementen und grafische Zeichen 3:1.
 
-**Ergebnis: 51 Paare je Modus, 0 unter dem Mindestwert.**
+**Ergebnis: 52 Paare je Modus, 0 unter dem Mindestwert.**
 
 | Paar | Hell | Dunkel | Mindestens | Erfüllt |
 |---|---|---|---|---|
 | Text ink auf bg | 17,80 | 16,00 | 4,50 | ja |
 | Text ink auf surface | 17,80 | 14,35 | 4,50 | ja |
 | Text ink auf surface-2 | 16,02 | 12,80 | 4,50 | ja |
-| Text ink auf surface-raised | 17,80 | 12,26 | 4,50 | ja |
 | Text ink auf primary-soft | 15,05 | 11,24 | 4,50 | ja |
 | Nebentext muted auf bg | 5,99 | 8,12 | 4,50 | ja |
 | Nebentext muted auf surface | 5,99 | 7,29 | 4,50 | ja |
@@ -34,7 +33,9 @@ Mindestwerte: Text 4,5:1; große Schrift, Ränder von Bedienelementen und grafis
 | Negativ / Fehler auf surface | 5,77 | 6,94 | 4,50 | ja |
 | Negativ / Fehler auf surface-2 | 5,20 | 6,19 | 4,50 | ja |
 | Negativ / Fehler auf bad-soft | 5,04 | 6,19 | 4,50 | ja |
-| Warnung | 6,47 | 7,62 | 4,50 | ja |
+| Warnung auf bg | 7,27 | 10,44 | 4,50 | ja |
+| Warnung auf surface | 7,27 | 9,37 | 4,50 | ja |
+| Warnung auf surface-2 | 6,54 | 8,35 | 4,50 | ja |
 | Haken im erledigten Kreis | 6,49 | 9,95 | 3,00 | ja |
 | Rand von Feld, Umrissknopf und Kreis zum Abhaken auf bg | 3,53 | 5,10 | 3,00 | ja |
 | Rand von Feld, Umrissknopf und Kreis zum Abhaken auf surface | 3,53 | 4,58 | 3,00 | ja |
@@ -70,6 +71,6 @@ Nachgemessen am 28.12.2026 an Bildschirmfotos mit unsichtbarem Text (hellster Bi
 |---|---|---|
 | Überschrift auf „Mein Plan“ und „Anmelden“ | 3,60 | 3,00 |
 | Gruß, Satz und Zahlen | 5,35 | 4,50 |
-| WG-Name oben (Handy) | 5,34 | 4,50 |
+| WG-Name oben (Handy) | 5,27 | 4,50 |
 
 Nicht bewertet (von WCAG ausgenommen): deaktivierte Knöpfe (45 % Deckkraft), Trennlinien (`line`), die nicht gewählten Säulen und die Spuren der Balken (der Wert steht als Text daneben) sowie reine Zierde (Initialen auf dem Foto, Personenfarben neben ausgeschriebenen Namen, Schatten).

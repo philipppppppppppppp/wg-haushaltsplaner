@@ -24,7 +24,7 @@ Ein echtes Küchenfoto zeigt sofort, worum es geht: das Zuhause. Es steht genau 
 | `ink` / `muted` | #16181A / #5F6467 | #F3F4F3 / #ABB1B3 | Text / Nebentext |
 | `primary` / `primary-soft` | #16181A / #ECECEA | #F3F4F3 / #313537 | Hauptknopf / heller Knopf |
 | `signal` / `on-signal` | #D0301C / #FFFFFF | #FF6A52 / #16181A | „Hier wartet etwas“ |
-| `ok`, `warn`, `bad` | #1C6B43, #7A4D00, #C22A17 | #84D3A5, #F0C065, #FF8B78 | Bedeutung, je mit `-soft`-Fläche |
+| `ok`, `warn`, `bad` | #1C6B43, #7A4D00, #C22A17 | #84D3A5, #F0C065, #FF8B78 | Bedeutung; `ok` und `bad` mit `-soft`-Fläche |
 | `bar` | #C9CBC9 | #4A5053 | nicht gewählte Säulen |
 | `hero` / `on-hero` | #16181A / #FFFFFF | gleich | unter dem Foto und Schrift darauf |
 

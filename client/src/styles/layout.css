@@ -186,6 +186,7 @@
 }
 .wg-nav__list {
   display: flex;
+  padding-inline: 2px;
 }
 .wg-nav__brand,
 .wg-nav .wg-nav__link--extra {
@@ -194,6 +195,8 @@
 .wg-nav__link {
   position: relative;
   flex: 1 1 0;
+  /* Ein breites Wort bekommt mehr Platz, statt ins Nachbarwort zu laufen. */
+  min-width: min-content;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -202,7 +205,8 @@
   min-height: 52px;
   border-radius: var(--wg-radius-m);
   color: var(--wg-muted);
-  font-size: 0.75rem;
+  /* 12 px; bei großer Textgröße gedeckelt, damit fünf Wörter nebeneinander passen. */
+  font-size: min(0.75rem, 3.75vw);
   font-weight: 560;
   letter-spacing: 0;
   line-height: 1.3;

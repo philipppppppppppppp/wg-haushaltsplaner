@@ -46,7 +46,7 @@ const each = (use, fg, backgrounds, min) =>
   backgrounds.forEach((bg) => add(`${use} auf ${bg}`, fg, bg, min));
 
 const surfaces = ['bg', 'surface', 'surface-2'];
-each('Text ink', 'ink', [...surfaces, 'surface-raised', 'primary-soft'], 4.5);
+each('Text ink', 'ink', [...surfaces, 'primary-soft'], 4.5);
 each('Nebentext muted', 'muted', surfaces, 4.5);
 add('Primärknopf', 'on-primary', 'primary', 4.5);
 add('Primärknopf (Hover)', 'on-primary', 'primary-hover', 4.5);
@@ -58,7 +58,7 @@ add('Zähler', 'on-signal', 'signal', 4.5);
 add('Duell: gewählter Zug', 'accent', 'accent-soft', 3);
 each('Positiv', 'ok', [...surfaces, 'ok-soft'], 4.5);
 each('Negativ / Fehler', 'bad', [...surfaces, 'bad-soft'], 4.5);
-add('Warnung', 'warn', 'warn-soft', 4.5);
+each('Warnung', 'warn', surfaces, 4.5);
 add('Haken im erledigten Kreis', 'bg', 'ok', 3);
 each('Rand von Feld, Umrissknopf und Kreis zum Abhaken', 'line-strong', surfaces, 3);
 each('Fokusrahmen', 'focus', surfaces, 3);
