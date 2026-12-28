@@ -1,141 +1,90 @@
 /* Ausgaben als Kontoauszug */
 .wg-ledger__sum {
-  font-weight: 400;
-  color: var(--wg-ink);
-  font-family: var(--wg-font-display);
-  font-size: var(--wg-text-l);
+  color: var(--wg-muted);
+  font-size: var(--wg-text-m);
   font-variant-numeric: tabular-nums;
-  line-height: 1.1;
+  font-weight: 500;
   white-space: nowrap;
 }
+/* Ganze Zeile als Knopf oder Link; die Fläche beim Überfahren steht 12 px über. */
 .wg-rowbtn {
   display: flex;
   align-items: center;
   gap: var(--wg-space-3);
-  width: 100%;
-  min-height: 60px;
-  padding: var(--wg-space-3) var(--wg-space-4);
+  width: calc(100% + 24px);
+  min-height: 64px;
+  margin-inline: -12px;
+  padding: 12px;
   border: 0;
+  border-radius: var(--wg-radius-m);
   background: transparent;
   color: inherit;
   text-align: start;
   text-decoration: none;
 }
-.wg-list > li > .wg-rowbtn:hover {
-  background: color-mix(in srgb, var(--wg-primary-soft) 45%, var(--wg-surface));
+.wg-rowbtn:hover {
+  background: var(--wg-surface-2);
 }
 .wg-rowbtn:focus-visible {
-  outline-offset: -3px;
+  outline-offset: -2px;
 }
-.wg-rowbtn__text {
-  flex: 1;
+.wg-ledger .wg-rowbtn {
   display: grid;
-  gap: 2px;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 2px var(--wg-space-3);
+}
+.wg-ledger :is(.wg-rowbtn__text, .wg-rowbtn__amount) {
+  display: contents;
+}
+.wg-ledger .wg-rowbtn__text > b {
+  grid-area: 1 / 2;
+  font-weight: 560;
   line-height: 1.35;
 }
-.wg-rowbtn__text > b {
-  font-size: 1.1875rem;
-  font-weight: 500;
-  line-height: 1.3;
+.wg-ledger .wg-rowbtn__text > .wg-meta {
+  grid-area: 2 / 2;
 }
-.wg-rowbtn__amount {
-  display: grid;
-  flex: none;
-  gap: 2px;
+.wg-ledger .wg-rowbtn__amount > b {
+  grid-area: 1 / 3;
+  font-variant-numeric: tabular-nums;
+  font-weight: 640;
+  line-height: 1.35;
   text-align: end;
-  line-height: 1.35;
   white-space: nowrap;
 }
-.wg-rowbtn__amount > b {
-  font-family: var(--wg-font-display);
-  font-size: var(--wg-text-l);
-  font-variant-numeric: tabular-nums;
-  font-weight: 400;
-  line-height: 1.1;
+.wg-ledger .wg-rowbtn__amount > .wg-meta {
+  grid-area: 2 / 3;
+  text-align: end;
+  white-space: nowrap;
 }
 .wg-day-mark {
+  grid-area: 1 / 1 / 3;
   display: grid;
-  align-self: start;
-  width: 2.25rem;
-  flex: none;
   color: var(--wg-muted);
   font-size: var(--wg-text-xs);
   line-height: 1.3;
 }
 .wg-day-mark b {
   color: var(--wg-ink);
-  font-family: var(--wg-font-display);
-  font-size: 1.75rem;
+  font-size: 1.25rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 400;
-  line-height: 1;
+  font-weight: 640;
+  line-height: 1.2;
 }
-/*
- * Schmal: Betrag neben dem Titel. Darunter die Einzelheiten und rechts „dein Teil“;
- * passt beides nicht in eine Zeile, rückt „dein Teil“ darunter.
- */
-@media (max-width: 479px) {
-  .wg-ledger .wg-rowbtn {
-    position: relative;
-    flex-wrap: wrap;
-    align-content: center;
-    align-items: baseline;
-    gap: 2px var(--wg-space-3);
-    padding-left: calc(var(--wg-space-4) + 2.25rem + var(--wg-space-3));
-  }
-  .wg-ledger :is(.wg-rowbtn__text, .wg-rowbtn__amount) {
-    display: contents;
-  }
-  .wg-ledger .wg-day-mark {
-    position: absolute;
-    top: var(--wg-space-3);
-    left: var(--wg-space-4);
-  }
-  .wg-ledger .wg-rowbtn__text > b {
-    order: 1;
-    flex: 1 1 0;
-    min-width: 0;
-  }
-  .wg-ledger .wg-rowbtn__amount > b {
-    order: 2;
-    white-space: nowrap;
-  }
-  /* Zeilenumbruch nach Titel und Betrag */
-  .wg-ledger .wg-rowbtn::after {
-    content: '';
-    order: 3;
-    width: 100%;
-  }
+/* Sehr schmal: „dein Teil“ rückt unter die Angaben. */
+@media (max-width: 359px) {
   .wg-ledger .wg-rowbtn__text > .wg-meta {
-    order: 4;
-    min-width: 0;
+    grid-column: 2 / -1;
   }
   .wg-ledger .wg-rowbtn__amount > .wg-meta {
-    order: 5;
-    margin-left: auto;
-    white-space: nowrap;
+    grid-area: 3 / 2 / auto / -1;
+    text-align: start;
   }
-}
-/* Sehr schmal: Lange Wörter im Titel sollen nicht mitten durchbrechen. */
-@media (max-width: 359px) {
-  .wg-ledger .wg-rowbtn__text > b {
-    font-size: var(--wg-text-m);
-  }
-}
-.wg-tile {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  flex: none;
-  border-radius: var(--wg-radius-s);
-  background: var(--wg-surface-2);
-  color: var(--wg-ink);
-  font-family: var(--wg-font-display);
-  font-size: var(--wg-text-l);
 }
 
-/* Übersicht: große Zahlen ohne Kacheln */
+/* Übersicht: große Zahlen */
 .wg-totals {
   display: flex;
   flex-wrap: wrap;
@@ -145,24 +94,26 @@
 }
 .wg-total {
   display: grid;
-  gap: var(--wg-space-1);
+  gap: 2px;
   color: var(--wg-muted);
   font-size: var(--wg-text-s);
 }
 .wg-total b {
   color: var(--wg-ink);
-  font-family: var(--wg-font-display);
-  font-size: min(var(--wg-text-xl), 13vw);
+  font-size: var(--wg-text-l);
   font-variant-numeric: tabular-nums;
-  font-weight: 400;
-  line-height: 1;
+  font-weight: 660;
+  letter-spacing: var(--wg-tracking-tight);
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 .wg-total--main {
   flex-basis: 100%;
 }
 .wg-total--main b {
-  font-size: min(var(--wg-text-display), 15vw);
+  font-size: min(clamp(2.5rem, 1.9rem + 2.4vw, 3.5rem), 13vw);
+  font-weight: 680;
+  line-height: 1.1;
 }
 @media (min-width: 760px) {
   .wg-total--main {
@@ -187,7 +138,7 @@
 .wg-bar__label {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--wg-space-1) var(--wg-space-3);
   font-variant-numeric: tabular-nums;
@@ -198,17 +149,17 @@
   gap: var(--wg-space-2);
 }
 .wg-bar__track {
-  height: 12px;
+  height: 8px;
   overflow: hidden;
-  border-radius: 2px;
-  background: var(--wg-surface-2);
+  border-radius: 4px;
+  background: var(--wg-line);
 }
 .wg-bar__fill {
   display: block;
   width: var(--wg-value, 0%);
   height: 100%;
-  border-radius: 2px;
-  background: var(--wg-primary);
+  border-radius: 4px;
+  background: var(--wg-ink);
 }
 
 /* Säulen für 6 Monate: Höhe über --wg-value */
@@ -216,7 +167,12 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   height: 200px;
-  margin: 0 -8px var(--wg-space-3);
+  margin: 0 -4px var(--wg-space-3);
+}
+@media (max-width: 359px) {
+  .wg-months {
+    margin-inline: -14px; /* jede Säule bleibt mindestens 44 px breit */
+  }
 }
 .wg-month {
   display: grid;
@@ -230,8 +186,8 @@
   color: var(--wg-muted);
   font-size: var(--wg-text-xs);
   font-variant-numeric: tabular-nums;
-  text-align: center;
   line-height: 1.25;
+  text-align: center;
 }
 .wg-month__track {
   display: flex;
@@ -240,10 +196,10 @@
 }
 .wg-month__fill {
   width: 100%;
-  max-width: 44px;
+  max-width: 40px;
   height: var(--wg-value, 0%);
   min-height: 3px;
-  border-radius: 2px 2px 0 0;
+  border-radius: 6px 6px 0 0;
   background: var(--wg-bar);
 }
 .wg-month[aria-pressed='true'] {
@@ -251,17 +207,15 @@
   font-weight: 700;
 }
 .wg-month[aria-pressed='true'] .wg-month__fill {
-  background: var(--wg-primary);
+  background: var(--wg-ink);
 }
 
 /* Salden: Balken links (schuldet) oder rechts (bekommt) der Mitte, --wg-value 0% bis 100% */
-.wg-list:has(> .wg-balance) {
-  gap: var(--wg-space-4);
-}
 .wg-balance {
   display: flex;
   align-items: center;
   gap: var(--wg-space-3);
+  padding-block: var(--wg-space-3);
 }
 .wg-balance__body {
   flex: 1;
@@ -270,9 +224,9 @@
 }
 .wg-diverge {
   position: relative;
-  height: 12px;
-  border-radius: 2px;
-  background: var(--wg-surface-2);
+  height: 8px;
+  border-radius: 4px;
+  background: var(--wg-line);
 }
 .wg-diverge::after {
   content: '';
@@ -291,19 +245,16 @@
 }
 .wg-diverge__plus {
   left: 50%;
-  border-radius: 0 2px 2px 0;
+  border-radius: 0 4px 4px 0;
   background: var(--wg-ok);
 }
 .wg-diverge__minus {
   right: 50%;
-  border-radius: 2px 0 0 2px;
+  border-radius: 4px 0 0 4px;
   background: var(--wg-bad);
 }
 
 /* Ausgleich in Satzform: „Jonas zahlt Mira“, Betrag, „Bezahlt“ */
-.wg-list:has(> .wg-transfer) {
-  gap: 0;
-}
 .wg-transfer {
   display: flex;
   flex-wrap: wrap;
@@ -311,10 +262,6 @@
   justify-content: space-between;
   gap: var(--wg-space-2) var(--wg-space-3);
   padding: var(--wg-space-4) 0;
-  border-top: 1px solid var(--wg-line);
-}
-.wg-transfer:last-child {
-  padding-bottom: 0;
 }
 .wg-transfer__flow {
   display: flex;
@@ -325,9 +272,13 @@
   font-weight: 600;
 }
 .wg-transfer__amount {
-  font-family: var(--wg-font-display);
   font-size: var(--wg-text-xl);
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  font-weight: 680;
+  letter-spacing: var(--wg-tracking-tight);
+  line-height: 1.1;
   white-space: nowrap;
+}
+.wg-card > .wg-mini {
+  gap: var(--wg-space-4);
 }

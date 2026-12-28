@@ -8,7 +8,7 @@ Für das **Aussehen** gilt seit dem 28.12.2026 das neue Erscheinungsbild. Der Kl
 
 | Datei | Inhalt |
 |---|---|
-| [erscheinungsbild.md](erscheinungsbild.md) | Idee, Farben, Schrift, Formen und was wir vermeiden |
+| [erscheinungsbild.md](erscheinungsbild.md) | „Zuhause“: Idee, Farben, Schrift, Foto, Formen und was wir vermeiden |
 | [komponenten.md](komponenten.md) | Alle Bausteine mit Klassennamen, HTML-Beispiel, Zuständen und ARIA (Vertrag mit FE) |
 | [ablaeufe.md](ablaeufe.md) | Navigation, Hauptabläufe, Regeln für Fehlertexte |
 | [wireframes.md](wireframes.md) | Aufbau je Bildschirm und Breite, Handy zuerst |

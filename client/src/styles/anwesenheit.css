@@ -1,6 +1,6 @@
 /*
  * Anwesenheit (Seite kommt in M4): 3-Wochen-Raster als Tabelle; nur der Kasten scrollt seitlich,
- * nie die Seite. Gelb bleibt „hier klingelt etwas“, Abwesenheit ist deshalb schraffiert.
+ * nie die Seite. Rot bleibt „hier wartet etwas“, Abwesenheit ist deshalb schraffiert.
  */
 .wg-scroll {
   position: relative;
@@ -27,9 +27,8 @@
   padding: 2px 0;
   border-radius: var(--wg-radius-s);
   color: var(--wg-ink);
-  font-family: var(--wg-font-display);
-  font-size: 1.25rem;
-  font-weight: 400;
+  font-size: var(--wg-text-m);
+  font-weight: 660;
 }
 .wg-timeline thead .is-today b {
   background: var(--wg-primary);
@@ -44,7 +43,7 @@
   left: 0;
   z-index: 1;
   padding-right: var(--wg-space-2);
-  background: var(--wg-surface);
+  background: var(--wg-bg);
   color: var(--wg-ink);
   font-size: var(--wg-text-s);
   text-align: start;
@@ -58,7 +57,7 @@
   position: relative;
   height: 34px;
   padding: 0;
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--wg-primary-soft);
 }
 .wg-day.is-today {
@@ -88,6 +87,6 @@
 .wg-swatch {
   width: 18px;
   height: 18px;
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--wg-primary-soft);
 }

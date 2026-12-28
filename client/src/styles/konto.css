@@ -1,4 +1,4 @@
-/* Anmeldung */
+/* Anmelden und Registrieren: Küchenfoto oben (Handy) bzw. links (ab 900 px). */
 .wg-auth {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -6,100 +6,68 @@
   min-height: 100dvh;
 }
 .wg-brand {
-  padding: calc(var(--wg-space-6) + env(safe-area-inset-top))
-    max(20px, env(safe-area-inset-right)) var(--wg-space-6) max(20px, env(safe-area-inset-left));
-  background: var(--wg-hero);
+  --wg-focus: var(--wg-on-hero);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  min-height: max(340px, 48dvh);
+  padding-top: env(safe-area-inset-top);
+  background: var(--wg-hero) url('./fotos/kueche-hoch-1600.webp') 50% 42% / cover no-repeat;
   color: var(--wg-on-hero);
 }
+.wg-brand::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--wg-shade-dim);
+}
+/* Die Abdunklung liegt am Text und wächst mit ihm. */
 .wg-brand__inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--wg-space-4);
-}
-.wg-brand__inner > :not(h1) {
-  max-width: 34rem;
+  gap: var(--wg-space-2);
+  padding: 144px max(20px, env(safe-area-inset-right), (100% - 380px) / 2) var(--wg-space-5)
+    max(20px, env(safe-area-inset-left), (100% - 380px) / 2);
+  background: linear-gradient(
+    var(--wg-shade-none),
+    var(--wg-shade-large) 120px,
+    var(--wg-shade-text) 168px,
+    var(--wg-shade-deep)
+  );
 }
 .wg-brand h1 {
-  font-size: clamp(4.5rem, 11vw, 10rem);
-  line-height: 0.9;
-  white-space: nowrap;
+  font-size: 2.75rem;
 }
 .wg-brand p {
   max-width: 28rem;
+  line-height: 1.4;
 }
-.wg-board--large {
-  display: none;
-  margin-top: var(--wg-space-5);
-  border-color: color-mix(in srgb, var(--wg-on-hero) 35%, transparent);
-}
-.wg-board--large .wg-board__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px var(--wg-space-4);
-  min-height: 72px;
-  padding: 12px 16px;
-}
-.wg-board--large .wg-board__row + .wg-board__row {
-  border-color: color-mix(in srgb, var(--wg-on-hero) 25%, transparent);
-}
-.wg-board--large .wg-board__name {
-  grid-area: 1 / 1;
-  font-family: var(--wg-font-display);
-  font-size: var(--wg-text-l);
-  font-weight: 400;
-  line-height: 1.1;
-}
-.wg-board--large .wg-board__note {
-  grid-area: 2 / 1;
-}
-.wg-board--large .wg-bell {
-  grid-area: 1 / 2 / span 2;
-  align-self: center;
-  width: 36px;
-  height: 36px;
-  border-color: var(--wg-on-hero);
-  color: var(--wg-on-hero);
-}
-.wg-board--large .wg-bell::before {
-  width: 18px;
-  height: 18px;
-}
-/* Einmal beim Laden leuchten die Knöpfe nacheinander auf, der erste bleibt an. */
-.wg-board--large .wg-board__row:first-child .wg-bell {
-  border-color: var(--wg-bell);
-  color: var(--wg-bell);
-}
-.wg-board--large .wg-board__row:nth-child(n + 2) .wg-bell {
-  animation: wg-ring 0.5s ease-out both;
-}
-.wg-board--large .wg-board__row:nth-child(2) .wg-bell {
-  animation-delay: 0.18s;
-}
-.wg-board--large .wg-board__row:nth-child(3) .wg-bell {
-  animation-delay: 0.36s;
-}
-.wg-board--large .wg-board__row:nth-child(4) .wg-bell {
-  animation-delay: 0.54s;
-}
-@keyframes wg-ring {
-  40% {
-    border-color: var(--wg-bell);
-    color: var(--wg-bell);
+@media (max-width: 480px) and (max-resolution: 1.5dppx) {
+  .wg-brand {
+    background-image: url('./fotos/kueche-hoch-900.webp');
   }
 }
 .wg-auth__panel {
-  padding: var(--wg-space-6) max(20px, env(safe-area-inset-right))
+  padding: var(--wg-space-5) max(20px, env(safe-area-inset-right))
     calc(var(--wg-space-6) + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
 }
 .wg-auth__box {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--wg-space-4);
-  width: min(400px, 100%);
+  width: min(380px, 100%);
+  margin-inline: auto;
 }
-.wg-auth__box h2 {
-  font-size: var(--wg-text-xl);
-  line-height: 1;
+.wg-auth__box .wg-row {
+  flex-wrap: nowrap;
+}
+.wg-auth__box .wg-row .wg-icon-btn {
+  margin-right: -11px;
+}
+.wg-auth__box > .wg-note {
+  margin: 0;
 }
 .wg-auth__box > .wg-link {
   justify-self: start;
@@ -119,21 +87,23 @@
 }
 @media (min-width: 900px) {
   .wg-auth {
-    grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+    grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
     grid-template-rows: auto;
   }
   .wg-brand {
-    display: grid;
-    align-content: center;
-    padding: 48px clamp(40px, 6vw, 96px);
+    min-height: 100dvh;
+    background-position: 50% 50%;
   }
-  .wg-board--large {
-    display: grid;
+  .wg-brand__inner {
+    padding: 168px 48px 48px;
+  }
+  .wg-brand h1 {
+    font-size: 4rem;
   }
   .wg-auth__panel {
     display: grid;
     align-content: center;
-    padding-inline: clamp(32px, 5vw, 80px);
+    padding-inline: 40px;
   }
 }
 
@@ -147,11 +117,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--wg-space-4);
-  width: min(460px, 100%);
+  width: min(480px, 100%);
   margin-inline: auto;
-}
-.wg-onboarding__box--wide {
-  width: min(780px, 100%);
 }
 .wg-onboarding__box > .wg-link {
   justify-self: start;
@@ -164,7 +131,7 @@
 
 /* Mehr: Einladungscode und Datenschutz */
 .wg-only-phone + .wg-columns {
-  margin-top: var(--wg-space-4);
+  margin-top: var(--wg-space-5);
 }
 .wg-invite {
   display: flex;
@@ -172,7 +139,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--wg-space-2);
-  padding: var(--wg-space-3) var(--wg-space-3) var(--wg-space-3) var(--wg-space-4);
+  padding: var(--wg-space-3) var(--wg-space-2) var(--wg-space-3) var(--wg-space-4);
   border-radius: var(--wg-radius-m);
   background: var(--wg-surface-2);
 }
@@ -180,16 +147,17 @@
   display: grid;
   flex: 1 1 11rem;
 }
+/* Der Code wird nie am Bindestrich getrennt. */
 .wg-invite__code {
-  font-family: var(--wg-font-display);
   font-size: var(--wg-text-l);
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  font-weight: 660;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 .wg-invite--large .wg-invite__code {
-  font-size: var(--wg-text-xl);
+  font-size: min(var(--wg-text-xl), 7.5vw);
 }
 .wg-bullets {
   display: grid;

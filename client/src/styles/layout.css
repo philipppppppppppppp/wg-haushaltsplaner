@@ -1,14 +1,14 @@
 /*
- * Rahmen: unter 760 px Kopfzeile und Tab-Leiste, ab 760 px das Klingelbrett links (184 px),
- * ab 1120 px breiter (256 px).
+ * Rahmen: unter 760 px Kopfzeile und Tab-Leiste, ab 760 px schmale Leiste links (96 px),
+ * ab 1120 px Seitenleiste (240 px).
  */
 .wg-app {
-  --wg-rail: calc(184px + env(safe-area-inset-left));
   min-height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
 .wg-app__col {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -21,15 +21,15 @@
   padding: var(--wg-space-3) var(--wg-space-4);
   background: var(--wg-surface);
   border-radius: var(--wg-radius-m);
-  font-weight: 600;
+  box-shadow: var(--wg-shadow-2);
+  font-weight: 620;
 }
 .wg-skip:focus {
   top: calc(var(--wg-space-3) + env(safe-area-inset-top));
 }
 
-/* Kopfzeile (Handy) bzw. Fuß der Seitenleiste */
+/* Kopfzeile: WG-Name und Darstellung */
 .wg-top {
-  --wg-focus: var(--wg-on-hero);
   position: sticky;
   top: 0;
   z-index: 25;
@@ -37,70 +37,96 @@
   align-items: center;
   gap: var(--wg-space-2);
   min-height: calc(52px + env(safe-area-inset-top));
-  padding: env(safe-area-inset-top) max(var(--wg-space-2), env(safe-area-inset-right)) 0
-    max(var(--wg-space-4), env(safe-area-inset-left));
-  background: var(--wg-hero);
-  color: var(--wg-on-hero);
+  /* Das Symbol im 44er-Knopf endet so auf der rechten Fluchtlinie. */
+  padding: env(safe-area-inset-top)
+    max(calc(var(--wg-gutter) - 11px), env(safe-area-inset-right)) 0
+    max(var(--wg-gutter), env(safe-area-inset-left));
+  background: var(--wg-bg);
 }
 .wg-top__title {
   flex: 1;
+  overflow: hidden;
   font-size: var(--wg-text-s);
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .wg-top .wg-icon-btn {
-  color: var(--wg-on-hero);
+  color: inherit;
 }
+/* Auch über dem Foto: nur ein Schleier in Schriftfarbe, keine weiße Fläche. */
 .wg-top .wg-icon-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--wg-on-hero) 10%, transparent);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: inherit;
+}
+
+.wg-logo {
+  display: block;
+  flex: none;
+  /* Im Dunkeln hebt erst die Linie das dunkle Zeichen von der Seite ab. */
+  border-radius: 23%;
+  box-shadow: 0 0 0 1px var(--wg-line);
 }
 .wg-wordmark {
-  font-family: var(--wg-font-display);
-  font-size: 2rem;
-  font-weight: 400;
-  line-height: 1;
+  font-size: 1.125rem;
+  font-weight: 680;
+  letter-spacing: var(--wg-tracking-tight);
 }
 
 .wg-main {
   flex: 1;
   outline: none;
-  padding: 0 max(var(--wg-space-4), env(safe-area-inset-right))
+  padding: 0 max(var(--wg-gutter), env(safe-area-inset-right))
     calc(var(--wg-nav-height) + 2.5rem + env(safe-area-inset-bottom))
-    max(var(--wg-space-4), env(safe-area-inset-left));
+    max(var(--wg-gutter), env(safe-area-inset-left));
 }
 .wg-page {
   max-width: var(--wg-bp-content);
 }
 .wg-page--narrow {
-  max-width: 760px;
+  max-width: 720px;
 }
 
-/* Seitenkopf */
+/* Seitenkopf: h1 und Hauptknopf in einer Zeile, darunter der Satz über die volle Breite. */
 .wg-page-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--wg-space-4);
+  align-items: center;
+  column-gap: var(--wg-space-4);
   margin-bottom: var(--wg-space-5);
+  padding-top: var(--wg-space-2);
 }
 .wg-page-head__text {
-  flex: 1 1 260px;
-  display: grid;
-  gap: var(--wg-space-2);
-  justify-items: start;
+  display: contents;
 }
-.wg-page-head__text p {
-  max-width: 34rem;
+.wg-page-head__text > h1 {
+  flex: 1 1 auto;
+  order: 1;
+  min-height: var(--wg-tap);
+  display: flex;
+  align-items: center;
+}
+.wg-page-head > .wg-btn {
+  order: 2;
+  min-height: var(--wg-tap);
+}
+.wg-page-head__text > p {
+  order: 3;
+  flex-basis: 100%;
+  padding-right: max(0px, 100% - 38rem); /* Zeilenlänge begrenzen, ohne neben den Knopf zu rutschen */
+  margin-top: var(--wg-space-2);
 }
 .wg-back {
-  display: inline-flex;
+  order: 0;
+  flex-basis: 100%;
+  display: flex;
   align-items: center;
   min-height: var(--wg-tap);
-  margin-block: -0.5rem;
-  font-weight: 500;
+  margin-top: -0.5rem;
+  color: var(--wg-muted);
+  font-size: var(--wg-text-s);
+  font-weight: 560;
+  text-decoration: none;
 }
 
 .wg-section {
@@ -109,7 +135,7 @@
 .wg-section-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--wg-space-1) var(--wg-space-3);
   margin-bottom: var(--wg-space-3);
@@ -120,7 +146,14 @@
   margin-left: -2px;
 }
 .wg-section-head .wg-link {
-  margin-block: -0.625rem;
+  justify-content: flex-end;
+  margin-block: -0.5rem;
+  color: var(--wg-muted);
+  text-decoration: none;
+}
+.wg-section-head .wg-link:hover {
+  color: var(--wg-ink);
+  text-decoration: underline;
 }
 
 /* Flächen nebeneinander, sobald Platz ist */
@@ -141,213 +174,207 @@
   align-items: start;
 }
 
-/* Handy: Der Seitenkopf schließt randlos an die Kopfzeile an. */
-@media (max-width: 759px) {
-  .wg-page-head,
-  .wg-hero {
-    --wg-ink: var(--wg-on-hero);
-    --wg-muted: var(--wg-on-hero);
-    --wg-primary: var(--wg-on-hero);
-    --wg-primary-hover: #ffffff;
-    --wg-on-primary: var(--wg-hero);
-    --wg-line-strong: color-mix(in srgb, var(--wg-on-hero) 60%, var(--wg-hero));
-    --wg-surface-2: color-mix(in srgb, var(--wg-on-hero) 12%, var(--wg-hero));
-    --wg-focus: var(--wg-on-hero);
-    margin-inline: calc(-1 * max(var(--wg-space-4), env(safe-area-inset-left)))
-      calc(-1 * max(var(--wg-space-4), env(safe-area-inset-right)));
-    padding: var(--wg-space-3) max(var(--wg-space-4), env(safe-area-inset-right))
-      var(--wg-space-5) max(var(--wg-space-4), env(safe-area-inset-left));
-    background: var(--wg-hero);
-    color: var(--wg-on-hero);
-  }
-  .wg-page-head .wg-btn--secondary,
-  .wg-page-head .wg-btn--secondary:hover {
-    background: var(--wg-on-hero);
-    color: var(--wg-hero);
-  }
-}
-
-/* Navigation am Handy: fünf Schilder, Klingelknopf über dem Wort */
+/* Handy: Tab-Leiste, Icon über Wort */
 .wg-nav {
   position: fixed;
   inset: auto 0 0;
   z-index: 20;
-  background: var(--wg-surface);
-  padding: 6px max(4px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom))
-    max(4px, env(safe-area-inset-left));
+  border-top: 1px solid var(--wg-line);
+  background: var(--wg-bg);
+  padding: 4px env(safe-area-inset-right) calc(4px + env(safe-area-inset-bottom))
+    env(safe-area-inset-left);
 }
-.wg-nav__board {
+.wg-nav__list {
   display: flex;
-  gap: 2px;
 }
 .wg-nav__brand,
 .wg-nav .wg-nav__link--extra {
   display: none;
 }
 .wg-nav__link {
-  flex: 1 1 auto;
+  position: relative;
+  flex: 1 1 0;
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
   min-height: 52px;
-  padding: 4px 2px;
   border-radius: var(--wg-radius-m);
-  color: var(--wg-ink);
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.25;
+  color: var(--wg-muted);
+  font-size: 0.75rem;
+  font-weight: 560;
+  letter-spacing: 0;
+  line-height: 1.3;
   text-decoration: none;
   white-space: nowrap;
 }
+.wg-nav__link:focus-visible {
+  outline-offset: -2px;
+}
+.wg-nav__icon {
+  display: flex;
+}
+.wg-nav__icon .wg-icon {
+  width: 24px;
+  height: 24px;
+}
 .wg-nav__link:is([aria-current='page'], .is-parent) {
-  background: var(--wg-primary);
-  color: var(--wg-on-primary);
+  color: var(--wg-ink);
+  font-weight: 680;
 }
-.wg-nav .wg-bell {
-  width: 14px;
-  height: 14px;
-  margin-block: 3px;
+.wg-nav__link:is([aria-current='page'], .is-parent) .wg-icon {
+  stroke-width: 2.4;
 }
-.wg-nav .wg-bell::before {
-  width: 6px;
-  height: 6px;
-}
-.wg-nav .wg-bell--on {
-  width: auto;
-  min-width: 20px;
-  height: 20px;
-  margin-block: 0;
+.wg-badge {
+  position: absolute;
+  top: 0;
+  left: calc(50% + 4px);
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
   padding-inline: 4px;
-  font-size: var(--wg-text-xs);
+  border: 2px solid var(--wg-bg);
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-signal);
+  color: var(--wg-on-signal);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+  line-height: 1;
 }
 
-/* Ab Tablet: Klingelbrett an der Haustür */
+/* Ab Tablet: Leiste links */
 @media (min-width: 760px) {
   .wg-app {
+    --wg-rail: calc(96px + env(safe-area-inset-left));
     grid-template-columns: var(--wg-rail) minmax(0, 1fr);
-    /* Die Leiste bleibt beim Scrollen stehen; die Farbe darunter läuft die ganze Seite durch. */
-    background: linear-gradient(90deg, var(--wg-hero) var(--wg-rail), transparent 0);
   }
   .wg-nav {
-    --wg-focus: var(--wg-on-hero);
     position: sticky;
     inset: 0 auto auto;
     align-self: start;
     height: 100dvh;
     overflow-y: auto;
-    background: var(--wg-hero);
-    color: var(--wg-on-hero);
-    padding: calc(var(--wg-space-6) + env(safe-area-inset-top)) 12px 76px
-      calc(12px + env(safe-area-inset-left));
+    border-top: 0;
+    border-right: 1px solid var(--wg-line);
+    padding: calc(16px + env(safe-area-inset-top)) 8px 16px calc(8px + env(safe-area-inset-left));
   }
   .wg-nav__brand {
-    display: block;
-    margin: 0 0 var(--wg-space-5) 4px;
+    display: flex;
+    justify-content: center;
+    margin-bottom: var(--wg-space-4);
   }
-  .wg-nav__board {
+  .wg-nav__brand .wg-logo {
+    width: 40px;
+    height: 40px;
+  }
+  .wg-nav__brand .wg-wordmark {
+    display: none;
+  }
+  .wg-nav__list {
     flex-direction: column;
-    gap: 0;
-    overflow: hidden;
-    border: 1px solid color-mix(in srgb, var(--wg-on-hero) 35%, transparent);
-    border-radius: var(--wg-radius-l);
+    gap: 2px;
   }
   .wg-nav .wg-nav__link--extra {
     display: flex;
   }
   .wg-nav__link {
-    display: flex;
     flex: none;
-    flex-direction: row;
-    justify-content: space-between;
-    gap: var(--wg-space-2);
-    min-height: 54px;
-    padding: 0 10px 0 12px;
-    border-radius: 0;
-    color: inherit;
-    font-size: 1rem;
-  }
-  .wg-nav__link + .wg-nav__link {
-    border-top: 1px solid color-mix(in srgb, var(--wg-on-hero) 25%, transparent);
-  }
-  .wg-nav__link:focus-visible {
-    outline-offset: -4px;
-  }
-  .wg-nav__link:hover {
-    background: color-mix(in srgb, var(--wg-on-hero) 10%, transparent);
-  }
-  .wg-nav__link.is-parent:not([aria-current='page']) {
-    background: none;
-    color: inherit;
-  }
-  .wg-nav__link[aria-current='page'] {
-    background: var(--wg-on-hero);
-    color: var(--wg-hero);
-    --wg-focus: var(--wg-hero);
-  }
-  .wg-nav .wg-bell {
-    width: 24px;
-    height: 24px;
-    margin: 0 2px;
-  }
-  .wg-nav .wg-bell::before {
-    width: 10px;
-    height: 10px;
-  }
-  .wg-nav .wg-bell--on {
-    width: auto;
-    min-width: 28px;
-    height: 28px;
-    margin: 0;
-    font-size: var(--wg-text-s);
-  }
-  .wg-top {
-    position: fixed;
-    inset: auto auto 0 0;
-    width: var(--wg-rail);
     min-height: 64px;
     gap: 4px;
-    padding: 4px 8px calc(4px + env(safe-area-inset-bottom))
-      calc(12px + env(safe-area-inset-left));
   }
-  .wg-top__title {
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    text-wrap: balance;
-    font-size: var(--wg-text-xs);
-    line-height: 1.3;
+  .wg-nav__link:hover {
+    background: var(--wg-surface-2);
+  }
+  .wg-nav__link.is-parent:not([aria-current='page']) {
+    color: var(--wg-muted);
+    font-weight: 560;
+  }
+  .wg-nav__link.is-parent:not([aria-current='page']) .wg-icon {
+    stroke-width: 1.9;
+  }
+  .wg-nav__link[aria-current='page'] {
+    background: var(--wg-surface-2);
+  }
+  .wg-badge {
+    top: 4px;
+  }
+  .wg-top {
+    position: static;
+    min-height: calc(64px + env(safe-area-inset-top));
   }
   .wg-only-phone {
     display: none !important;
   }
   .wg-main {
-    padding: var(--wg-space-6) max(28px, env(safe-area-inset-right))
-      calc(48px + env(safe-area-inset-bottom)) 28px;
+    padding-bottom: calc(48px + env(safe-area-inset-bottom));
   }
 }
 
 @media (min-width: 1120px) {
   .wg-app {
-    --wg-rail: calc(256px + env(safe-area-inset-left));
+    --wg-rail: calc(240px + env(safe-area-inset-left));
   }
   .wg-nav {
-    padding-inline: calc(20px + env(safe-area-inset-left)) 20px;
+    padding: calc(24px + env(safe-area-inset-top)) 12px 96px calc(12px + env(safe-area-inset-left));
+  }
+  .wg-nav__brand {
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 var(--wg-space-5) 12px;
+  }
+  .wg-nav__brand .wg-logo {
+    width: 32px;
+    height: 32px;
+  }
+  .wg-nav__brand .wg-wordmark {
+    display: block;
   }
   .wg-nav__link {
-    font-size: 1.125rem;
-    padding-left: 16px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 46px;
+    padding: 0 12px;
+    font-size: 1rem;
+    letter-spacing: var(--wg-tracking);
   }
+  .wg-nav__link[aria-current='page'] {
+    font-weight: 660;
+  }
+  .wg-nav__icon .wg-icon {
+    width: 22px;
+    height: 22px;
+  }
+  .wg-badge {
+    position: static;
+    margin-left: auto;
+    border: 0;
+    min-width: 20px;
+    height: 20px;
+  }
+  /* WG-Name und Darstellung unten in der Leiste */
   .wg-top {
-    padding-left: calc(24px + env(safe-area-inset-left));
-    padding-right: 16px;
+    position: fixed;
+    inset: auto auto 0 0;
+    width: calc(var(--wg-rail) - 1px);
+    min-height: 72px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom))
+      calc(24px + env(safe-area-inset-left));
+    border-top: 1px solid var(--wg-line);
   }
   .wg-top__title {
-    font-size: var(--wg-text-s);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-height: 1.3;
+    white-space: normal;
   }
   .wg-main {
-    padding: 40px max(40px, env(safe-area-inset-right)) 56px 40px;
+    padding-top: 40px;
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
   }
 }

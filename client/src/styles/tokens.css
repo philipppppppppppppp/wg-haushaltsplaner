@@ -1,6 +1,6 @@
 /*
- * Design-Tokens „Klingelbrett“: die einzige Stelle für Farben, Abstände, Radien, Schrift,
- * Schatten und Dauer (docs/design/erscheinungsbild.md).
+ * Design-Tokens „Zuhause“: die einzige Stelle für Farben, Abstände, Radien, Schrift, Schatten
+ * und Dauer (docs/design/erscheinungsbild.md).
  * light-dark(hell, dunkel) folgt color-scheme: ohne data-theme entscheidet das System
  * (prefers-color-scheme), mit data-theme="light|dark" die Wahl der Person.
  * Der Vite-Build schreibt light-dark() für ältere Browser automatisch um.
@@ -8,50 +8,66 @@
 :root {
   color-scheme: light dark;
 
-  /* Flächen und Text: blaue Küchenkacheln, Dielen in Ochsenblut */
-  --wg-bg: light-dark(#e3ecf2, #1a0b10);
-  --wg-surface: light-dark(#ffffff, #28131a);
-  --wg-surface-2: light-dark(#d3e0e9, #371c25);
-  --wg-surface-raised: light-dark(#ffffff, #4a2833);
-  --wg-line: light-dark(#bccdd8, #4b2d37);
-  --wg-line-strong: light-dark(#75656c, #a3858f);
-  --wg-ink: light-dark(#2b0d14, #f5ebee);
-  --wg-muted: light-dark(#654a53, #cbb3ba);
+  /* Flächen und Text: Weiß und Tinte. Im Dunkeln trennen Linien, nicht Flächen. */
+  --wg-bg: light-dark(#ffffff, #17191a);
+  --wg-surface: light-dark(#ffffff, #202324);
+  --wg-surface-2: light-dark(#f3f3f1, #282c2d);
+  --wg-surface-raised: light-dark(#ffffff, #2b2f31);
+  --wg-line: light-dark(#e6e6e3, #34393b);
+  --wg-line-strong: light-dark(#85898a, #858b8d);
+  --wg-ink: light-dark(#16181a, #f3f4f3);
+  --wg-muted: light-dark(#5f6467, #abb1b3);
 
-  /* Marke und Bedeutung */
-  --wg-primary: light-dark(#5c1224, #bfddf0);
-  --wg-primary-hover: light-dark(#7d1e35, #ddeef9);
-  --wg-on-primary: light-dark(#ffffff, #2b0d14);
-  --wg-primary-soft: light-dark(#c9dce8, #25394a);
-  --wg-accent: light-dark(#6e4700, #ffd23f);
-  --wg-on-accent: light-dark(#ffffff, #2b0d14);
-  --wg-accent-soft: light-dark(#ffeba3, #46340f);
-  --wg-warn: light-dark(#6e4700, #ffd23f);
-  --wg-warn-soft: light-dark(#ffeba3, #46340f);
-  --wg-ok: light-dark(#14603f, #8fddb2);
-  --wg-ok-soft: light-dark(#d2eadd, #16382a);
-  --wg-bad: light-dark(#b5180f, #ffa299);
-  --wg-bad-soft: light-dark(#fadeda, #4c1b1a);
-  /* Das gelbe Licht im Klingelknopf: heißt immer „hier klingelt etwas“. */
-  --wg-bell: light-dark(#ffd23f, #ffd23f);
-  --wg-on-bell: light-dark(#2b0d14, #2b0d14);
-  --wg-bar: light-dark(#6a8fa6, #7fa6bd);
-  --wg-hero: light-dark(#4d0f1d, #4d0f1d);
-  --wg-on-hero: light-dark(#d6e6f0, #d6e6f0);
-  --wg-toast-action: light-dark(#ffd23f, #5c1224);
-  --wg-focus: light-dark(#1d5fd1, #9cc4ff);
-  --wg-shadow-color: rgb(26 11 16 / 0.28);
-  --wg-scrim: rgb(26 11 16 / 0.6);
+  /* Marke ist die Tinte selbst */
+  --wg-primary: light-dark(#16181a, #f3f4f3);
+  --wg-primary-hover: light-dark(#33373a, #d9dbda);
+  --wg-on-primary: light-dark(#ffffff, #17191a);
+  --wg-primary-soft: light-dark(#ececea, #313537);
 
-  /* Personen: Namensschilder, in hell und dunkel gleich, Schrift darauf immer dunkel */
-  --wg-member-1: light-dark(#7fbce0, #7fbce0);
-  --wg-member-2: light-dark(#f49a5a, #f49a5a);
-  --wg-member-3: light-dark(#b7a0ec, #b7a0ec);
-  --wg-member-4: light-dark(#6ccab8, #6ccab8);
-  --wg-member-5: light-dark(#f593ac, #f593ac);
-  --wg-member-6: light-dark(#a9cb6b, #a9cb6b);
-  --wg-member-former: light-dark(#bdb2b6, #bdb2b6);
-  --wg-on-member: light-dark(#2b0d14, #2b0d14);
+  /* Die eine Signalfarbe: „hier wartet etwas auf dich“. */
+  --wg-signal: light-dark(#d0301c, #ff6a52);
+  --wg-on-signal: light-dark(#ffffff, #16181a);
+  --wg-accent: var(--wg-signal);
+  --wg-on-accent: var(--wg-on-signal);
+  --wg-accent-soft: light-dark(#fdece8, #47201a);
+
+  /* Bedeutung */
+  --wg-warn: light-dark(#7a4d00, #f0c065);
+  --wg-warn-soft: light-dark(#fbf1da, #3d3015);
+  --wg-ok: light-dark(#1c6b43, #84d3a5);
+  --wg-ok-soft: light-dark(#e4f2e9, #1b3728);
+  --wg-bad: light-dark(#c22a17, #ff8b78);
+  --wg-bad-soft: light-dark(#fdece8, #47201a);
+  --wg-bar: light-dark(#c9cbc9, #4a5053); /* nicht gewählte Säulen, Wert steht als Text daneben */
+  --wg-focus: light-dark(#1d5fd1, #8fbcff);
+  --wg-toast-action: light-dark(#ffffff, #17191a);
+  --wg-scrim: rgb(12 14 15 / 0.55);
+  --wg-shadow-color: rgb(12 14 15 / 0.22);
+
+  /* Foto: Fläche darunter und Schrift darauf, in hell und dunkel gleich */
+  --wg-hero: light-dark(#16181a, #16181a);
+  --wg-on-hero: light-dark(#ffffff, #ffffff);
+  /*
+   * Abdunklung über dem Foto. Sie sichert den Kontrast unabhängig vom Bild:
+   * hinter Fließtext mindestens 0.58, hinter großer Schrift mindestens 0.45,
+   * hinter WG-Name und Knopf oben 0.6 (nachgerechnet in kontraste.md).
+   */
+  --wg-shade-none: rgb(12 14 15 / 0);
+  --wg-shade-large: rgb(12 14 15 / 0.45);
+  --wg-shade-text: rgb(12 14 15 / 0.58);
+  --wg-shade-top: rgb(12 14 15 / 0.6);
+  --wg-shade-deep: rgb(12 14 15 / 0.72);
+  --wg-shade-dim: light-dark(rgb(12 14 15 / 0), rgb(12 14 15 / 0.15));
+
+  /* Personen: Farben aus dem Foto, in hell und dunkel gleich, Schrift darauf immer dunkel */
+  --wg-member-1: light-dark(#7fb3cf, #7fb3cf);
+  --wg-member-2: light-dark(#e8975a, #e8975a);
+  --wg-member-3: light-dark(#b3a4dc, #b3a4dc);
+  --wg-member-4: light-dark(#8dbb62, #8dbb62);
+  --wg-member-5: light-dark(#f08a9e, #f08a9e);
+  --wg-member-6: light-dark(#e6bd4f, #e6bd4f);
+  --wg-member-former: light-dark(#b9bcbb, #b9bcbb);
+  --wg-on-member: light-dark(#16181a, #16181a);
 
   /* Abstände und Radien */
   --wg-space-1: 0.25rem;
@@ -60,29 +76,31 @@
   --wg-space-4: 1rem;
   --wg-space-5: 1.25rem;
   --wg-space-6: 1.75rem;
-  --wg-radius-s: 4px;
-  --wg-radius-m: 6px;
-  --wg-radius-l: 8px;
-  --wg-radius-xl: 12px;
-  --wg-radius-pill: 999px; /* nur für Kreise */
+  --wg-radius-s: 8px;
+  --wg-radius-m: 12px;
+  --wg-radius-l: 16px;
+  --wg-radius-xl: 24px;
+  --wg-radius-pill: 999px; /* nur Kreise und Zähler */
 
   /* Schrift (selbst gehostet, fonts.css) */
-  --wg-font: 'Special Gothic', 'WG Ersatz', system-ui, sans-serif;
-  --wg-font-display:
-    'Special Gothic Condensed One', 'WG Ersatz Schmal', 'WG Ersatz Gestaucht', sans-serif;
+  --wg-font: 'Hanken Grotesk Variable', 'WG Ersatz', system-ui, sans-serif;
+  --wg-font-display: var(--wg-font);
   --wg-text-xs: 0.8125rem;
   --wg-text-s: 0.9375rem;
   --wg-text-m: 1.0625rem;
-  --wg-text-l: 1.5rem;
-  --wg-text-xl: 2.5rem;
-  --wg-text-display: clamp(2.75rem, 1.9rem + 3.6vw, 4.75rem);
+  --wg-text-l: 1.3125rem;
+  --wg-text-xl: 2rem;
+  --wg-text-display: clamp(2.125rem, 1.7rem + 1.7vw, 3rem);
+  --wg-tracking: -0.006em;
+  --wg-tracking-tight: -0.025em;
 
   /* Maße, Schatten, Bewegung */
   --wg-tap: 44px;
-  --wg-bp-content: 1180px;
-  --wg-nav-height: 64px;
+  --wg-bp-content: 1120px;
+  --wg-nav-height: 62px;
+  --wg-gutter: 20px;
   --wg-shadow-1: none;
-  --wg-shadow-2: 0 18px 40px var(--wg-shadow-color); /* nur Dialog und Toast */
+  --wg-shadow-2: 0 16px 48px var(--wg-shadow-color); /* nur Dialog und Toast */
   --wg-dur-fast: 0.16s;
   --wg-dur: 0.25s;
 }
@@ -91,6 +109,16 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
+}
+@media (min-width: 760px) {
+  :root {
+    --wg-gutter: 32px;
+  }
+}
+@media (min-width: 1120px) {
+  :root {
+    --wg-gutter: 48px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   :root {

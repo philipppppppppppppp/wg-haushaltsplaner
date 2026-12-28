@@ -3,9 +3,19 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const css = readFileSync(new URL('../../client/src/styles/tokens.css', import.meta.url), 'utf8');
+
+// Farben je Modus [hell, dunkel]: light-dark(), Verweise mit var() und die Abdunklung in rgb().
 const tokens = {};
 for (const m of css.matchAll(/--wg-([\w-]+):\s*light-dark\((#[0-9a-f]{6}),\s*(#[0-9a-f]{6})\)/g))
   tokens[m[1]] = [m[2], m[3]];
+for (const m of css.matchAll(/--wg-([\w-]+):\s*var\(--wg-([\w-]+)\);/g))
+  if (tokens[m[2]]) tokens[m[1]] = tokens[m[2]];
+
+const shade = (name) => {
+  const m = css.match(new RegExp(`--wg-shade-${name}:\\s*rgb\\((\\d+) (\\d+) (\\d+) / ([\\d.]+)\\)`));
+  if (!m) throw new Error(`Token fehlt: shade-${name}`);
+  return { rgb: [1, 2, 3].map((i) => Number(m[i])), alpha: Number(m[4]) };
+};
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const mix = (a, b, share) => a.map((v, i) => v * share + b[i] * (1 - share));
@@ -23,8 +33,8 @@ const color = (name, mode) => {
   return rgb(tokens[name][mode]);
 };
 const plain = (name) => (mode) => color(name, mode);
-const blend = (a, b, share) => (mode) => mix(color(a, mode), color(b, mode), share);
-const white = () => [255, 255, 255];
+/** Abdunklung über einem weißen Bildpunkt: heller kann das Foto nirgends sein. */
+const onPhoto = (name) => () => mix(shade(name).rgb, [255, 255, 255], shade(name).alpha);
 
 const rows = [];
 const add = (use, fg, bg, min) => {
@@ -37,41 +47,34 @@ const each = (use, fg, backgrounds, min) =>
 
 const surfaces = ['bg', 'surface', 'surface-2'];
 each('Text ink', 'ink', [...surfaces, 'surface-raised', 'primary-soft'], 4.5);
-each('Nebentext muted', 'muted', [...surfaces, 'primary-soft'], 4.5);
-each('Link und Knopftext primary', 'primary', [...surfaces, 'primary-soft'], 4.5);
-add('Primärknopf, aktiver Tab, erledigter Haken', 'on-primary', 'primary', 4.5);
+each('Nebentext muted', 'muted', surfaces, 4.5);
+add('Primärknopf', 'on-primary', 'primary', 4.5);
 add('Primärknopf (Hover)', 'on-primary', 'primary-hover', 4.5);
-add('on-accent auf accent', 'on-accent', 'accent', 4.5);
-add('Klingelgelb: Anfrage, Zähler, überfällig, Duell-Knopf', 'on-bell', 'bell', 4.5);
-add('Gefüllter Knopf in der Anfrage', white, 'on-bell', 4.5);
-add('Apple-Knopf, Filter aktiv, Toast', 'bg', 'ink', 4.5);
+add('Heller Knopf', 'ink', 'primary-soft', 4.5);
+add('Filter aktiv, Toast, Apple-Knopf', 'bg', 'ink', 4.5);
 add('Rückgängig im Toast', 'toast-action', 'ink', 4.5);
-each('Akzent als Text', 'accent', [...surfaces, 'accent-soft'], 4.5);
-each('Positiv', 'ok', [...surfaces, 'ok-soft', 'primary-soft'], 4.5);
-each('Negativ / Fehler', 'bad', [...surfaces, 'bad-soft', 'primary-soft'], 4.5);
-add('Warnhinweis', 'warn', 'warn-soft', 4.5);
-add('Leiste, Kopfzeile, Anmeldefläche', 'on-hero', 'hero', 4.5);
-add('Leiste: Zeile unter der Maus', 'on-hero', blend('on-hero', 'hero', 0.1), 4.5);
-add('Leiste: aktive Zeile, heller Knopf im Seitenkopf', 'hero', 'on-hero', 4.5);
-add('Klingelgelb auf der Leiste', 'bell', 'hero', 3);
-each('Rand von Feld, Knopf und Klingelknopf', 'line-strong', surfaces, 3);
-add(
-  'Rand des Umrissknopfs im Seitenkopf (Handy)',
-  blend('on-hero', 'hero', 0.6),
-  'hero',
-  3,
-);
+each('Signal: überfällig, Duell-Etikett', 'signal', surfaces, 4.5);
+add('Zähler', 'on-signal', 'signal', 4.5);
+add('Duell: gewählter Zug', 'accent', 'accent-soft', 3);
+each('Positiv', 'ok', [...surfaces, 'ok-soft'], 4.5);
+each('Negativ / Fehler', 'bad', [...surfaces, 'bad-soft'], 4.5);
+add('Warnung', 'warn', 'warn-soft', 4.5);
+add('Haken im erledigten Kreis', 'bg', 'ok', 3);
+each('Rand von Feld, Umrissknopf und Kreis zum Abhaken', 'line-strong', surfaces, 3);
 each('Fokusrahmen', 'focus', surfaces, 3);
-add('Fokusrahmen auf der Leiste', 'on-hero', 'hero', 3);
-add('Fokusrahmen in der Anfrage', 'on-bell', 'bell', 3);
-add('Markierte Auswahl', 'primary', 'primary-soft', 3);
+add('Gewählte Säule auf der Fläche', 'ink', 'surface-2', 3);
+add('Balken auf der Spur', 'ink', 'line', 3);
+add('Saldo-Balken plus auf der Spur', 'ok', 'line', 3);
+add('Saldo-Balken minus auf der Spur', 'bad', 'line', 3);
 add('Abwesend-Streifen', 'line-strong', 'surface-2', 3);
-each('Säule (nicht gewählt)', 'bar', ['surface'], 3);
-each('Balken primary', 'primary', ['surface-2'], 3);
-each('Balken Saldo plus', 'ok', ['surface-2'], 3);
-each('Balken Saldo minus', 'bad', ['surface-2'], 3);
 for (const n of [1, 2, 3, 4, 5, 6, 'former'])
-  add(`Initiale auf Namensschild ${n}`, 'on-member', `member-${n}`, 4.5);
+  add(`Initiale auf Personenfarbe ${n}`, 'on-member', `member-${n}`, 4.5);
+
+add('Foto: WG-Name und Knopf oben', 'on-hero', onPhoto('top'), 4.5);
+add('Foto: Gruß, Zahlen, Satz zur App', 'on-hero', onPhoto('text'), 4.5);
+add('Foto: Überschrift (große Schrift)', 'on-hero', onPhoto('large'), 3);
+add('Foto: Fokusrahmen', 'on-hero', onPhoto('large'), 3);
+add('Fläche unter dem Foto, solange es lädt', 'on-hero', 'hero', 4.5);
 
 const failed = rows.filter((r) => r.values.some((v) => v < r.min));
 const nr = (v) => v.toFixed(2).replace('.', ',');
@@ -95,7 +98,19 @@ Mindestwerte: Text 4,5:1; große Schrift, Ränder von Bedienelementen und grafis
 |---|---|---|---|---|
 ${table}
 
-Nicht bewertet (von WCAG ausgenommen): deaktivierte Knöpfe (45 % Deckkraft), Trennlinien (\`line\`) sowie reine Zierde (Klingelbrett neben der Überschrift und auf der Anmeldung, Namensschild-Farben neben ausgeschriebenen Namen, Schatten).
+## Schrift über dem Foto
+
+Die Zeilen „Foto: …“ rechnen die Abdunklung über einem rein weißen Bildpunkt. Sie gelten damit für jedes Foto. Im Dunkeln liegt zusätzlich eine zweite Abdunklung über dem ganzen Bild, dort sind die Werte höher.
+
+Nachgemessen am 28.12.2026 an Bildschirmfotos mit unsichtbarem Text (hellster Bildpunkt hinter jedem Textblock gegen Weiß), Breiten 320, 390, 820 und 1440 px, hell und dunkel:
+
+| Stelle | Kleinster Messwert | Mindestens |
+|---|---|---|
+| Überschrift auf „Mein Plan“ und „Anmelden“ | 3,60 | 3,00 |
+| Gruß, Satz und Zahlen | 5,35 | 4,50 |
+| WG-Name oben (Handy) | 5,27 | 4,50 |
+
+Nicht bewertet (von WCAG ausgenommen): deaktivierte Knöpfe (45 % Deckkraft), Trennlinien (\`line\`), die nicht gewählten Säulen und die Spuren der Balken (der Wert steht als Text daneben) sowie reine Zierde (Initialen auf dem Foto, Personenfarben neben ausgeschriebenen Namen, Schatten).
 `,
 );
 console.log(`${rows.length} Paare, ${failed.length} Verstöße`);

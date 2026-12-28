@@ -18,7 +18,7 @@
   width: 100%;
   min-height: 50px;
   padding: 10px 14px;
-  border: 1.5px solid var(--wg-line-strong);
+  border: 1px solid var(--wg-line-strong);
   border-radius: var(--wg-radius-m);
   background: var(--wg-surface);
   font-size: var(--wg-text-m);
@@ -29,6 +29,7 @@
 }
 .wg-input:focus-visible {
   border-color: var(--wg-focus);
+  outline-offset: -1px;
 }
 .wg-input[aria-invalid='true'] {
   border: 2px solid var(--wg-bad);
@@ -63,7 +64,7 @@ select.wg-input {
   content: '⚠ ' / '';
 }
 .wg-alert {
-  padding: var(--wg-space-3);
+  padding: var(--wg-space-3) var(--wg-space-4);
   border-radius: var(--wg-radius-m);
   background: var(--wg-bad-soft);
   color: var(--wg-bad);
@@ -106,26 +107,24 @@ select.wg-input {
   align-items: center;
   gap: var(--wg-space-2);
   min-height: var(--wg-tap);
-  padding: 0 14px;
-  border: 2px solid transparent;
-  border-radius: var(--wg-radius-s);
-  box-shadow: inset 0 0 0 1.5px var(--wg-line-strong);
+  padding: 0 16px;
+  border: 1px solid var(--wg-line);
+  border-radius: var(--wg-radius-m);
   font-size: var(--wg-text-s);
-  font-weight: 600;
+  font-weight: 560;
 }
 .wg-pick > span > .wg-avatar {
-  margin-left: -7px;
+  margin-left: -8px;
 }
 .wg-pick > input:checked + span {
-  border-color: var(--wg-primary);
-  box-shadow: none;
-  background: var(--wg-primary-soft);
-  color: var(--wg-primary);
+  border-color: var(--wg-ink);
+  box-shadow: inset 0 0 0 1px var(--wg-ink);
+  font-weight: 620;
 }
 .wg-pick > input:checked + span::after {
   content: '✓' / '';
 }
 .wg-pick > input:focus-visible + span {
-  outline: 3px solid var(--wg-focus);
+  outline: 2px solid var(--wg-focus);
   outline-offset: 2px;
 }

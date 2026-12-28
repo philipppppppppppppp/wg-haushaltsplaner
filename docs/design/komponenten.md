@@ -14,14 +14,14 @@ FE baut alle Bildschirme nur mit diesen Klassen. Fehlt etwas, ist das eine Über
 
 ## Darstellung (Hell, Dunkel, System)
 
-`data-theme="light"` oder `data-theme="dark"` am `<html>`-Element. Für „System“ das Attribut entfernen. Die Wahl speichert FE (AK-M-2a). Tokens: `--wg-bg`, `--wg-surface`, `--wg-ink`, `--wg-muted`, `--wg-primary`, `--wg-accent`, `--wg-ok`, `--wg-bad`, `--wg-warn`, `--wg-bell`, `--wg-on-bell`, `--wg-bar`, `--wg-hero`, `--wg-font`, `--wg-font-display`, `--wg-space-1…6`, `--wg-radius-s…xl`, `--wg-text-xs…display`, `--wg-dur`. Vollständig in `tokens.css`, Werte nachgerechnet in [kontraste.md](kontraste.md).
+`data-theme="light"` oder `data-theme="dark"` am `<html>`-Element. Für „System“ das Attribut entfernen. Die Wahl speichert FE (AK-M-2a). Tokens: `--wg-bg`, `--wg-surface`, `--wg-ink`, `--wg-muted`, `--wg-primary`, `--wg-accent`, `--wg-ok`, `--wg-bad`, `--wg-warn`, `--wg-signal`, `--wg-on-signal`, `--wg-bar`, `--wg-hero`, `--wg-font`, `--wg-font-display`, `--wg-space-1…6`, `--wg-radius-s…xl`, `--wg-text-xs…display`, `--wg-dur`. Vollständig in `tokens.css`, Werte nachgerechnet in [kontraste.md](kontraste.md).
 
 ## Hilfsklassen
 
 | Klasse | Zweck |
 |---|---|
 | `wg-stack` | untereinander mit Abstand |
-| `wg-row`, `--end`, `--between`, `--center` | nebeneinander mit Umbruch |
+| `wg-row`, `--between`, `--center` | nebeneinander mit Umbruch |
 | `wg-grow` | füllt den Rest einer Zeile |
 | `wg-columns` | Flächen in 1 bis 3 Spalten, je nach Breite |
 | `wg-fields` | Formularfelder nebeneinander, am Handy untereinander |
@@ -30,7 +30,7 @@ FE baut alle Bildschirme nur mit diesen Klassen. Fehlt etwas, ist das eine Über
 
 ## Icons
 
-Nur, wo ein Wort nicht reicht (Tauschen, Duellieren, Bearbeiten, Schließen). Inline-SVG, `class="wg-icon"`, `viewBox="0 0 24 24"`, `aria-hidden="true"`. Ein Knopf nur mit Icon braucht `aria-label`, das auch das Ziel nennt („Bad putzen tauschen“). Die Navigation hat keine Icons.
+Inline-SVG, `class="wg-icon"`, `viewBox="0 0 24 24"`, `aria-hidden="true"`, Strich 1,9 mit runden Enden. Icons stehen in der Navigation (immer mit Wort), in den Zeilen von „Mehr“ und an Knöpfen, wo ein Wort nicht reicht (Tauschen, Duellieren, Bearbeiten, Schließen). Ein Knopf nur mit Icon braucht `aria-label`, das auch das Ziel nennt („Bad putzen tauschen“).
 
 ## App-Rahmen und Navigation
 
@@ -38,14 +38,12 @@ Nur, wo ein Wort nicht reicht (Tauschen, Duellieren, Bearbeiten, Schließen). In
 <div class="wg-app">
   <a class="wg-skip" href="#inhalt">Zum Inhalt springen</a>
   <nav class="wg-nav" aria-label="Hauptnavigation">
-    <div class="wg-nav__brand"><b class="wg-wordmark">WG-Planer</b></div>
-    <div class="wg-nav__board">
+    <div class="wg-nav__brand"><img class="wg-logo" src="/icon.svg" alt="" width="32" height="32"><b class="wg-wordmark">WG-Planer</b></div>
+    <div class="wg-nav__list">
       <a class="wg-nav__link" href="/" aria-current="page">
+        <span class="wg-nav__icon"><svg class="wg-icon">…</svg></span>
         <span class="wg-nav__label">Mein Plan</span>
-        <span class="wg-bell wg-bell--on wg-badge">2<span class="wg-sr-only"> offene Anfragen</span></span>
-      </a>
-      <a class="wg-nav__link" href="/wg-plan">
-        <span class="wg-nav__label">WG-Plan</span><span class="wg-bell" aria-hidden="true"></span>
+        <!-- nur bei Zähler > 0 --><span class="wg-badge">2<span class="wg-sr-only"> offene Anfragen</span></span>
       </a>
       <a class="wg-nav__link wg-nav__link--extra" href="/duelle">…</a>
     </div>
@@ -62,7 +60,7 @@ Nur, wo ein Wort nicht reicht (Tauschen, Duellieren, Bearbeiten, Schließen). In
 
 - Reihenfolge der Links: Mein Plan, WG-Plan, Kosten, Einkauf, Anwesenheit*, Duelle*, Tausch*, Mehr. Die mit * tragen `wg-nav__link--extra` (am Handy ausgeblendet, dort über „Mehr“ erreichbar).
 - Am Handy bekommt „Mehr“ auf diesen Unterseiten die Klasse `is-parent`.
-- `wg-top` ist am Handy die Kopfzeile, ab 760 px der Fuß der Seitenleiste.
+- `wg-top`: am Handy Kopfzeile (auf „Mein Plan“ durchsichtig über dem Foto und mitscrollend), am Tablet Zeile über dem Inhalt, ab 1120 px Fuß der Seitenleiste.
 - `wg-page--narrow` für Einkauf, Duelle, Tausch, Anwesenheitsliste, Datenschutz.
 - Nach einem Seitenwechsel Fokus auf `main` und `document.title` setzen.
 
@@ -82,7 +80,7 @@ Nur, wo ein Wort nicht reicht (Tauschen, Duellieren, Bearbeiten, Schließen). In
 </section>
 ```
 
-`wg-only-phone` blendet ab 760 px aus.
+`wg-only-phone` blendet ab 760 px aus. Die Überschrift und der Hauptknopf stehen in einer Zeile, der Satz darunter über die volle Breite; passt beides nicht nebeneinander, rutscht der Knopf unter die Überschrift.
 
 Ein Zähler (`wg-chip` direkt nach der `h2`, z. B. „Offene Anfragen“, „Im Korb“) steht unmittelbar hinter der Überschrift; ein Link rechts.
 
@@ -110,19 +108,19 @@ Ein Zähler (`wg-chip` direkt nach der `h2`, z. B. „Offene Anfragen“, „Im 
 ```html
 <section class="wg-card wg-card--soft"><h2>Dein Saldo</h2>…</section>
 <section class="wg-plain"><h2>Zuletzt erledigt</h2><ul class="wg-lines"><li>…</li></ul></section>
-<span class="wg-chip wg-chip--accent">weg</span>
+<span class="wg-chip">weg</span>
 <span class="wg-avatar wg-member-2" aria-hidden="true">J</span>
 <span class="wg-avatar-pair" aria-hidden="true"><span class="wg-avatar wg-member-1">A</span><span class="wg-avatar wg-member-2">J</span></span>
 <div class="wg-person"><span class="wg-avatar wg-avatar--large wg-member-1" aria-hidden="true">A</span>
   <div class="wg-person__text"><b>Du</b><span class="wg-meta">heute</span></div></div>
 <ul class="wg-mini"><li><span class="wg-avatar wg-member-4" aria-hidden="true">T</span>
   <div class="wg-item__text"><b>Tim</b><span class="wg-meta">bis So., 27.12.</span></div></li></ul>
-<ul class="wg-chips"><li class="wg-chip">Hafermilch</li></ul>
+<ul class="wg-list wg-cart" aria-label="Im Korb"><li class="wg-item"><span class="wg-item__text">Hafermilch</span></li></ul>
 ```
 
-- `wg-card`: ohne Rand und Schatten, nie ineinander. `--soft` (hervorgehoben), `--warn`.
+- `wg-card`: Fläche in `surface-2` ohne Rand und Schatten, nie ineinander. Darin werden helle Knöpfe weiß mit Linie.
 - `wg-plain` mit `wg-lines`: Abschnitt ohne Fläche, Zeilen mit dünner Linie (rechte Spalte).
-- `wg-chip` ist nur Text. `--accent` ist das gelbe Schildchen, `--ok` und `--warn` färben den Text.
+- `wg-chip` ist nur Text. Direkt in `wg-section-head` ist `--accent` der rote Zählerkreis; sonst färben `--accent`, `--ok` und `--warn` nur den Text.
 - Initialen: `--small`, `--large`; Farbe `wg-member-1` bis `-6` (Beitrittsreihenfolge, danach von vorn), Ehemalige `wg-member-former`. Der Name steht immer als Text daneben, die Farbe allein sagt nichts aus.
 
 ## Aufgabenzeile (auch Einkaufsartikel, Abwesenheit, offene Angebote)
@@ -143,10 +141,10 @@ Ein Zähler (`wg-chip` direkt nach der `h2`, z. B. „Offene Anfragen“, „Im 
 </ul>
 ```
 
-- `wg-list` ist die Klingelbrett-Liste: Schilder direkt untereinander, außen 8-px-Ecken.
-- Nach dem gelben Schildchen steht kein sichtbares Komma, nur Leerraum (das Komma ist `wg-sr-only`).
-- Fälligkeit: `wg-due`, `--today`, `--over` (gelbes Schildchen). Der Text („heute“, „seit …“) trägt die Bedeutung, nicht die Farbe.
-- `wg-check` ist ein Klingelknopf: Ring und Scheibe; gedrückt oder erledigt füllt die Scheibe den Ring.
+- `wg-list`: keine Flächen, Zeilen durch eine Linie getrennt, Inhalt auf der Fluchtlinie. `wg-cart` sind die niedrigen Zeilen im Dialog „Einkauf abrechnen“.
+- Nach einer überfälligen Angabe steht kein sichtbares Komma, nur Leerraum (das Komma ist `wg-sr-only`).
+- Fälligkeit: `wg-due`, `--today`, `--over` (roter Text, kein Schildchen). Der Text („heute“, „seit …“) trägt die Bedeutung, nicht die Farbe.
+- `wg-check`: Kreis 26 px im 44-px-Tippziel; gedrückt oder erledigt grün gefüllt mit Haken.
 - Abhaken: `wg-check` bekommt `is-checked`, die Zeile `is-leaving`; nach 260 ms (bei reduzierter Bewegung sofort) aktualisieren.
 - Einkauf: `wg-check` mit `aria-pressed`, Zeile im Korb `is-done`.
 
@@ -172,9 +170,9 @@ Ein Zähler (`wg-chip` direkt nach der `h2`, z. B. „Offene Anfragen“, „Im 
 - Unter 1000 px drei Zeilen: Titel und Rhythmus; Person und „Erledigt“; „Danach“ und Werkzeuge (rechtsbündig).
 - Ab 1000 px eine Zeile mit festen Spalten, Knopf und Symbole stehen über alle Zeilen in einer Flucht.
 - „weg“ ist eine Information, also ein Chip ohne Ton, direkt neben dem Namen.
-- Pausiert: `wg-task is-paused` (gestrichelter Rahmen) und das Wort „pausiert“ im Text.
+- Pausiert: `wg-task is-paused` (Titel gedämpft, Initiale grau) und das Wort „pausiert“ im Text.
 
-## Mein Plan: Seitenkopf, Brett, Anfrage, rechte Spalte
+## Mein Plan: Fotokopf, Anfrage, rechte Spalte
 
 ```html
 <div class="wg-dash">
@@ -185,9 +183,8 @@ Ein Zähler (`wg-chip` direkt nach der `h2`, z. B. „Offene Anfragen“, „Im 
         <p class="wg-hero__greeting">Hallo Anna, heute ist Montag, 28. Dezember.</p>
         <ul class="wg-stats"><li class="wg-stat"><b>3</b>offen</li>…</ul>
       </div>
-      <div class="wg-board wg-hero__board" aria-hidden="true">
-        <div class="wg-board__row wg-member-1"><span class="wg-board__name">Anna</span><span class="wg-bell"></span></div>
-        <div class="wg-board__row wg-member-4 is-away"><span class="wg-board__name">Tim</span><span class="wg-board__note">weg</span><span class="wg-bell"></span></div>
+      <div class="wg-hero__people" aria-hidden="true">
+        <span class="wg-avatar wg-member-1">A</span><span class="wg-avatar wg-member-4 is-away">T</span>
       </div>
     </section>
     <section class="wg-section">
@@ -204,7 +201,7 @@ Ein Zähler (`wg-chip` direkt nach der `h2`, z. B. „Offene Anfragen“, „Im 
 </div>
 ```
 
-Beim Tausch steht kein Etikett „Tausch“ über dem Satz, Initiale und Satz liegen auf einer Mittellinie (mit Etikett, wie beim Duell, bleibt die Initiale oben). Die Anfrage ist eine gelbe Fläche, in hell und dunkel gleich; der erste Knopf darin ist gefüllt, der zweite umrandet. Das Brett erscheint ab 1120 px. Saldo: `wg-card wg-card--soft` mit `<p class="wg-amount-big wg-neg">−12,00 €</p>`, Satz und `wg-link`.
+Beim Tausch steht kein Etikett „Tausch“ über dem Satz, Initiale und Satz liegen auf einer Mittellinie (mit Etikett, wie beim Duell, bleibt die Initiale oben). Die Anfrage ist eine `surface-2`-Fläche mit zwei gleich breiten Knöpfen (unter etwa 300 px Platz untereinander). `wg-btn--accent` sieht wie der Hauptknopf aus. `wg-hero__people` erscheint ab 760 px unten rechts im Foto, wer weg ist, halb durchsichtig. Ab 1120 px stehen Anfragen und Aufgaben links, die rechte Spalte ist 320 px breit. Saldo: `wg-card wg-card--soft` mit `<p class="wg-amount-big wg-neg">−12,00 €</p>`, Satz und `wg-link`.
 
 ## Formular, Eingabefeld, Fehler
 
@@ -248,10 +245,10 @@ Beim Tausch steht kein Etikett „Tausch“ über dem Satz, Initiale und Satz li
 </dialog>
 ```
 
+- Der Kopf klebt oben; `scroll-padding-top` hält nach einem Formularfehler Feld und Label sichtbar.
 - Mit `showModal()` öffnen: Fokusfalle, Escape und Rückgabe des Fokus kommen vom Browser (AK-M-1c). Das Ereignis `cancel` bzw. `close` in React abfangen. Unter 760 px Bottom-Sheet, sonst mittig.
 - jsdom kennt `showModal` nicht: FE ergänzt in `test-setup.ts` einen kleinen Ersatz.
 - Bestätigungsdialog (R10): Titel als Frage, ein Satz zu den Folgen, „Abbrechen“ (Vorauswahl) und `wg-btn--danger`.
-- Daten anzeigen: `<pre class="wg-code-block" tabindex="0">`.
 - Der Toast liegt unter dem Dialog: erst schließen, dann melden. Fehler im Dialog stehen als `wg-alert` darin.
 
 ## Toast mit Rückgängig
@@ -279,7 +276,7 @@ Die Hülle bleibt immer im Dokument, nur `wg-toast` kommt und geht. Mit „Rück
 </div>
 ```
 
-Segment: große Text-Reiter mit Unterstrich, der Text beginnt an der linken Fluchtlinie (Tippziel mindestens 44 px). `wg-filter`: Schild mit Rahmen, gewählt gefüllt; auch für Schnellvorschläge im Einkauf (dann ohne `aria-pressed`).
+Segment: große Text-Reiter mit Unterstrich, der Text beginnt an der linken Fluchtlinie (Tippziel mindestens 44 px). `wg-filter`: Rahmen mit Radius 12, gewählt in Tinte gefüllt; auch für Schnellvorschläge im Einkauf (dann ohne `aria-pressed`).
 
 ## Leer-, Lade- und Fehlerzustand
 
@@ -298,7 +295,7 @@ Segment: große Text-Reiter mit Unterstrich, der Text beginnt an der linken Fluc
 </div>
 ```
 
-Linksbündig, ohne Icon und Karte; Fehler mit rotem Balken links. Hinweisleiste: `<div class="wg-note">` (Gelbton, nur echte Warnungen), `wg-note wg-note--info` (Information, z. B. „Gerade weg: …“) oder `wg-note wg-note--error`, mit `<span class="wg-note__text">` und optional Knopf oder Link.
+Linksbündig, ohne Icon, Balken und Karte; beim Fehler ist die Überschrift rot. Ladeplatzhalter sehen wie Listenzeilen aus. Hinweis: `<div class="wg-note">` bzw. `wg-note wg-note--info` (z. B. „Gerade weg: …“), mit `<span class="wg-note__text">`. Fehler in Formularen: `wg-alert`.
 
 ## Kosten
 
@@ -353,7 +350,7 @@ Linksbündig, ohne Icon und Karte; Fehler mit rotem Balken links. Hinweisleiste:
 </ul>
 ```
 
-- Alle Balken sind `primary`; Kategorie und Person stehen als Wort da. Nicht gewählte Säulen `--wg-bar`.
+- Alle Balken sind `ink`, die gewählte Säule auch; Kategorie und Person stehen als Wort da. Nicht gewählte Säulen `--wg-bar`.
 - `--wg-value` = Wert geteilt durch den größten Wert. Schulden: `wg-diverge__minus`.
 - Balken sind Zierde; der Betrag steht immer als Text dabei (AK-F4-3c).
 
@@ -419,27 +416,25 @@ Linksbündig, ohne Icon und Karte; Fehler mit rotem Balken links. Hinweisleiste:
 <div class="wg-auth">
   <section class="wg-brand"><div class="wg-brand__inner">
     <h1>WG-Planer</h1><p>Satz zur App</p>
-    <ul class="wg-board wg-board--large">
-      <li class="wg-board__row"><span class="wg-board__name">Putzplan</span><span class="wg-board__note">dreht sich von selbst weiter</span><span class="wg-bell" aria-hidden="true"></span></li>
-    </ul>
   </div></section>
   <main class="wg-auth__panel"><div class="wg-auth__box">
-    <h2>Willkommen zurück</h2> …Apple, Google… <div class="wg-divider">oder mit E-Mail</div> <form class="wg-form">…</form>
+    <div class="wg-row wg-row--between"><h2>Willkommen zurück</h2>…Darstellung…</div>
+    …Apple, Google… <div class="wg-divider">oder mit E-Mail</div> <form class="wg-form">…</form>
   </div></main>
 </div>
 
-<main class="wg-onboarding"><div class="wg-onboarding__box wg-onboarding__box--wide">
+<main class="wg-onboarding"><div class="wg-onboarding__box">
   <h1>Hallo Anna! Wo wohnst du?</h1><p class="wg-step">Schritt 2 von 2</p><div class="wg-columns">…zwei wg-card wg-form…</div>
 </div></main>
 ```
 
-Das große Brett erscheint ab 900 px; die Knöpfe leuchten einmal nacheinander auf, der erste bleibt gelb. `--wide` nur für „beitreten oder gründen“. Apple- und Google-Knopf nur, wenn der Anbieter konfiguriert ist (AK-A-2a).
+Das Foto steht am Handy und Tablet oben, ab 900 px links über die volle Höhe. Onboarding ist eine schlichte Spalte von 480 px. Apple- und Google-Knopf nur, wenn der Anbieter konfiguriert ist (AK-A-2a).
 
 ## Mehr und Datenschutz
 
 ```html
 <ul class="wg-list wg-only-phone">
-  <li><a class="wg-rowbtn" href="/duelle"><span class="wg-rowbtn__text"><b>Zu den Duellen</b><span class="wg-meta">Schere, Stein, Papier um Aufgaben</span></span></a></li>
+  <li><a class="wg-item wg-rowbtn" href="/duelle"><svg class="wg-icon">…</svg><span class="wg-item__text"><b>Zu den Duellen</b></span></a></li>
 </ul>
 <div class="wg-invite">
   <div class="wg-invite__text"><span class="wg-meta">Einladungscode</span><b class="wg-invite__code">AHORNWEG-7K2Q</b></div>
@@ -448,4 +443,4 @@ Das große Brett erscheint ab 900 px; die Knöpfe leuchten einmal nacheinander a
 <ul class="wg-bullets"><li>Name und E-Mail-Adresse</li></ul>
 ```
 
-Großer Code nach dem Gründen: `wg-invite wg-invite--large`. Darstellung wählen: `wg-seg` mit System, Hell, Dunkel. Mitgliederliste: `wg-mini`.
+Großer Code nach dem Gründen: `wg-invite wg-invite--large`. Der Code bricht nie um. Darstellung wählen: `wg-seg` mit System, Hell, Dunkel. Mitgliederliste: `wg-mini`.

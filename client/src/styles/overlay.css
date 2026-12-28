@@ -9,6 +9,8 @@
   max-height: 92dvh;
   overflow: auto;
   overscroll-behavior: contain;
+  /* Nach einem Formularfehler bleiben Feld und Label unter dem klebenden Kopf sichtbar. */
+  scroll-padding-top: 7rem;
   padding: 0 max(var(--wg-space-5), env(safe-area-inset-right))
     calc(var(--wg-space-5) + env(safe-area-inset-bottom))
     max(var(--wg-space-5), env(safe-area-inset-left));
@@ -17,9 +19,6 @@
   background: var(--wg-surface);
   color: var(--wg-ink);
   box-shadow: var(--wg-shadow-2);
-}
-.wg-dialog[open] {
-  animation: wg-up var(--wg-dur) ease-out;
 }
 .wg-dialog::backdrop {
   background: var(--wg-scrim);
@@ -39,12 +38,11 @@ html:has(.wg-dialog[open]) {
   background: var(--wg-surface);
 }
 .wg-dialog__head h2 {
-  font-size: 2rem;
-  line-height: 1.05;
-  padding-top: 5px;
+  padding-top: 7px;
+  font-size: 1.5rem;
 }
 .wg-dialog__head .wg-icon-btn {
-  margin-right: -10px;
+  margin-right: -11px;
 }
 .wg-dialog__actions {
   display: flex;
@@ -53,27 +51,12 @@ html:has(.wg-dialog[open]) {
   gap: var(--wg-space-2);
   margin-top: var(--wg-space-2);
 }
-/* „Meine Daten anzeigen“ (Datenschutz, folgt mit #18) */
-.wg-code-block {
-  max-height: 46dvh;
-  overflow: auto;
-  margin: 0;
-  padding: var(--wg-space-3);
-  border-radius: var(--wg-radius-m);
-  background: var(--wg-surface-2);
-  font-size: var(--wg-text-xs);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
 @media (min-width: 760px) {
   .wg-dialog {
     margin: auto;
-    width: min(560px, 100% - 48px);
+    width: min(520px, 100% - 48px);
     padding: 0 var(--wg-space-6) var(--wg-space-6);
     border-radius: var(--wg-radius-xl);
-  }
-  .wg-dialog[open] {
-    animation-name: wg-pop;
   }
 }
 
@@ -91,14 +74,17 @@ html:has(.wg-dialog[open]) {
   display: flex;
   align-items: center;
   gap: var(--wg-space-2);
+  min-height: 56px;
   padding: var(--wg-space-2) var(--wg-space-2) var(--wg-space-2) var(--wg-space-4);
-  border-radius: var(--wg-radius-m);
+  border-radius: 14px;
   background: var(--wg-ink);
   color: var(--wg-bg);
   box-shadow: var(--wg-shadow-2);
   font-size: var(--wg-text-s);
   font-weight: 500;
-  animation: wg-pop var(--wg-dur);
+}
+.wg-toast > span {
+  padding-right: var(--wg-space-2);
 }
 .wg-toast__action {
   flex: none;
@@ -111,7 +97,7 @@ html:has(.wg-dialog[open]) {
   color: var(--wg-toast-action);
   font-weight: 700;
   text-decoration: underline;
-  text-underline-offset: 4px;
+  text-underline-offset: 3px;
 }
 .wg-toast :focus-visible {
   outline-color: var(--wg-bg);
@@ -122,12 +108,7 @@ html:has(.wg-dialog[open]) {
   }
 }
 
-@keyframes wg-up {
-  from {
-    transform: translateY(40px);
-    opacity: 0;
-  }
-}
+/* Nur noch für die Runden im Duell-Ergebnis (duell.css). */
 @keyframes wg-pop {
   from {
     transform: scale(0.96);

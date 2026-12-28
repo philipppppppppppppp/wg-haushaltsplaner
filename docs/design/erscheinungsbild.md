@@ -1,57 +1,79 @@
-# Erscheinungsbild „Klingelbrett“
+# Erscheinungsbild „Zuhause“
 
 Stand: 28.12.2026 · Issue #74 · Quelle der Werte: `client/src/styles/tokens.css`, Bausteine: [komponenten.md](komponenten.md).
 
-Dieses Erscheinungsbild löst den Klickprototyp als Vorbild für das **Aussehen** ab. Funktionen, Abläufe, Fehlertexte und Akzeptanzkriterien bleiben.
+Dieses Erscheinungsbild gilt für das **Aussehen**. Funktionen, Abläufe, Fehlertexte und Akzeptanzkriterien bleiben.
+
+## Vorgeschichte
+
+Entwurf 1, „Klingelbrett“ (Ochsenblut, Kachelblau, Klingelknöpfe, Schmalschrift), war gebaut. Der Nutzer fand ihn nicht echt und modern genug. Deshalb diese Richtung: eine heutige App, wie man sie aus dem Store kennt, ohne Motto und ohne Metapher.
 
 ## Idee
 
-Eine Altbau-WG: Dielen in Ochsenblut, helle Küchenkacheln in kühlem Blau, das gelbe Licht im Klingelknopf. Die Form kommt vom Klingelbrett an der Haustür. Es gibt zwei Formen:
+Ein echtes Küchenfoto zeigt sofort, worum es geht: das Zuhause. Es steht genau zweimal, auf „Anmelden“ (auch „Konto anlegen“) und als Kopf von „Mein Plan“. Alles andere ist ruhig: Weiß, Tinte, viel Raum, klare Schrift, feine Linien statt Kästen.
 
-- **Schild:** Rechteck mit kleiner Ecke (4 bis 8 px). Für Navigation, Zeilen, Knöpfe, Felder, Initialen.
-- **Klingelknopf:** Kreis mit Ring und innerer Scheibe. Nur für das, was man drückt und was leuchtet: Abhaken und die Zähler in der Navigation (dazu das Brett auf „Mein Plan“ und der Anmeldeseite).
-
-**Gelb (`--wg-bell`) heißt immer „hier klingelt etwas“:** offene Anfrage, überfällig, Zähler, Duell-Knopf. Sonst gibt es kein Gelb.
+**Eine Signalfarbe (`--wg-signal`, Rot) heißt immer „hier wartet etwas auf dich“:** offene Anfrage, überfällig, Zähler. Sonst gibt es Rot nur bei Fehlern und Schulden.
 
 ## Farben
 
 | Token | Hell | Dunkel | Wofür |
 |---|---|---|---|
-| `bg` | #E3ECF2 | #1A0B10 | Seite (Kachel) |
-| `surface` / `surface-2` | #FFFFFF / #D3E0E9 | #28131A / #371C25 | Schilder und Flächen / Vertiefungen |
-| `ink` / `muted` | #2B0D14 / #654A53 | #F5EBEE / #CBB3BA | Text / Nebentext |
-| `primary` | #5C1224 | #BFDDF0 | Knöpfe, Links, Balken |
-| `hero` / `on-hero` | #4D0F1D / #D6E6F0 | gleich | Leiste, Kopf am Handy, Anmeldung |
-| `bell` / `on-bell` | #FFD23F / #2B0D14 | gleich | „Hier klingelt etwas“ |
-| `bar` | #6A8FA6 | #7FA6BD | Säulen, nicht ausgewählt |
-| `member-1` bis `-6` | Namensschild-Farben, Schrift immer #2B0D14 | gleich | Personen |
+| `bg` | #FFFFFF | #17191A | Seite, Leiste, Listen |
+| `surface` / `surface-2` | #FFFFFF / #F3F3F1 | #202324 / #282C2D | Dialog, Felder / Flächen, Hinweise, aktiver Eintrag |
+| `line` / `line-strong` | #E6E6E3 / #85898A | #34393B / #858B8D | Trennlinien / Ränder von Bedienelementen |
+| `ink` / `muted` | #16181A / #5F6467 | #F3F4F3 / #ABB1B3 | Text / Nebentext |
+| `primary` / `primary-soft` | #16181A / #ECECEA | #F3F4F3 / #313537 | Hauptknopf / heller Knopf |
+| `signal` / `on-signal` | #D0301C / #FFFFFF | #FF6A52 / #16181A | „Hier wartet etwas“ |
+| `ok`, `warn`, `bad` | #1C6B43, #7A4D00, #C22A17 | #84D3A5, #F0C065, #FF8B78 | Bedeutung, je mit `-soft`-Fläche |
+| `bar` | #C9CBC9 | #4A5053 | nicht gewählte Säulen |
+| `hero` / `on-hero` | #16181A / #FFFFFF | gleich | unter dem Foto und Schrift darauf |
 
-Alle Paare sind nachgerechnet: [kontraste.md](kontraste.md). Kategorien haben keine eigene Farbe, sie stehen als Wort da.
+Personenfarben stammen aus dem Foto (Tassen, Dosen, Holz, Pflanzen), sind in hell und dunkel gleich, die Schrift darauf ist immer #16181A: 1 #7FB3CF, 2 #E8975A, 3 #B3A4DC, 4 #8DBB62, 5 #F08A9E, 6 #E6BD4F, ehemalig #B9BCBB.
+
+Im Dunkeln trennen Linien, nicht Flächen. Alle Paare sind nachgerechnet: [kontraste.md](kontraste.md).
 
 ## Schrift
 
-Selbst gehostet unter SIL OFL 1.1 (`client/src/styles/fonts/`, Lizenz in `OFL.txt`), keine Aufrufe zu fremden Servern.
+Eine Familie: **Hanken Grotesk** (variabel, 100 bis 900), selbst gehostet unter SIL OFL 1.1 (`client/src/styles/fonts/`, Lizenz in `OFL.txt`), keine Aufrufe zu fremden Servern.
 
-- **Special Gothic Condensed One** (`--wg-font-display`, nur Gewicht 400, nie künstlich fett): h1, h2, große Zahlen, Beträge in Zeilen, Reiter, Initialen, Wortmarke.
-- **Special Gothic** (`--wg-font`, variabel 400 bis 700): alles andere. Beträge mit Tabellenziffern.
-- Ersatzschriften sind auf Laufweite und Zeilenhöhe angeglichen, damit beim Laden nichts springt.
-- Beide Schriften haben ä, ö, ü, ß, €, „“, – und Tabellenziffern. Nur `✓` fehlt, das übernimmt die Systemschrift.
+| Stufe | Größe | Gewicht |
+|---|---|---|
+| h1 | 2,125 bis 3 rem | 680, Zeilenhöhe 1,08 |
+| h2 | 1,3125 rem | 660 |
+| h3 | 1,0625 rem | 620 |
+| große Beträge | 2 rem, Gesamtsumme bis 3,5 rem | 680 |
+| Text, Nebentext, klein | 1,0625 / 0,9375 / 0,8125 rem | 400 |
+
+- Laufweite: Text −0,006 em, h1, h2 und große Zahlen −0,025 em.
+- Zahlen in Listen, Beträgen und Balken mit Tabellenziffern. Die Null hat keinen Strich.
+- Die Ersatzschrift „WG Ersatz“ (Arial oder Liberation Sans) ist auf Laufweite und Zeilenhöhe angeglichen.
+- `--wg-font-display` zeigt auf dieselbe Familie.
+
+## Foto
+
+Ausschnitt aus „Brown Photostudio 02“, Poly Haven, Lizenz CC0 1.0: <https://polyhaven.com/a/brown_photostudio_02>. Dateien und Quelle in `client/src/styles/fotos/`.
+
+- CSS-Hintergrund, reine Zierde. Die kleine Datei gilt bis 480 px Breite und bis 1,5-facher Dichte.
+- Die Abdunklung sichert den Kontrast unabhängig vom Bild: hinter Fließtext mindestens 0,58, hinter großer Schrift mindestens 0,45, oben für WG-Name und Knopf 0,6. Sie hängt am Text und wächst mit ihm. Im Dunkeln liegen zusätzlich 0,15 über dem ganzen Foto.
 
 ## Formen und Aufbau
 
-- Listen sind Klingelbrett-Zeilen: Schilder direkt untereinander mit 2 px Abstand, nur außen 8-px-Ecken.
-- Keine Ränder und keine Schatten auf Flächen. Schatten haben nur Dialog und Toast.
-- Alles linksbündig. Hierarchie durch Schriftgröße, Fläche und Weißraum.
-- PC ab 1120 px: Klingelbrett links (256 px). Tablet ab 760 px: 184 px. Handy: Kopf in Ochsenblut, unten fünf Schilder.
-- Bewegung nur als Antwort auf einen Druck (Haken) und einmal beim Anmelden. „Bewegung reduzieren“ schaltet alles ab.
+- Listen ohne Flächen: Zeilen mit 1-px-Linie, die letzte ohne, Inhalt auf der Fluchtlinie.
+- Flächen (`surface-2`, Radius 18, ohne Rand) nur für das, was für sich steht: Saldo, Einkauf abrechnen, Auswertungen, Anfragen. Nie verschachtelt.
+- Radien 8, 12, 16, 24 px; voll rund nur Kreise (Initialen, Haken, Zähler).
+- Schatten nur an Dialog und Toast.
+- Handy: WG-Name oben, fünf Reiter unten (Icon über Wort). Tablet: Leiste 96 px. PC ab 1120 px: Seitenleiste 240 px.
+- Seitenkopf: Überschrift links, Hauptknopf rechts in derselben Zeile, darunter der Satz.
+- Fluchtlinie: 20 px Rand am Handy, 32 px am Tablet, 48 px am PC.
+- Keine Einblend-Animationen. Bewegung nur als Antwort auf eine Handlung und beim Laden; „Bewegung reduzieren“ schaltet sie ab.
 
-## Was wir vermeiden und warum
+## Was wir vermeiden
 
-Diese Muster sehen nach Baukasten oder KI-Entwurf aus und sagen nichts über eine WG:
+- Karten-Raster mit Rand und Schatten, Kasten im Kasten.
+- Pastell-Kacheln mit Icon, Verläufe als Zierde (nur die Abdunklung über dem Foto).
+- Mittelpunkte zwischen Angaben, Pfeile in Texten, Großbuchstaben-Etiketten, kleine Zeilen über der Überschrift.
+- Zentrierte Leerzustände mit Icon.
+- Hover, der Flächen anhebt.
+- Alles aus dem Klingelbrett.
 
-- gleichförmige weiße Karten mit Rand, Schatten und großer Rundung: Alles wirkt gleich wichtig.
-- Pillenformen, Pastell-Kacheln mit Icon, Verläufe, Haus-Illustration und Haus-Logo: Zierde ohne Aussage.
-- Mittelpunkte zwischen Angaben, Pfeile im Text, Großbuchstaben-Etiketten, Zeilen über der Überschrift: Lesen wird schwerer.
-- Zentrierte Leerzustände mit Icon: Der nächste Schritt steht besser als Satz und Knopf da.
-- Icons, wo ein Wort reicht: Die Navigation besteht aus Wörtern.
-- Hover-Effekte, die Flächen anheben, und Einblend-Animationen: Bewegung ohne Anlass lenkt ab.
+Eine Ausnahme: Die Regel-Kacheln auf „Duelle“ kommen aus `duell.css`, das ein anderer Arbeitsstrang pflegt.
