@@ -2,9 +2,10 @@
  * Die Minispiele, die Server und Client gemeinsam rechnen. Ein neues Spiel ist ein Ordner
  * unter src/ und eine Zeile in SCORERS (dazu sein Name im Enum des API-Vertrags).
  */
+import { score as endspiel } from './endspiel/index.js';
 import { score as setzkasten } from './setzkasten/index.js';
 
-const SCORERS = { setzkasten };
+const SCORERS = { setzkasten, endspiel };
 
 export type GameId = keyof typeof SCORERS;
 

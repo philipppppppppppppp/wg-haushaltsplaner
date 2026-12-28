@@ -355,7 +355,7 @@ describe('Ansehen (US-F3-3)', () => {
   it('AK-F3-3a zeigt Spiele, offene Duelle und den Verlauf; Beendete lassen sich ansehen', async () => {
     const { actor } = await open();
     const games = screen.getByRole('heading', { name: 'Spiele' }).closest('section')!;
-    expect(within(games).getAllByRole('button')).toHaveLength(2);
+    expect(within(games).getAllByRole('button')).toHaveLength(3);
     expect(screen.getByText('Du gewinnst 1:0, vor 2 Tagen')).toBeInTheDocument();
     expect(screen.getByText('Abgelehnt, vor 4 Tagen')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /^Ansehen/ })).toHaveLength(1);
@@ -493,7 +493,7 @@ describe('Minispiele im Verlauf', () => {
   });
 
   it('ein unbekanntes Spiel lässt sich nur ablehnen', async () => {
-    const unknown = duel({ game: 'endspiel' as 'setzkasten', seed: 7 });
+    const unknown = duel({ game: 'angeln' as 'setzkasten', seed: 7 });
     await open({ 'GET /api/duels': json(duelList({ incoming: [unknown] })) });
     expect(screen.getByText('Dieses Spiel gibt es in deiner Version noch nicht. Lehne ab oder warte auf das nächste Update.')).toBeVisible();
     expect(screen.queryByRole('button', { name: /^Spielen gegen/ })).not.toBeInTheDocument();

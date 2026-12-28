@@ -4,6 +4,10 @@
  */
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { MiniGameId } from '../../../api/types';
+import brettQuer from './endspiel/bilder/brett-quer.webp';
+import brett from './endspiel/bilder/brett.webp';
+import figuren from './endspiel/bilder/figuren.webp';
+import endspielPhoto from './endspiel/bilder/vorschau.webp';
 import kasten from './setzkasten/bilder/kasten.webp';
 import steine from './setzkasten/bilder/steine.webp';
 import tisch from './setzkasten/bilder/tisch.webp';
@@ -40,9 +44,15 @@ interface MovesEntry extends Info {
 export type GameEntry = MiniGameEntry | MovesEntry;
 
 const loadSetzkasten = () => import('./setzkasten/Setzkasten');
+const loadEndspiel = () => import('./endspiel/Endspiel');
 
-function preloadImages(sources: readonly string[]): void {
-  for (const source of sources) new Image().src = source;
+/** Das `preload` eines Spiels: Code und Spielbilder holen. */
+function preloading(load: () => Promise<unknown>, images: readonly string[]): () => void {
+  return () => {
+    // Schlägt das fehl, meldet es der Spielrahmen beim Öffnen.
+    load().catch(() => {});
+    for (const source of images) new Image().src = source;
+  };
 }
 
 export const GAMES: readonly GameEntry[] = [
@@ -59,11 +69,22 @@ export const GAMES: readonly GameEntry[] = [
     photo: setzkastenPhoto,
     photoAlt: 'Holzkasten mit 8 mal 8 Fächern, teils mit Steinen belegt',
     Component: lazy(loadSetzkasten),
-    preload: () => {
-      // Schlägt das fehl, meldet es der Spielrahmen beim Öffnen.
-      loadSetzkasten().catch(() => {});
-      preloadImages([tisch, kasten, steine]);
-    },
+    preload: preloading(loadSetzkasten, [tisch, kasten, steine]),
+  },
+  {
+    id: 'endspiel',
+    name: 'Endspiel',
+    text: 'Schach, matt in zwölf Zügen',
+    rules: [
+      'Du spielst Weiß gegen den Rechner und hast zwölf Züge.',
+      'Je früher du mattsetzt, desto mehr Punkte gibt es.',
+      'Ohne Matt zählt, was du mehr schlägst, als du verlierst, bei Remis die Hälfte.',
+      'Bist du selbst matt, gibt es nichts.',
+    ],
+    photo: endspielPhoto,
+    photoAlt: 'Schachfiguren aus Stein auf einem Brett',
+    Component: lazy(loadEndspiel),
+    preload: preloading(loadEndspiel, [brett, brettQuer, figuren]),
   },
   {
     id: 'ssp',

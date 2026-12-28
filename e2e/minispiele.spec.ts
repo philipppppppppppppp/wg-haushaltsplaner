@@ -165,7 +165,7 @@ test('zweiter Tab mit derselben Startlage: Meldung, dann geht es weiter @handy',
   await expect(first.getByText('Keine offenen Herausforderungen von dir.')).toBeVisible();
 
   await late.getByRole('button', { name: 'An Bodo schicken' }).click();
-  await expect(late.getByRole('alert')).toContainText(/Dein Ergebnis von \d+ Punkten? gilt noch\./);
+  await expect(late.getByRole('alert')).toContainText(/Dein Ergebnis von \d+ Punkt(en)? gilt noch\./);
   await expect(late.getByRole('button', { name: 'An Bodo schicken' })).toBeFocused();
   await second.keyboard.press('Enter');
   await expect(toast(second, 'Bodo ist herausgefordert.')).toBeVisible();
@@ -246,3 +246,43 @@ test('axe: Duelle-Seite, Spiel-Dialog und Spielrahmen @handy', async ({ newFlat 
     await expectNoSevereAxe(page, `Spielrahmen (${scheme})`);
   }
 });
+
+test('Endspiel üben mit der Tastatur: zwei Züge, beenden, axe @handy', async ({ newFlat }) => {
+  const { alva } = await flat(newFlat);
+  const page = alva.page;
+  await openDuels(page);
+  await page.getByRole('button', { name: /Endspiel Schach/ }).click();
+  const chess = page.getByRole('dialog', { name: 'Endspiel' });
+  // Immer dieselbe Startlage: Ein Schachgebot würde sonst zufällig den Text der Leiste ändern.
+  await page.evaluate(() => {
+    Math.random = () => 25.5 / 2 ** 32;
+  });
+  await chess.getByRole('button', { name: 'Üben' }).click();
+  await expect(chess.getByRole('grid')).toBeVisible();
+  await expectNoSevereAxe(page, 'Endspiel');
+
+  // Erster Zug per Klick ein Feld nach vorn, der zweite mit der Tastatur.
+  await chess.getByRole('gridcell', { name: /^a6,/ }).click();
+  await chess.getByRole('gridcell', { name: /^a7,/ }).click();
+  await expect(chess.getByText('Noch 11 Züge')).toBeVisible();
+  await expect(chess.getByRole('gridcell', { name: /letzter Zug/ })).toHaveCount(2);
+  await moveByKeyboard(page);
+  await expect(chess.getByText('Noch 10 Züge')).toBeVisible();
+  await chess.getByRole('button', { name: 'Beenden' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+/** Irgendeine Figur mit einem stillen Zug suchen und ziehen, nur mit Tasten. */
+async function moveByKeyboard(page: Page) {
+  const fields = page.getByRole('gridcell');
+  const own = page.getByRole('gridcell', { name: /, weiß/ });
+  for (const label of await own.evaluateAll((all) => all.map((f) => f.getAttribute('aria-label')!))) {
+    const square = label.split(',')[0]!;
+    await fields.and(page.locator(`[aria-label^="${square},"]`)).press('Enter');
+    const targets = fields.and(page.locator('[aria-label$="möglich"]'));
+    if ((await targets.count()) === 0) continue;
+    await targets.first().press('Enter');
+    return;
+  }
+  throw new Error('Kein Zug möglich');
+}

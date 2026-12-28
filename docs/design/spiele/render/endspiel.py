@@ -1,6 +1,6 @@
 """Bilder fuer "Endspiel": Brett, Figurenblatt, Vorschaubild.
 
-Aufruf: python endspiel.py [brett figuren vorschau] [--groesse 0.5] [--samples 48]
+Aufruf: python endspiel.py [brett quer figuren vorschau] [--groesse 0.5] [--samples 48]
 """
 import math
 import random
@@ -15,9 +15,11 @@ NEIGUNG = 53.0
 FELD = 5.79                     # cm
 BRETT = 55.32
 BRETT_Z = 1.73
-BREITE, HOEHE = 1600, 2200
+BREITE, HOEHE = 1600, 2900
 BILD_CM = 68.6                  # Bildbreite von brett.webp in cm
 PX_CM = BREITE / BILD_CM
+# Querformat (PC, Handy quer): derselbe Massstab, nur ein anderer Ausschnitt des Tischs
+QUER = (2900, 1600)
 ZELLE = (256, 328)              # Sprite-Zelle
 FUSS = (84, 222)                # Fusspunkt (Feldmitte) in der Zelle
 FIGUR = 1.1                     # etwas groesser als original, damit sie am Handy lesbar sind
@@ -154,34 +156,45 @@ def leeren(teile):
         o.hide_render = name != "board"
 
 
-def bild_brett(args):
+def bild_brett(args, breite=BREITE, hoehe=HOEHE, name="brett"):
     random.seed(3)
-    sz.neue_szene(BREITE, HOEHE, args)
+    sz.neue_szene(breite, hoehe, args)
     sz.licht(**LICHT)
     sz.tisch(breite=190, hoehe=190, versatz=(0.52, 0.18), wert=1.15)
     leeren(schachsatz())
-    kam = sz.kamera_ortho(BILD_CM, ziel=(0, 0, BRETT_Z), neigung=NEIGUNG)
-    pfad = sz.rendern("es-brett")
-    sz.als_webp(Image.open(pfad).convert("RGB"), sz.SPIELE / "endspiel/bilder/brett.webp", 76, 330)
+    sz.kamera_ortho(breite / PX_CM, ziel=(0, 0, BRETT_Z), neigung=NEIGUNG)
+    pfad = sz.rendern(f"es-{name}")
+    sz.als_webp(Image.open(pfad).convert("RGB"), sz.SPIELE / f"endspiel/bilder/{name}.webp", 76, 230)
 
 
-def masse():
-    hoehe_cm = BILD_CM * HOEHE / BREITE
+def bild_quer(args):
+    bild_brett(args, *QUER, name="brett-quer")
+
+
+def lage(breite, hoehe):
+    """Wo die Felder in einem Brettbild liegen, in Anteilen der Bildbreite und Bildhoehe."""
+    breite_cm = breite / PX_CM
+    hoehe_cm = hoehe / PX_CM
     steil = math.sin(math.radians(NEIGUNG))
 
     def anteil(x, y):  # orthografisch, Bildmitte = Brettmitte auf der Oberflaeche
-        return [0.5 + x / BILD_CM, 0.5 - y * steil / hoehe_cm]
+        return [0.5 + x / breite_cm, 0.5 - y * steil / hoehe_cm]
 
     rund = lambda werte: [round(w, 6) for w in werte]
     a8 = anteil(-4 * FELD, 4 * FELD)
     rechts = anteil(-3 * FELD, 4 * FELD)
     runter = anteil(-4 * FELD, 3 * FELD)
+    return {"breite": breite, "hoehe": hoehe, "ursprung": rund(a8),
+            "spalte": rund([rechts[0] - a8[0], rechts[1] - a8[1]]),
+            "reihe": rund([runter[0] - a8[0], runter[1] - a8[1]])}
+
+
+def masse():
     sz.masse_schreiben("endspiel", {
-        "brett": {"breite": BREITE, "hoehe": HOEHE, "ursprung": rund(a8),
-                  "spalte": rund([rechts[0] - a8[0], rechts[1] - a8[1]]),
-                  "reihe": rund([runter[0] - a8[0], runter[1] - a8[1]]),
+        "brett": {**lage(BREITE, HOEHE),
                   "hinweis": "Anteile von Bildbreite (x) und Bildhoehe (y); ursprung = linke obere "
                              "Ecke von a8, spalte = ein Feld nach h, reihe = ein Feld nach Reihe 1"},
+        "quer": lage(*QUER),
         "figuren": {"datei": "figuren.webp", "zelle": list(ZELLE), "fuss": list(FUSS),
                     "spalten": ["K", "Q", "R", "B", "N", "P"], "zeilen": ["weiss", "schwarz"],
                     "massstab": FIGUR,
@@ -246,7 +259,7 @@ def bild_vorschau(args):
 
 
 if __name__ == "__main__":
-    args = sz.argumente(["brett", "figuren", "vorschau"])
+    args = sz.argumente(["brett", "quer", "figuren", "vorschau"])
     for teil in args.teile:
-        {"brett": bild_brett, "figuren": bild_figuren, "vorschau": bild_vorschau}[teil](args)
+        {"brett": bild_brett, "quer": bild_quer, "figuren": bild_figuren, "vorschau": bild_vorschau}[teil](args)
     masse()

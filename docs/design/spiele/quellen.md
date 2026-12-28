@@ -23,7 +23,7 @@ Braucht Python mit `bpy` 5.3 und `Pillow`. Ablage für Downloads: `$SPIELE_RENDE
 
 ```sh
 python render/setzkasten.py            # tisch kasten steine vorschau
-python render/endspiel.py              # brett figuren vorschau
+python render/endspiel.py              # brett quer figuren vorschau
 python render/ssp.py                   # vorschau
 python render/setzkasten.py kasten --groesse 0.5 --samples 40   # schnelle Probe
 ```

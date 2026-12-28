@@ -1392,7 +1392,7 @@ export interface components {
          * @description Kennung eines Minispiels (Paket spiele/, GAME_IDS)
          * @enum {string}
          */
-        MiniGameId: "setzkasten";
+        MiniGameId: "setzkasten" | "endspiel";
         /** @description ssp ist Schere, Stein, Papier */
         GameId: "ssp" | components["schemas"]["MiniGameId"];
         /** @description Aus dieser Zahl entsteht das Spiel; beide Seiten bekommen dieselbe */
