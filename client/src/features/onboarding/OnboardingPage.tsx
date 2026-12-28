@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import type { Wg } from '../../api/types';
 import { Button } from '../../components/Button';
 import { FormAlert } from '../../components/Field';
@@ -58,13 +59,18 @@ function Choose({ onCreated }: { onCreated: (wg: Wg) => void }) {
         <CreateForm onDone={onCreated} />
       </div>
       <FormAlert message={error} />
-      <button
-        type="button"
-        className="wg-link"
-        onClick={() => void logout().catch((failure: unknown) => setError(errorMessage(failure)))}
-      >
-        Abmelden
-      </button>
+      <div className="wg-row">
+        <button
+          type="button"
+          className="wg-link"
+          onClick={() => void logout().catch((failure: unknown) => setError(errorMessage(failure)))}
+        >
+          Abmelden
+        </button>
+        <Link className="wg-link" to="/datenschutz">
+          Datenschutz und Konto
+        </Link>
+      </div>
     </div>
   );
 }

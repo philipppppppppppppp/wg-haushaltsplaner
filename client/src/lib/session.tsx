@@ -13,6 +13,7 @@ import { errorMessage, RequestError, setApiListeners } from '../api/client';
 import { tokenStore } from '../api/token';
 import type { LoginInput, Me, RegisterInput, Session, User } from '../api/types';
 import { clientKind } from './platform';
+import { clearExportFiles, clearLastPayer, clearLocalTraces } from './traces';
 
 export type SessionState =
   | { status: 'loading' }
@@ -27,6 +28,14 @@ interface SessionActions {
   login: (input: LoginInput) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
+  /** Beendet alle Sitzungen, auch diese. Klappt das nicht, bleibt man angemeldet. */
+  logoutAll: () => Promise<void>;
+  /** Nach dem Ändern des Namens, ohne die App neu zu starten. */
+  setUser: (user: User) => void;
+  /** Wenn die geladene WG eine andere Rolle zeigt als die Sitzung. */
+  setRole: (role: NonNullable<Me['wg']>['role']) => void;
+  /** Nach dem Löschen des Kontos: nichts von der Sitzung bleibt auf dem Gerät. */
+  accountDeleted: () => Promise<void>;
 }
 
 const Context = createContext<(SessionActions & { state: SessionState }) | null>(null);
@@ -78,6 +87,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (session.token) await tokenStore.set(session.token);
       setState(fromMe(await authApi.getMe()));
     };
+    const end = async (notice: string | null = null) => {
+      clearLastPayer();
+      await clearExportFiles();
+      await tokenStore.clear();
+      setState(signedOut(notice));
+    };
     return {
       refresh,
       login: async (input) => start(await authApi.login(input)),
@@ -89,8 +104,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           // Die App kann ihr Token selbst löschen; das Cookie im Browser nur der Server.
           if (clientKind() !== 'native') throw error;
         }
-        await tokenStore.clear();
-        setState(signedOut());
+        await end();
+      },
+      logoutAll: async () => {
+        await authApi.logoutAll();
+        await end();
+      },
+      setUser: (user) =>
+        setState((old) => (old.status === 'ready' || old.status === 'noWg' ? { ...old, user } : old)),
+      setRole: (role) =>
+        setState((old) =>
+          old.status === 'ready' && old.wg.role !== role ? { ...old, wg: { ...old.wg, role } } : old,
+        ),
+      accountDeleted: async () => {
+        clearLocalTraces();
+        await end('Dein Konto ist gelöscht.');
       },
     };
   }, [refresh]);

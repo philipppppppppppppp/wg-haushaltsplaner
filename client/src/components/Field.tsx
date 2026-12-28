@@ -6,6 +6,7 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
+import { DATE_MAX, DATE_MIN } from '../lib/format';
 
 interface FieldText {
   label: string;
@@ -55,9 +56,10 @@ function Shell({
 }
 
 export function Field({ label, hint, error, ...rest }: FieldText & InputHTMLAttributes<HTMLInputElement>) {
+  const range = rest.type === 'date' ? { min: DATE_MIN, max: DATE_MAX } : undefined;
   return (
     <Shell label={label} hint={hint} error={error}>
-      {(control) => <input {...rest} {...control} />}
+      {(control) => <input {...range} {...rest} {...control} />}
     </Shell>
   );
 }

@@ -61,7 +61,8 @@
   background: var(--wg-primary-soft);
 }
 .wg-day.is-today {
-  box-shadow: inset 0 0 0 2px var(--wg-primary);
+  /* Nur eine feine Linie: Kräftig umrandet sähen die Felder wie Kästchen zum Ankreuzen aus. */
+  box-shadow: inset 0 0 0 1px var(--wg-line-strong);
 }
 .wg-day--away,
 .wg-swatch.wg-swatch--away {
@@ -89,4 +90,25 @@
   height: 18px;
   border-radius: 4px;
   background: var(--wg-primary-soft);
+}
+
+/* Lange Namen kürzen, damit die Tage nicht aus dem Bild rutschen. */
+.wg-timeline__name {
+  display: inline-block;
+  max-width: 7.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+.wg-absences {
+  max-width: 720px;
+}
+/* Schnellwahl und Vorschläge im Dialog */
+.wg-form .wg-chips {
+  gap: var(--wg-space-2);
+}
+@media (max-width: 479px) {
+  .wg-timeline__name {
+    max-width: 4.5rem;
+  }
 }

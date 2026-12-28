@@ -10,6 +10,7 @@ import { AREAS } from './areas';
 
 const AuthPage = lazy(() => import('../features/auth/AuthPage'));
 const OnboardingPage = lazy(() => import('../features/onboarding/OnboardingPage'));
+const DatenschutzPage = lazy(() => import('../features/datenschutz/DatenschutzPage'));
 
 function StartError({ message }: { message: string }) {
   const { refresh } = useSession();
@@ -59,6 +60,17 @@ function Screens() {
       return (
         <Routes>
           <Route path="/onboarding" element={<OnboardingPage />} />
+          {/* Auskunft und Löschen gehen auch ohne WG (US-D-1, US-D-2). */}
+          <Route
+            path="/datenschutz"
+            element={
+              <main className="wg-onboarding">
+                <div className="wg-onboarding__box">
+                  <DatenschutzPage />
+                </div>
+              </main>
+            }
+          />
           <Route path="*" element={<Redirect to="/onboarding" />} />
         </Routes>
       );

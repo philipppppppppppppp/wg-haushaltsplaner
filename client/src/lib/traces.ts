@@ -1,0 +1,40 @@
+/*
+ * Was die App auf dem Gerät ablegt (laufende Partien, letzter Zahler, Hinweise), gehört zur
+ * gelöschten Person. Die Darstellung ist eine Einstellung des Geräts und bleibt.
+ */
+import { clientKind } from './platform';
+
+const KEEP = 'wg.theme';
+export const LAST_PAYER_PREFIX = 'wg-last-payer-';
+const EXPORT_FILE = /^wg-planer-daten-.*\.json$/;
+
+function removeKeys(matches: (key: string) => boolean): void {
+  try {
+    Object.keys(localStorage).filter(matches).forEach((key) => localStorage.removeItem(key));
+  } catch {
+    // Ohne Speicher (privater Modus) liegt dort auch nichts.
+  }
+}
+
+export function clearLocalTraces(): void {
+  removeKeys((key) => key.startsWith('wg') && key !== KEEP);
+}
+
+/** Beim Abmelden; Spielstände bleiben, sonst ließe sich eine begonnene Partie neu starten. */
+export function clearLastPayer(): void {
+  removeKeys((key) => key.startsWith(LAST_PAYER_PREFIX));
+}
+
+/** Die native App legt die Datenauskunft im Cache ab; auch Kopien von früher gehen weg. */
+export async function clearExportFiles(): Promise<void> {
+  if (clientKind() !== 'native') return;
+  try {
+    const { Filesystem, Directory } = await import('@capacitor/filesystem');
+    const { files } = await Filesystem.readdir({ path: '', directory: Directory.Cache });
+    for (const { name } of files.filter((file) => EXPORT_FILE.test(file.name))) {
+      await Filesystem.deleteFile({ path: name, directory: Directory.Cache }).catch(() => {});
+    }
+  } catch {
+    // Aufräumen darf weder das Teilen noch das Abmelden scheitern lassen.
+  }
+}

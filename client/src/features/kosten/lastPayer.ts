@@ -1,7 +1,8 @@
 /* Wer zuletzt gezahlt hat, ist beim nächsten Mal vorausgewählt (je WG auf diesem Gerät). */
 import type { Id } from '../../api/types';
+import { LAST_PAYER_PREFIX } from '../../lib/traces';
 
-const key = (wgId: Id) => `wg-last-payer-${wgId}`;
+const key = (wgId: Id) => `${LAST_PAYER_PREFIX}${wgId}`;
 
 export function lastPayer(wgId: Id): Id | null {
   try {

@@ -383,6 +383,11 @@ Linksbündig, ohne Icon, Balken und Karte; beim Fehler ist die Überschrift rot.
 
 21 Tage ab heute. „Weg“ ist am Streifenmuster und am versteckten Text erkennbar (AK-F7-1d). Nur `wg-scroll` scrollt seitlich.
 
+- Ein langer Name steht in `wg-timeline__name` und wird mit Auslassungspunkten gekürzt, damit die Tage sichtbar bleiben.
+- „Heute“ trägt in der Kopfzeile die dunkle Fläche, die Felder der Spalte nur eine feine Linie.
+- Darunter „Eingetragen“ in `wg-section wg-absences` (höchstens 720 px) als `wg-list` mit `wg-item`: Initiale, Name, Grund und Zeitraum, „läuft gerade“ oder ab wann, Papierkorb nur, wenn man löschen darf.
+- Im Dialog stehen die Schnellwahl („Dieses Wochenende“, „Nächste Woche“) und die Vorschläge für den Grund als `wg-chips` mit `wg-filter` und `aria-pressed`.
+
 ## Duell
 
 ```html
@@ -431,9 +436,14 @@ Das Foto steht am Handy und Tablet oben, ab 900 px links über die volle Höhe. 
 ## Mehr und Datenschutz
 
 ```html
-<ul class="wg-list wg-only-phone">
-  <li><a class="wg-item wg-rowbtn" href="/duelle"><svg class="wg-icon">…</svg><span class="wg-item__text"><b>Zu den Duellen</b></span></a></li>
-</ul>
+<div class="wg-more">
+  <ul class="wg-list wg-menu">
+    <li class="wg-only-phone"><a class="wg-item wg-rowbtn" href="/duelle"><svg class="wg-icon">…</svg><span class="wg-item__text"><b>Zu den Duellen</b><span class="wg-meta">Spiele um Aufgaben</span></span></a></li>
+    <li><a class="wg-item wg-rowbtn" href="/datenschutz">…</a></li>
+  </ul>
+  <section class="wg-more__wg">…</section>
+  <div class="wg-more__side"><section>Dein Konto</section><section>Darstellung</section></div>
+</div>
 <div class="wg-invite">
   <div class="wg-invite__text"><span class="wg-meta">Einladungscode</span><b class="wg-invite__code">AHORNWEG-7K2Q</b></div>
   <button type="button" class="wg-icon-btn" aria-label="Code kopieren">…</button>
@@ -441,7 +451,15 @@ Das Foto steht am Handy und Tablet oben, ab 900 px links über die volle Höhe. 
 <ul class="wg-bullets"><li>Name und E-Mail-Adresse</li></ul>
 ```
 
-Großer Code nach dem Gründen: `wg-invite wg-invite--large`. Der Code bricht nie um. Darstellung wählen: `wg-seg` mit System, Hell, Dunkel. Mitgliederliste: `wg-mini`.
+Großer Code nach dem Gründen: `wg-invite wg-invite--large`. Der Code bricht nie um. Darstellung wählen: `wg-seg` mit System, Hell, Dunkel.
+
+- „Mehr“ hat keine Flächen: Abschnitte durch Abstand, Zeilen durch Linien. Ab 1000 px zwei Spalten, links die WG.
+- Die Zeile „Datenschutz“ steht auf jeder Breite, die anderen nur am Handy.
+- Mitglieder: `wg-list` mit `wg-item wg-member-row`. Verwalten sind Textknöpfe (`wg-link`) in `wg-member-actions`, erst die Nachfrage hat den Knopf. Zwischenüberschrift: `wg-subhead`.
+- Konto: `wg-person wg-account`, darunter zwei Reihen `wg-linkrow`: erst „Name ändern“ und „Passwort ändern“ als unterstrichene Textknöpfe (`wg-link`), dann „Abmelden“ und „Alle Anmeldungen beenden“.
+- Datenschutz: `wg-privacy__part` je Thema, höchstens 38 rem, durch Linien getrennt.
+- Auskunft im Dialog: `wg-facts` (Angaben als Paare), je Art ein `details.wg-details` mit Anzahl, das JSON als `pre.wg-json`.
+- Rot nur für Fehler, Zähler und das endgültige Löschen. Was nicht löscht, bestätigt man mit dem Hauptknopf.
 
 ## Spiele im Duell
 

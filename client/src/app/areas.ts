@@ -81,6 +81,7 @@ export const AREAS: readonly Area[] = [
     icon: 'calendar',
     placement: 'extra',
     description: 'Wer ist wann nicht da?',
+    load: () => import('../features/anwesenheit/AnwesenheitPage'),
   },
   {
     id: 'duelle',
@@ -88,7 +89,7 @@ export const AREAS: readonly Area[] = [
     label: 'Duelle',
     icon: 'duel',
     placement: 'extra',
-    description: 'Schere, Stein, Papier um Aufgaben',
+    description: 'Spiele um Aufgaben',
     narrow: true,
     badge: (c) => c.incomingDuels,
     load: () => import('../features/duelle/DuellePage'),
@@ -111,6 +112,7 @@ export const AREAS: readonly Area[] = [
     icon: 'lock',
     placement: 'sub',
     narrow: true,
+    load: () => import('../features/datenschutz/DatenschutzPage'),
   },
   {
     id: 'mehr',

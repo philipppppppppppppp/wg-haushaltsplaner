@@ -1,12 +1,15 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { TaskList } from '../../api/types';
-import { anna, bath, fullWg, kitchen, plants, task, taskList, trash, windows } from '../../test-fixtures';
+import { anna, bath, fullWg, kitchen, plants, task, taskList, trash, windows, withOwnRole } from '../../test-fixtures';
 import { fail, json, meInWg, mockServer, renderApp, type Routes } from '../../test-utils';
 
 const card = (title: string) =>
   within(screen.getByRole('heading', { name: title }).closest('li')!);
-const asMember: Routes = { 'GET /api/auth/me': json({ ...meInWg, wg: { id: 1, role: 'member' } }) };
+const asMember: Routes = {
+  'GET /api/auth/me': json({ ...meInWg, wg: { id: 1, role: 'member' } }),
+  'GET /api/wg': json(withOwnRole(fullWg(), 'member')),
+};
 
 async function open(routes: Routes = {}, list: TaskList = taskList()) {
   const server = mockServer({
@@ -192,6 +195,13 @@ describe('WG-Plan: anlegen und bearbeiten (US-F1-1)', () => {
     await actor.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(edit).toHaveFocus();
+  });
+});
+
+describe('WG-Plan: eigene Rolle', () => {
+  it('AK-F1-5a gibt „Löschen“ frei, sobald die geladene WG mich als Admin zeigt', async () => {
+    await open({ 'GET /api/auth/me': asMember['GET /api/auth/me']! });
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Bad putzen löschen' })).toBeEnabled());
   });
 });
 

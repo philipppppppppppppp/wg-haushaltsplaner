@@ -32,7 +32,7 @@ Dialog: von unten    Dialog: mittig (520 px)     Dialog: mittig (520 px)
 | Anwesenheit (`vAnw`, M4) | Raster scrollt im Kasten, Liste darunter | Raster mit mehr Tagen sichtbar | alle 21 Tage sichtbar |
 | Duelle (`vDuelle`) | Regeln, „Für dich offen“, „Du wartest auf“, Verlauf | schmale Spalte | wie Tablet |
 | Tausch (`vTausch`) | „Für dich“, „Von dir“, Verlauf | schmale Spalte | wie Tablet |
-| Mehr (`vMehr`) | Zeilen zu Duellen und Tausch; Konto, Darstellung | Flächen in 2 Spalten | wie Tablet |
+| Mehr (`vMehr`) | Zeilen zu Anwesenheit, Duellen, Tausch, Datenschutz; WG, Konto, Darstellung | Zeile Datenschutz, WG, Konto, Darstellung untereinander; ab 1000 px zwei Spalten | zwei Spalten |
 | Datenschutz (`vDs`) | „Was gespeichert wird“, „Deine Rechte“ | schmale Spalte | wie Tablet |
 
 ## Mein Plan am Handy
