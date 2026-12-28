@@ -78,6 +78,6 @@ Regeln:
 | Anmeldung | „User not found“ | „E-Mail oder Passwort stimmt nicht.“ |
 | Zu viele Versuche | „429“ | „Zu viele Versuche. Probiere es in 15 Minuten wieder.“ (Zeit vom Server) |
 | Code unbekannt | „Nicht gefunden“ | „Diesen Einladungscode kennen wir nicht. Frag in deiner WG nach dem aktuellen Code.“ |
-| Angebot verfallen | „Conflict“ | „Dieses Angebot gilt nicht mehr. Lade die Seite neu.“ |
+| Angebot verfallen | „Conflict“ | „Dieses Angebot gilt nicht mehr. Die Ansicht wurde neu geladen.“ (die App lädt selbst neu) |
 | Person abwesend | „Nicht möglich“ | „Ben ist gerade weg. Das geht erst wieder, wenn Ben zurück ist.“ |
 | Keine Verbindung | „Network Error“ | „Keine Verbindung zum Server. Prüfe dein Netz und versuche es erneut.“ |

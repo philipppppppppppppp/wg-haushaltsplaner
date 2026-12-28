@@ -1,7 +1,7 @@
 # Qualitätsbericht: Gesamtprüfung M4
 
 - **Datum:** 2026-12-28, QA-Agent (#22)
-- **Stand:** M4 mit #17, #31, #18 (mit Nachbesserungen), #23 (vor deren Nachbesserung) und den Tests aus #22. Die Messung zu Q-LE-1 stammt vom früheren Stand `caa1a88` und wurde nicht wiederholt.
+- **Stand:** M4 mit #17, #31, #18 (mit Nachbesserungen), #23 (vor deren Nachbesserung) und den Tests aus #22. Die Messung zu Q-LE-1 stammt vom früheren Stand `caa1a88` und wurde nicht wiederholt. Nachtrag: Im [GitHub-Lauf zu PR 91](https://github.com/philipppppppppppppp/wg-haushaltsplaner/actions/runs/52335557396), mit der Nachbesserung von #23, liefen alle 137 Browsertests und alle Vitest-Tests im Check `tests` grün.
 - **Regeln:** [`iso25010.md`](../../qualitaet/iso25010.md). „Erfüllt“ heißt: Der genannte Beleg wurde ausgeführt oder gelesen. Wo nur eine Stichprobe oder eine automatische Prüfung dahintersteht, sagt es der Status.
 
 ## Ergebnis
