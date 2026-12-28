@@ -94,7 +94,7 @@ const LAST_DAY = '2099-12-31';
 /** Kalendertag JJJJ-MM-TT, den es wirklich gibt, in den Jahren 2000 bis 2099. */
 export function calendarDay(message = 'Bitte wähle ein gültiges Datum.') {
   return z.iso
-    .date({ error: message })
+    .date({ error: message, abort: true }) // sonst überschreibt die Meldung zum Bereich diese
     .refine((day) => day >= FIRST_DAY && day <= LAST_DAY, {
       error: 'Bitte wähle ein Datum zwischen 2000 und 2099.',
     });

@@ -56,8 +56,8 @@ it.each([
 ] as const)('AK-A-3b: %s %s leert auch das __Host-Cookie der Produktion', async (method, url, body) => {
   const api = apiApp({ env: { COOKIE_SECURE: 'true' } });
   const person = api.user();
-  const res = await request(api.app)
-    [method](url)
+  const agent = request(api.app);
+  const res = await agent[method](url)
     .set('X-WG-Client', 'web')
     .set('Cookie', `__Host-wg_session=${person.token}`)
     .send(body);
