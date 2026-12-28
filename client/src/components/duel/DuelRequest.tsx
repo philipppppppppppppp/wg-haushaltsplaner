@@ -28,7 +28,9 @@ interface Props {
 export function DuelRequest({ duel, actions, onPlay }: Props) {
   const hint = useAwayHint(duel);
   const busy = actions.isBusy(duel);
-  const { challenger, challengerStake } = duel;
+  const { challenger, challengerStake, game } = duel;
+  // Die Spieloberfläche der Minispiele folgt (#65); bis dahin lässt sich nur ablehnen.
+  const playable = game === 'ssp';
   return (
     <li className="wg-request wg-request--duel">
       <div className="wg-request__body">
@@ -44,16 +46,24 @@ export function DuelRequest({ duel, actions, onPlay }: Props) {
         </p>
       </div>
       {hint && <p className="wg-meta">{hint}</p>}
+      {!playable && (
+        <p className="wg-meta">
+          Dieses Spiel gibt es in deiner Version noch nicht. Lehne ab oder warte auf das nächste
+          Update.
+        </p>
+      )}
       <div className="wg-row">
-        <Button
-          variant="accent"
-          disabled={busy}
-          onClick={() => onPlay(duel)}
-          aria-label={`Spielen gegen ${challenger.name} um ${challengerStake.title}`}
-        >
-          <Icon name="duel" />
-          Spielen
-        </Button>
+        {playable && (
+          <Button
+            variant="accent"
+            disabled={busy}
+            onClick={() => onPlay(duel)}
+            aria-label={`Spielen gegen ${challenger.name} um ${challengerStake.title}`}
+          >
+            <Icon name="duel" />
+            Spielen
+          </Button>
+        )}
         <Button
           variant="ghost"
           busy={busy}

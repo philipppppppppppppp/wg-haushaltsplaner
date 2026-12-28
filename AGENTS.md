@@ -5,7 +5,7 @@ Diese Datei gilt für alle Agenten im Projekt. GitHub Copilot lädt sie automati
 ## Projekt in Kürze
 
 - **WG-Haushaltsplaner:** Funktionen F1–F7 (siehe `README.md`), Meilensteine M0–M4.
-- **Technik:** Monorepo mit npm workspaces. `client/` mit React, Vite und TypeScript, `server/` mit Node.js, Express, TypeScript und SQLite. Tests mit Vitest und Playwright, Mobile später über Capacitor.
+- **Technik:** Monorepo mit npm workspaces. `client/` mit React, Vite und TypeScript, `server/` mit Node.js, Express, TypeScript und SQLite, `spiele/` mit den Regeln der Minispiele für beide. Tests mit Vitest und Playwright, Mobile später über Capacitor.
 - **Sprache:** Deutsch in Doku, Issues, Pull Requests und Oberfläche. Code-Bezeichner auf Englisch.
 - **Qualität:** Q-Regeln nach ISO/IEC 25010:2023 in `docs/qualitaet/iso25010.md`.
 - **Mensch:** Philipp gibt Ziele vor, gibt frei und entscheidet. Er schreibt keinen Code.
@@ -39,7 +39,7 @@ Danach nimmt der Koordinator das nächste Issue aus **4 Bereit**, dessen Abhäng
 | Produkt & Projekt | `pm` | `docs/anforderungen/`, `docs/entscheidungen/`, `docs/github-struktur.md`, `docs/bilder/`, `AGENTS.md`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`, Issues, Meilensteine | alle |
 | UI/UX-Design | `ux` | `docs/design/`, `docs/prototyp/`, `client/src/styles/` | FE |
 | Frontend & Mobile | `fe` | `client/` (ohne `client/src/styles/`) | QA |
-| Backend & Datenbank | `be` | `server/` (ohne `routes.ts`), `docs/datenmodell/` | API, QA |
+| Backend & Datenbank | `be` | `server/` (ohne `routes.ts`), `spiele/`, `docs/datenmodell/` | API, QA |
 | API & Schnittstellen | `api` | `docs/api/`, `server/src/**/routes.ts` | BE, FE |
 | Qualität & Tests | `qa` | `e2e/`, `docs/qa/`, Test-Konfiguration | alle (Review) |
 | Sicherheit & Datenschutz | `sec` | `docs/sicherheit/`, `SECURITY.md`, Login- und Prüf-Middleware im Server | alle (Review) |

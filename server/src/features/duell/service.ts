@@ -1,8 +1,10 @@
 /**
- * Duell: Schere-Stein-Papier um Aufgaben (US-F3-1 bis US-F3-3). Ändernde Aufrufe laufen als
+ * Duell um Aufgaben: Schere-Stein-Papier oder ein Minispiel aus dem Paket spiele/
+ * (US-F3-1 bis US-F3-5). Ändernde Aufrufe laufen als
  * „immediate“-Transaktion: Bei zwei gleichzeitigen Annahmen wertet genau eine aus (AK-F3-2g).
- * Keine Fehlermeldung hängt von den verdeckten Zügen ab (AK-F3-1d).
+ * Keine Fehlermeldung hängt von verdeckten Zügen, Protokollen oder Punkten ab (AK-F3-1d).
  */
+import type { GameId } from 'spiele';
 import type { Db } from '../../db/database.js';
 import type { Actor } from '../../domain/actor.js';
 import { dayOf, type Clock } from '../../domain/clock.js';
@@ -12,8 +14,10 @@ import { listMembers, requireMember } from '../../domain/members.js';
 import { expireOffersForTask } from '../../domain/offers.js';
 import { requireTask, setAssignee, type TaskRecord } from '../../domain/tasks.js';
 import { AppError } from '../../lib/errors.js';
-import { evaluate, isMoves, type Move, type Side } from './evaluate.js';
-import { packMoves, unpackMoves } from './moves.js';
+import { invalid, logEntry, movesEntry, type Entry, type Stored } from './entry.js';
+import { evaluate, higherScore, type Move, type Side } from './evaluate.js';
+import { unpackMoves } from './moves.js';
+import { releaseRun, startRun, submitRun, type DuelRun } from './runs.js';
 import {
   duelViewer,
   selectDuels,
@@ -23,17 +27,12 @@ import {
   type UnresolvedDuelView,
 } from './view.js';
 
-export interface DuelInput {
-  opponentId: number;
-  stakeTaskId: number;
-  moves: Move[];
-}
+/** Schere-Stein-Papier mit Zügen, oder ein Minispiel mit Startlage und Protokoll. */
+export type DuelInput = { opponentId: number; stakeTaskId: number } & (
+  { game?: 'ssp'; moves: Move[] } | { runId: number; log?: string }
+);
 
-export interface DuelPlayInput {
-  duelId: number;
-  stakeTaskId: number;
-  moves: Move[];
-}
+export type DuelPlayInput = { duelId: number; stakeTaskId: number } & Entry;
 
 /** AK-F3-1e, AK-F3-2d: welche Seite darf was (auch Admins dürfen nicht für andere). */
 const ACTING_SIDE = {
@@ -42,14 +41,32 @@ const ACTING_SIDE = {
   withdraw: 'challengerId',
 } as const;
 
-const invalid = (field: string, message: string) =>
-  new AppError(400, 'UNGUELTIGE_EINGABE', 'Bitte prüfe deine Eingaben.', { [field]: message });
-
 const notOpen = () => new AppError(409, 'DUELL_NICHT_OFFEN', 'Dieses Duell gilt nicht mehr.');
 
-/** AK-F3-1b: genau drei gültige Züge. Die Meldung wiederholt die Eingabe nicht. */
-function assertMoves(moves: readonly Move[]): void {
-  if (!isMoves(moves)) throw invalid('moves', 'Wähle für alle 3 Runden Schere, Stein oder Papier.');
+interface NewDuel {
+  game: GameId | 'ssp';
+  seed: number | null;
+  entry: Stored;
+}
+
+/** Was die herausfordernde Person einsetzt. Bei Minispielen hält die Startlage das Ergebnis fest. */
+function newDuel(db: Db, actor: Actor, input: DuelInput): NewDuel {
+  if (!('runId' in input)) return { game: 'ssp', seed: null, entry: movesEntry(input) };
+  return submitRun(db, actor, input);
+}
+
+/** Prüft die Eingabe der herausgeforderten Person und wertet gegen die verdeckte Seite aus. */
+function judge(db: Db, duel: DuelRow, input: Entry): { entry: Stored; winner: Side | null } {
+  const entry =
+    duel.game === 'ssp' ? movesEntry(input) : logEntry(input, duel.game, duel.seed!);
+  const hidden = db
+    .prepare('SELECT challenger_moves AS moves, challenger_score AS score FROM duels WHERE id = ?')
+    .get(duel.id) as { moves: string | null; score: number | null };
+  const winner =
+    duel.game === 'ssp'
+      ? evaluate(unpackMoves(hidden.moves!), unpackMoves(entry.moves!)).winner
+      : higherScore(hidden.score!, entry.score!);
+  return { entry, winner };
 }
 
 export function createDuellService(db: Db, deps: Clock) {
@@ -73,13 +90,20 @@ export function createDuellService(db: Db, deps: Clock) {
     return row;
   }
 
-  /** Beendet ohne Spiel. Die verdeckten Züge werden dabei gelöscht. */
+  /**
+   * Beendet ohne Spiel. Verdeckte Züge, Protokoll und Punkte verschwinden aus dem Duell. Nach
+   * Ablehnen ist die Startlage frei, nach Zurückziehen bleibt sie samt Ergebnis.
+   */
   function close(actor: Actor, duelId: number, action: 'decline' | 'withdraw'): UnresolvedDuelView {
     return db
       .transaction(() => {
-        openDuel(actor, duelId, action);
+        const duel = openDuel(actor, duelId, action);
+        if (action === 'decline' && duel.game !== 'ssp') {
+          releaseRun(db, actor.wgId, duel.challengerId, duel.game);
+        }
         db.prepare(
-          'UPDATE duels SET status = ?, challenger_moves = NULL, resolved_at = ? WHERE id = ?',
+          `UPDATE duels SET status = ?, challenger_moves = NULL, challenger_log = NULL,
+           challenger_score = NULL, resolved_at = ? WHERE id = ?`,
         ).run(action === 'decline' ? 'declined' : 'withdrawn', deps.now().toISOString(), duelId);
         return view(actor.wgId, duelId) as UnresolvedDuelView;
       })
@@ -122,23 +146,28 @@ export function createDuellService(db: Db, deps: Clock) {
       return { incoming: open('opponent_id'), outgoing: open('challenger_id'), history };
     },
 
+    /** AK-F3-4b: die bestehende Startlage, sonst eine neue. */
+    startRun(actor: Actor, input: { game: GameId }): DuelRun {
+      return db.transaction(() => startRun(db, actor, input.game, deps.now())).immediate();
+    },
+
     challenge(actor: Actor, input: DuelInput): UnresolvedDuelView {
       return db
         .transaction(() => {
           if (input.opponentId === actor.userId) {
             throw invalid('opponentId', 'Wähle eine andere Person als dich selbst.');
           }
-          assertMoves(input.moves);
           requireMember(listMembers(db, actor.wgId), input.opponentId);
           const stake = requireTask(db, actor.wgId, input.stakeTaskId);
           assertOwnActiveTask(stake, actor.userId);
           const now = deps.now();
           assertMayReceive(db, actor.wgId, [[input.opponentId, stake]], dayOf(now));
+          const { game, seed, entry } = newDuel(db, actor, input);
           const id = db
             .prepare(
-              `INSERT INTO duels (wg_id, challenger_id, opponent_id, challenger_task_id,
-                                  challenger_moves, created_at)
-               VALUES (?, ?, ?, ?, ?, ?) RETURNING id`,
+              `INSERT INTO duels (wg_id, challenger_id, opponent_id, challenger_task_id, game, seed,
+                                  challenger_moves, challenger_log, challenger_score, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
             )
             .pluck()
             .get(
@@ -146,7 +175,11 @@ export function createDuellService(db: Db, deps: Clock) {
               actor.userId,
               input.opponentId,
               stake.id,
-              packMoves(input.moves),
+              game,
+              seed,
+              entry.moves,
+              entry.log,
+              entry.score,
               now.toISOString(),
             ) as number;
           return view(actor.wgId, id) as UnresolvedDuelView;
@@ -159,14 +192,13 @@ export function createDuellService(db: Db, deps: Clock) {
       return db
         .transaction(() => {
           const duel = openDuel(actor, input.duelId, 'play');
-          assertMoves(input.moves);
           const stakes = {
             challenger: challengerStake(actor.wgId, duel),
             opponent: requireTask(db, actor.wgId, input.stakeTaskId),
           };
           assertOwnActiveTask(stakes.opponent, actor.userId);
           const now = deps.now();
-          // AK-F3-2f: beide Richtungen prüfen, bevor die Züge gelesen werden.
+          // AK-F3-2f: beide Richtungen prüfen, bevor etwas Verdecktes gelesen wird.
           assertMayReceive(
             db,
             actor.wgId,
@@ -176,15 +208,21 @@ export function createDuellService(db: Db, deps: Clock) {
             ],
             dayOf(now),
           );
-          const hidden = db
-            .prepare('SELECT challenger_moves FROM duels WHERE id = ?')
-            .pluck()
-            .get(duel.id) as string;
+          const { entry, winner } = judge(db, duel, input);
           db.prepare(
             `UPDATE duels SET status = 'finished', opponent_task_id = ?, opponent_moves = ?,
-             resolved_at = ? WHERE id = ?`,
-          ).run(stakes.opponent.id, packMoves(input.moves), now.toISOString(), duel.id);
-          transfer(evaluate(unpackMoves(hidden), input.moves).winner, duel, stakes);
+             opponent_log = ?, opponent_score = ?, resolved_at = ? WHERE id = ?`,
+          ).run(
+            stakes.opponent.id,
+            entry.moves,
+            entry.log,
+            entry.score,
+            now.toISOString(),
+            duel.id,
+          );
+          // Gegen die Startlage ist gespielt: Die nächste Herausforderung bekommt eine neue.
+          if (duel.game !== 'ssp') releaseRun(db, actor.wgId, duel.challengerId, duel.game);
+          transfer(winner, duel, stakes);
           // R6: auch bei Unentschieden verfällt alles andere zu beiden Einsätzen.
           expireOffersForTask(db, stakes.challenger.id, now);
           expireOffersForTask(db, stakes.opponent.id, now);

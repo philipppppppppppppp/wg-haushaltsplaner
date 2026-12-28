@@ -22,6 +22,7 @@ it('WG gründen, beitreten, planen, abhaken, tauschen, abwesend, entfernen, rüc
     '002_wg_plan_tausch.sql',
     '003_duell.sql',
     '004_kosten_einkauf.sql',
+    '005_minispiele.sql',
   ]);
   let instant = START;
   const clock = { now: () => new Date(instant) };

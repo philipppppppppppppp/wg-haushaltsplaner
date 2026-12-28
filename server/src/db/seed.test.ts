@@ -56,7 +56,31 @@ describe('Demo-Daten', () => {
       { challenger: { name: 'Jonas' }, challengerStake: { title: 'Pflanzen gießen' } },
     ]);
     const anna = duell.list(as(context.userIds.anna));
-    expect([anna.incoming, anna.outgoing, anna.history]).toEqual([[], [], []]);
+    expect([anna.incoming, anna.outgoing]).toEqual([[], []]);
+  });
+
+  it('AK-F3-3a, AK-F3-5c: ein offenes und ein gespieltes Setzkasten-Duell', async () => {
+    const { db, context } = await seeded();
+    const duell = createDuellService(db, deps);
+    const as = (userId: number) => ({ userId, wgId: context.wgId, role: 'member' as const });
+    const open = contracted('DuelList', duell.list(as(context.userIds.jonas))).incoming;
+    expect(open).toMatchObject([{ game: 'setzkasten', challenger: { name: 'Mira' } }]);
+    const { history } = duell.list(as(context.userIds.anna));
+    expect(history).toMatchObject([
+      {
+        game: 'setzkasten',
+        result: {
+          scores: { challenger: 55, opponent: 36 },
+          winner: { name: 'Jonas' },
+          transferredTask: { title: 'Altglas wegbringen' },
+        },
+      },
+    ]);
+    // Zieht Mira zurück, gilt ihr Ergebnis weiter.
+    const mira = as(context.userIds.mira);
+    duell.withdraw(mira, { duelId: open[0]!.id });
+    const run = duell.startRun(mira, { game: 'setzkasten' });
+    expect(run).toMatchObject({ seed: open[0]!.seed, score: expect.any(Number) });
   });
 
   it('AK-F4-3b, AK-F5-1a, AK-F6-1c: Ausgaben aus 6 Monaten, Zahlungen und Einkaufsliste', async () => {

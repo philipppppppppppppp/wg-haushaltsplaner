@@ -33,6 +33,12 @@ function match() {
 }
 
 describe('Herausfordern (US-F3-1)', () => {
+  it('AK-F3-2a: ein gespieltes Schere-Stein-Papier hat genau 3 Runden', () => {
+    const t = match();
+    const done = t.play(t.challenge().id, PAPER);
+    expect(done.result.rounds).toHaveLength(3);
+  });
+
   it('AK-F3-1a: das Duell ist offen, der Plan unverändert', () => {
     const t = match();
     const duel = contracted('UnresolvedDuel', t.challenge());

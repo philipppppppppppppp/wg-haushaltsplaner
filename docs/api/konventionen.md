@@ -78,6 +78,7 @@ Reihenfolge der Prüfungen: angemeldet (401), in einer WG (409 `KEINE_WG`), Eing
 | `PERSON_ABWESEND` | 409 | Jonas ist gerade weg. Das geht erst wieder, wenn Jonas zurück ist. |
 | `ANGEBOT_NICHT_OFFEN` | 409 | Dieses Angebot gilt nicht mehr. |
 | `DUELL_NICHT_OFFEN` | 409 | Dieses Duell gilt nicht mehr. |
+| `DUELL_LAEUFT` | 409 | Deine Herausforderung in diesem Spiel ist noch offen. Warte, bis die andere Person gespielt hat, oder zieh sie zurück. |
 | `VORSCHLAG_VERALTET` | 409 | Die Salden haben sich geändert. Lade die Seite neu und prüfe den Vorschlag. (Auch, wenn sich seit der Anzeige die neueste gültige Zahlung der WG geändert hat.) |
 | `KORB_LEER` | 409 | Im Korb liegt nichts (mehr). Lege zuerst Artikel in den Korb. |
 | `KORB_GEAENDERT` | 409 | Der Korb hat sich geändert. Prüfe die Artikel und den Betrag und rechne dann erneut ab. |
@@ -196,12 +197,13 @@ Hinweise für BE:
 | Funktion | Eingabe | Rückgabe | Endpunkt |
 |---|---|---|---|
 | `list(actor)` | | `DuelList` | `GET /api/duels` |
+| `startRun(actor, …)` | `DuelRunInput` | `DuelRun` | `POST /api/duels/runs` |
 | `challenge(actor, …)` | `DuelInput` | `UnresolvedDuel` | `POST /api/duels` |
 | `play(actor, …)` | `{ duelId } & DuelPlayInput` | `FinishedDuel` | `POST /api/duels/{duelId}/play` |
 | `decline(actor, …)` | `{ duelId }` | `UnresolvedDuel` | `POST /api/duels/{duelId}/decline` |
 | `withdraw(actor, …)` | `{ duelId }` | `UnresolvedDuel` | `POST /api/duels/{duelId}/withdraw` |
 
-Die Züge offener Duelle dürfen in keiner Rückgabe stehen. `result` ist außer bei `finished` immer `null`.
+Züge, Protokolle und Punkte offener Duelle dürfen in keiner Rückgabe stehen. Ein Minispiel-Protokoll, das nicht zur Startlage passt, fehlt oder zu einer schon gespielten Startlage mitgeschickt wird, ist 400 am Feld `log`, eine fremde oder freigegebene `runId` 404, ein schon offenes eigenes Duell im selben Spiel 409 `DUELL_LAEUFT`. `result` ist außer bei `finished` immer `null`.
 
 ### kosten · `createKostenService`
 

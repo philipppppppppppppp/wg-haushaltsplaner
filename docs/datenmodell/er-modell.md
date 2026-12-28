@@ -1,6 +1,6 @@
 # ER-Modell
 
-Stand: 28.12.2026 · Migrationen `001_auth.sql` (SEC), `002_wg_plan_tausch.sql`, `003_duell.sql` und `004_kosten_einkauf.sql` (BE).
+Stand: 28.12.2026 · Migrationen `001_auth.sql` (SEC), `002_wg_plan_tausch.sql`, `003_duell.sql`, `004_kosten_einkauf.sql` und `005_minispiele.sql` (BE).
 
 ```mermaid
 erDiagram
@@ -20,6 +20,8 @@ erDiagram
   tasks ||--o{ duels : "ist Einsatz"
   tasks |o--o{ duels : "ist Gegeneinsatz"
   users ||--o{ duels : "fordert heraus / wird gefordert"
+  wgs ||--o{ duel_runs : "hat"
+  users ||--o{ duel_runs : "hat Startlage"
   wgs ||--o{ absences : "kennt"
   users ||--o{ absences : "ist weg"
   wgs ||--o{ undo_operations : "merkt sich"
@@ -100,10 +102,25 @@ erDiagram
     int opponent_id FK
     int challenger_task_id FK "Einsatz"
     int opponent_task_id FK "erst beim Spielen"
+    text game "ssp oder Kennung aus spiele/"
+    int seed "Startlage; leer bei ssp"
+    text challenger_log "Protokoll, verdeckt; weg ohne Spiel"
+    text opponent_log "Protokoll"
+    int challenger_score "vom Server gerechnet, verdeckt"
+    int opponent_score
     text challenger_moves "3 Züge, verdeckt; weg ohne Spiel"
     text opponent_moves "3 Züge"
     text status "open, finished, declined, withdrawn, expired"
     text resolved_at
+  }
+  duel_runs {
+    int id PK
+    int wg_id FK
+    int user_id FK
+    text game "je Person, WG und Spiel höchstens eine"
+    int seed
+    text log "nach dem Abschicken, verdeckt"
+    int score "ganze Zahl, nur für die eigene Person"
   }
   absences {
     int id PK
@@ -170,7 +187,8 @@ erDiagram
 - **Offene Aufgabe:** nicht gelöscht und nicht pausiert.
 - **Rückgängig (R10):** `undo_operations` hält 10 Minuten lang fest, was wiederhergestellt werden muss. `tasks.revision` zeigt, ob sich die Aufgabe seitdem geändert hat. „Bezahlt“ und „Einkauf abrechnen“ merken sich Urheber und Zeitpunkt in `payments` und `shopping_checkouts`; das Abrechnen lässt sich nur zurücknehmen, solange die Ausgabe unverändert ist (`expenses.revision = 1`).
 - **Geld:** immer ganze Cent. Die Anteile stehen in `expense_shares`, ihre Summe ist der Betrag (R7). Salden werden nicht gespeichert, sondern aus Ausgaben, Anteilen und Zahlungen berechnet (R8), Vorschläge daraus (R9).
-- **Verfall (R5):** offene Angebote und Duelle bekommen `status = 'expired'`. Nur das Rückgängig eines Abhakens holt Angebote zurück; Duelle bleiben verfallen, ihre verdeckten Züge sind gelöscht.
+- **Verfall (R5):** offene Angebote und Duelle bekommen `status = 'expired'`. Nur das Rückgängig eines Abhakens holt Angebote zurück; Duelle bleiben verfallen, ihre verdeckten Züge bzw. Protokolle und Punkte sind im Duell gelöscht. Bei Minispielen bleibt das Ergebnis in `duel_runs`.
+- **Startlagen:** `duel_runs` hält die Zahl und nach dem Abschicken auch Protokoll und Punkte fest. Die Zeile verschwindet erst, wenn gegen sie gespielt oder das Duell abgelehnt wurde (in derselben Transaktion). Zurückziehen und Verfall lassen sie stehen. Der eindeutige Index `duels_open_game` erlaubt je Person und Spiel nur ein offenes Minispiel-Duell. Punkte sind ganze Zahlen (`typeof = 'integer'`).
 - **WG löschen:** Geht die letzte Person, verschwinden alle Daten der WG über `ON DELETE CASCADE`. Konten bleiben.
 - **Zeit:** Zeitpunkte als ISO 8601 in UTC, Kalendertage als `JJJJ-MM-TT` in Europe/Berlin.
 

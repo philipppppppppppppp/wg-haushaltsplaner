@@ -5,6 +5,7 @@
  * Neue Bereiche ergänzen eine eigene seedX(db, context)-Funktion
  * und rufen sie am Ende der Transaktion in seedDemo auf.
  */
+import { GAMES } from 'spiele';
 import { loadBalances } from '../domain/balances.js';
 import { addDays, addMonths, dayOf, type Clock } from '../domain/clock.js';
 import { CATEGORY_NAMES, insertExpense, type Category } from '../domain/expenses.js';
@@ -148,9 +149,87 @@ function seedSwaps(db: Db, ctx: SeedContext): void {
   }
 }
 
+interface DemoDuel {
+  from: Person;
+  to: Person;
+  stake: TaskKey;
+  seed: number;
+  log: string;
+}
+
+/** Ein Setzkasten-Protokoll samt den Punkten, die die Regeln daraus rechnen. */
+function played({ seed, log }: { seed: number; log: string }): number {
+  return GAMES.setzkasten.score(seed, log)!;
+}
+
+/** Wartet auf Jonas; Miras Punkte bleiben verdeckt. */
+const OPEN_GAME: DemoDuel = {
+  from: 'mira',
+  to: 'jonas',
+  stake: 'flur',
+  seed: 20261228,
+  log: '176056225015204155206056126267',
+};
+
+/** Gestern gespielt: Jonas hatte mehr Punkte, seine Aufgabe gehört seither Tim. */
+const FINISHED_GAME = {
+  ...({ from: 'jonas', to: 'tim', stake: 'altglas', seed: 20261227 } as const),
+  log: '066146215145024252104013231205165061',
+  replyStake: 'treppe',
+  replyLog: '066146215145024252104013231',
+} as const;
+
+function seedGameDuels(db: Db, ctx: SeedContext): void {
+  const insert = db.prepare(
+    `INSERT INTO duels (wg_id, challenger_id, opponent_id, challenger_task_id, game, seed,
+                        challenger_log, challenger_score, created_at)
+     VALUES (?, ?, ?, ?, 'setzkasten', ?, ?, ?, ?) RETURNING id`,
+  );
+  const add = ({ from, to, stake, seed, log }: DemoDuel, instant: string) =>
+    insert
+      .pluck()
+      .get(
+        ctx.wgId,
+        ctx.userIds[from],
+        ctx.userIds[to],
+        ctx.taskIds[stake],
+        seed,
+        log,
+        played({ seed, log }),
+        instant,
+      ) as number;
+  add(OPEN_GAME, ctx.now.toISOString());
+  // Die Startlage des offenen Duells bleibt: Zieht Mira zurück, gilt ihr Ergebnis weiter.
+  db.prepare(
+    `INSERT INTO duel_runs (wg_id, user_id, game, seed, log, score, created_at)
+     VALUES (?, ?, 'setzkasten', ?, ?, ?, ?)`,
+  ).run(
+    ctx.wgId,
+    ctx.userIds[OPEN_GAME.from],
+    OPEN_GAME.seed,
+    OPEN_GAME.log,
+    played(OPEN_GAME),
+    ctx.now.toISOString(),
+  );
+
+  const yesterday = `${addDays(ctx.today, -1)}T12:00:00.000Z`;
+  const { seed, replyStake, replyLog } = FINISHED_GAME;
+  db.prepare(
+    `UPDATE duels SET status = 'finished', opponent_task_id = ?, opponent_log = ?,
+     opponent_score = ?, resolved_at = ? WHERE id = ?`,
+  ).run(
+    ctx.taskIds[replyStake],
+    replyLog,
+    played({ seed, log: replyLog }),
+    yesterday,
+    add(FINISHED_GAME, yesterday),
+  );
+}
+
 /**
- * Ein offenes Duell: Jonas fordert Mira heraus, Einsatz „Pflanzen gießen“. Anna bleibt außen vor,
- * damit ihre Anfragen (ein Tausch von Jonas) so bleiben, wie die Testliste sie beschreibt.
+ * Zwei offene Duelle (Jonas fordert Mira mit Schere-Stein-Papier, Mira Jonas im Setzkasten) und
+ * ein gespieltes. Anna bleibt außen vor, damit ihre Anfragen (ein Tausch von Jonas) so bleiben,
+ * wie die Testliste sie beschreibt.
  */
 function seedDuels(db: Db, ctx: SeedContext): void {
   db.prepare(
@@ -158,6 +237,7 @@ function seedDuels(db: Db, ctx: SeedContext): void {
                         created_at)
      VALUES (?, ?, ?, ?, 'rps', ?)`,
   ).run(ctx.wgId, ctx.userIds.jonas, ctx.userIds.mira, ctx.taskIds.pflanzen, ctx.now.toISOString());
+  seedGameDuels(db, ctx);
 }
 
 /** [Person, von, bis (Tage ab heute), Grund] */

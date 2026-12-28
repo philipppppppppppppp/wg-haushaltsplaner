@@ -17,14 +17,24 @@ const lists = ({ op }: Entry, status: number) => String(status) in op.responses;
 
 const raw = (test: Test, body: string) => test.set('Content-Type', 'application/json').send(body);
 
+interface BodySchema {
+  $ref?: string;
+  properties?: object;
+  oneOf?: BodySchema[];
+}
+
+/** Alle Feldnamen eines Schemas, bei oneOf die aller Formen. */
+function fieldNames(schema: BodySchema): string[] {
+  const name = schema.$ref?.split('/').pop();
+  const target = name ? (contract.components.schemas[name] as BodySchema) : schema;
+  const nested = (target.oneOf ?? []).flatMap(fieldNames);
+  return [...new Set([...Object.keys(target.properties ?? {}), ...nested])];
+}
+
 /** Alle Feldnamen des Bodys laut Vertrag. */
 function bodyFields({ op }: Entry): string[] {
-  const schema = op.requestBody?.content?.['application/json'].schema as
-    { $ref?: string } | undefined;
-  const name = schema?.$ref?.split('/').pop();
-  if (!name) return [];
-  const component = contract.components.schemas[name] as { properties?: object };
-  return Object.keys(component.properties ?? {});
+  const schema = op.requestBody?.content?.['application/json'].schema as BodySchema | undefined;
+  return schema ? fieldNames(schema) : [];
 }
 
 /** Leere, falsch geformte und falsch getypte Eingaben. */

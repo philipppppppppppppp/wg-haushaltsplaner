@@ -96,6 +96,8 @@ export const duel = (values: Partial<UnresolvedDuel> = {}): UnresolvedDuel => ({
   challenger: ben,
   opponent: anna,
   challengerStake: brief(kitchen),
+  game: 'ssp',
+  seed: null,
   opponentStake: null,
   status: 'open',
   createdAt: '2026-12-26T09:00:00.000Z',
@@ -110,11 +112,14 @@ export const finishedDuel = (result: Partial<FinishedDuel['result']> = {}): Fini
   challenger: ben,
   opponent: anna,
   challengerStake: brief(kitchen),
+  game: 'ssp',
+  seed: null,
   opponentStake: brief(bath),
   status: 'finished',
   createdAt: '2026-12-23T09:00:00.000Z',
   resolvedAt: '2026-12-24T09:00:00.000Z',
   result: {
+    scores: null,
     rounds: [
       { challengerMove: 'paper', opponentMove: 'scissors', winner: 'opponent' },
       { challengerMove: 'rock', opponentMove: 'rock', winner: null },

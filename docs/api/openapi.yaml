@@ -958,6 +958,8 @@ paths:
                       id: 14
                       title: Staubsaugen Flur
                       dueDate: 2026-12-28
+                    game: ssp
+                    seed: null
                     opponentStake: null
                     status: open
                     createdAt: 2026-12-26T12:00:00.000Z
@@ -1804,7 +1806,7 @@ paths:
         - duell
       summary: Duelle
       description: |-
-        Offene sehen nur die zwei Beteiligten, ohne Züge. history: letzte 10 abgeschlossene der WG; beendete mit allen Zügen.
+        Offene sehen nur die zwei Beteiligten, ohne Züge, Protokolle und Punkte. history: letzte 10 abgeschlossene der WG; beendete mit allen Zügen bzw. den Punkten.
 
         AK: AK-F3-1d, AK-F3-3a, AK-F3-3b
       security:
@@ -1836,6 +1838,8 @@ paths:
                       id: 14
                       title: Staubsaugen Flur
                       dueDate: 2026-12-28
+                    game: ssp
+                    seed: null
                     opponentStake: null
                     status: open
                     createdAt: 2026-12-26T12:00:00.000Z
@@ -1858,6 +1862,8 @@ paths:
                       id: 14
                       title: Staubsaugen Flur
                       dueDate: 2026-12-28
+                    game: ssp
+                    seed: null
                     opponentStake:
                       id: 11
                       title: Bad putzen
@@ -1866,6 +1872,7 @@ paths:
                     createdAt: 2026-12-26T12:00:00.000Z
                     resolvedAt: 2026-12-26T12:00:00.000Z
                     result:
+                      scores: null
                       rounds:
                         - challengerMove: paper
                           opponentMove: scissors
@@ -1899,9 +1906,9 @@ paths:
         - duell
       summary: Herausfordern
       description: |-
-        Eigener Einsatz und 3 verdeckte Züge. Die Antwort enthält die Züge nicht. opponentId = ich selbst: 400. „Zufällig wählen“ macht die App.
+        Eigener Einsatz und entweder 3 verdeckte Züge (Schere, Stein, Papier) oder eine Startlage eines Minispiels (runId aus /api/duels/runs). Ist sie noch nicht gespielt, ist log Pflicht; die Punkte rechnet der Server daraus und hält beides an der Startlage fest. Ist sie schon gespielt (nach Zurückziehen oder Verfall), fehlt log und das gespeicherte Ergebnis zählt, sonst 400 am Feld log. Je Person und Spiel ist höchstens ein Minispiel-Duell offen (409 DUELL_LAEUFT). Bei jedem Fehler wird nichts gespeichert. Die Antwort enthält weder Züge noch Protokoll oder Punkte. opponentId = ich selbst: 400. Unbekannte, fremde oder freigegebene runId (dagegen gespielt oder abgelehnt): 404. „Zufällig wählen“ macht die App.
 
-        AK: AK-F3-1a, AK-F3-1b, AK-F3-1c, AK-F3-1d, AK-F7-2c
+        AK: AK-F3-1a, AK-F3-1b, AK-F3-1c, AK-F3-1d, AK-F3-4d, AK-F3-5a, AK-F3-5b, AK-F3-5e, AK-F7-2c
       security:
         - bearerAuth: []
         - cookieAuth: []
@@ -1913,13 +1920,23 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/DuelInput"
-            example:
-              opponentId: 2
-              stakeTaskId: 11
-              moves:
-                - rock
-                - paper
-                - scissors
+            examples:
+              zuege:
+                summary: Schere, Stein, Papier
+                value:
+                  opponentId: 2
+                  stakeTaskId: 11
+                  moves:
+                    - rock
+                    - paper
+                    - scissors
+              minispiel:
+                summary: Minispiel
+                value:
+                  opponentId: 2
+                  stakeTaskId: 11
+                  runId: 7
+                  log: "000120"
       responses:
         "201":
           description: Erfolgreich
@@ -1943,6 +1960,8 @@ paths:
                   id: 14
                   title: Staubsaugen Flur
                   dueDate: 2026-12-28
+                game: ssp
+                seed: null
                 opponentStake: null
                 status: open
                 createdAt: 2026-12-26T12:00:00.000Z
@@ -1957,7 +1976,54 @@ paths:
         "404":
           $ref: "#/components/responses/Fehler404NichtGefunden"
         "409":
-          $ref: "#/components/responses/Fehler409AufgabePausiertKeineWgNichtDeineAufgabePersonAbwesend"
+          $ref: "#/components/responses/Fehler409AufgabePausiertDuellLaeuftKeineWgNichtDeineAufgabePersonAbwesend"
+        "413":
+          $ref: "#/components/responses/Fehler413ZuGross"
+        "429":
+          $ref: "#/components/responses/Fehler429ZuVieleVersuche"
+  /api/duels/runs:
+    post:
+      operationId: startDuelRun
+      tags:
+        - duell
+      summary: Startlage für ein Minispiel holen
+      description: |-
+        Liefert die Zahl (seed), aus der das Spiel entsteht. Je Person, WG und Spiel gibt es höchstens eine Startlage. Sie bleibt, bis jemand dagegen gespielt oder das Duell abgelehnt hat. score ist null, solange nicht abgeschickt, sonst das eigene feste Ergebnis (nur die eigene Person bekommt es). Ist schon ein eigenes Duell in diesem Spiel offen: 409 DUELL_LAEUFT. Üben ohne Einsatz braucht diesen Aufruf nicht.
+
+        AK: AK-F3-4b, AK-F3-4d, AK-F3-5a, AK-F3-5e
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - $ref: "#/components/parameters/client"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DuelRunInput"
+            example:
+              game: setzkasten
+      responses:
+        "200":
+          description: Erfolgreich
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DuelRun"
+              example:
+                runId: 7
+                game: setzkasten
+                seed: 2718281828
+                score: null
+        "400":
+          $ref: "#/components/responses/Fehler400UngueltigeEingabe"
+        "401":
+          $ref: "#/components/responses/Fehler401NichtAngemeldet"
+        "403":
+          $ref: "#/components/responses/Fehler403Csrf"
+        "409":
+          $ref: "#/components/responses/Fehler409DuellLaeuftKeineWg"
         "413":
           $ref: "#/components/responses/Fehler413ZuGross"
         "429":
@@ -1969,9 +2035,9 @@ paths:
         - duell
       summary: Annehmen und spielen
       description: |-
-        Nur die herausgeforderte Person. Wertet sofort nach R6 aus. Bei 409 PERSON_ABWESEND bleibt das Duell offen und nichts wird gespeichert.
+        Nur die herausgeforderte Person. Passend zum Spiel des Duells: moves bei ssp, log bei einem Minispiel (die falsche Form ergibt 400). Wertet sofort nach R6 aus. Bei 409 PERSON_ABWESEND bleibt das Duell offen und nichts wird gespeichert.
 
-        AK: AK-F3-2a, AK-F3-2b, AK-F3-2c, AK-F3-2d, AK-F3-2e, AK-F3-2f, AK-F3-2g
+        AK: AK-F3-2a, AK-F3-2b, AK-F3-2c, AK-F3-2d, AK-F3-2e, AK-F3-2f, AK-F3-2g, AK-F3-5c, AK-F3-5d
       security:
         - bearerAuth: []
         - cookieAuth: []
@@ -1984,12 +2050,20 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/DuelPlayInput"
-            example:
-              stakeTaskId: 11
-              moves:
-                - scissors
-                - rock
-                - rock
+            examples:
+              zuege:
+                summary: Schere, Stein, Papier
+                value:
+                  stakeTaskId: 11
+                  moves:
+                    - scissors
+                    - rock
+                    - rock
+              minispiel:
+                summary: Minispiel
+                value:
+                  stakeTaskId: 11
+                  log: "000120"
       responses:
         "200":
           description: Erfolgreich
@@ -2013,6 +2087,8 @@ paths:
                   id: 14
                   title: Staubsaugen Flur
                   dueDate: 2026-12-28
+                game: ssp
+                seed: null
                 opponentStake:
                   id: 11
                   title: Bad putzen
@@ -2021,6 +2097,7 @@ paths:
                 createdAt: 2026-12-26T12:00:00.000Z
                 resolvedAt: 2026-12-26T12:00:00.000Z
                 result:
+                  scores: null
                   rounds:
                     - challengerMove: paper
                       opponentMove: scissors
@@ -2095,6 +2172,8 @@ paths:
                   id: 14
                   title: Staubsaugen Flur
                   dueDate: 2026-12-28
+                game: ssp
+                seed: null
                 opponentStake: null
                 status: declined
                 createdAt: 2026-12-26T12:00:00.000Z
@@ -2153,6 +2232,8 @@ paths:
                   id: 14
                   title: Staubsaugen Flur
                   dueDate: 2026-12-28
+                game: ssp
+                seed: null
                 opponentStake: null
                 status: withdrawn
                 createdAt: 2026-12-26T12:00:00.000Z
@@ -3302,7 +3383,7 @@ paths:
         - datenschutz
       summary: Meine Daten
       description: |-
-        Nur eigene Daten der aktuellen WG. Ohne Passwort-Hash, Tokens, fremde E-Mails und ohne Züge offener Duelle. Ohne WG sind die Listen leer.
+        Nur eigene Daten der aktuellen WG. Ohne Passwort-Hash, Tokens, fremde E-Mails und ohne Züge, Protokolle oder Punkte offener Duelle. Ohne WG sind die Listen leer.
 
         AK: AK-D-1a, AK-D-1b, AK-D-1c, AK-F3-1d
       security:
@@ -3397,6 +3478,8 @@ paths:
                       id: 14
                       title: Staubsaugen Flur
                       dueDate: 2026-12-28
+                    game: ssp
+                    seed: null
                     opponentStake:
                       id: 11
                       title: Bad putzen
@@ -3405,6 +3488,7 @@ paths:
                     createdAt: 2026-12-26T12:00:00.000Z
                     resolvedAt: 2026-12-26T12:00:00.000Z
                     result:
+                      scores: null
                       rounds:
                         - challengerMove: paper
                           opponentMove: scissors
@@ -4132,6 +4216,46 @@ components:
                 error:
                   code: KEINE_WG
                   message: Gründe zuerst eine WG oder tritt mit einem Code bei.
+    Fehler409DuellLaeuftKeineWg:
+      description: "Zustand passt nicht: DUELL_LAEUFT, KEINE_WG"
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - error
+            properties:
+              error:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    enum:
+                      - DUELL_LAEUFT
+                      - KEINE_WG
+                  message:
+                    type: string
+                    minLength: 1
+                  fields:
+                    type: object
+                    additionalProperties:
+                      type: string
+          examples:
+            DUELL_LAEUFT:
+              value:
+                error:
+                  code: DUELL_LAEUFT
+                  message: Deine Herausforderung in diesem Spiel ist noch offen. Warte, bis die andere Person gespielt hat, oder zieh sie zurück.
+            KEINE_WG:
+              value:
+                error:
+                  code: KEINE_WG
+                  message: Gründe zuerst eine WG oder tritt mit einem Code bei.
     Fehler409BereitsInWg:
       description: "Zustand passt nicht: BEREITS_IN_WG"
       content:
@@ -4664,8 +4788,8 @@ components:
                 error:
                   code: KEINE_WG
                   message: Gründe zuerst eine WG oder tritt mit einem Code bei.
-    Fehler409AufgabePausiertKeineWgNichtDeineAufgabePersonAbwesend:
-      description: "Zustand passt nicht: AUFGABE_PAUSIERT, KEINE_WG, NICHT_DEINE_AUFGABE, PERSON_ABWESEND"
+    Fehler409AufgabePausiertDuellLaeuftKeineWgNichtDeineAufgabePersonAbwesend:
+      description: "Zustand passt nicht: AUFGABE_PAUSIERT, DUELL_LAEUFT, KEINE_WG, NICHT_DEINE_AUFGABE, PERSON_ABWESEND"
       content:
         application/json:
           schema:
@@ -4685,6 +4809,7 @@ components:
                     type: string
                     enum:
                       - AUFGABE_PAUSIERT
+                      - DUELL_LAEUFT
                       - KEINE_WG
                       - NICHT_DEINE_AUFGABE
                       - PERSON_ABWESEND
@@ -4701,6 +4826,11 @@ components:
                 error:
                   code: AUFGABE_PAUSIERT
                   message: Diese Aufgabe ist pausiert. Setze sie zuerst fort.
+            DUELL_LAEUFT:
+              value:
+                error:
+                  code: DUELL_LAEUFT
+                  message: Deine Herausforderung in diesem Spiel ist noch offen. Warte, bis die andere Person gespielt hat, oder zieh sie zurück.
             KEINE_WG:
               value:
                 error:
@@ -4988,6 +5118,7 @@ components:
         - PERSON_ABWESEND
         - ANGEBOT_NICHT_OFFEN
         - DUELL_NICHT_OFFEN
+        - DUELL_LAEUFT
         - VORSCHLAG_VERALTET
         - KORB_LEER
         - KORB_GEAENDERT
@@ -5554,6 +5685,71 @@ components:
         $ref: "#/components/schemas/Move"
       minItems: 3
       maxItems: 3
+    MiniGameId:
+      type: string
+      description: Kennung eines Minispiels (Paket spiele/, GAME_IDS)
+      enum:
+        - setzkasten
+    GameId:
+      description: ssp ist Schere, Stein, Papier
+      anyOf:
+        - type: string
+          enum:
+            - ssp
+        - $ref: "#/components/schemas/MiniGameId"
+    Seed:
+      type: integer
+      description: Aus dieser Zahl entsteht das Spiel; beide Seiten bekommen dieselbe
+      minimum: 0
+      maximum: 4294967295
+    DuelLog:
+      type: string
+      description: Protokoll der Eingaben, Aufbau je Spiel. Punkte schickt die App nie.
+      maxLength: 20000
+      pattern: "^[!-~]*$"
+    DuelScores:
+      type: object
+      additionalProperties: false
+      required:
+        - challenger
+        - opponent
+      properties:
+        challenger:
+          $ref: "#/components/schemas/Score"
+        opponent:
+          $ref: "#/components/schemas/Score"
+    Score:
+      type: integer
+      minimum: 0
+      maximum: 99999
+    DuelRunInput:
+      type: object
+      additionalProperties: false
+      required:
+        - game
+      properties:
+        game:
+          $ref: "#/components/schemas/MiniGameId"
+    DuelRun:
+      type: object
+      additionalProperties: false
+      required:
+        - runId
+        - game
+        - seed
+        - score
+      properties:
+        runId:
+          $ref: "#/components/schemas/Id"
+        game:
+          $ref: "#/components/schemas/MiniGameId"
+        seed:
+          $ref: "#/components/schemas/Seed"
+        score:
+          description: Das eigene feste Ergebnis; null, solange die Startlage nicht gespielt ist
+          anyOf:
+            - $ref: "#/components/schemas/Score"
+            - type: "null"
     DuelRound:
       type: object
       additionalProperties: false
@@ -5577,17 +5773,23 @@ components:
       type: object
       additionalProperties: false
       required:
+        - scores
         - rounds
         - challengerWins
         - opponentWins
         - winner
         - transferredTask
       properties:
+        scores:
+          description: Punkte eines Minispiels; bei ssp null
+          anyOf:
+            - $ref: "#/components/schemas/DuelScores"
+            - type: "null"
         rounds:
           type: array
+          description: Bei ssp genau 3 Runden; bei Minispielen leer
           items:
             $ref: "#/components/schemas/DuelRound"
-          minItems: 3
           maxItems: 3
         challengerWins:
           type: integer
@@ -5618,6 +5820,8 @@ components:
         - opponent
         - challengerStake
         - opponentStake
+        - game
+        - seed
         - status
         - createdAt
         - resolvedAt
@@ -5631,6 +5835,13 @@ components:
           $ref: "#/components/schemas/PersonRef"
         challengerStake:
           $ref: "#/components/schemas/TaskBrief"
+        game:
+          $ref: "#/components/schemas/GameId"
+        seed:
+          description: Startlage des Minispiels; bei ssp null
+          anyOf:
+            - $ref: "#/components/schemas/Seed"
+            - type: "null"
         opponentStake:
           type: "null"
         status:
@@ -5657,6 +5868,8 @@ components:
         - opponent
         - challengerStake
         - opponentStake
+        - game
+        - seed
         - status
         - createdAt
         - resolvedAt
@@ -5670,6 +5883,13 @@ components:
           $ref: "#/components/schemas/PersonRef"
         challengerStake:
           $ref: "#/components/schemas/TaskBrief"
+        game:
+          $ref: "#/components/schemas/GameId"
+        seed:
+          description: Startlage des Minispiels; bei ssp null
+          anyOf:
+            - $ref: "#/components/schemas/Seed"
+            - type: "null"
         opponentStake:
           $ref: "#/components/schemas/TaskBrief"
         status:
@@ -5704,6 +5924,10 @@ components:
             $ref: "#/components/schemas/Duel"
           maxItems: 10
     DuelInput:
+      oneOf:
+        - $ref: "#/components/schemas/DuelMovesInput"
+        - $ref: "#/components/schemas/DuelLogInput"
+    DuelMovesInput:
       type: object
       additionalProperties: false
       required:
@@ -5715,9 +5939,34 @@ components:
           $ref: "#/components/schemas/Id"
         stakeTaskId:
           $ref: "#/components/schemas/Id"
+        game:
+          type: string
+          enum:
+            - ssp
         moves:
           $ref: "#/components/schemas/Moves"
+    DuelLogInput:
+      type: object
+      additionalProperties: false
+      required:
+        - opponentId
+        - stakeTaskId
+        - runId
+      properties:
+        opponentId:
+          $ref: "#/components/schemas/Id"
+        stakeTaskId:
+          $ref: "#/components/schemas/Id"
+        runId:
+          $ref: "#/components/schemas/Id"
+        log:
+          description: Pflicht, solange die Startlage nicht gespielt ist; danach weglassen
+          $ref: "#/components/schemas/DuelLog"
     DuelPlayInput:
+      oneOf:
+        - $ref: "#/components/schemas/DuelPlayMovesInput"
+        - $ref: "#/components/schemas/DuelPlayLogInput"
+    DuelPlayMovesInput:
       type: object
       additionalProperties: false
       required:
@@ -5728,6 +5977,17 @@ components:
           $ref: "#/components/schemas/Id"
         moves:
           $ref: "#/components/schemas/Moves"
+    DuelPlayLogInput:
+      type: object
+      additionalProperties: false
+      required:
+        - stakeTaskId
+        - log
+      properties:
+        stakeTaskId:
+          $ref: "#/components/schemas/Id"
+        log:
+          $ref: "#/components/schemas/DuelLog"
     Category:
       type: string
       enum:
