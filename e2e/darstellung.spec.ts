@@ -1,5 +1,5 @@
 /*
- * Alle Seiten aus M1 bis M3 (Duelle, Kosten, Einkauf): axe hell und dunkel (AK-M-1c, Q-IA-1), 320/390/820/1440 px ohne
+ * Alle Seiten aus M1 bis M4 (Duelle, Kosten, Einkauf, Anwesenheit, Mehr, Datenschutz): axe hell und dunkel (AK-M-1c, Q-IA-1), 320/390/820/1440 px ohne
  * Querscrollen und mit Tippzielen ab 44 px (AK-M-1b), Navigation je Breite (AK-M-1a).
  */
 import type { Page } from '@playwright/test';
@@ -14,6 +14,7 @@ import {
   offerSwap,
   settlement,
   test,
+  today,
   type Person,
 } from './support.js';
 
@@ -74,6 +75,18 @@ async function audit(page: Page, where: string) {
       await expectNoSevereAxe(page, `${where}, ${colorScheme}, ${size.width} px`);
     }
   }
+}
+
+/**
+ * Bei 320 px noch einmal mit DejaVu Sans: GitHub ersetzt fehlende Schriften breiter als lokal.
+ * Die Vorgabe wird danach wieder entfernt.
+ */
+async function auditWideFont(page: Page, where: string) {
+  await page.setViewportSize(SIZES[0]!);
+  const style = await page.addStyleTag({ content: '* { font-family: "DejaVu Sans" !important; }' });
+  expect.soft(await overflow(page), `${where}: Querscrollen bei 320 px mit DejaVu`).toBe(0);
+  expect.soft(await badTargets(page), `${where}: Tippziele bei 320 px mit DejaVu`).toEqual([]);
+  await style.evaluate((element) => (element as Element).remove());
 }
 
 /** Zwei Personen mit langen, aber erlaubten Namen und Titeln, offenem Angebot und Verlauf. */
@@ -471,4 +484,99 @@ test('Formularfehler in „Neue Ausgabe“ bei 390 px: Feld und Label bleiben un
       head.y + head.height - 0.5,
     );
   }
+});
+
+/** Lange Namen, eine lange Abwesenheit mit 40 Zeichen Grund und eine künftige. */
+async function awayFlat(newFlat: (names: string[], wgName?: string) => Promise<Person[]>) {
+  const [first, second] = (await newFlat(
+    ['Maximiliane-Charlotte Oberbeck', 'Bartholomäus'],
+    'WG Obere Wilhelmshöher Gartenstraße 117b',
+  )) as [Person, Person];
+  const from = today();
+  await call(first.page, 'post', '/api/absences', {
+    userId: second.userId,
+    from,
+    to: from,
+    reason: 'Donaudampfschifffahrtsgesellschaftsreise',
+  });
+  await call(first.page, 'post', '/api/absences', { from, to: from, reason: 'Heimfahrt' });
+  return first;
+}
+
+for (const [name, path] of [
+  ['Anwesenheit', '/anwesenheit'],
+  ['Mehr mit Abwesenden', '/mehr'],
+  ['Mein Plan mit „Wer ist weg?“', '/'],
+  ['Datenschutz', '/datenschutz'],
+] as const) {
+  test(`gefüllte Seite ${name} (M4)`, async ({ newFlat }) => {
+    test.setTimeout(60_000);
+    const first = await awayFlat(newFlat);
+    await first.page.goto(path);
+    await expect(first.page.locator('h1')).toBeVisible();
+    await audit(first.page, name);
+    await auditWideFont(first.page, name);
+  });
+}
+
+test('leere WG: Anwesenheit und Datenschutz ohne WG', async ({ newFlat }) => {
+  test.setTimeout(60_000);
+  const [alva] = await newFlat(['Alva']);
+  await alva!.page.goto('/anwesenheit');
+  await expect(alva!.page.getByRole('heading', { name: 'Alle sind da' })).toBeVisible();
+  await audit(alva!.page, 'leer Anwesenheit');
+  await call(alva!.page, 'post', '/api/wg/leave', {});
+  await alva!.page.goto('/datenschutz');
+  await expect(alva!.page.getByRole('heading', { name: 'Konto löschen' })).toBeVisible();
+  await audit(alva!.page, 'Datenschutz ohne WG');
+});
+
+/** Öffnet je Dialog die Seite frisch und prüft ihn in allen Breiten. */
+async function auditDialogs(
+  page: Page,
+  dialogs: readonly (readonly [path: string, button: string | RegExp, title: string | RegExp])[],
+) {
+  for (const [path, button, title] of dialogs) {
+    await page.setViewportSize(SIZES[1]!);
+    await page.goto(path);
+    await page.getByRole('button', { name: button, exact: typeof button === 'string' }).click();
+    const dialog = page.getByRole('dialog', { name: title });
+    await expect(dialog).toBeVisible();
+    await audit(page, `Dialog ${String(title)}`);
+    await auditWideFont(page, `Dialog ${String(title)}`);
+  }
+}
+
+test('Dialoge: Abwesenheit eintragen und löschen', async ({ newFlat }) => {
+  test.setTimeout(90_000);
+  const page = (await awayFlat(newFlat)).page;
+  await auditDialogs(page, [
+    ['/anwesenheit', 'Abwesenheit eintragen', 'Abwesenheit eintragen'],
+    ['/anwesenheit', /^Abwesenheit von Bartholomäus löschen/, 'Abwesenheit löschen?'],
+  ]);
+});
+
+test('Dialoge unter „Mehr“: Code, Admin, Entfernen, Verlassen, Name, Passwort, Anmeldungen', async ({
+  newFlat,
+}) => {
+  test.setTimeout(180_000); // sieben Dialoge in je vier Breiten und vier axe-Läufen
+  const page = (await awayFlat(newFlat)).page;
+  await auditDialogs(page, [
+    ['/mehr', 'Neuer Code', 'Neuen Code erstellen?'],
+    ['/mehr', 'Bartholomäus zum Admin machen', /zum Admin machen\?/],
+    ['/mehr', 'Bartholomäus entfernen', /entfernen\?/],
+    ['/mehr', 'WG verlassen', 'WG verlassen?'],
+    ['/mehr', 'Name ändern', 'Name ändern'],
+    ['/mehr', 'Passwort ändern', 'Passwort ändern'],
+    ['/mehr', 'Alle Anmeldungen beenden', 'Alle Anmeldungen beenden?'],
+  ]);
+});
+
+test('Dialoge unter „Datenschutz“: Meine Daten und Konto löschen', async ({ newFlat }) => {
+  test.setTimeout(90_000);
+  const page = (await awayFlat(newFlat)).page;
+  await auditDialogs(page, [
+    ['/datenschutz', 'Meine Daten ansehen', 'Meine Daten'],
+    ['/datenschutz', 'Konto löschen', 'Konto endgültig löschen?'],
+  ]);
 });
