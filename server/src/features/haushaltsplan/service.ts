@@ -7,6 +7,7 @@ import { addDays, dayOf, type Clock } from '../../domain/clock.js';
 import { adminOnly, notFound } from '../../domain/errors.js';
 import { listMembers, requireMember } from '../../domain/members.js';
 import { expireOffersForTask } from '../../domain/offers.js';
+import { effectiveDay } from '../../domain/presence.js';
 import {
   listTasks,
   openCounts,
@@ -14,6 +15,7 @@ import {
   setAssignee,
   type TaskRecord,
 } from '../../domain/tasks.js';
+import { listCompletionViews, taskViewer, type TaskView } from '../../domain/taskViews.js';
 import {
   assertMayUndo,
   assertStillUndoable,
@@ -23,7 +25,6 @@ import {
   undoUntil,
 } from '../../domain/undo.js';
 import { completionActions } from './completion.js';
-import { listCompletionViews, taskViewer, type TaskView } from './view.js';
 
 export interface TaskInput {
   title: string;
@@ -57,9 +58,10 @@ export function createHaushaltsplanService(db: Db, deps: Clock) {
   function autoAssignee(wgId: number, dueDate: string): number {
     const ids = listMembers(db, wgId).map((m) => m.id);
     const counts = openCounts(db, wgId);
-    const away = loadAway(db, wgId, dueDate);
+    const day = effectiveDay(dueDate, todayDay());
+    const away = loadAway(db, wgId, day);
     // Wer die Aufgabe anlegt, ist Mitglied: Es gibt immer eine Person.
-    return leastLoaded(ids, (id) => counts.get(id) ?? 0, dueDate, away) as number;
+    return leastLoaded(ids, (id) => counts.get(id) ?? 0, day, away) as number;
   }
 
   function chosenAssignee(wgId: number, userId: number): number {

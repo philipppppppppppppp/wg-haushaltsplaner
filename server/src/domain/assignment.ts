@@ -2,7 +2,7 @@
  * Rotation (R1) und automatische Zuteilung (R2, R3) als reine Funktionen.
  * `memberIds` ist immer in Mitgliederreihenfolge (Beitritt aufsteigend).
  */
-import type { IsAway } from './presence.js';
+import { effectiveDay, type IsAway } from './presence.js';
 
 /** Die Personen nach `current` im Kreis, `current` selbst zuletzt. */
 function cycleAfter(memberIds: readonly number[], current: number): number[] {
@@ -30,15 +30,16 @@ export function upcomingAfter(memberIds: readonly number[], current: number, max
 
 /**
  * R2: wer am wenigsten offene Aufgaben hat, bei Gleichstand die frühere Person.
- * Ist niemand da, gilt die Regel für alle. Ohne Kandidaten: undefined.
+ * `day` ist der Fälligkeitstag nach `effectiveDay`. Ist niemand da, gilt die Regel für alle.
+ * Ohne Kandidaten: undefined.
  */
 export function leastLoaded(
   candidates: readonly number[],
   openCount: (userId: number) => number,
-  dueDate: string,
+  day: string,
   isAway: IsAway,
 ): number | undefined {
-  const present = candidates.filter((id) => !isAway(id, dueDate));
+  const present = candidates.filter((id) => !isAway(id, day));
   const pool = present.length > 0 ? present : candidates;
   let best: number | undefined;
   for (const id of pool) {
@@ -62,11 +63,13 @@ export function distribute(
   candidates: readonly number[],
   openCounts: ReadonlyMap<number, number>,
   isAway: IsAway,
+  todayDay: string,
 ): Map<number, number> {
   const counts = new Map(openCounts);
   const result = new Map<number, number>();
   for (const task of tasks) {
-    const next = leastLoaded(candidates, (id) => counts.get(id) ?? 0, task.dueDate, isAway);
+    const day = effectiveDay(task.dueDate, todayDay);
+    const next = leastLoaded(candidates, (id) => counts.get(id) ?? 0, day, isAway);
     if (next === undefined) continue;
     result.set(task.id, next);
     if (!task.paused) counts.set(next, (counts.get(next) ?? 0) + 1);
