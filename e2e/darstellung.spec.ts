@@ -334,12 +334,11 @@ test('Navigation und Dialog passen sich der Breite an (AK-M-1a)', async ({ newFl
 
   await page.setViewportSize(SIZES[2]!);
   expect((await box()).x).toBe(0);
-  expect((await box()).width).toBeGreaterThanOrEqual(160);
-  expect((await box()).width).toBeLessThanOrEqual(200);
+  expect((await box()).width).toBeCloseTo(96, 0);
   await expect(navLink(page, 'Tausch')).toBeVisible();
 
   await page.setViewportSize(SIZES[3]!);
-  expect((await box()).width).toBeCloseTo(256, 0);
+  expect((await box()).width).toBeCloseTo(240, 0);
   expect((await aside.boundingBox())!.x).toBeGreaterThan((await main.boundingBox())!.x + 300);
 
   await page.setViewportSize(SIZES[1]!);
@@ -389,40 +388,87 @@ test('Kosten-Übersicht bei 320 px: der gewählte Monat ist beim Öffnen sichtba
   expect(await page.evaluate(() => window.scrollX + window.scrollY)).toBe(0);
 });
 
-test('eigene Schrift kommt vom eigenen Server, keine Anfrage an fremde Adressen', async ({
+test('Schrift und Foto kommen vom eigenen Server, keine Anfrage an fremde Adressen', async ({
+  newPage,
   newFlat,
   baseURL,
 }) => {
   const [alva] = await newFlat(['Alva']);
-  const page = alva!.page;
   const requested: URL[] = [];
-  page.on('request', (request) => {
-    const url = new URL(request.url());
-    if (url.protocol !== 'data:' && url.protocol !== 'blob:') requested.push(url);
-  });
+  const failed: string[] = [];
+  const watch = (page: Page) => {
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (url.protocol !== 'data:' && url.protocol !== 'blob:') requested.push(url);
+    });
+    page.on('response', (response) => {
+      if (/\.(woff2|webp)$/.test(response.url()) && response.status() >= 400) failed.push(response.url());
+    });
+  };
+  const loadedFonts = (page: Page) =>
+    page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts]
+        .filter((face) => face.status === 'loaded')
+        .map((face) => face.family.replaceAll('"', ''));
+    });
+  /** Lädt das Hintergrundbild des Elements noch einmal und liefert seine Breite (0: kaputt). */
+  const photoWidth = (page: Page, selector: string) =>
+    page.locator(selector).evaluate(async (element) => {
+      const source = /url\("([^"]+\.webp)"\)/.exec(getComputedStyle(element).backgroundImage)?.[1];
+      if (!source) return 0;
+      const image = new Image();
+      image.src = source;
+      await image.decode();
+      return image.naturalWidth;
+    });
+
+  const guest = await newPage();
+  watch(guest);
+  await guest.goto('/anmelden');
+  await guest.waitForLoadState('networkidle');
+  expect(await photoWidth(guest, '.wg-brand'), 'Foto auf Anmelden').toBeGreaterThan(0);
+
+  const page = alva!.page;
+  watch(page);
   for (const path of ['/', '/kosten', '/einkauf']) {
     await page.goto(path);
     await expect(page.locator('h1')).toBeVisible();
     await page.waitForLoadState('networkidle');
-    // `check` allein meldet auch für unbekannte Namen „wahr“, deshalb zählt der Ladezustand mit.
-    // Der Beispieltext ohne Leerzeichen verlangt nur den Schnitt „latin“, nicht „latin-ext“.
-    const fonts = await page.evaluate(async () => {
-      await document.fonts.ready;
-      const loaded = [...document.fonts]
-        .filter((face) => face.status === 'loaded')
-        .map((face) => face.family.replaceAll('"', ''));
-      return {
-        loaded,
-        text: document.fonts.check('400 16px "Special Gothic"', 'Kosten'),
-        display: document.fonts.check('400 16px "Special Gothic Condensed One"', 'Kosten'),
-      };
-    });
-    expect(fonts.loaded).toEqual(
-      expect.arrayContaining(['Special Gothic', 'Special Gothic Condensed One']),
-    );
-    expect(fonts.text && fonts.display, `Schrift auf ${path}`).toBe(true);
+    expect(await loadedFonts(page), `Schrift auf ${path}`).toContain('Hanken Grotesk Variable');
+    if (path === '/') {
+      expect(await photoWidth(page, '.wg-hero'), 'Foto auf Mein Plan').toBeGreaterThan(0);
+    }
   }
   expect(requested.filter((url) => url.pathname.endsWith('.woff2')).length).toBeGreaterThan(0);
+  expect(requested.filter((url) => url.pathname.endsWith('.webp')).length).toBeGreaterThan(0);
+  expect(failed).toEqual([]);
   const own = new URL(baseURL!).origin;
   expect(requested.filter((url) => url.origin !== own).map(String)).toEqual([]);
+});
+
+test('Formularfehler in „Neue Ausgabe“ bei 390 px: Feld und Label bleiben unter dem Kopf sichtbar', async ({
+  newFlat,
+}) => {
+  // Drei Personen: Erst damit ist der Dialog höher als das Fenster und muss rollen.
+  const [alva] = await newFlat(['Alva', 'Bodo', 'Cleo']);
+  const page = alva!.page;
+  await page.setViewportSize(SIZES[1]!);
+  await page.goto('/kosten');
+  await page.getByRole('button', { name: 'Neue Ausgabe', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Neue Ausgabe' });
+  await dialog.getByRole('button', { name: 'Ausgabe speichern' }).click();
+  const field = dialog.getByLabel('Betrag in €');
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+  await expect(field).toBeFocused();
+  const head = (await dialog.locator('.wg-dialog__head').boundingBox())!;
+  for (const [what, target] of [
+    ['Label', dialog.getByText('Betrag in €', { exact: true })],
+    ['Feld', field],
+  ] as const) {
+    await expect(target).toBeInViewport({ ratio: 0.99 });
+    expect((await target.boundingBox())!.y, `${what} unter dem Dialogkopf`).toBeGreaterThanOrEqual(
+      head.y + head.height - 0.5,
+    );
+  }
 });
