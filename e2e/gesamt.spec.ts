@@ -8,6 +8,7 @@ import {
   balances,
   checkOff,
   expect,
+  findTask,
   navLink,
   newEmail,
   openSwaps,
@@ -163,7 +164,12 @@ test('drei Personen durch F1 bis F7, am Ende sind die Salden in Summe 0 @handy',
   await cleoPage.goto('/anwesenheit');
   await cleoPage.getByRole('button', { name: 'Abwesenheit eintragen' }).click();
   await cleoPage.getByRole('dialog').getByRole('button', { name: 'Eintragen' }).click();
-  await expect(toast(cleoPage, /Eingetragen\./)).toBeVisible();
+  // R3: Ihre heute fälligen Aufgaben (Küche, Müll) gehen an die beiden anderen, je eine.
+  await expect(toast(cleoPage, 'Eingetragen. 2 Aufgaben wurden neu verteilt.')).toBeVisible();
+  const moved = await Promise.all(['Küche wischen', 'Müll rausbringen'].map((t) => findTask(alva, t)));
+  expect(moved.map((task) => task.assignee.id).sort()).toEqual([alva.userId, bodo.userId].sort());
+  // Das Bad ist erst in einer Woche fällig und bleibt bei Cleo.
+  expect((await findTask(alva, 'Bad putzen')).assignee.id).toBe(cleo.userId);
   await alvaPage.goto('/');
   await expect(alvaPage.getByRole('main').getByText('gerade weg')).toBeVisible();
 

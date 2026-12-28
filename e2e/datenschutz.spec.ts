@@ -33,6 +33,7 @@ test('Auskunft ansehen und als Datei laden: eigene Daten, nichts Fremdes @handy'
     data: { opponentId: alva.userId, stakeTaskId: stake.id, moves: ['rock', 'paper', 'scissors'] },
   });
   expect(challenge.status()).toBe(201);
+  const duel = (await challenge.json()) as { id: number };
 
   const page = alva.page;
   await page.goto('/mehr');
@@ -61,6 +62,7 @@ test('Auskunft ansehen und als Datei laden: eigene Daten, nichts Fremdes @handy'
     account: { name: string; email: string; role: string };
     wg: { name: string };
     exportedAt: string;
+    duels: object[];
   };
   // Kopie und Datei haben denselben Inhalt bis auf den Zeitpunkt des Abrufs.
   expect(JSON.parse(copied)).toMatchObject({ account: data.account, wg: data.wg });
@@ -68,6 +70,11 @@ test('Auskunft ansehen und als Datei laden: eigene Daten, nichts Fremdes @handy'
   expect(data.wg.name).toBe('WG Prüfstand');
   expect(data.exportedAt).toBeTruthy();
   for (const word of ['Bad putzen', 'Wocheneinkauf', 'Haferflocken']) expect(text).toContain(word);
+  // AK-D-1b: Das offene Duell steht im Export, aber ohne Züge. Sonst prüfte die Suche nach Zügen nichts.
+  expect(data.duels).toMatchObject([
+    { id: duel.id, status: 'open', challenger: { id: bodo.userId }, result: null },
+  ]);
+  expect(JSON.stringify(data.duels)).not.toMatch(/moves|rounds|rock|paper|scissors/i);
   // AK-D-1b: keine fremde E-Mail, kein Passwort, kein Token, keine verdeckten Züge.
   expect(text).not.toContain(bodo.email);
   expect(text).not.toContain(PASSWORD);

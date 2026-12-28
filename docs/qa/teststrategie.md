@@ -18,7 +18,7 @@ Regel für neue Kriterien: Die Fachregel wird am Server geprüft, die Bedienung 
 
 ## Browsertests
 
-- Jeder Test legt eigene Personen und WGs an und läuft parallel zu den anderen. Keine festen Wartezeiten.
+- Jeder Test legt eigene Personen und WGs an und läuft parallel zu den anderen. Feste Wartezeiten gibt es nur an einer Stelle: `tausch.spec.ts` wartet 5,1 Sekunden, weil die App beim Zurückkehren ins Fenster höchstens alle 5 Sekunden nachlädt.
 - Projekte: Desktop Chrome für alles; `@handy` läuft zusätzlich als Pixel 7.
 - `darstellung.spec.ts` prüft 320, 390, 820 und 1440 px, axe hell und dunkel, Tippziele ab 44 px, für die M4-Seiten auch 320 px mit DejaVu Sans (GitHub ersetzt Schriften breiter).
 

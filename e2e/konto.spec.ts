@@ -8,6 +8,7 @@ import {
   createTask,
   expect,
   findTask,
+  navLink,
   PASSWORD,
   test,
   toast,
@@ -139,19 +140,36 @@ test('WG verwalten: neuer Code, Admin, Entfernen und Rückgängig @handy', async
   expect((await cleo.page.request.get('/api/tasks')).status()).toBe(409);
   await cleo.page.goto('/');
   await expect(onboarding(cleo.page)).toBeVisible();
+  // Bedrohungsmodell T12: Ein Hinweis sagt, dass der Code noch gilt, und führt zum neuen.
+  const hint = page.getByText('Cleo kann mit dem alten Code wieder beitreten.');
+  await expect(hint).toBeVisible();
 
   // AK-A-5e
   await toast(page, 'Cleo wurde entfernt.').getByRole('button', { name: 'Rückgängig' }).click();
   await expect(memberRow(page, 'Cleo')).toContainText('Mitglied');
   await expect.poll(async () => (await findTask(alva, 'Bad putzen')).assignee.id).toBe(cleo.userId);
+  await expect(hint).toBeHidden();
 
   // AK-A-5c: Bodo wird Admin und sieht die Verwaltung.
   await page.getByRole('button', { name: 'Bodo zum Admin machen' }).click();
   await dialog(page).getByRole('button', { name: 'Zum Admin machen' }).click();
   await expect(toast(page, 'Bodo ist jetzt Admin.')).toBeVisible();
   await expect(memberRow(page, 'Bodo')).toContainText('Admin');
-  await openMore(bodo);
+  // Bodos Seite ist seit dem Anfang offen: Der Bereichswechsel genügt, ohne neu zu laden.
+  await expect(bodo.page.getByRole('button', { name: 'Neuer Code' })).toHaveCount(0);
+  await navLink(bodo.page, 'Kosten').click();
+  await navLink(bodo.page, 'Mehr').click();
   await expect(bodo.page.getByRole('button', { name: 'Neuer Code' })).toBeVisible();
+
+  // Über den Hinweis zum neuen Code: Der bisherige gilt nicht mehr, der Hinweis ist weg.
+  const current = await page.locator('.wg-invite__code').innerText();
+  await page.getByRole('button', { name: 'Cleo entfernen' }).click();
+  await dialog(page).getByRole('button', { name: 'Entfernen' }).click();
+  await page.getByRole('button', { name: 'Neuen Code erstellen' }).click();
+  await dialog(page).getByRole('button', { name: 'Neuer Code' }).click();
+  await expect(page.locator('.wg-invite__code')).not.toHaveText(current);
+  await expect(hint).toBeHidden();
+  expect((await join(cleo.page, current)).status()).toBe(404);
 });
 
 test('WG verlassen: Mitglied, letzter Admin, letztes Mitglied @handy', async ({ newFlat }) => {

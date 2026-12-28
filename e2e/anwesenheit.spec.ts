@@ -13,12 +13,15 @@ import {
   taskCard,
   test,
   toast,
-  today,
   type Person,
 } from './support.js';
 
-const inDays = (days: number) => {
-  const date = new Date(`${today()}T00:00:00Z`);
+/** „Heute“ sagt der Server, damit ein Lauf um Mitternacht nicht an zwei Uhren scheitert. */
+const serverToday = async (person: Person) =>
+  (await call<{ today: string }>(person.page, 'get', '/api/absences')).today;
+
+const plusDays = (day: string, days: number) => {
+  const date = new Date(`${day}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 };
@@ -49,6 +52,7 @@ test('eintragen verteilt die Aufgaben, löschen mit Rückgängig, Fremdes bleibt
   await createTask(alva, 'Bad putzen', alva);
   await createTask(alva, 'Flur saugen', alva);
   await createTask(bodo, 'Müll rausbringen', bodo);
+  const today = await serverToday(alva);
   const page = alva.page;
   await page.goto('/');
   await openPresence(page);
@@ -57,7 +61,7 @@ test('eintragen verteilt die Aufgaben, löschen mit Rückgängig, Fremdes bleibt
   // AK-F7-1a: Grund aus den Vorschlägen, Zeitraum heute (vorbelegt).
   await page.getByRole('button', { name: 'Abwesenheit eintragen' }).click();
   const dialog = page.getByRole('dialog', { name: 'Abwesenheit eintragen' });
-  await expect(dialog.getByLabel('Von')).toHaveValue(today());
+  await expect(dialog.getByLabel('Von')).toHaveValue(today);
   await dialog.getByRole('button', { name: 'Urlaub' }).click();
   await dialog.getByRole('button', { name: 'Eintragen' }).click();
   // AK-F7-2a: Die Meldung nennt die Anzahl.
@@ -95,7 +99,7 @@ test('eintragen verteilt die Aufgaben, löschen mit Rückgängig, Fremdes bleibt
   expect(foreign.status()).toBe(403);
   const forOther = await cleo.page.request.post('/api/absences', {
     headers,
-    data: { userId: bodo.userId, from: today(), to: today() },
+    data: { userId: bodo.userId, from: today, to: today },
   });
   expect(forOther.status()).toBe(403);
 
@@ -118,6 +122,8 @@ test('wer weg ist, bekommt nichts: Tausch, Duell, Zuteilung und Rotation (AK-F7-
 }) => {
   const [alva, bodo, cleo] = (await newFlat(['Alva', 'Bodo', 'Cleo'])) as [Person, Person, Person];
   const bath = await createTask(alva, 'Bad putzen', alva);
+  const today = await serverToday(alva);
+  const inDays = (days: number) => plusDays(today, days);
   const later = await call<{ id: number }>(alva.page, 'post', '/api/tasks', {
     title: 'Fenster putzen',
     intervalDays: 30,
@@ -130,7 +136,7 @@ test('wer weg ist, bekommt nichts: Tausch, Duell, Zuteilung und Rotation (AK-F7-
 
   // AK-F7-1b: Admin trägt für Bodo ein; zwei überlappende Zeiträume wirken zusammen (AK-F7-2d).
   for (const [from, to] of [
-    [today(), inDays(5)],
+    [today, inDays(5)],
     [inDays(3), inDays(20)],
   ] as const) {
     await page.getByRole('button', { name: 'Abwesenheit eintragen' }).click();

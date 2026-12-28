@@ -86,7 +86,7 @@ test('AK-F3-4a: beim Herausfordern steht zuerst die Wahl unter sechs Spielen @ha
   await expect(form.locator('input, select').first()).toHaveAttribute('type', 'radio');
 });
 
-test('üben: spielen und beenden, ohne Einsatz und ohne Nachfrage @handy', async ({ newFlat }) => {
+test('AK-F3-4c, AK-F3-4e: üben: spielen und beenden, ohne Einsatz und ohne Nachfrage @handy', async ({ newFlat }) => {
   const { alva } = await flat(newFlat);
   const page = alva.page;
   await openDuels(page);
@@ -149,7 +149,7 @@ test('herausfordern mit der Tastatur, annehmen, beide sehen das Ergebnis @handy'
   expect((await findTask(alva, 'Bad putzen')).assignee.id).toBe(alva.userId);
 });
 
-test('Zurück verlässt das Spiel nicht; nach dem Schließen geht es weiter @handy', async ({
+test('AK-F3-4f: Zurück verlässt das Spiel nicht; nach dem Schließen geht es weiter @handy', async ({
   newFlat,
 }) => {
   const { alva } = await flat(newFlat);

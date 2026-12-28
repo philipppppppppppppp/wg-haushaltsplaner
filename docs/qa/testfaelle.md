@@ -2,7 +2,7 @@
 
 Stand: 28.12.2026, #22 · Q-FE-2: Jedes Kriterium aus [`user-stories.md`](../anforderungen/user-stories.md) hat hier mindestens einen automatischen Test oder eine begründete Lücke („Lücke:“).
 
-`npm run test:faelle` meldet Kriterien ohne Test und ohne Begründung und solche, die hier fehlen. `npm run test:faelle -- --liste` zeigt alle Fundstellen; die Tabelle nennt je Kriterium höchstens drei (Browser, Server oder Spielregeln, Oberfläche). Das Skript prüft nur, dass die ID genannt ist, nicht, was der Test prüft. Inhaltlich wurden Stichproben gelesen, nicht alle Tests.
+`npm run test:faelle` meldet Kriterien ohne Test und ohne Begründung, solche, die hier fehlen, und Einträge dieser Tabelle, deren Datei oder Testname es nicht (laufend) gibt. Gezählt werden nur IDs in den Namen laufender Tests, keine Kommentare, `skip` oder `todo`. `npm run test:faelle -- --liste` zeigt alle Fundstellen; die Tabelle nennt je Kriterium höchstens drei (Browser, Server oder Spielregeln, Oberfläche). Das Skript prüft nur, dass die ID im Namen steht, nicht, was der Test prüft. Inhaltlich wurden Stichproben gelesen, nicht alle Tests.
 
 
 ## Anmeldung, WG und Konto
@@ -17,14 +17,14 @@ Stand: 28.12.2026, #22 · Q-FE-2: Jedes Kriterium aus [`user-stories.md`](../anf
 | AK-A-1f | `server/src/features/auth/routes.test.ts`: AK-A-1d, AK-A-1e, AK-A-1f: falsches Passwort 401, nach zu vielen Versuchen 429<br>`client/src/features/auth/AuthPage.test.tsx`: AK-A-1f sagt bei zu vielen Versuchen, wann es wieder geht (429) |  |
 | AK-A-2a | `server/src/features/auth/http.test.ts`: AK-A-2a, AK-A-2b, AK-A-2c, AK-A-7e: Nonce, Social Login, kein Passwort<br>`client/src/features/auth/AuthPage.test.tsx`: AK-A-2a zeigt keine Knöpfe ohne eingerichtete Anbieter | Knöpfe geprüft; die Anmeldung selbst ist in der App noch nicht eingebaut (#19). |
 | AK-A-2b | `server/src/db/migrations.auth.test.ts`: AK-A-2b: eine Anbieter-Kennung gehört zu genau einem Konto | Lücke: Server geprüft. In der App fehlen die Anmeldung beim Anbieter und die Frage nach dem Anzeigenamen (#19, offen). |
-| AK-A-2c | `server/src/features/auth/http.test.ts`: AK-A-2a, AK-A-2b, AK-A-2c, AK-A-7e: Nonce, Social Login, kein Passwort | Nur Server, mit selbst signierten Tokens; nicht gegen Apple oder Google. |
+| AK-A-2c | `server/src/features/auth/social.test.ts`: AK-A-2c: 401 bei %s, kein Konto<br>`server/src/features/auth/social.test.ts`: AK-A-2c: 401 bei fremder Signatur, manipuliertem Inhalt, HS256 und „none“<br>`server/src/features/auth/social.test.ts`: AK-A-2c: jede Nonce gilt nur einmal und nur 10 Minuten | Nur Server, mit selbst signierten Tokens; nicht gegen Apple oder Google. |
 | AK-A-2d | `server/src/features/auth/routes.test.ts`: AK-A-2b, AK-A-2c, AK-A-2d: mit Google anmelden, Fehlerfälle |  |
 | AK-A-3a | `server/src/features/auth/routes.test.ts`: AK-A-1a, AK-A-1c, AK-A-3a: Browser bekommt ein Cookie, die App das Token<br>`client/src/app/App.test.tsx`: AK-A-3a bleibt mit gültiger Sitzung angemeldet |  |
 | AK-A-3b | `e2e/konto.spec.ts`: Name und Passwort ändern, das zweite Gerät wird abgemeldet @handy<br>`server/src/features/auth/routes.test.ts`: AK-A-2b, AK-A-3b, AK-M-3c: Name ändern und abmelden<br>`client/src/app/App.test.tsx`: AK-A-3b beendet beim Abmelden die Sitzung und zeigt die Anmeldung |  |
 | AK-A-3c | `server/src/middleware/http.test.ts`: AK-A-3c: ohne, mit abgelaufener oder manipulierter Sitzung 401<br>`client/src/app/App.test.tsx`: AK-A-3c führt bei 401 zur Anmeldung |  |
 | AK-A-3d | `server/src/middleware/http.test.ts`: AK-A-3d: Cookie ohne X-WG-Client wird abgelehnt und nichts geändert |  |
 | AK-A-4a | `server/src/features/wg/routes.test.ts`: AK-A-4a, AK-A-4c, AK-A-4d, AK-A-4e: gründen und mit Code beitreten<br>`client/src/features/mein-plan/MeinPlan.test.tsx`: AK-A-4a lädt nur Alleinwohnende mit dem Einladungscode ein |  |
-| AK-A-4b | `server/src/db/seed-cli.test.ts`: AK-A-4b: bricht in der Produktion ab, ohne die Datenbank anzulegen |  |
+| AK-A-4b | `server/src/features/wg/service.test.ts`: AK-A-4b: Code NAME-XXXXXX ohne verwechselbare Zeichen<br>`server/src/features/wg/service.test.ts`: AK-A-4b: bei einer Kollision wird neu gewürfelt<br>`server/src/db/seed.test.ts`: AK-A-4b: die Demo-WG hat den Code KASTANIE-7K2QXM, Anna ist Admin |  |
 | AK-A-4c | `server/src/features/wg/routes.test.ts`: AK-A-4a, AK-A-4c, AK-A-4d, AK-A-4e: gründen und mit Code beitreten<br>`client/src/features/onboarding/Onboarding.test.tsx`: AK-A-4c tritt mit Code bei, Groß/Klein und Leerzeichen am Rand egal |  |
 | AK-A-4d | `e2e/konto.spec.ts`: WG verwalten: neuer Code, Admin, Entfernen und Rückgängig @handy<br>`server/src/features/wg/routes.test.ts`: AK-A-4a, AK-A-4c, AK-A-4d, AK-A-4e: gründen und mit Code beitreten<br>`client/src/features/onboarding/Onboarding.test.tsx`: AK-A-4d verlangt einen Code |  |
 | AK-A-4e | `server/src/features/wg/routes.test.ts`: AK-A-4a, AK-A-4c, AK-A-4d, AK-A-4e: gründen und mit Code beitreten<br>`client/src/features/onboarding/Onboarding.test.tsx`: AK-A-4e meldet 409 auch beim Gründen |  |
@@ -60,9 +60,9 @@ Stand: 28.12.2026, #22 · Q-FE-2: Jedes Kriterium aus [`user-stories.md`](../anf
 | AK-F1-3a | `server/src/features/haushaltsplan/routes.test.ts`: AK-F1-3a, AK-F1-3b, AK-F1-3c, AK-F1-3e: abhaken und rückgängig<br>`client/src/features/mein-plan/MeinPlan.test.tsx`: AK-F1-3a hakt ab, nennt die nächste Person und lädt neu |  |
 | AK-F1-3b | `e2e/anwesenheit.spec.ts`: wer weg ist, bekommt nichts: Tausch, Duell, Zuteilung und Rotation (AK-F7-2b, 2c, 2d) @handy<br>`server/src/features/haushaltsplan/routes.test.ts`: AK-F1-3a, AK-F1-3b, AK-F1-3c, AK-F1-3e: abhaken und rückgängig<br>`client/src/features/mein-plan/MeinPlan.test.tsx`: AK-F1-3b nennt die Person, die der Server wählt (Abwesende übersprungen, R1) |  |
 | AK-F1-3c | `server/src/features/haushaltsplan/routes.test.ts`: AK-F1-3a, AK-F1-3b, AK-F1-3c, AK-F1-3e: abhaken und rückgängig<br>`client/src/features/wg-plan/WgPlan.test.tsx`: AK-F1-3c zeigt „Erledigt“ nur an eigenen aktiven Aufgaben |  |
-| AK-F1-3d | `server/src/features/haushaltsplan/service.test.ts`: AK-F1-3d: pausiert oder veraltete Fälligkeit 409, Doppeltipp rotiert nur einmal<br>`client/src/features/mein-plan/MeinPlan.test.tsx`: AK-F1-3d rotiert beim Doppeltipp nur einmal |  |
+| AK-F1-3d | `server/src/features/haushaltsplan/service.test.ts`: AK-F1-3d: pausiert oder veraltete Fälligkeit 409, Doppeltipp rotiert nur einmal<br>`server/src/features/haushaltsplan/routes.test.ts`: AK-F1-3d: pausierte Aufgabe lässt sich nicht abhaken<br>`client/src/features/mein-plan/MeinPlan.test.tsx`: AK-F1-3d rotiert beim Doppeltipp nur einmal |  |
 | AK-F1-3e | `server/src/features/haushaltsplan/routes.test.ts`: AK-F1-3a, AK-F1-3b, AK-F1-3c, AK-F1-3e: abhaken und rückgängig<br>`client/src/features/mein-plan/MeinPlan.test.tsx`: AK-F1-3e macht das Abhaken mit „Rückgängig“ zurück und lädt neu |  |
-| AK-F1-3f | `e2e/gesamt.spec.ts`: drei Personen durch F1 bis F7, am Ende sind die Salden in Summe 0 @handy<br>`server/src/features/haushaltsplan/routes.test.ts`: AK-F1-3f: pausierte Aufgabe lässt sich nicht abhaken<br>`client/src/features/mein-plan/MeinPlan.test.tsx`: AK-F1-3f braucht vom Start einen Tap, auch mit der Tastatur |  |
+| AK-F1-3f | `e2e/gesamt.spec.ts`: drei Personen durch F1 bis F7, am Ende sind die Salden in Summe 0 @handy<br>`client/src/features/mein-plan/MeinPlan.test.tsx`: AK-F1-3f braucht vom Start einen Tap, auch mit der Tastatur |  |
 | AK-F1-4a | `server/src/features/haushaltsplan/service.test.ts`: AK-F1-4a: Intervall, Person, Fälligkeit und bis zu 3 folgende Personen<br>`client/src/features/wg-plan/WgPlan.test.tsx`: AK-F1-4a zeigt alle Aufgaben mit Intervall, Person, Fälligkeit und „Danach“ |  |
 | AK-F1-4b | `server/src/features/haushaltsplan/service.test.ts`: AK-F1-4b (Server-Anteil): die Liste liefert Person und „pausiert“ zum Filtern<br>`client/src/features/wg-plan/WgPlan.test.tsx`: AK-F1-4b filtert nach Meine, Aktiv und Pausiert |  |
 | AK-F1-4c | `server/src/features/haushaltsplan/routes.test.ts`: AK-F1-1d, AK-F1-4c: bearbeiten und pausieren; leerer oder falscher Patch 400<br>`client/src/features/wg-plan/WgPlan.test.tsx`: AK-F1-4c pausiert und setzt fort und lädt neu |  |
@@ -105,10 +105,10 @@ Stand: 28.12.2026, #22 · Q-FE-2: Jedes Kriterium aus [`user-stories.md`](../anf
 | AK-F3-3b | `client/src/features/duelle/Duelle.test.tsx`: AK-F3-3b die Animation lässt sich überspringen |  |
 | AK-F3-4a | `e2e/minispiele.spec.ts`: AK-F3-4a: beim Herausfordern steht zuerst die Wahl unter sechs Spielen @handy |  |
 | AK-F3-4b | `server/src/features/duell/minigame.test.ts`: Startlage (AK-F3-4b, AK-F3-5a) |  |
-| AK-F3-4c | `e2e/minispiele.spec.ts`: üben: spielen und beenden, ohne Einsatz und ohne Nachfrage @handy | Dass die Startlage beim Üben zufällig ist, prüft kein Test ausdrücklich. |
+| AK-F3-4c | `e2e/minispiele.spec.ts`: AK-F3-4c, AK-F3-4e: üben: spielen und beenden, ohne Einsatz und ohne Nachfrage @handy | Dass die Startlage beim Üben zufällig ist, prüft kein Test ausdrücklich. |
 | AK-F3-4d | `server/src/features/duell/minigame.test.ts`: Je Person und Spiel höchstens ein offenes Duell (AK-F3-4d) |  |
-| AK-F3-4e | `e2e/minispiele.spec.ts`: üben: spielen und beenden, ohne Einsatz und ohne Nachfrage @handy |  |
-| AK-F3-4f | `e2e/minispiele.spec.ts`: Zurück verlässt das Spiel nicht; nach dem Schließen geht es weiter @handy | Das Anhalten im Hintergrund prüfen zusätzlich `Ueberschlag.test.tsx` und `Troedelschlacht.test.tsx` (ohne AK-ID). |
+| AK-F3-4e | `e2e/minispiele.spec.ts`: AK-F3-4c, AK-F3-4e: üben: spielen und beenden, ohne Einsatz und ohne Nachfrage @handy |  |
+| AK-F3-4f | `e2e/minispiele.spec.ts`: AK-F3-4f: Zurück verlässt das Spiel nicht; nach dem Schließen geht es weiter @handy | Das Anhalten im Hintergrund prüfen zusätzlich `Ueberschlag.test.tsx` und `Troedelschlacht.test.tsx` (ohne AK-ID). |
 | AK-F3-5a | `server/src/features/duell/minigame.test.ts`: Startlage (AK-F3-4b, AK-F3-5a) |  |
 | AK-F3-5b | `server/src/features/duell/secrecy.test.ts`: AK-F3-5b: ebenso hängt keine Antwort von Protokoll oder Punkten eines Minispiels ab |  |
 | AK-F3-5c | `server/src/db/seed.test.ts`: AK-F3-3a, AK-F3-5c: ein offenes und ein gespieltes Setzkasten-Duell<br>`client/src/features/duelle/Duelle.test.tsx`: AK-F3-5c: Punktestand statt Runden, im Verlauf und im Ergebnis |  |
