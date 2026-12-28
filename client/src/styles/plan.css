@@ -129,8 +129,12 @@
 }
 .wg-request__body {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--wg-space-3);
+}
+/* Steht noch eine Art über dem Satz (Duell), bleibt die Initiale oben. */
+.wg-request__body:has(.wg-chip) {
+  align-items: flex-start;
 }
 .wg-request__body .wg-avatar {
   box-shadow: 0 0 0 1.5px var(--wg-on-bell);
@@ -165,10 +169,11 @@
   list-style: none;
 }
 .wg-task {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   align-content: start;
-  gap: var(--wg-space-3);
+  align-items: center;
+  gap: 0 var(--wg-space-3);
   padding: var(--wg-space-4) var(--wg-space-4) var(--wg-space-2);
   border: 1.5px solid transparent;
   border-radius: 2px;
@@ -190,8 +195,13 @@
 .wg-task.is-paused .wg-avatar {
   filter: grayscale(1);
 }
+.wg-task > * {
+  min-width: 0;
+}
 .wg-task__head {
   display: flex;
+  flex: 0 0 100%;
+  margin-bottom: var(--wg-space-3);
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
@@ -208,36 +218,62 @@
 .wg-task__head .wg-chip {
   font-weight: 400;
 }
-.wg-task__foot {
+/* Schmal: Titel, dann Person und Knopf, dann „Danach“ und Werkzeuge. */
+.wg-task > .wg-person {
+  flex: 1 1 0;
+}
+/* „weg“ steht direkt beim Namen, nicht am Spaltenrand. */
+.wg-task .wg-person__text {
+  flex: 0 1 auto;
+}
+.wg-task::after {
+  content: '';
+  order: 1;
+  width: 100%;
+  height: var(--wg-space-2);
+}
+.wg-task__next {
+  order: 2;
+  flex: 1 1 0;
+  overflow-wrap: anywhere;
+}
+.wg-task__tools {
+  order: 2;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
   gap: 2px;
+  margin-left: auto;
 }
-.wg-task__foot > .wg-btn {
-  margin-right: auto;
-}
+/* Ab 1000 px eine Zeile: Knopf und Symbole haben je eine feste Spalte und stehen untereinander. */
 @media (min-width: 1000px) {
   .wg-task {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.3fr) minmax(0, 1fr) 250px;
-    align-items: center;
-    gap: var(--wg-space-4);
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.5fr) minmax(0, 1fr) 100px 136px;
+    grid-template-areas: 'head person next done tools';
     min-height: 82px;
     padding-block: var(--wg-space-3);
   }
+  .wg-task::after {
+    display: none;
+  }
   .wg-task__head {
+    grid-area: head;
     display: grid;
     justify-items: start;
+    margin-bottom: 0;
+  }
+  .wg-task > .wg-person {
+    grid-area: person;
+  }
+  .wg-task__done {
+    grid-area: done;
+    justify-self: end;
   }
   .wg-task__next {
-    grid-column: 3;
+    grid-area: next;
   }
-  /* „Danach“ bleibt in der dritten Spalte, auch wenn niemand folgt. */
-  .wg-task__foot {
-    grid-column: 4;
-    grid-row: 1;
-    flex-wrap: nowrap;
+  .wg-task__tools {
+    grid-area: tools;
+    justify-self: end;
   }
 }
 

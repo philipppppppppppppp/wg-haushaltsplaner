@@ -84,6 +84,8 @@ Nur, wo ein Wort nicht reicht (Tauschen, Duellieren, Bearbeiten, Schließen). In
 
 `wg-only-phone` blendet ab 760 px aus.
 
+Ein Zähler (`wg-chip` direkt nach der `h2`, z. B. „Offene Anfragen“, „Im Korb“) steht unmittelbar hinter der Überschrift; ein Link rechts.
+
 ## Knöpfe
 
 ```html
@@ -142,6 +144,7 @@ Nur, wo ein Wort nicht reicht (Tauschen, Duellieren, Bearbeiten, Schließen). In
 ```
 
 - `wg-list` ist die Klingelbrett-Liste: Schilder direkt untereinander, außen 8-px-Ecken.
+- Nach dem gelben Schildchen steht kein sichtbares Komma, nur Leerraum (das Komma ist `wg-sr-only`).
 - Fälligkeit: `wg-due`, `--today`, `--over` (gelbes Schildchen). Der Text („heute“, „seit …“) trägt die Bedeutung, nicht die Farbe.
 - `wg-check` ist ein Klingelknopf: Ring und Scheibe; gedrückt oder erledigt füllt die Scheibe den Ring.
 - Abhaken: `wg-check` bekommt `is-checked`, die Zeile `is-leaving`; nach 260 ms (bei reduzierter Bewegung sofort) aktualisieren.
@@ -153,18 +156,23 @@ Nur, wo ein Wort nicht reicht (Tauschen, Duellieren, Bearbeiten, Schließen). In
 <ul class="wg-tasks">
   <li class="wg-task">
     <div class="wg-task__head"><h2>Bad putzen</h2><span class="wg-chip">wöchentlich</span></div>
-    <div class="wg-person">…</div>
+    <div class="wg-person">…<span class="wg-chip">weg</span></div>
+    <div class="wg-task__done"><button type="button" class="wg-btn wg-btn--small">Erledigt</button></div>
     <p class="wg-meta wg-task__next">Danach Jonas, Mira, Tim</p>
-    <div class="wg-task__foot">
-      <button type="button" class="wg-btn wg-btn--small">Erledigt</button>
-      <span class="wg-grow"></span>
+    <div class="wg-task__tools">
       <button type="button" class="wg-icon-btn" aria-label="Bad putzen bearbeiten">…</button>
+      <button type="button" class="wg-icon-btn" aria-label="Bad putzen pausieren">…</button>
+      <button type="button" class="wg-icon-btn" aria-label="Bad putzen löschen">…</button>
     </div>
   </li>
 </ul>
 ```
 
-Ab 1000 px eine Zeile mit vier festen Spalten, darunter gestapelt. Pausiert: `wg-task is-paused` (gestrichelter Rahmen) und das Wort „pausiert“ im Text.
+- Reihenfolge im DOM wie oben. `wg-task__done` und `wg-task__next` nur, wenn es etwas zu zeigen gibt; dann bleibt kein Leerraum.
+- Unter 1000 px drei Zeilen: Titel und Rhythmus; Person und „Erledigt“; „Danach“ und Werkzeuge (rechtsbündig).
+- Ab 1000 px eine Zeile mit festen Spalten, Knopf und Symbole stehen über alle Zeilen in einer Flucht.
+- „weg“ ist eine Information, also ein Chip ohne Ton, direkt neben dem Namen.
+- Pausiert: `wg-task is-paused` (gestrichelter Rahmen) und das Wort „pausiert“ im Text.
 
 ## Mein Plan: Seitenkopf, Brett, Anfrage, rechte Spalte
 
@@ -186,6 +194,7 @@ Ab 1000 px eine Zeile mit vier festen Spalten, darunter gestapelt. Pausiert: `wg
       <ul class="wg-list">
         <li class="wg-request wg-request--duel">
           <div class="wg-request__body"><span class="wg-avatar …">M</span><p><span class="wg-chip">Duell</span><br><b>Mira</b> fordert dich heraus.</p></div>
+          <!-- Tausch: ohne Etikett, nur der Satz: <p><b>Jonas</b> bietet dir „Küche wischen“ an.</p> -->
           <div class="wg-row"><button class="wg-btn wg-btn--accent">Spielen</button><button class="wg-btn wg-btn--ghost">Ablehnen</button></div>
         </li>
       </ul>
@@ -195,7 +204,7 @@ Ab 1000 px eine Zeile mit vier festen Spalten, darunter gestapelt. Pausiert: `wg
 </div>
 ```
 
-Die Anfrage ist eine gelbe Fläche, in hell und dunkel gleich; der erste Knopf darin ist gefüllt, der zweite umrandet. Das Brett erscheint ab 1120 px. Saldo: `wg-card wg-card--soft` mit `<p class="wg-amount-big wg-neg">-12,00 €</p>`, Satz und `wg-link`.
+Beim Tausch steht kein Etikett „Tausch“ über dem Satz, Initiale und Satz liegen auf einer Mittellinie (mit Etikett, wie beim Duell, bleibt die Initiale oben). Die Anfrage ist eine gelbe Fläche, in hell und dunkel gleich; der erste Knopf darin ist gefüllt, der zweite umrandet. Das Brett erscheint ab 1120 px. Saldo: `wg-card wg-card--soft` mit `<p class="wg-amount-big wg-neg">−12,00 €</p>`, Satz und `wg-link`.
 
 ## Formular, Eingabefeld, Fehler
 
@@ -270,7 +279,7 @@ Die Hülle bleibt immer im Dokument, nur `wg-toast` kommt und geht. Mit „Rück
 </div>
 ```
 
-Segment: große Text-Reiter mit Unterstrich. `wg-filter`: Schild mit Rahmen, gewählt gefüllt; auch für Schnellvorschläge im Einkauf (dann ohne `aria-pressed`).
+Segment: große Text-Reiter mit Unterstrich, der Text beginnt an der linken Fluchtlinie (Tippziel mindestens 44 px). `wg-filter`: Schild mit Rahmen, gewählt gefüllt; auch für Schnellvorschläge im Einkauf (dann ohne `aria-pressed`).
 
 ## Leer-, Lade- und Fehlerzustand
 
@@ -289,7 +298,7 @@ Segment: große Text-Reiter mit Unterstrich. `wg-filter`: Schild mit Rahmen, gew
 </div>
 ```
 
-Linksbündig, ohne Icon und Karte; Fehler mit rotem Balken links. Hinweisleiste: `<div class="wg-note">` (Warnung) oder `wg-note wg-note--error` mit `<span class="wg-note__text">` und optional Knopf oder Link.
+Linksbündig, ohne Icon und Karte; Fehler mit rotem Balken links. Hinweisleiste: `<div class="wg-note">` (Gelbton, nur echte Warnungen), `wg-note wg-note--info` (Information, z. B. „Gerade weg: …“) oder `wg-note wg-note--error`, mit `<span class="wg-note__text">` und optional Knopf oder Link.
 
 ## Kosten
 
@@ -303,6 +312,9 @@ Linksbündig, ohne Icon und Karte; Fehler mit rotem Balken links. Hinweisleiste:
     <span class="wg-rowbtn__amount"><b>23,90 €</b><span class="wg-meta">dein Teil 5,98 €</span></span>
   </button></li>
 </ul>
+
+<!-- Schmaler als 480 px: „dein Teil“ steht rechts neben der Meta-Angabe, wenn beides passt, sonst darunter. -->
+<!-- Beträge im Minus mit echtem Minuszeichen „−“ (formatEuro). -->
 
 <!-- Übersicht -->
 <div class="wg-totals">

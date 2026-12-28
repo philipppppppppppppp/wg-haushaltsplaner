@@ -70,31 +70,56 @@
   font-weight: 400;
   line-height: 1;
 }
-/* Schmal: Betrag neben dem Titel, Einzelheiten darunter über die ganze Breite */
+/*
+ * Schmal: Betrag neben dem Titel. Darunter die Einzelheiten und rechts „dein Teil“;
+ * passt beides nicht in eine Zeile, rückt „dein Teil“ darunter.
+ */
 @media (max-width: 479px) {
   .wg-ledger .wg-rowbtn {
-    display: grid;
-    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    position: relative;
+    flex-wrap: wrap;
     align-content: center;
     align-items: baseline;
     gap: 2px var(--wg-space-3);
+    padding-left: calc(var(--wg-space-4) + 2.25rem + var(--wg-space-3));
   }
   .wg-ledger :is(.wg-rowbtn__text, .wg-rowbtn__amount) {
     display: contents;
   }
   .wg-ledger .wg-day-mark {
-    grid-row: 1 / span 3;
+    position: absolute;
+    top: var(--wg-space-3);
+    left: var(--wg-space-4);
   }
   .wg-ledger .wg-rowbtn__text > b {
-    grid-area: 1 / 2;
+    order: 1;
+    flex: 1 1 0;
+    min-width: 0;
   }
   .wg-ledger .wg-rowbtn__amount > b {
-    grid-area: 1 / 3;
-    justify-self: end;
+    order: 2;
     white-space: nowrap;
   }
-  .wg-ledger .wg-meta {
-    grid-column: 2 / -1;
+  /* Zeilenumbruch nach Titel und Betrag */
+  .wg-ledger .wg-rowbtn::after {
+    content: '';
+    order: 3;
+    width: 100%;
+  }
+  .wg-ledger .wg-rowbtn__text > .wg-meta {
+    order: 4;
+    min-width: 0;
+  }
+  .wg-ledger .wg-rowbtn__amount > .wg-meta {
+    order: 5;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+}
+/* Sehr schmal: Lange Wörter im Titel sollen nicht mitten durchbrechen. */
+@media (max-width: 359px) {
+  .wg-ledger .wg-rowbtn__text > b {
+    font-size: var(--wg-text-m);
   }
 }
 .wg-tile {

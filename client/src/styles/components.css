@@ -261,7 +261,8 @@
 .wg-seg__btn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  /* Bündig links: Ein kurzes Wort wie „Alle“ bleibt trotz 44 px Breite in der Flucht. */
+  justify-content: flex-start;
   gap: 6px;
   min-height: 48px;
   min-width: var(--wg-tap);
@@ -652,6 +653,10 @@
 }
 .wg-note__text {
   flex: 1 1 12rem;
+}
+.wg-note--info {
+  background: var(--wg-primary-soft);
+  color: var(--wg-ink);
 }
 .wg-note--error {
   background: var(--wg-bad-soft);

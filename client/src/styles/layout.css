@@ -114,6 +114,11 @@
   gap: var(--wg-space-1) var(--wg-space-3);
   margin-bottom: var(--wg-space-3);
 }
+/* Ein Zähler gehört zur Überschrift, ein Link steht rechts. */
+.wg-section-head > h2 + .wg-chip {
+  margin-right: auto;
+  margin-left: -2px;
+}
 .wg-section-head .wg-link {
   margin-block: -0.625rem;
 }
@@ -311,6 +316,7 @@
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+    text-wrap: balance;
     font-size: var(--wg-text-xs);
     line-height: 1.3;
   }
