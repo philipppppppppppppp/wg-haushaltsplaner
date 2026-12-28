@@ -461,3 +461,28 @@ describe('Einbindung', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
+
+describe('Minispiele im Verlauf (bis die Spiele selbst da sind)', () => {
+  const scores = { challenger: 36, opponent: 126 };
+  const points = finishedDuel({ scores, rounds: [], challengerWins: 0, opponentWins: 0 });
+  const played: DuelList = duelList({
+    incoming: [duel({ game: 'setzkasten', seed: 7 })],
+    history: [{ ...points, game: 'setzkasten', seed: 7 }],
+  });
+
+  it('AK-F3-5c: Punktestand statt Runden, im Verlauf und im Ergebnis', async () => {
+    await open({ 'GET /api/duels': json(played) });
+    expect(screen.getByText(/Du gewinnst 126:36 Punkte/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Ansehen:/ }));
+    const dialog = screen.getByRole('dialog', { name: 'Duell-Ergebnis' });
+    expect(within(dialog).getByText(/^126:36 Punkte\./)).toBeInTheDocument();
+    expect(within(dialog).queryByText(/Runde/)).not.toBeInTheDocument();
+  });
+
+  it('ein offenes Minispiel lässt sich nur ablehnen', async () => {
+    await open({ 'GET /api/duels': json(played) });
+    expect(screen.getByText('Dieses Spiel lässt sich hier noch nicht spielen.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^Spielen gegen/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Ablehnen:/ })).toBeEnabled();
+  });
+});

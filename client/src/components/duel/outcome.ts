@@ -4,10 +4,13 @@ import type { FinishedDuel, Id, PersonRef } from '../../api/types';
 export const nameFor = (person: PersonRef, userId: Id) =>
   person.id === userId ? 'Du' : person.name;
 
-/** „2:1“, die höhere Zahl zuerst. */
+const versus = (a: number, b: number) => `${Math.max(a, b)}:${Math.min(a, b)}`;
+
+/** „2:1“ (Runden) oder „126:36 Punkte“ (Minispiel), die höhere Zahl zuerst. */
 export function score({ result }: FinishedDuel): string {
-  const { challengerWins, opponentWins } = result;
-  return `${Math.max(challengerWins, opponentWins)}:${Math.min(challengerWins, opponentWins)}`;
+  const { scores, challengerWins, opponentWins } = result;
+  if (scores) return `${versus(scores.challenger, scores.opponent)} Punkte`;
+  return versus(challengerWins, opponentWins);
 }
 
 /** „Du gewinnst 2:1“, „Ben gewinnt 1:0“, „Unentschieden 1:1“ */
