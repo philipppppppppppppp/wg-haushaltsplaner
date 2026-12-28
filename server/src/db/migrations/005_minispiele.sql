@@ -1,4 +1,4 @@
--- Minispiele im Duell (US-F3-4, US-F3-5, docs/entscheidungen/0003-minispiele-im-duell.md).
+-- Minispiele im Duell (US-F3-4, US-F3-5, docs/entscheidungen/0004-minispiele-im-duell.md).
 -- duels wird neu aufgebaut, weil SQLite die CHECKs aus 003 nicht ändern kann. Alle Zeilen, die
 -- Zählung der IDs, die Indizes und der Trigger bleiben. Keine andere Tabelle verweist auf duels.
 -- game ist 'ssp' oder eine Kennung aus dem Paket spiele/. Die Liste steht absichtlich nicht im

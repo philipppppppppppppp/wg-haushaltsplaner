@@ -1,4 +1,4 @@
-# 0003 · Minispiele im Duell
+# 0004 · Minispiele im Duell
 
 - **Datum:** 2026-12-28
 - **Status:** entschieden (vom Koordinator festgelegt nach Auftrag des Nutzers vom 28.12.2026). Der Mensch kann es über ein Issue „4 · Entscheidung“ ändern.

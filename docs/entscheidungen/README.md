@@ -14,4 +14,5 @@ Wenn sich Agenten widersprechen oder ein Vertrag geändert werden soll, legt der
 |---|---|
 | [0001](0001-ein-branch-und-pr-je-issue.md) | Ein Branch und Pull Request je Issue |
 | [0002](0002-technische-grundlagen.md) | Technische Grundlagen |
-| [0003](0003-minispiele-im-duell.md) | Minispiele im Duell: Punkte mit gleicher Startlage, Server spielt nach |
+| [0003](0003-erscheinungsbild-zuhause.md) | Erscheinungsbild „Zuhause“ |
+| [0004](0004-minispiele-im-duell.md) | Minispiele im Duell: Punkte mit gleicher Startlage, Server spielt nach |
