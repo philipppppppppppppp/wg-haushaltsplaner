@@ -56,7 +56,14 @@ export const AREAS: readonly Area[] = [
     placement: 'main',
     load: () => import('../features/wg-plan/WgPlanPage'),
   },
-  { id: 'kosten', path: '/kosten', label: 'Kosten', icon: 'kosten', placement: 'main' },
+  {
+    id: 'kosten',
+    path: '/kosten',
+    label: 'Kosten',
+    icon: 'kosten',
+    placement: 'main',
+    load: () => import('../features/kosten/KostenPage'),
+  },
   {
     id: 'einkauf',
     path: '/einkauf',
@@ -64,6 +71,7 @@ export const AREAS: readonly Area[] = [
     icon: 'einkauf',
     placement: 'main',
     narrow: true,
+    load: () => import('../features/einkauf/EinkaufPage'),
   },
   {
     id: 'anwesenheit',
