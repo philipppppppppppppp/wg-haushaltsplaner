@@ -30,7 +30,12 @@ export interface TaskInfo {
 /** Adresse, die in keinem anderen Test vorkommt. */
 export const newEmail = () => `e2e-${randomUUID()}@beispiel.test`;
 
-async function call<T>(page: Page, method: 'get' | 'post', url: string, data?: object): Promise<T> {
+export async function call<T = unknown>(
+  page: Page,
+  method: 'get' | 'post',
+  url: string,
+  data?: object,
+): Promise<T> {
   const response = await page.request[method](url, {
     headers: { 'X-WG-Client': 'web' },
     ...(data && { data }),
@@ -110,6 +115,60 @@ export async function offerSwap(
     toUserId: to.userId,
     ...(counterTask && { counterTaskId: counterTask.id }),
   });
+}
+
+/** Heutiger Tag in der WG-Zeitzone, als JJJJ-MM-TT. */
+export const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+
+export interface ExpenseSeed {
+  amountCents: number;
+  title?: string;
+  category?: string;
+  date?: string;
+}
+
+/** Ausgabe über die API: `payer` hat bezahlt, `people` teilen sie sich. */
+export async function createExpense(payer: Person, people: Person[], seed: ExpenseSeed) {
+  await call(payer.page, 'post', '/api/expenses', {
+    category: 'groceries',
+    date: today(),
+    ...seed,
+    payerId: payer.userId,
+    participantIds: people.map((person) => person.userId),
+  });
+}
+
+export interface Settlement {
+  balances: { person: { id: number; name: string }; balanceCents: number }[];
+  suggestions: { from: { id: number }; to: { id: number }; amountCents: number }[];
+  payments: { id: number; amountCents: number }[];
+}
+
+export const settlement = (person: Person) =>
+  call<Settlement>(person.page, 'get', '/api/settlement');
+
+/** Salden laut Server in der Reihenfolge des Beitritts. */
+export const balances = async (person: Person) =>
+  (await settlement(person)).balances.map((entry) => entry.balanceCents);
+
+export interface ShoppingItem {
+  id: number;
+  name: string;
+  inCart: boolean;
+}
+
+export const shoppingItems = async (person: Person) =>
+  (await call<{ items: ShoppingItem[] }>(person.page, 'get', '/api/shopping')).items;
+
+/** Artikel über die API anlegen, auf Wunsch gleich in den Korb. */
+export async function addItem(by: Person, name: string, inCart = false, quantity = '') {
+  const item = await call<ShoppingItem>(by.page, 'post', '/api/shopping/items', { name, quantity });
+  if (!inCart) return;
+  const response = await by.page.request.patch(`/api/shopping/items/${item.id}`, {
+    headers: { 'X-WG-Client': 'web' },
+    data: { inCart },
+  });
+  expect(response.ok()).toBe(true);
 }
 
 /** Stand auf dem Server, unabhängig von der Oberfläche. */
