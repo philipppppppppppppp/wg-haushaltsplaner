@@ -57,7 +57,7 @@ function Offers({ swaps, today }: { swaps: SwapList; today: string }) {
 }
 
 export default function TauschPage() {
-  const { data, error, loading, reload, refresh } = useLoad(loadOffers);
+  const { data, error, loading, reload, refresh } = useLoad(loadOffers, true);
   useRefreshOnReturn(refresh);
   const [offering, setOffering] = useState(false);
   useOnDataChange(reload);

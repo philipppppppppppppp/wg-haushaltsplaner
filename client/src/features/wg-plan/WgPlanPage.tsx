@@ -123,7 +123,7 @@ function Dialogs(props: { open: Open; today?: string; onClose: () => void }) {
 }
 
 export default function WgPlanPage() {
-  const { data, error, loading, reload, refresh } = useLoad(listTasks);
+  const { data, error, loading, reload, refresh } = useLoad(listTasks, true);
   useRefreshOnReturn(refresh);
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);

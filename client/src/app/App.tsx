@@ -4,11 +4,12 @@ import { RequestError } from '../api/client';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { ErrorState, Loading } from '../components/States';
 import { ToastProvider } from '../components/ToastProvider';
+import { preloadable } from '../lib/preloadable';
 import { SessionProvider, useSession } from '../lib/session';
 import { AppShell } from './AppShell';
-import { AREAS } from './areas';
+import { AREAS, loadAuthPage } from './areas';
 
-const AuthPage = lazy(() => import('../features/auth/AuthPage'));
+const AuthPage = preloadable(loadAuthPage);
 const OnboardingPage = lazy(() => import('../features/onboarding/OnboardingPage'));
 const DatenschutzPage = lazy(() => import('../features/datenschutz/DatenschutzPage'));
 

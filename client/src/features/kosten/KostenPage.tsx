@@ -41,7 +41,7 @@ const currentStats = () => getExpenseStats();
 
 /** „Dezember bisher 120,00 € ausgegeben“ */
 function useMonthSummary(): string | undefined {
-  const { data, reload, refresh } = useLoad(currentStats);
+  const { data, reload, refresh } = useLoad(currentStats, true);
   useRefreshOnReturn(refresh);
   useOnDataChange(reload);
   if (!data) return undefined;

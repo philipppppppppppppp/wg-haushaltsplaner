@@ -93,7 +93,7 @@ function Lists({ duels, today, dialogs }: ListsProps) {
 }
 
 export default function DuellePage() {
-  const { data, error, loading, reload, refresh } = useLoad(loadDuels);
+  const { data, error, loading, reload, refresh } = useLoad(loadDuels, true);
   useRefreshOnReturn(refresh);
   useOnDataChange(reload);
   const dialogs = useDuelDialogs();

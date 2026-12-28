@@ -160,7 +160,7 @@ function Payments({ payments }: { payments: Payment[] }) {
 }
 
 export function SettlementView() {
-  const { data, error, loading, reload, refresh } = useLoad(getSettlement);
+  const { data, error, loading, reload, refresh } = useLoad(getSettlement, true);
   useRefreshOnReturn(refresh);
   useOnDataChange(reload);
 

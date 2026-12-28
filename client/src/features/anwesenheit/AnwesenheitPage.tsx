@@ -89,7 +89,7 @@ function Entries(props: { data: Absences; onRemove: (absence: Absence) => void }
 }
 
 export default function AnwesenheitPage() {
-  const { data, error, loading, reload, refresh } = useLoad(getAbsences);
+  const { data, error, loading, reload, refresh } = useLoad(getAbsences, true);
   const { wg } = useWg();
   useRefreshOnReturn(refresh);
   useOnDataChange(reload);

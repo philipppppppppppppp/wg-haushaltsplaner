@@ -166,10 +166,17 @@ function Totals({ stats }: { stats: ExpenseStats }) {
   );
 }
 
+const loadCurrent = () => getExpenseStats();
+
+function useStats(month: string | undefined) {
+  const custom = useCallback(() => getExpenseStats(month), [month]);
+  const current = month === undefined;
+  return useLoad(current ? loadCurrent : custom, current);
+}
+
 export function ExpenseOverview({ onCreate }: { onCreate: () => void }) {
   const [month, setMonth] = useState<string>();
-  const loader = useCallback(() => getExpenseStats(month), [month]);
-  const { data, error, loading, reload, refresh } = useLoad(loader);
+  const { data, error, loading, reload, refresh } = useStats(month);
   useRefreshOnReturn(refresh);
   useOnDataChange(reload);
 

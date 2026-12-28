@@ -52,7 +52,7 @@ type Open = { kind: 'swap'; taskId: Id } | { kind: 'create' } | null;
 export default function MeinPlanPage() {
   const { user } = useMember();
   const { reload: reloadWg } = useWg();
-  const { data, error, loading, reload, refresh } = useLoad(getOverview);
+  const { data, error, stale, loading, reload, refresh } = useLoad(getOverview, true);
   useRefreshOnReturn(refresh);
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
@@ -60,8 +60,9 @@ export default function MeinPlanPage() {
   const duels = useDuelDialogs();
 
   useEffect(() => {
-    if (data) setRequestCounts(data.counts);
-  }, [data]);
+    // Beim gemerkten Stand sind die Zähler in der Navigation womöglich neuer.
+    if (data && !stale) setRequestCounts(data.counts);
+  }, [data, stale]);
 
   function retry() {
     reload();
