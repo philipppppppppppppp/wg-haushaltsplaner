@@ -1,6 +1,6 @@
 {
   "umgebung": {
-    "datum": "2026-12-28T18:56:12.271Z",
+    "datum": "2026-12-28T19:02:06.538Z",
     "node": "v24.24.0",
     "kerne": 4,
     "laeufe": 3
@@ -2442,50 +2442,50 @@
       "median": {
         "bytes": 622343,
         "anfragen": 22,
-        "spielbarMs": 5464,
+        "spielbarMs": 5430,
         "fps": {
-          "bilder": 129,
+          "bilder": 148,
           "medianMs": 33.3,
           "p95Ms": 33.4,
-          "ueber34": 4.7,
-          "zuEnde": true
+          "ueber34": 3.3,
+          "zuEnde": false
         }
       },
       "laeufe": [
         {
           "bytes": 622343,
           "anfragen": 22,
-          "spielbarMs": 5541,
+          "spielbarMs": 5429,
           "fps": {
-            "bilder": 129,
-            "medianMs": 33.3,
-            "p95Ms": 33.4,
-            "ueber34": 4.7,
-            "zuEnde": true
-          }
-        },
-        {
-          "bytes": 622343,
-          "anfragen": 22,
-          "spielbarMs": 5464,
-          "fps": {
-            "bilder": 158,
-            "medianMs": 16.7,
-            "p95Ms": 33.4,
-            "ueber34": 1.3,
-            "zuEnde": true
-          }
-        },
-        {
-          "bytes": 622343,
-          "anfragen": 22,
-          "spielbarMs": 5423,
-          "fps": {
-            "bilder": 119,
+            "bilder": 144,
             "medianMs": 33.3,
             "p95Ms": 50,
-            "ueber34": 8.4,
-            "zuEnde": true
+            "ueber34": 7.6,
+            "zuEnde": false
+          }
+        },
+        {
+          "bytes": 622343,
+          "anfragen": 22,
+          "spielbarMs": 5448,
+          "fps": {
+            "bilder": 148,
+            "medianMs": 33.3,
+            "p95Ms": 33.4,
+            "ueber34": 1.4,
+            "zuEnde": false
+          }
+        },
+        {
+          "bytes": 622343,
+          "anfragen": 22,
+          "spielbarMs": 5430,
+          "fps": {
+            "bilder": 150,
+            "medianMs": 33.3,
+            "p95Ms": 33.4,
+            "ueber34": 3.3,
+            "zuEnde": false
           }
         }
       ]

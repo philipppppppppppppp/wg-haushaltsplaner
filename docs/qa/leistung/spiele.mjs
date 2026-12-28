@@ -9,10 +9,22 @@ async function schiessen(seite, dialog) {
   await app(dialog).press('Enter');
 }
 
+/** Dauergas endet nach etwa 3 s auf dem Dach; mit kurzem Loslassen fährt das Auto die ganze Messung. */
 async function gasGeben(seite, dialog) {
   await app(dialog).focus();
-  await seite.keyboard.down('Space');
-  return () => seite.keyboard.up('Space');
+  let weiter = true;
+  const takt = (async () => {
+    while (weiter) {
+      await seite.keyboard.down('Space');
+      await seite.waitForTimeout(700);
+      await seite.keyboard.up('Space');
+      await seite.waitForTimeout(300);
+    }
+  })();
+  return () => {
+    weiter = false;
+    return takt;
+  };
 }
 
 async function karteSetzen(seite, dialog) {
