@@ -29,7 +29,7 @@ Jeder Pull Request liefert Modell, Ergebnis, Eingriff und Learning; der DOKU-Age
 - Ergebnis: M3 (#15, #29, #16, #57, #30, #62) gebaut und im Integrationstest bestanden. Philipp hatte M3 am 28.12. freigegeben.
 - Lief gut: Die Agenten arbeiteten auf aufeinander gestapelten Branches vor, jeder auf dem Stand des vorherigen, ohne auf dessen Merge zu warten. Review und Integrationstest von QA fanden eine doppelte Buchung beim Ausgleich, die keiner der Einzeltests gesehen hatte.
 - Eingriff nötig (was, warum, wie gelöst): (1) Aus der Arbeitsumgebung durfte nur ein einziger GitHub-Branch benutzt werden. Die Issue-Branches gab es deshalb nur lokal, die Pull Requests liefen nacheinander. (2) Die erste Behebung der doppelten Buchung, eine Sperre von 60 Sekunden (Entscheidung des Koordinators, um den Vertrag nicht zu ändern), reichte nicht: Eine veraltete Anzeige buchte danach immer noch. Erst das Mitschicken des gesehenen Standes löste es (#62). (3) Ein Prüfkommentar landete versehentlich kurz unter einer falschen Issue-Nummer und wurde korrigiert.
-- Learning: Gestapelte Branches sparen Wartezeit, aber ein Fund im unteren Stand muss durch alle darüber nachgezogen werden. Fehler zwischen den Teilen findet nur, wer sie zusammen prüft.
+- Learning: Gestapelte Branches sparen Wartezeit, aber ein Fund im unteren Stand muss durch alle darüber nachgezogen werden. Fehler zwischen den Teilen findet nur, wer sie zusammen prüft. Die Prüfung auf GitHub fand etwas, das lokal nicht zu sehen war, deshalb lokale grüne Tests nicht als Ersatz nehmen.
 
 ### 2026-12-28 · #62 Veraltete Anzeige darf kein Geld buchen
 - Rolle und Modell: BE (ausnahmsweise auch Vertrag, Routen, Client und Tests), Claude Sonnet 5.6
@@ -40,7 +40,7 @@ Jeder Pull Request liefert Modell, Ergebnis, Eingriff und Learning; der DOKU-Age
 
 ### 2026-12-28 · #30 Integrationstest M3
 - Rolle und Modell: QA-Agent, Claude Sonnet 5.6
-- Ergebnis: M3 bestanden. 66 Browsertests grün (vorher 42), Protokoll `docs/qa/integrationstests/m3.md`, QA-Review zu #57 bestanden. Zwei Mängel mittlerer Schwere offen (doppeltes „Bezahlt“ nach 60 s, veralteter Abrechnen-Dialog), zwei niedrige.
+- Ergebnis: M3 bestanden. 66 Browsertests grün (vorher 42), Protokoll `docs/qa/integrationstests/m3.md`, QA-Review zu #57 bestanden. Zwei Mängel mittlerer Schwere offen (doppeltes „Bezahlt“ nach 60 s, veralteter Abrechnen-Dialog), zwei niedrige. Nachtrag: Auf GitHub wurde der Browsertest rot, weil „Mein Plan“ bei 320 px durch einen langen Artikelnamen 40 px zu breit war. Lokal war er grün, weil die Schrift dort schmaler ist. Behoben durch FE.
 - Lief gut: Die angehaltene Server-Antwort statt einer festen Verzögerung macht die Fokus-Tests schnell und eindeutig; die Gegenprobe mit dem alten Code zeigt, dass sie den Fehler finden. Testdaten über die API.
 - Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Eigener Fehler: Die Tippziel-Prüfung meldete die gewollt scrollbaren Chip-Zeilen; sie prüft dort jetzt nur noch die Größe. Ein selbst gemachtes Bildschirmfoto sah im Dunkelmodus nach Kontrastfehler aus, war aber mitten im Farbübergang aufgenommen.
 - Learning: „Jemand anderes war schneller“ braucht neben dem leeren Korb auch den neu gefüllten: Was der Dialog zeigt, muss die Anfrage mitschicken.
