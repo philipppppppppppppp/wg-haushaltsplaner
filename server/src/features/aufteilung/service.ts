@@ -4,8 +4,9 @@ import type { Actor } from '../../domain/actor.js';
 import { loadBalances } from '../../domain/balances.js';
 import { dayOf, type Clock } from '../../domain/clock.js';
 import { notFound } from '../../domain/errors.js';
-import { listMembers, memberOrder, personResolver, type PersonRef } from '../../domain/members.js';
+import { listMembers, memberOrder, personResolver } from '../../domain/members.js';
 import { suggestTransfers, type Transfer } from '../../domain/money.js';
+import { paymentViewer, selectPayments } from '../../domain/paymentViews.js';
 import { assertMayUndo, assertStillUndoable, undoUntil } from '../../domain/undo.js';
 import { AppError } from '../../lib/errors.js';
 
@@ -24,22 +25,6 @@ export interface PaymentRequest extends PaymentInput {
   lastPaymentId: number | null;
 }
 
-export interface PaymentView {
-  id: number;
-  from: PersonRef;
-  to: PersonRef;
-  amountCents: number;
-  date: string;
-}
-
-interface PaymentRow extends PaymentInput {
-  id: number;
-  date: string;
-}
-
-const SELECT_PAYMENT = `SELECT id, from_user_id AS fromUserId, to_user_id AS toUserId,
-  amount_cents AS amountCents, date FROM payments`;
-
 /** AK-F5-2b: „Bezahlt“ dürfen die beiden Beteiligten und Admins. */
 const mayPay = (actor: Actor, t: PaymentInput) =>
   actor.role === 'admin' || actor.userId === t.fromUserId || actor.userId === t.toUserId;
@@ -48,19 +33,6 @@ const sameTransfer = (a: Transfer, b: PaymentInput) =>
   a.fromUserId === b.fromUserId && a.toUserId === b.toUserId && a.amountCents === b.amountCents;
 
 export function createAufteilungService(db: Db, deps: Clock) {
-  const people = (wgId: number) => personResolver(listMembers(db, wgId));
-
-  function paymentViewer(wgId: number): (row: PaymentRow) => PaymentView {
-    const person = people(wgId);
-    return (row) => ({
-      id: row.id,
-      from: person(row.fromUserId),
-      to: person(row.toUserId),
-      amountCents: row.amountCents,
-      date: row.date,
-    });
-  }
-
   /** Die neueste nicht zurückgenommene Zahlung der WG. */
   const lastPaymentId = (wgId: number) =>
     db
@@ -134,14 +106,11 @@ export function createAufteilungService(db: Db, deps: Clock) {
 
   return {
     get(actor: Actor) {
-      const person = people(actor.wgId);
+      const person = personResolver(listMembers(db, actor.wgId));
       const balances = loadBalances(db, actor.wgId);
-      const payments = db
-        .prepare(
-          `${SELECT_PAYMENT} WHERE wg_id = ? AND undone_at IS NULL
-           ORDER BY date DESC, id DESC LIMIT ?`,
-        )
-        .all(actor.wgId, RECENT_PAYMENTS) as PaymentRow[];
+      const payments = selectPayments(db, actor.wgId, {
+        limit: RECENT_PAYMENTS,
+      });
       return {
         balances: balances.map((b) => ({
           person: person(b.userId),
@@ -153,7 +122,7 @@ export function createAufteilungService(db: Db, deps: Clock) {
           amountCents: t.amountCents,
           canPay: mayPay(actor, t),
         })),
-        payments: payments.map(paymentViewer(actor.wgId)),
+        payments,
         lastPaymentId: lastPaymentId(actor.wgId),
       };
     },
@@ -192,7 +161,8 @@ export function createAufteilungService(db: Db, deps: Clock) {
               actor.userId,
               now.toISOString(),
             ) as number;
-          return { payment: paymentViewer(actor.wgId)({ ...row, id }), undoUntil: undoUntil(now) };
+          const payment = paymentViewer(db, actor.wgId)({ ...row, id });
+          return { payment, undoUntil: undoUntil(now) };
         })
         .immediate();
     },

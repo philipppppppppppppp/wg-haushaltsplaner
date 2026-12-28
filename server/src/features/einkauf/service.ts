@@ -3,7 +3,7 @@ import type { Db } from '../../db/database.js';
 import type { Actor } from '../../domain/actor.js';
 import type { Clock } from '../../domain/clock.js';
 import { notFound } from '../../domain/errors.js';
-import { listMembers, personResolver, type PersonRef } from '../../domain/members.js';
+import { selectShoppingItems, type ShoppingItemView } from '../../domain/shoppingViews.js';
 import {
   assertMayUndo,
   assertStillUndoable,
@@ -34,20 +34,6 @@ export interface ShoppingItemInput {
   quantity?: string;
 }
 
-export interface ShoppingItemView {
-  id: number;
-  name: string;
-  quantity: string;
-  inCart: boolean;
-  addedBy: PersonRef;
-  createdAt: string;
-}
-
-interface ItemRow extends Omit<ShoppingItemView, 'inCart' | 'addedBy'> {
-  inCart: number;
-  addedBy: number;
-}
-
 /** AK-F6-1a: Name 1 bis 40, Menge 0 bis 12 Zeichen. */
 function assertLengths(name: string, quantity: string): void {
   const fields = {
@@ -61,30 +47,16 @@ function assertLengths(name: string, quantity: string): void {
 export function createEinkaufService(db: Db, deps: Clock) {
   const checkouts = checkoutActions(db, deps);
 
-  /** Sichtbare Artikel der WG, neueste zuerst. */
-  function items(wgId: number, itemId: number | null = null): ShoppingItemView[] {
-    const person = personResolver(listMembers(db, wgId));
-    const rows = db
-      .prepare(
-        `SELECT id, name, quantity, in_cart AS inCart, added_by AS addedBy, created_at AS createdAt
-         FROM shopping_items
-         WHERE wg_id = ? AND deleted_at IS NULL AND (? IS NULL OR id = ?)
-         ORDER BY created_at DESC, id DESC`,
-      )
-      .all(wgId, itemId, itemId) as ItemRow[];
-    return rows.map((r) => ({ ...r, inCart: r.inCart === 1, addedBy: person(r.addedBy) }));
-  }
-
   /** 404 für entfernte, abgerechnete, unbekannte und fremde Artikel. */
   function requireItem(wgId: number, itemId: number): ShoppingItemView {
-    const [item] = items(wgId, itemId);
+    const [item] = selectShoppingItems(db, wgId, { itemId });
     if (!item) throw notFound();
     return item;
   }
 
   return {
     get(actor: Actor) {
-      const list = items(actor.wgId);
+      const list = selectShoppingItems(db, actor.wgId);
       const listed = new Set(list.map((i) => i.name.toLocaleLowerCase('de')));
       const suggestions = QUICK.filter((q) => !listed.has(q.toLocaleLowerCase('de')));
       return { items: list, suggestions: suggestions.slice(0, MAX_SUGGESTIONS) };
@@ -92,7 +64,7 @@ export function createEinkaufService(db: Db, deps: Clock) {
 
     /** Für die Übersicht: Zahl der offenen Artikel und die ersten 6 davon. */
     openSummary(actor: Actor) {
-      const open = items(actor.wgId).filter((i) => !i.inCart);
+      const open = selectShoppingItems(db, actor.wgId).filter((i) => !i.inCart);
       return { shoppingOpenCount: open.length, shoppingItems: open.slice(0, OVERVIEW_ITEMS) };
     },
 

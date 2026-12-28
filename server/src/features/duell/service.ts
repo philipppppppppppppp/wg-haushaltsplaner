@@ -8,6 +8,14 @@ import type { GameId } from 'spiele';
 import type { Db } from '../../db/database.js';
 import type { Actor } from '../../domain/actor.js';
 import { dayOf, type Clock } from '../../domain/clock.js';
+import {
+  duelViewer,
+  selectDuels,
+  type DuelRow,
+  type DuelView,
+  type FinishedDuelView,
+  type UnresolvedDuelView,
+} from '../../domain/duelViews.js';
 import { notFound } from '../../domain/errors.js';
 import { assertMayReceive, assertOwnActiveTask } from '../../domain/handover.js';
 import { listMembers, requireMember } from '../../domain/members.js';
@@ -18,14 +26,6 @@ import { invalid, logEntry, movesEntry, type Entry, type Stored } from './entry.
 import { evaluate, higherScore, type Move, type Side } from './evaluate.js';
 import { unpackMoves } from './moves.js';
 import { releaseRun, startRun, submitRun, type DuelRun } from './runs.js';
-import {
-  duelViewer,
-  selectDuels,
-  type DuelRow,
-  type DuelView,
-  type FinishedDuelView,
-  type UnresolvedDuelView,
-} from './view.js';
 
 /** Schere-Stein-Papier mit Zügen, oder ein Minispiel mit Startlage und Protokoll. */
 export type DuelInput = { opponentId: number; stakeTaskId: number } & (
