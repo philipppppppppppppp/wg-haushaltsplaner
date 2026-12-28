@@ -213,6 +213,16 @@ export function expireSessions(userId: number): void {
   });
 }
 
+/** Datiert die Herausforderungen einer Person `days` Tage zurück. */
+export function ageDuels(userId: number, days: number): void {
+  withDb((db) => {
+    const { changes } = db
+      .prepare('UPDATE duels SET created_at = ? WHERE challenger_id = ?')
+      .run(new Date(Date.now() - days * 86_400_000).toISOString(), userId);
+    expect(changes).toBeGreaterThan(0);
+  });
+}
+
 /** Trägt für heute eine Abwesenheit ein (die Oberfläche dafür gibt es noch nicht). */
 export function markAway(userId: number): void {
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });

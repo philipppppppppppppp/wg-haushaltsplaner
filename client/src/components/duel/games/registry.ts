@@ -93,7 +93,12 @@ export const GAMES: readonly GameEntry[] = [
     photo: endspielPhoto,
     photoAlt: 'Schachfiguren aus Stein auf einem Brett',
     Component: lazy(loadEndspiel),
-    preload: preloading(loadEndspiel, [brett, brettQuer, figuren]),
+    // Nur das Brett zum Fenster (quer: breiter als die Fläche unter der Leiste hoch ist). Das
+    // andere holt das CSS erst beim Drehen.
+    preload: () => {
+      const board = window.innerWidth >= window.innerHeight - 64 ? brettQuer : brett;
+      preloading(loadEndspiel, [board, figuren])();
+    },
   },
   {
     id: 'fallobst',

@@ -467,7 +467,8 @@ button.wg-ablage__platz {
   top: calc((100cqh - var(--s) * 1.8125) / 2);
   width: var(--s);
   height: calc(var(--s) * 1.8125);
-  background: var(--brett-hoch) center / 100% 100%;
+  /* Dunkel, bis das Foto da ist (beim Drehen lädt das andere Brett erst dann). */
+  background: #2b211a var(--brett-hoch) center / 100% 100%;
 }
 .wg-schach__brett {
   position: absolute;
