@@ -1,0 +1,45 @@
+{
+  "brett": {
+    "breite": 1600,
+    "hoehe": 2200,
+    "ursprung": [
+      0.162391,
+      0.303908
+    ],
+    "spalte": [
+      0.084402,
+      0.0
+    ],
+    "reihe": [
+      0.0,
+      0.049023
+    ],
+    "hinweis": "Anteile von Bildbreite (x) und Bildhoehe (y); ursprung = linke obere Ecke von a8, spalte = ein Feld nach h, reihe = ein Feld nach Reihe 1"
+  },
+  "figuren": {
+    "datei": "figuren.webp",
+    "zelle": [
+      256,
+      328
+    ],
+    "fuss": [
+      84,
+      222
+    ],
+    "spalten": [
+      "K",
+      "Q",
+      "R",
+      "B",
+      "N",
+      "P"
+    ],
+    "zeilen": [
+      "weiss",
+      "schwarz"
+    ],
+    "massstab": 1.1,
+    "feldbreitePx": 135.044,
+    "hinweis": "Zelle mit Faktor (angezeigte Feldbreite / feldbreitePx) zeichnen, fuss liegt auf der Feldmitte; von Reihe 8 nach Reihe 1 zeichnen"
+  }
+}

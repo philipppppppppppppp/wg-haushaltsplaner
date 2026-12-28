@@ -386,8 +386,6 @@ Linksbündig, ohne Icon, Balken und Karte; beim Fehler ist die Überschrift rot.
 ## Duell
 
 ```html
-<ul class="wg-card wg-rules"><li class="wg-rule"><span class="wg-rule__icon">…</span><span><b>Stein</b><br>schlägt Schere</span></li></ul>
-
 <fieldset class="wg-round"><legend>Runde 1</legend>
   <div class="wg-moves">
     <label class="wg-move"><input type="radio" name="r1" value="stein"><span>…Icon…Stein</span></label>
@@ -444,3 +442,18 @@ Das Foto steht am Handy und Tablet oben, ab 900 px links über die volle Höhe. 
 ```
 
 Großer Code nach dem Gründen: `wg-invite wg-invite--large`. Der Code bricht nie um. Darstellung wählen: `wg-seg` mit System, Hell, Dunkel. Mitgliederliste: `wg-mini`.
+
+## Spiele im Duell
+
+Stile in `client/src/styles/spiele.css`, Bausteine in `client/src/components/duel/`.
+
+| Baustein | Klasse | Zweck |
+|---|---|---|
+| Spiele auf „Duelle“ | `wg-games`, `wg-game-tile`, `wg-photo` | Foto 4:3, Name, eine Zeile. Die ganze Kachel ist ein Knopf ohne Rahmen und Schatten. 2, 3 oder 4 Spalten. |
+| Spieldialog (`GameDialog`) | `wg-game-info`, `wg-rule-list` | großes Foto, Regeln, „Üben“ und „Herausfordern“. Auf flachen Bildschirmen Foto neben den Regeln. |
+| Spielauswahl (`GamePicker`) | `wg-picker`, `wg-motif` | Radiogruppe mit kleinen Fotos |
+| Ergebnis (`Score`) | `wg-score`, `wg-scores`, `wg-outcome` | „412 Punkte“ groß, beim Ergebnis beide nebeneinander |
+| Spielrahmen (`GameFrame`) | `wg-game`, `wg-game__bar`, `wg-game__stage` | ganzer Bildschirm, deckende Leiste mit Name, Rest, Punkten und „Beenden“. Kein Scrollen, kein Zoomen. |
+| Setzkasten | `wg-kasten`, `wg-ablage`, `wg-teil`, `wg-stein` | Fotos; Größen hängen an `--brett` (Kantenlänge des Kastens) |
+
+Ein neues Minispiel: [spiele/README.md](spiele/README.md). Text steht nie direkt auf dem Holzfoto.

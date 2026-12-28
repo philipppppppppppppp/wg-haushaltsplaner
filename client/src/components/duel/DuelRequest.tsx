@@ -7,6 +7,7 @@ import { Avatar } from '../Avatar';
 import { Button } from '../Button';
 import { Chip } from '../Chip';
 import { Icon } from '../Icons';
+import { findGame } from './games/registry';
 
 /** Warum „Spielen“ gerade scheitern wird (R4). */
 function useAwayHint({ challenger }: UnresolvedDuel): string | null {
@@ -29,31 +30,34 @@ export function DuelRequest({ duel, actions, onPlay }: Props) {
   const hint = useAwayHint(duel);
   const busy = actions.isBusy(duel);
   const { challenger, challengerStake, game } = duel;
-  // Die Spieloberfläche der Minispiele folgt (#65); bis dahin lässt sich nur ablehnen.
-  const playable = game === 'ssp';
+  // Ein Spiel, das diese App noch nicht kennt, lässt sich nur ablehnen.
+  const entry = findGame(game);
   return (
     <li className="wg-request wg-request--duel">
       <div className="wg-request__body">
         <Avatar person={challenger} />
         <p>
+          {entry?.Component && (
+            <img className="wg-photo wg-request__photo" src={entry.photo} alt="" />
+          )}
           <Chip tone="accent">
             <Icon name="duel" />
             Duell
           </Chip>
           <br />
-          <b>{challenger.name}</b> fordert dich heraus. Einsatz: „{challengerStake.title}“. Wer
-          gewinnt, gibt den eigenen Einsatz an die andere Person ab.
+          <b>{challenger.name}</b> fordert dich heraus{entry && `: ${entry.name}`}. Einsatz:{' '}
+          „{challengerStake.title}“. Wer gewinnt, gibt den eigenen Einsatz an die andere Person ab.
         </p>
       </div>
       {hint && <p className="wg-meta">{hint}</p>}
-      {!playable && (
+      {!entry && (
         <p className="wg-meta">
           Dieses Spiel gibt es in deiner Version noch nicht. Lehne ab oder warte auf das nächste
           Update.
         </p>
       )}
       <div className="wg-row">
-        {playable && (
+        {entry && (
           <Button
             variant="accent"
             disabled={busy}

@@ -1,0 +1,418 @@
+/* Spiele im Duell: Raster auf der Seite, Spieldialog, Spielrahmen und Setzkasten. */
+
+/* Spiele als Fotos, ohne Karte und Rahmen */
+.wg-games {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wg-space-5) var(--wg-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) {
+  .wg-games {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--wg-space-6) var(--wg-space-4);
+  }
+}
+@media (min-width: 1280px) {
+  .wg-games {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.wg-game-tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.wg-game-tile:focus-visible {
+  outline: none;
+}
+.wg-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--wg-radius-l);
+  background: var(--wg-surface-2);
+}
+.wg-game-tile .wg-photo {
+  margin-bottom: var(--wg-space-2);
+  transition: filter var(--wg-dur-fast);
+}
+.wg-game-tile:hover .wg-photo {
+  filter: brightness(0.93);
+}
+.wg-game-tile:focus-visible .wg-photo {
+  outline: 3px solid var(--wg-focus);
+  outline-offset: 3px;
+}
+.wg-game-tile__name {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Kurztexte sollen nicht mit einem einzelnen Wort umbrechen. */
+.wg-game-tile .wg-meta {
+  text-wrap: balance;
+}
+
+/* Offene Herausforderung: kleines Foto des Spiels oben rechts, der Satz läuft darum. */
+.wg-request--duel p {
+  flex: 1;
+  min-width: 0;
+}
+.wg-request__photo {
+  float: right;
+  width: clamp(72px, 22vw, 96px);
+  margin: 0 0 var(--wg-space-2) var(--wg-space-3);
+  border-radius: var(--wg-radius-s);
+}
+
+/* Spieldialog */
+.wg-rule-list {
+  display: grid;
+  gap: var(--wg-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wg-game-info .wg-photo {
+  max-height: 42dvh;
+}
+
+/* Flacher Bildschirm (Handy quer): Foto neben den Regeln, sonst ist es nur ein Streifen. */
+@media (max-height: 560px) and (min-width: 600px) {
+  .wg-game-info {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+  .wg-game-info .wg-dialog__actions {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Spielauswahl beim Herausfordern */
+.wg-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: var(--wg-space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.wg-picker > legend {
+  margin-bottom: var(--wg-space-2);
+  padding: 0;
+  font-size: var(--wg-text-s);
+  font-weight: 650;
+  color: var(--wg-muted);
+}
+.wg-motif {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--wg-space-1);
+  font-size: var(--wg-text-s);
+  line-height: 1.3;
+}
+.wg-motif > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.wg-motif .wg-photo {
+  border-radius: var(--wg-radius-s);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.wg-motif > input:checked ~ .wg-photo {
+  outline-color: var(--wg-ink);
+}
+.wg-motif > input:checked ~ span {
+  font-weight: 750;
+}
+.wg-motif > input:focus-visible ~ .wg-photo {
+  outline: 3px solid var(--wg-focus);
+}
+
+/* Ergebnis */
+.wg-score {
+  font-size: var(--wg-text-l);
+  font-variant-numeric: tabular-nums;
+}
+.wg-score b {
+  font-size: calc(var(--wg-text-display) * 1.35);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.wg-scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wg-space-4);
+  margin: 0;
+  padding: 0 0 var(--wg-space-4);
+  border-bottom: 1px solid var(--wg-line);
+  list-style: none;
+}
+.wg-scores li {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.wg-scores li > span {
+  color: var(--wg-muted);
+}
+.wg-scores li.is-winner > span {
+  color: var(--wg-ink);
+  font-weight: 700;
+}
+.wg-outcome {
+  display: grid;
+  gap: var(--wg-space-1);
+}
+
+/* Spielrahmen: ganzer Bildschirm, nichts scrollt und nichts zoomt */
+.wg-game {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  border: 0;
+  background: var(--wg-bg);
+  color: var(--wg-ink);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.wg-game[open] {
+  display: flex;
+  flex-direction: column;
+}
+html:has(.wg-game[open]) {
+  overflow: hidden;
+}
+.wg-game__bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--wg-space-2);
+  padding: calc(var(--wg-space-2) + env(safe-area-inset-top))
+    max(var(--wg-space-3), env(safe-area-inset-right)) var(--wg-space-2)
+    max(var(--wg-space-4), env(safe-area-inset-left));
+  border-bottom: 1px solid var(--wg-line);
+  background: var(--wg-bg);
+  font-variant-numeric: tabular-nums;
+}
+.wg-game__bar > button {
+  justify-self: end;
+}
+.wg-game__name h2 {
+  font-size: var(--wg-text-m);
+  line-height: 1.25;
+}
+.wg-game__name p {
+  line-height: 1.3;
+}
+.wg-game__score {
+  position: relative;
+  text-align: center;
+  font-size: var(--wg-text-s);
+  line-height: 1.1;
+}
+.wg-game__score b {
+  display: block;
+  font-size: var(--wg-text-xl);
+}
+.wg-game__gain {
+  position: absolute;
+  top: 0.15em;
+  left: calc(50% + 2.2rem);
+  font-size: var(--wg-text-m);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.wg-game__end {
+  padding: var(--wg-space-2) var(--wg-space-4);
+  border-bottom: 1px solid var(--wg-line);
+  text-align: center;
+  font-weight: 700;
+}
+.wg-game__end:empty {
+  padding: 0;
+  border: 0;
+}
+.wg-game__stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  container-type: size;
+}
+
+/* Setzkasten */
+.wg-kasten {
+  height: 100%;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--tisch) center / cover;
+}
+.wg-kasten__feld {
+  /* Kantenlänge des Kastenbilds; die Ablage braucht gut ein Drittel davon. */
+  --brett: min(100cqw - 12px, (100cqh - 40px) / 1.42, 720px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 3cqh, 32px);
+  height: 100%;
+}
+.wg-kasten__brett {
+  position: relative;
+  flex: none;
+  width: var(--brett);
+  height: var(--brett);
+  background: var(--kasten) center / 100% 100%;
+  border-radius: 6px;
+}
+.wg-kasten__brett:focus-visible {
+  outline-offset: -2px;
+}
+.wg-stein {
+  position: absolute;
+  display: block;
+  aspect-ratio: 1;
+  background-image: var(--steine);
+  background-size: 300% 600%;
+  pointer-events: none;
+}
+.wg-stein.is-full {
+  filter: brightness(1.3);
+}
+.wg-stein.is-preview {
+  clip-path: var(--stein-kern);
+  filter: brightness(1.45);
+  opacity: 0.55;
+}
+.wg-stein.is-preview.is-full {
+  opacity: 0.75;
+}
+.wg-stein.is-blocked {
+  opacity: 0.45;
+  filter: grayscale(1) brightness(1.5);
+  outline: 3px dashed var(--wg-focus);
+}
+.wg-stein.is-gone {
+  animation: wg-gone 0.18s ease-in forwards;
+}
+@keyframes wg-gone {
+  to {
+    opacity: 0;
+  }
+}
+.wg-ablage {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  /* Ein Feld in der Ablage als Anteil des Kastens: am Handy 72 % eines Fachs (0,1046). */
+  --anteil: 0.0753;
+  --basis: calc(var(--brett) * var(--anteil));
+  --feld: min(var(--basis), (var(--brett) - 36px) / var(--breiten));
+  width: var(--brett);
+}
+/* Platz für die Teile am PC: 80 % eines Fachs. */
+@media (min-width: 760px) and (min-height: 600px) {
+  .wg-ablage {
+    --anteil: 0.0837;
+  }
+}
+/* Gleich breite Plätze; ein breites Teil nimmt sich, was es braucht. */
+.wg-ablage__platz {
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  min-width: max-content;
+  height: calc(var(--basis) * 5 + 8px);
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--wg-radius-m);
+  background: none;
+  touch-action: none;
+}
+button.wg-ablage__platz {
+  cursor: grab;
+}
+.wg-ablage__platz.is-stuck {
+  opacity: 0.4;
+  filter: grayscale(0.8);
+  cursor: default;
+}
+.wg-teil {
+  position: relative;
+  display: block;
+  width: calc(var(--breit) * var(--feld));
+  height: calc(var(--hoch) * var(--feld));
+  transition: transform var(--wg-dur-fast);
+}
+/*
+ * Gewählt: angehoben, mit weiterem Schatten und einem Rahmen ohne Füllung. Dunkel mit heller
+ * Außenkante, damit er auf dem Holz in heller und dunkler Darstellung steht.
+ */
+.wg-ablage__platz[aria-pressed='true'] .wg-teil {
+  transform: translateY(-3px) scale(1.08);
+}
+.wg-ablage__platz[aria-pressed='true'] .wg-teil::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 2px solid var(--wg-on-member);
+  border-radius: var(--wg-radius-s);
+  outline: 1.5px solid var(--wg-on-hero);
+}
+.wg-ablage__platz[aria-pressed='true'] .wg-stein {
+  filter: drop-shadow(0 9px 7px rgb(0 0 0 / 0.4));
+}
+.wg-teil.is-held {
+  visibility: hidden;
+}
+.wg-teil--lifted {
+  position: fixed;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.28));
+}
+
+/* Querformat und PC: Kasten links, Teile rechts daneben */
+@container (min-aspect-ratio: 11 / 10) {
+  .wg-kasten__feld {
+    --brett: min(100cqh - 16px, (100cqw - 48px) / 1.45, 720px);
+    flex-direction: row;
+  }
+  .wg-ablage {
+    flex-direction: column;
+    --feld: min(var(--basis), (var(--brett) - 88px) / var(--hoehen));
+    width: calc(var(--basis) * 5 + 16px);
+    height: var(--brett);
+  }
+  .wg-ablage__platz {
+    height: auto;
+    min-width: 0;
+    min-height: max-content;
+    padding: 12px 0;
+  }
+}

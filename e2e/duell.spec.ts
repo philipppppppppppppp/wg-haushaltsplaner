@@ -53,6 +53,7 @@ async function challenge(from: Person, to: Person, stake: string, moves: Moves) 
   await openDuels(page);
   await page.getByRole('button', { name: 'Herausfordern' }).click();
   const dialog = page.getByRole('dialog', { name: 'Herausfordern' });
+  await dialog.getByRole('radio', { name: 'Schere, Stein, Papier' }).check();
   await dialog.getByLabel('Gegen wen?').selectOption({ label: to.name });
   await pickStake(page, stake);
   await pickMoves(page, moves);
@@ -137,7 +138,7 @@ test('herausfordern und verlieren: der Einsatz von Bodo geht an Alva @handy', as
   await challenge(alva, bodo, 'Küche wischen', ['Schere', 'Schere', 'Schere']);
   // Gleiche Züge sind unentschieden, die eine gewonnene Runde reicht (1:0).
   const result = await play(bodo, alva, 'Bad putzen', ['Stein', 'Schere', 'Schere']);
-  await expect(result.getByRole('heading', { name: 'Gewonnen!' })).toBeVisible();
+  await expect(result.getByRole('heading', { name: 'Gewonnen' })).toBeVisible();
   await expect(result).toContainText('1:0. „Bad putzen“ geht an Alva.');
   await result.getByRole('button', { name: 'Fertig' }).click();
 
@@ -213,15 +214,15 @@ test('ablehnen und zurückziehen: nichts ändert sich, beides steht im Verlauf',
   await bodo.page.getByRole('button', { name: /^Ablehnen: Duell von Alva/ }).click();
   await expect(toast(bodo.page, 'Duell abgelehnt.')).toBeVisible();
   await expect(playButton(bodo.page, 'Alva')).toHaveCount(0);
-  await expect(bodo.page.getByText(/^Abgelehnt ·/)).toBeVisible();
+  await expect(bodo.page.getByText(/^Abgelehnt,/)).toBeVisible();
 
   await challenge(alva, bodo, 'Küche wischen', ['Papier', 'Papier', 'Papier']);
   await alva.page.getByRole('button', { name: /^Zurückziehen: Duell gegen Bodo/ }).click();
   await expect(toast(alva.page, 'Duell zurückgezogen.')).toBeVisible();
   await expect(alva.page.getByText('Keine offenen Herausforderungen von dir.')).toBeVisible();
-  await expect(alva.page.getByText(/^Zurückgezogen ·/)).toBeVisible();
+  await expect(alva.page.getByText(/^Zurückgezogen,/)).toBeVisible();
   await bodo.page.goto('/duelle');
-  await expect(bodo.page.getByText('Gerade fordert dich niemand heraus.')).toBeVisible();
+  await expect(bodo.page.getByRole('heading', { name: 'Für dich offen' })).toHaveCount(0);
   await expectAssignee([alva, bodo], kitchen, alva);
 });
 
@@ -244,7 +245,7 @@ test('Abhaken lässt das Duell verfallen, auch bei schon offenem Spiel-Dialog (R
   await expect(dialog.getByRole('alert')).toContainText('Dieses Duell gilt nicht mehr.');
   await dialog.getByRole('button', { name: 'Abbrechen' }).click();
   await expect(playButton(bodo.page, 'Alva')).toHaveCount(0);
-  await expect(bodo.page.getByText(/^Verfallen ·/)).toBeVisible();
+  await expect(bodo.page.getByText(/^Verfallen,/)).toBeVisible();
   expect((await findTask(bodo, bath.title)).assignee.id).toBe(bodo.userId);
 });
 
@@ -256,8 +257,10 @@ test('vom Plan aus herausfordern mit „Zufällig wählen“ (AK-F3-1a) @handy',
   await expect(dialog.getByLabel('Dein Einsatz').locator('option:checked')).toContainText(
     'Küche wischen',
   );
+  await dialog.getByRole('radio', { name: 'Schere, Stein, Papier' }).check();
   await dialog.getByRole('button', { name: 'Zufällig wählen' }).click();
-  await expect(dialog.getByRole('radio', { checked: true })).toHaveCount(3);
+  // Das Spiel und drei Züge.
+  await expect(dialog.getByRole('radio', { checked: true })).toHaveCount(4);
   await dialog.getByRole('button', { name: 'Herausfordern' }).click();
   await expect(toast(alva.page, 'Bodo ist herausgefordert.')).toBeVisible();
   await bodo.page.goto('/duelle');

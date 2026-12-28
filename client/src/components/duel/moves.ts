@@ -7,12 +7,6 @@ export const MOVE_LABELS: Record<Move, string> = {
   scissors: 'Schere',
 };
 
-export const BEATS: Record<Move, Move> = {
-  rock: 'scissors',
-  scissors: 'paper',
-  paper: 'rock',
-};
-
 /** Reihenfolge der Auswahlknöpfe wie im Prototyp. */
 export const MOVES: readonly Move[] = ['rock', 'paper', 'scissors'];
 

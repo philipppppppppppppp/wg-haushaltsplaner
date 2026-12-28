@@ -21,20 +21,19 @@ export function summary(duel: FinishedDuel, userId: Id): string {
 }
 
 export function outcome(duel: FinishedDuel, userId: Id): { title: string; text: string } {
-  const { winner, transferredTask } = duel.result;
+  const { winner, transferredTask, scores } = duel.result;
+  // Punktstände stehen im Ergebnis schon groß da; der Satz sagt nur noch, was daraus folgt.
+  const rounds = scores ? '' : `${score(duel)}. `;
   if (!winner || !transferredTask) {
-    return {
-      title: 'Unentschieden',
-      text: `${score(duel)}. Alles bleibt, wie es ist.`,
-    };
+    return { title: 'Unentschieden', text: `${rounds}Alles bleibt, wie es ist.` };
   }
   const loser = winner.id === duel.challenger.id ? duel.opponent : duel.challenger;
   let title = `${winner.name} gewinnt`;
-  if (winner.id === userId) title = 'Gewonnen!';
+  if (winner.id === userId) title = 'Gewonnen';
   if (loser.id === userId) title = 'Knapp verloren';
   const receiver = loser.id === userId ? 'dich' : loser.name;
   return {
     title,
-    text: `${score(duel)}. „${transferredTask.title}“ geht an ${receiver}.`,
+    text: `${rounds}„${transferredTask.title}“ geht an ${receiver}.`,
   };
 }

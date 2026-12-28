@@ -53,7 +53,7 @@ function server(routes: Routes = {}) {
 async function open(routes: Routes = {}) {
   const mock = server(routes);
   const view = renderApp('/duelle');
-  await screen.findByRole('heading', { name: 'Für dich offen' });
+  await screen.findByRole('heading', { name: 'Verlauf' });
   return { server: mock, ...view };
 }
 
@@ -64,6 +64,7 @@ async function challengeDialog(routes: Routes = {}) {
   const view = await open(routes);
   await view.actor.click(screen.getByRole('button', { name: 'Herausfordern' }));
   await screen.findByLabelText('Gegen wen?');
+  await view.actor.click(dialog().getByRole('radio', { name: 'Schere, Stein, Papier' }));
   return view;
 }
 
@@ -81,11 +82,19 @@ async function chooseMoves(actor: View['actor'], ...moves: string[]) {
   }
 }
 
+/** Gewählte Züge, ohne die Spielauswahl. */
+const moveChoices = () =>
+  dialog()
+    .getAllByRole('radio', { checked: true })
+    .filter((radio) => radio.getAttribute('name') !== 'game');
+
 const options = (label: string) => within(dialog().getByLabelText(label)).getAllByRole('option');
 
 describe('Herausfordern (US-F3-1)', () => {
   it('#57 setzt den Fokus nach dem Laden auf „Gegen wen?“', async () => {
-    await challengeDialog();
+    const { actor } = await open();
+    await actor.click(screen.getByRole('button', { name: 'Herausfordern' }));
+    await screen.findByLabelText('Gegen wen?');
     await vi.waitFor(() => expect(dialog().getByLabelText('Gegen wen?')).toHaveFocus());
   });
 
@@ -113,7 +122,7 @@ describe('Herausfordern (US-F3-1)', () => {
       'POST /api/duels': json(outgoing, 201),
     });
     await actor.click(dialog().getByRole('button', { name: 'Zufällig wählen' }));
-    expect(dialog().getAllByRole('radio', { checked: true })).toHaveLength(3);
+    expect(moveChoices()).toHaveLength(3);
     await actor.click(dialog().getByRole('button', { name: 'Herausfordern' }));
     await screen.findByText(/ist herausgefordert/);
     expect(mock.sent('POST /api/duels')[0]?.body).toMatchObject({
@@ -180,7 +189,7 @@ describe('Herausfordern (US-F3-1)', () => {
     expect(await dialog().findByRole('alert')).toHaveTextContent(
       'Ben ist gerade weg. Das geht erst wieder, wenn Ben zurück ist.',
     );
-    expect(dialog().getAllByRole('radio', { checked: true })).toHaveLength(3);
+    expect(moveChoices()).toHaveLength(3);
   });
 
   it.each([
@@ -203,7 +212,9 @@ describe('Herausfordern (US-F3-1)', () => {
       screen.getByRole('heading', { name }).closest('section')!,
     );
     for (const section of sections)
-      expect(section).not.toHaveTextContent(/Stein|Schere(?!, Stein)|Papier/);
+      expect(section.textContent.replace('Schere, Stein, Papier', '')).not.toMatch(
+        /Stein|Schere|Papier/,
+      );
   });
 
   it('AK-F3-1e zieht die eigene Herausforderung zurück', async () => {
@@ -241,7 +252,7 @@ describe('Annehmen und spielen (US-F3-2)', () => {
   });
 
   it.each([
-    ['ich gewinne', finishedDuel(), 'Gewonnen!', '1:0. „Bad putzen“ geht an Ben.'],
+    ['ich gewinne', finishedDuel(), 'Gewonnen', '1:0. „Bad putzen“ geht an Ben.'],
     [
       'die andere Person gewinnt',
       finishedDuel({
@@ -310,7 +321,7 @@ describe('Annehmen und spielen (US-F3-2)', () => {
     expect(await dialog().findByRole('alert')).toHaveTextContent(
       'Ben ist gerade weg. Das geht erst wieder',
     );
-    expect(dialog().getAllByRole('radio', { checked: true })).toHaveLength(3);
+    expect(moveChoices()).toHaveLength(3);
     expect(view.server.sent('GET /api/duels').length).toBeGreaterThan(1);
   });
 
@@ -341,26 +352,22 @@ describe('Annehmen und spielen (US-F3-2)', () => {
 });
 
 describe('Ansehen (US-F3-3)', () => {
-  it('AK-F3-3a zeigt Regeln, offene Duelle und den Verlauf; Beendete lassen sich ansehen', async () => {
+  it('AK-F3-3a zeigt Spiele, offene Duelle und den Verlauf; Beendete lassen sich ansehen', async () => {
     const { actor } = await open();
-    const rules = within(screen.getByRole('list', { name: 'Regeln' })).getAllByRole('listitem');
-    expect(rules.map((r) => r.textContent)).toEqual([
-      'Steinschlägt Schere',
-      'Schereschlägt Papier',
-      'Papierschlägt Stein',
-    ]);
-    expect(screen.getByText('Du gewinnst 1:0 · vor 2 Tagen')).toBeInTheDocument();
-    expect(screen.getByText('Abgelehnt · vor 4 Tagen')).toBeInTheDocument();
+    const games = screen.getByRole('heading', { name: 'Spiele' }).closest('section')!;
+    expect(within(games).getAllByRole('button')).toHaveLength(2);
+    expect(screen.getByText('Du gewinnst 1:0, vor 2 Tagen')).toBeInTheDocument();
+    expect(screen.getByText('Abgelehnt, vor 4 Tagen')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /^Ansehen/ })).toHaveLength(1);
     await actor.click(screen.getByRole('button', { name: /^Ansehen/ }));
-    expect(dialog().getByRole('heading', { name: 'Gewonnen!' })).toBeInTheDocument();
+    expect(dialog().getByRole('heading', { name: 'Gewonnen' })).toBeInTheDocument();
     await actor.click(dialog().getByRole('button', { name: 'Fertig' }));
     expect(screen.getByRole('button', { name: /^Ansehen/ })).toHaveFocus();
   });
 
   it('AK-F3-3a zeigt leere Listen mit Erklärung', async () => {
     await open({ 'GET /api/duels': json(duelList()) });
-    expect(screen.getByText('Gerade fordert dich niemand heraus.')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Für dich offen' })).not.toBeInTheDocument();
     expect(screen.getByText('Keine offenen Herausforderungen von dir.')).toBeInTheDocument();
     expect(screen.getByText('Noch keine Duelle.')).toBeInTheDocument();
   });
@@ -373,7 +380,7 @@ describe('Ansehen (US-F3-3)', () => {
 
   it('AK-F3-3b die Animation lässt sich überspringen', async () => {
     const { actor } = await showResult();
-    const final = dialog().getByRole('heading', { name: 'Gewonnen!' }).closest('li')!;
+    const final = dialog().getByRole('heading', { name: 'Gewonnen' }).closest('li')!;
     expect(final.style.animation).toBe('');
     await actor.click(dialog().getByRole('button', { name: 'Animation überspringen' }));
     expect(final.style.animation).toBe('none');
@@ -386,7 +393,7 @@ describe('Ansehen (US-F3-3)', () => {
   it('AK-F3-3b nach dem Ende der Animation gibt es nichts zu überspringen', async () => {
     await showResult();
     // jsdom kennt AnimationEvent nicht, React hört dort auf den alten Namen mit „webkit“.
-    const final = dialog().getByRole('heading', { name: 'Gewonnen!' }).closest('li')!;
+    const final = dialog().getByRole('heading', { name: 'Gewonnen' }).closest('li')!;
     fireEvent(final, new Event('webkitAnimationEnd', { bubbles: true }));
     expect(
       dialog().queryByRole('button', { name: 'Animation überspringen' }),
@@ -432,7 +439,7 @@ describe('Einbindung', () => {
     await chooseMoves(actor, 'Schere', 'Stein', 'Papier');
     mock.routes['GET /api/overview'] = json(planOverview());
     await actor.click(dialog().getByRole('button', { name: 'Spielen' }));
-    expect(await screen.findByRole('heading', { name: 'Gewonnen!' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Gewonnen' })).toBeInTheDocument();
     await actor.click(dialog().getByRole('button', { name: 'Fertig' }));
     // Die Anfrage ist weg: Der Fokus geht in den Inhalt.
     expect(screen.getByRole('main')).toHaveFocus();
@@ -462,7 +469,7 @@ describe('Einbindung', () => {
   });
 });
 
-describe('Minispiele im Verlauf (bis die Spiele selbst da sind)', () => {
+describe('Minispiele im Verlauf', () => {
   const scores = { challenger: 36, opponent: 126 };
   const points = finishedDuel({ scores, rounds: [], challengerWins: 0, opponentWins: 0 });
   const played: DuelList = duelList({
@@ -475,15 +482,20 @@ describe('Minispiele im Verlauf (bis die Spiele selbst da sind)', () => {
     expect(screen.getByText(/Du gewinnst 126:36 Punkte/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Ansehen:/ }));
     const dialog = screen.getByRole('dialog', { name: 'Duell-Ergebnis' });
-    expect(within(dialog).getByText(/^126:36 Punkte\./)).toBeInTheDocument();
+    // Die Zahlen stehen groß da; der Satz darunter wiederholt sie nicht.
+    expect(within(dialog).queryByText(/126:36/)).not.toBeInTheDocument();
+    expect(within(dialog).getByText(/^„.+“ geht an .+\.$/)).toBeInTheDocument();
+    const sides = within(within(dialog).getByRole('list', { name: 'Punktestände' }))
+      .getAllByRole('listitem')
+      .map((side) => side.textContent);
+    expect(sides).toEqual(['Ben36 Punkte', 'Du126 Punkte']);
     expect(within(dialog).queryByText(/Runde/)).not.toBeInTheDocument();
   });
 
-  it('ein offenes Minispiel lässt sich nur ablehnen', async () => {
-    await open({ 'GET /api/duels': json(played) });
-    expect(screen.getByText(
-      'Dieses Spiel gibt es in deiner Version noch nicht. Lehne ab oder warte auf das nächste Update.',
-    )).toBeVisible();
+  it('ein unbekanntes Spiel lässt sich nur ablehnen', async () => {
+    const unknown = duel({ game: 'endspiel' as 'setzkasten', seed: 7 });
+    await open({ 'GET /api/duels': json(duelList({ incoming: [unknown] })) });
+    expect(screen.getByText('Dieses Spiel gibt es in deiner Version noch nicht. Lehne ab oder warte auf das nächste Update.')).toBeVisible();
     expect(screen.queryByRole('button', { name: /^Spielen gegen/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Ablehnen:/ })).toBeEnabled();
   });
