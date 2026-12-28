@@ -145,9 +145,9 @@ export async function netz(seite) {
     },
     neu,
     zahlen: () => ({ ...zahlen }),
-    /** Wartet, bis 1,5 s lang nichts mehr lädt, und liefert den Zeitpunkt des letzten Endes. */
+    /** Wartet, bis 1 s lang nichts mehr lädt, und liefert den Zeitpunkt des letzten Endes. */
     async ruhe() {
-      while (offen.size > 0 || Date.now() - zuletzt < 1500) await seite.waitForTimeout(100);
+      while (offen.size > 0 || Date.now() - zuletzt < 1000) await seite.waitForTimeout(100);
       return zuletzt;
     },
   };
