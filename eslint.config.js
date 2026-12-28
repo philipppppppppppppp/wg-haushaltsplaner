@@ -29,4 +29,40 @@ export default defineConfig(
     languageOptions: { globals: { ...globals.browser } },
     rules: { 'react-hooks/exhaustive-deps': 'error' },
   },
+  {
+    // Server und Browser müssen ein Spiel auf die Stelle gleich nachrechnen.
+    files: ['spiele/src/**/*.ts'],
+    ignores: ['spiele/src/**/*.test.ts'],
+    rules: {
+      'no-restricted-globals': ['error', 'Date', 'performance', 'window', 'document', 'process'],
+      'no-restricted-properties': [
+        'error',
+        ...[
+          'random',
+          'sin',
+          'cos',
+          'tan',
+          'asin',
+          'acos',
+          'atan',
+          'atan2',
+          'pow',
+          'exp',
+          'log',
+          'log2',
+          'log10',
+          'hypot',
+          'cbrt',
+        ].map((property) => ({
+          object: 'Math',
+          property,
+          message: 'Rundet je Gerät anders oder ist Zufall: spiele/src/lib benutzen.',
+        })),
+      ],
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'BinaryExpression[operator="**"]', message: '„**“ ist Math.pow.' },
+      ],
+    },
+  },
 );

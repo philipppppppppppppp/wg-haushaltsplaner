@@ -11,6 +11,13 @@ module.exports = {
   forbidden: [
     noCrossFeature('client'),
     noCrossFeature('server'),
+    {
+      name: 'spiele-bleibt-rein',
+      comment: 'Die Spielregeln laufen in Server und Browser: keine Importe von außerhalb.',
+      severity: 'error',
+      from: { path: '^spiele/src/', pathNot: '\\.test\\.ts$' },
+      to: { pathNot: '^spiele/src/' },
+    },
     { name: 'keine-zyklen', severity: 'error', from: {}, to: { circular: true } },
     {
       name: 'alles-aufloesbar',
