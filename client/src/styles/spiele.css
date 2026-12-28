@@ -694,3 +694,46 @@ button.wg-ablage__platz {
   text-align: center;
   pointer-events: none;
 }
+
+/* Überschlag: Zeichenfläche über die ganze Bühne, gehalten wird irgendwo darauf. */
+.wg-bahn {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  /* Mittel aus raum.webp: steht da, solange die Bilder laden. */
+  background: #d6cfbf;
+}
+.wg-bahn__flaeche {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.wg-bahn__flaeche:focus-visible {
+  outline: 3px solid var(--wg-focus);
+  outline-offset: -3px;
+}
+.wg-bahn__flaeche[data-zeiger]:focus-visible {
+  outline: none;
+}
+.wg-bahn__flaeche canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wg-bahn__hinweis {
+  position: absolute;
+  left: 50%;
+  /* Ränder wachsen nicht über die Breite hinaus mit: Bei 200 % Schrift bleibt das Auto sichtbar. */
+  top: min(var(--wg-space-4), 3vw);
+  translate: -50% 0;
+  width: max-content;
+  max-width: min(22rem, 100% - min(2 * var(--wg-space-4), 5vw));
+  padding: min(var(--wg-space-2), 2vw) min(var(--wg-space-4), 4vw);
+  border-radius: var(--wg-radius-m);
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}

@@ -47,9 +47,8 @@ function useGameState(storageKey: string | null) {
       const before = current.current?.score;
       current.current = state;
       setShown(state);
-      if (before !== undefined && state.score > before) {
-        setGain({ points: state.score - before, at: state.score });
-      }
+      const added = state.gain ?? state.score - (before ?? state.score);
+      if (added > 0) setGain({ points: added, at: state.score });
       if (storageKey) saveGame(storageKey, { log: state.log, score: state.score, done: false });
     },
     [storageKey, setGain],
@@ -119,7 +118,10 @@ export function GameFrame({ game, seed, storageKey, onLeave, onFinish }: Props) 
   function requestEnd() {
     if (end !== null) finish();
     else if (storageKey === null) onLeave();
-    else setAsking((open) => !open);
+    else {
+      current.current?.pause?.();
+      setAsking((open) => !open);
+    }
   }
 
   useBackGuard(requestEnd);
@@ -137,6 +139,12 @@ export function GameFrame({ game, seed, storageKey, onLeave, onFinish }: Props) 
       if (back instanceof HTMLElement) back.focus();
     };
   }, []);
+
+  // Nach „Abbrechen“ geht es im Spiel weiter, nicht auf „Beenden“ (der Dialog gibt den Fokus
+  // vorher dorthin zurück).
+  useEffect(() => {
+    if (!asking) ref.current!.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+  }, [asking]);
 
   // Nichts geht mehr: weiter mit „Zum Ergebnis“.
   useEffect(() => {
