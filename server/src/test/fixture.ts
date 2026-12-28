@@ -2,8 +2,11 @@
 import { migrate, openDatabase } from '../db/database.js';
 import type { Actor } from '../domain/actor.js';
 import { findMembership } from '../domain/members.js';
+import { createAufteilungService } from '../features/aufteilung/service.js';
 import { createDuellService } from '../features/duell/service.js';
+import { createEinkaufService } from '../features/einkauf/service.js';
 import { createHaushaltsplanService } from '../features/haushaltsplan/service.js';
+import { createKostenService } from '../features/kosten/service.js';
 import { createTauschService } from '../features/tausch/service.js';
 import { createWgService } from '../features/wg/service.js';
 import { AppError } from '../lib/errors.js';
@@ -26,6 +29,9 @@ export function setup(file = ':memory:') {
   const plan = createHaushaltsplanService(db, clock);
   const swap = createTauschService(db, clock);
   const duel = createDuellService(db, clock);
+  const cost = createKostenService(db, clock);
+  const settlement = createAufteilungService(db, clock);
+  const shopping = createEinkaufService(db, clock);
 
   let users = 0;
   function addUser(name: string): number {
@@ -65,7 +71,22 @@ export function setup(file = ':memory:') {
     ).run(actor(userId).wgId, userId, from, to, START);
   }
 
-  return { db, clock, wg, plan, swap, duel, addUser, actor, household, task, away };
+  return {
+    db,
+    clock,
+    wg,
+    plan,
+    swap,
+    duel,
+    cost,
+    settlement,
+    shopping,
+    addUser,
+    actor,
+    household,
+    task,
+    away,
+  };
 }
 
 /** Status und Code des Fachfehlers, den der Aufruf wirft. */

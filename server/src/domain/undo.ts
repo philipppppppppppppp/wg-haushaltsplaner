@@ -5,7 +5,8 @@ import { undoForbidden, undoImpossible } from './errors.js';
 
 export const UNDO_WINDOW_MS = 10 * 60 * 1000;
 
-export type UndoKind = 'task_delete' | 'task_complete' | 'member_remove';
+export type UndoKind =
+  'task_delete' | 'task_complete' | 'member_remove' | 'expense_delete' | 'item_remove';
 
 export interface UndoOperation<T> {
   id: number;

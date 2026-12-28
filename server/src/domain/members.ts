@@ -46,6 +46,14 @@ export function listMembers(db: Db, wgId: number): MemberRow[] {
     .all(wgId) as MemberRow[];
 }
 
+/** Alle, die je Mitglied waren, in Mitgliederreihenfolge (R7: Ehemalige behalten ihren Platz). */
+export function memberOrder(db: Db, wgId: number): number[] {
+  return db
+    .prepare('SELECT user_id FROM memberships WHERE wg_id = ? ORDER BY joined_at, id')
+    .pluck()
+    .all(wgId) as number[];
+}
+
 /** 404 für alle, die nicht (mehr) zu dieser WG gehören (Q-SE-3). */
 export function requireMember(members: readonly MemberRow[], userId: number): MemberRow {
   const member = members.find((m) => m.id === userId);
