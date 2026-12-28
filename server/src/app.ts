@@ -1,5 +1,3 @@
-import { existsSync } from 'node:fs';
-import path from 'node:path';
 import cookieParser from 'cookie-parser';
 import express, { Router, type Express } from 'express';
 import type { Config } from './config.js';
@@ -17,10 +15,12 @@ import { tauschRouter } from './features/tausch/routes.js';
 import { wgRouter } from './features/wg/routes.js';
 import { apiNotFound, errorHandler } from './lib/errors.js';
 import type { Logger } from './lib/logger.js';
+import { compressResponses, keepUncompressed, SECRET_PATHS } from './middleware/compression.js';
 import { cors } from './middleware/cors.js';
 import { csrfProtection } from './middleware/csrf.js';
 import { createGuards, type Guards } from './middleware/guards.js';
 import { noStore, securityHeaders } from './middleware/headers.js';
+import { serveClient } from './http/client.js';
 import { overviewRouter } from './overview/routes.js';
 
 export interface AppDeps {
@@ -49,15 +49,6 @@ export const mountFeatureRoutes: MountRoutes = (api, guards, deps) => {
   api.use('/overview', overviewRouter(deps, guards));
 };
 
-/** Liefert den gebauten Client aus. Unbekannte Seitenpfade bekommen index.html (SPA). */
-function serveClient(app: Express, dir: string): void {
-  if (!existsSync(path.join(dir, 'index.html'))) return;
-  app.use(express.static(dir, { index: false }));
-  app.get(/^(?!\/(api|assets)(\/|$))/, (_req, res) => {
-    res.sendFile('index.html', { root: dir });
-  });
-}
-
 /** `mount` ersetzen nur Tests. */
 export function createApp(deps: AppDeps, mount: MountRoutes = mountFeatureRoutes): Express {
   const { config, logger } = deps;
@@ -68,7 +59,8 @@ export function createApp(deps: AppDeps, mount: MountRoutes = mountFeatureRoutes
 
   // Reihenfolge zählt: CORS vor der Grenze (die App muss 429 lesen können), Prüfungen vor Routen.
   const guards = createGuards(deps);
-  app.use('/api', noStore, cors(config.corsOrigins), guards.limits.api);
+  app.use(SECRET_PATHS, keepUncompressed);
+  app.use('/api', noStore, compressResponses, cors(config.corsOrigins), guards.limits.api);
   app.use('/api', cookieParser(), csrfProtection(config), express.json({ limit: '100kb' }));
   const api = Router();
   mount(api, guards, deps);

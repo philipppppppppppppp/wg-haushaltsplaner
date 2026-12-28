@@ -3,6 +3,7 @@ import { loadConfig } from './config.js';
 import { migrate, openDatabase } from './db/database.js';
 import { startCleanup } from './domain/cleanup.js';
 import { createLogger } from './lib/logger.js';
+import { closeServer, keepConnectionsOpen } from './lib/server.js';
 
 const config = loadConfig();
 const logger = createLogger(config.logLevel);
@@ -18,11 +19,12 @@ const server = app.listen(config.port, config.host, (error) => {
   }
   logger.info('Server läuft', { host: config.host, port: config.port });
 });
+keepConnectionsOpen(server);
 
 function shutdown(signal: string): void {
   logger.info('Server wird beendet', { signal });
   stopCleanup();
-  server.close(() => {
+  closeServer(server, () => {
     db.close();
     process.exit(0);
   });
