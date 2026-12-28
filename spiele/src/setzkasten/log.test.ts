@@ -57,10 +57,11 @@ describe('Protokoll', () => {
 
 describe('Spieleliste', () => {
   it('jede Kennung hat ein Regelwerk, das dieselben Punkte rechnet', () => {
-    expect(GAME_IDS).toEqual(['setzkasten']);
+    expect(GAME_IDS).toEqual(['setzkasten', 'endspiel']);
     for (const id of GAME_IDS) {
       expect(GAMES[id].id).toBe(id);
-      expect(GAMES[id].score(1, '')).toBe(0);
+      expect(GAMES[id].score(1, '')).toBeGreaterThanOrEqual(0);
+      expect(GAMES[id].score(1, '??')).toBeNull();
     }
   });
 });

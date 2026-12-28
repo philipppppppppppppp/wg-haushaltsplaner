@@ -1,10 +1,10 @@
 {
   "brett": {
     "breite": 1600,
-    "hoehe": 2200,
+    "hoehe": 2900,
     "ursprung": [
       0.162391,
-      0.303908
+      0.35124
     ],
     "spalte": [
       0.084402,
@@ -12,9 +12,25 @@
     ],
     "reihe": [
       0.0,
-      0.049023
+      0.03719
     ],
     "hinweis": "Anteile von Bildbreite (x) und Bildhoehe (y); ursprung = linke obere Ecke von a8, spalte = ein Feld nach h, reihe = ein Feld nach Reihe 1"
+  },
+  "quer": {
+    "breite": 2900,
+    "hoehe": 1600,
+    "ursprung": [
+      0.313733,
+      0.230373
+    ],
+    "spalte": [
+      0.046567,
+      0.0
+    ],
+    "reihe": [
+      0.0,
+      0.067407
+    ]
   },
   "figuren": {
     "datei": "figuren.webp",

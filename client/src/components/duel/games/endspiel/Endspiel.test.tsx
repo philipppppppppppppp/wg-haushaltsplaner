@@ -1,0 +1,186 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { choices, createState, parseFen, playMove, replay, squareAt, stateFrom } from 'spiele/endspiel';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import Endspiel from './Endspiel';
+import { step } from './useControls';
+import { moveSprites, spritesOf } from './sprites';
+
+/** Für Stellungen, die es unter den Startstellungen so nicht gibt. */
+const test = vi.hoisted(() => ({ fen: '' }));
+vi.mock('spiele/endspiel', async (original) => {
+  const actual = await original<typeof import('spiele/endspiel')>();
+  return {
+    ...actual,
+    createState: (seed: number) =>
+      test.fen ? actual.stateFrom(test.fen) : actual.createState(seed),
+  };
+});
+afterEach(() => {
+  test.fen = '';
+});
+
+const SEED = 0;
+
+function open(log = '') {
+  const onScore = vi.fn();
+  const onDone = vi.fn();
+  const view = render(<Endspiel seed={SEED} log={log} onScore={onScore} onDone={onDone} />);
+  return { ...view, onScore, onDone, actor: userEvent.setup() };
+}
+
+const square = (name: string) => screen.getByRole('gridcell', { name: new RegExp(`^${name},`) });
+const news = () => screen.getByText((_, element) => element?.getAttribute('aria-live') === 'polite');
+const last = (onScore: ReturnType<typeof vi.fn>) =>
+  onScore.mock.lastCall![0] as { log: string; score: number; rest: string };
+
+/** Pfeiltasten vom fokussierten Feld zum Ziel. */
+async function walk(actor: ReturnType<typeof userEvent.setup>, to: string) {
+  const from = Number((document.activeElement as HTMLElement).dataset.square);
+  const dx = (squareAt(to) % 8) - (from % 8);
+  const dy = Math.floor(squareAt(to) / 8) - Math.floor(from / 8);
+  const keys = (count: number, key: string) => (count > 0 ? `{${key}>${count}/}` : '');
+  const sequence = [
+    keys(dx, 'ArrowRight'),
+    keys(-dx, 'ArrowLeft'),
+    keys(dy, 'ArrowUp'),
+    keys(-dy, 'ArrowDown'),
+  ].join('');
+  if (sequence) await actor.keyboard(sequence);
+}
+
+const first = () => choices(createState(SEED))[0]!;
+const name = (index: number) => `${'abcdefgh'[index % 8]}${Math.floor(index / 8) + 1}`;
+
+describe('Endspiel mit der Tastatur', () => {
+  it('der Spielrahmen findet das Feld für den Fokus', () => {
+    open();
+    expect(document.querySelectorAll('[data-autofocus]')).toHaveLength(1);
+    expect(document.querySelector('[data-autofocus]')).toHaveFocus();
+  });
+
+  it('Figur wählen, ziehen, der Gegner antwortet', async () => {
+    const { actor, onScore } = open();
+    const { uci, from, to } = first();
+    await walk(actor, name(from));
+    await actor.keyboard('{Enter}');
+    expect(square(name(from))).toHaveAttribute('aria-selected', 'true');
+    expect(square(name(to))).toHaveAccessibleName(/möglich|schlagbar/);
+    await walk(actor, name(to));
+    await actor.keyboard('{Enter}');
+    expect(last(onScore).log).toBe(uci);
+    expect(last(onScore).rest).toBe('Noch 11 Züge');
+    const before = news().textContent;
+    await waitFor(() => expect(news()).toHaveTextContent('Gegner:'));
+    expect(before).not.toContain('Gegner:');
+    expect(screen.getAllByRole('gridcell', { name: /letzter Zug/ })).toHaveLength(2);
+    expect(last(onScore).score).toBeGreaterThanOrEqual(0);
+  });
+
+  it('Escape hebt die Wahl auf, der Fokus kehrt zur Figur zurück', async () => {
+    const { actor } = open();
+    const { from, to } = first();
+    await walk(actor, name(from));
+    await actor.keyboard('{Enter}');
+    await walk(actor, name(to));
+    await actor.keyboard('{Escape}');
+    expect(square(name(from))).toHaveFocus();
+    expect(square(name(from))).toHaveAttribute('aria-selected', 'false');
+  });
+
+  it('am Rand bleibt der Zeiger stehen', () => {
+    expect(step(0, [-1, -1])).toBe(0);
+    expect(step(63, [1, 1])).toBe(63);
+  });
+});
+
+describe('Endspiel mit Finger und Maus', () => {
+  it('antippen, antippen; ein zweites Antippen hebt die Wahl auf', () => {
+    const { onScore } = open();
+    const { uci, from, to } = first();
+    fireEvent.click(square(name(from)), { detail: 1 });
+    fireEvent.click(square(name(from)), { detail: 1 });
+    expect(square(name(from))).toHaveAttribute('aria-selected', 'false');
+    fireEvent.click(square(name(from)), { detail: 1 });
+    fireEvent.click(square(name(to)), { detail: 1 });
+    expect(last(onScore).log).toBe(uci);
+  });
+
+  it('ziehen: die Figur landet auf dem Feld unter ihr', () => {
+    const { onScore } = open();
+    const { uci, from, to } = first();
+    const rect = { left: 0, top: 0, width: 800, height: 800 } as DOMRect;
+    vi.spyOn(screen.getByRole('grid'), 'getBoundingClientRect').mockReturnValue(rect);
+    const center = (index: number) => ({
+      clientX: (index % 8) * 100 + 50,
+      clientY: (7 - Math.floor(index / 8)) * 100 + 50,
+    });
+    const pointer = { button: 0, pointerId: 1 };
+    fireEvent.pointerDown(square(name(from)), { ...pointer, ...center(from) });
+    fireEvent.pointerMove(square(name(from)), { ...pointer, ...center(to) });
+    fireEvent.pointerUp(square(name(from)), { ...pointer, ...center(to) });
+    expect(last(onScore).log).toBe(uci);
+  });
+
+  it('wer auf den Kopf einer Figur tippt, wählt sie', () => {
+    test.fen = '4k3/8/8/8/8/8/8/R3K3 w - - 0 1';
+    open();
+    fireEvent.click(square('a2'), { detail: 1 });
+    expect(square('a1')).toHaveAttribute('aria-selected', 'true');
+  });
+});
+
+describe('Umwandlung, Schach und Ende', () => {
+  it('fragt nach der Figur; Escape bricht ab', async () => {
+    test.fen = '8/P6k/8/8/8/8/8/4K3 w - - 0 1';
+    const { actor, onScore } = open();
+    fireEvent.click(square('a7'), { detail: 1 });
+    fireEvent.click(square('a8'), { detail: 1 });
+    expect(screen.getByRole('button', { name: 'Dame' })).toHaveFocus();
+    await actor.keyboard('{Escape}');
+    expect(screen.queryByRole('group', { name: 'Bauer umwandeln' })).toBeNull();
+    expect(last(onScore).log).toBe('');
+    fireEvent.click(square('a7'), { detail: 1 });
+    fireEvent.click(square('a8'), { detail: 1 });
+    await actor.click(screen.getByRole('button', { name: 'Springer' }));
+    expect(last(onScore).log).toBe('a7a8n');
+  });
+
+  it('Matt: ein Satz zum Ende', () => {
+    test.fen = '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1';
+    const { onDone } = open();
+    fireEvent.click(square('d1'), { detail: 1 });
+    fireEvent.click(square('d8'), { detail: 1 });
+    expect(onDone).toHaveBeenCalledWith('d1d8', 'Matt im 1. Zug.');
+    expect(square('g8')).toHaveAccessibleName('g8, schwarzer König, im Schach');
+  });
+
+  it('ein gespeichertes Protokoll wird nachgespielt, ein unbrauchbares verworfen', () => {
+    const { uci } = first();
+    const { onScore, unmount } = open(uci);
+    expect(last(onScore).log).toBe(uci);
+    expect(replay(SEED, uci)!.moves).toEqual([uci]);
+    unmount();
+    expect(last(open('kaputt').onScore).log).toBe('');
+  });
+});
+
+describe('Figuren beim Ziehen', () => {
+  const after = (fen: string, uci: string) => {
+    const next = playMove(stateFrom(fen), uci)!;
+    const sprites = spritesOf(parseFen(fen).board);
+    return moveSprites(sprites, next.position.board, squareAt(uci.slice(0, 2)), squareAt(uci.slice(2, 4)));
+  };
+
+  it('bei der Rochade zieht der Turm als dieselbe Figur mit', () => {
+    const sprites = after('4k3/8/8/8/8/8/8/4K2R w K - 0 1', 'e1g1');
+    expect(sprites.find((s) => s.id === squareAt('h1'))!.square).toBe(squareAt('f1'));
+    expect(sprites).toHaveLength(3);
+  });
+
+  it('en passant verschwindet der Bauer daneben', () => {
+    const sprites = after('4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1', 'e5d6');
+    expect(sprites.map((s) => s.square).sort()).toHaveLength(3);
+    expect(sprites.some((s) => s.square === squareAt('d5'))).toBe(false);
+  });
+});

@@ -449,3 +449,185 @@ button.wg-ablage__platz {
     padding: 12px 0;
   }
 }
+
+/*
+ * Endspiel: Das Brettfoto füllt die Fläche. --s ist die Breite des Bilds: mindestens so groß,
+ * dass es alles bedeckt, und so, dass das Brett am Handy die Breite nutzt.
+ */
+.wg-schach {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+.wg-schach__tisch {
+  --s: max(100cqw, 100cqh / 1.8125, min((100cqw - 16px) / 0.806, 100cqh * 1.3));
+  position: absolute;
+  left: calc((100cqw - var(--s)) / 2);
+  top: calc((100cqh - var(--s) * 1.8125) / 2);
+  width: var(--s);
+  height: calc(var(--s) * 1.8125);
+  background: var(--brett-hoch) center / 100% 100%;
+}
+.wg-schach__brett {
+  position: absolute;
+  left: var(--hoch-x);
+  top: var(--hoch-y);
+  width: var(--hoch-w);
+  height: var(--hoch-h);
+}
+.wg-schach__felder,
+.wg-schach__figuren {
+  position: absolute;
+  inset: 0;
+}
+.wg-schach__figuren {
+  pointer-events: none;
+}
+.wg-schach__felder {
+  display: flex;
+  flex-direction: column;
+}
+.wg-schach__reihe {
+  display: flex;
+  flex: 1;
+}
+.wg-schach__feld {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  touch-action: none;
+}
+.wg-schach__feld:focus-visible {
+  outline: 3px solid var(--wg-focus);
+  outline-offset: -3px;
+}
+.wg-schach__feld.is-last {
+  box-shadow: inset 0 0 0 2px var(--wg-shade-text);
+}
+.wg-schach__feld.is-selected {
+  background: var(--wg-shade-large);
+}
+.wg-schach__feld.is-check {
+  box-shadow: inset 0 0 0 3px var(--wg-signal);
+}
+.wg-schach__feld.is-target::after,
+.wg-schach__feld.is-capture::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+.wg-schach__feld.is-target::after {
+  inset: 35%;
+  background: var(--wg-shade-text);
+}
+.wg-schach__feld.is-capture::after {
+  inset: 3%;
+  border: 3px solid var(--wg-shade-text);
+}
+.wg-figur {
+  position: absolute;
+  display: block;
+  width: var(--figur-breit);
+  transform: translate(var(--fuss-x), var(--fuss-y));
+  /* Skaliert wird um den Fußpunkt: Die Figur bleibt auf ihrem Feld stehen. */
+  transform-origin: calc(var(--fuss-x) * -1) calc(var(--fuss-y) * -1);
+  background-image: var(--figuren);
+  background-size: 600% 200%;
+  transition:
+    left 0.22s ease-in-out,
+    top 0.22s ease-in-out;
+}
+.wg-figur.is-lifted {
+  transform: translate(var(--fuss-x), calc(var(--fuss-y) - 5%)) scale(1.08);
+}
+/* Geschlagene: kleiner, über und unter dem Brett. */
+.wg-figur--weg {
+  transform: translate(var(--fuss-x), var(--fuss-y)) scale(0.72);
+  /* Zehn je Reihe, weitere rücken davor. */
+  left: calc(4% + var(--nr) * 10.2%);
+}
+.wg-figur--oben {
+  top: -15%;
+}
+.wg-figur--unten {
+  top: 131%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg-figur {
+    transition: none;
+  }
+}
+.wg-schach__wahl {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 20;
+  display: flex;
+  gap: var(--wg-space-1);
+  padding: var(--wg-space-2);
+  border: 1px solid var(--wg-line-strong);
+  border-radius: var(--wg-radius-m);
+  background: var(--wg-surface);
+  box-shadow: var(--wg-shadow-2);
+  translate: -50% -50%;
+}
+.wg-schach__wahl button {
+  display: grid;
+  justify-items: center;
+  width: min(4.75rem, 21vw);
+  padding: var(--wg-space-2) 0;
+  border: 0;
+  border-radius: var(--wg-radius-s);
+  background: var(--wg-surface-2);
+  font-size: var(--wg-text-s);
+}
+.wg-schach__bild {
+  width: 100%;
+  background-image: var(--figuren);
+  background-size: 600% 200%;
+}
+
+/* Quer und am PC: das breite Bild, Geschlagene links und rechts in zwei Spalten. */
+@container (min-aspect-ratio: 1 / 1) {
+  .wg-schach__tisch {
+    --s: max(100cqw, 100cqh * 1.8125, min(100cqh * 2.4, (100cqw - 16px) / 0.445));
+    /* Etwas tiefer: Figuren auf der achten Reihe ragen nach hinten über das Brett. */
+    top: calc((100cqh - var(--s) / 1.8125) / 2 + 2.5cqh);
+    height: calc(var(--s) / 1.8125);
+    background-image: var(--brett-quer);
+  }
+  .wg-schach__brett {
+    left: var(--quer-x);
+    top: var(--quer-y);
+    width: var(--quer-w);
+    height: var(--quer-h);
+  }
+  .wg-figur--weg {
+    top: calc(12% + var(--zeile) * 14%);
+  }
+  .wg-figur--oben {
+    left: calc(-27% + var(--spalte) * 10%);
+  }
+  .wg-figur--unten {
+    left: calc(117% + var(--spalte) * 10%);
+  }
+}
+
+/* Handy quer: Der Schlusssatz liegt links neben dem Brett, sonst wird dieses abgeschnitten. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .wg-game:has(.wg-schach) .wg-game__end:not(:empty) {
+    position: absolute;
+    left: var(--wg-space-3);
+    bottom: var(--wg-space-3);
+    z-index: 1;
+    max-width: 12rem;
+    border: 1px solid var(--wg-line);
+    border-radius: var(--wg-radius-m);
+    background: var(--wg-surface);
+  }
+}

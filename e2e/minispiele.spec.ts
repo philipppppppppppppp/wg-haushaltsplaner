@@ -246,3 +246,41 @@ test('axe: Duelle-Seite, Spiel-Dialog und Spielrahmen @handy', async ({ newFlat 
     await expectNoSevereAxe(page, `Spielrahmen (${scheme})`);
   }
 });
+
+test('Endspiel üben mit der Tastatur: zwei Züge, beenden, axe @handy', async ({ newFlat }) => {
+  const { alva } = await flat(newFlat);
+  const page = alva.page;
+  await openDuels(page);
+  await page.getByRole('button', { name: /Endspiel Schach/ }).click();
+  const chess = page.getByRole('dialog', { name: 'Endspiel' });
+  // Immer dieselbe Startlage: Ein Schachgebot würde sonst zufällig den Text der Leiste ändern.
+  await page.evaluate(() => {
+    Math.random = () => 0;
+  });
+  await chess.getByRole('button', { name: 'Üben' }).click();
+  await expect(chess.getByRole('grid')).toBeVisible();
+  await expectNoSevereAxe(page, 'Endspiel');
+
+  for (const rest of ['Noch 11 Züge', 'Noch 10 Züge']) {
+    await moveByKeyboard(page);
+    await expect(chess.getByText(rest)).toBeVisible();
+    await expect(chess.getByRole('gridcell', { name: /letzter Zug/ })).toHaveCount(2);
+  }
+  await chess.getByRole('button', { name: 'Beenden' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+/** Irgendeine Figur mit einem stillen Zug suchen und ziehen, nur mit Tasten. */
+async function moveByKeyboard(page: Page) {
+  const fields = page.getByRole('gridcell');
+  const own = page.getByRole('gridcell', { name: /, weiß/ });
+  for (const label of await own.evaluateAll((all) => all.map((f) => f.getAttribute('aria-label')!))) {
+    const square = label.split(',')[0]!;
+    await fields.and(page.locator(`[aria-label^="${square},"]`)).press('Enter');
+    const targets = fields.and(page.locator('[aria-label$="möglich"]'));
+    if ((await targets.count()) === 0) continue;
+    await targets.first().press('Enter');
+    return;
+  }
+  throw new Error('Kein Zug möglich');
+}

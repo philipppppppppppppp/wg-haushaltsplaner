@@ -5690,6 +5690,7 @@ components:
       description: Kennung eines Minispiels (Paket spiele/, GAME_IDS)
       enum:
         - setzkasten
+        - endspiel
     GameId:
       description: ssp ist Schere, Stein, Papier
       anyOf:
