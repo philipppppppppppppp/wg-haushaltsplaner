@@ -11,6 +11,38 @@ describe('useLoad', () => {
     return view;
   };
 
+  it('zeigt mit remember beim nächsten Mal sofort den letzten Stand und lädt neu', async () => {
+    let answer = 'alt';
+    const loader = () => Promise.resolve(answer);
+    const first = renderHook(() => useLoad(loader, true));
+    await waitFor(() => expect(first.result.current.data).toBe('alt'));
+    first.unmount();
+    answer = 'neu';
+    const again = renderHook(() => useLoad(loader, true));
+    expect(again.result.current).toMatchObject({ data: 'alt', stale: true, loading: false });
+    await waitFor(() => expect(again.result.current).toMatchObject({ data: 'neu', stale: false }));
+  });
+
+  it('meldet den Fehler, wenn das Nachladen zum gemerkten Stand scheitert', async () => {
+    const failure = new Error('weg');
+    let fails = false;
+    const loader = () => (fails ? Promise.reject(failure) : Promise.resolve('alt'));
+    const first = renderHook(() => useLoad(loader, true));
+    await waitFor(() => expect(first.result.current.data).toBe('alt'));
+    first.unmount();
+    fails = true;
+    const again = renderHook(() => useLoad(loader, true));
+    await waitFor(() => expect(again.result.current.error).toBe(failure));
+  });
+
+  it('merkt sich ohne remember nichts, Dialoge beginnen nie mit altem Stand', async () => {
+    const loader = () => Promise.resolve('alt');
+    const first = renderHook(() => useLoad(loader));
+    await waitFor(() => expect(first.result.current.data).toBe('alt'));
+    first.unmount();
+    expect(renderHook(() => useLoad(loader)).result.current.data).toBeNull();
+  });
+
   it('schweigt, wenn das stille Nachladen scheitert', async () => {
     let calls = 0;
     const flaky = () => (calls++ ? Promise.reject(new Error('weg')) : Promise.resolve('alt'));

@@ -12,8 +12,9 @@ import * as authApi from '../api/auth';
 import { errorMessage, RequestError, setApiListeners } from '../api/client';
 import { tokenStore } from '../api/token';
 import type { LoginInput, Me, RegisterInput, Session, User } from '../api/types';
+import { forget } from './memory';
 import { clientKind } from './platform';
-import { clearExportFiles, clearLastPayer, clearLocalTraces } from './traces';
+import { clearExportFiles, clearLastPayer, clearLocalTraces, rememberSignedIn } from './traces';
 
 export type SessionState =
   | { status: 'loading' }
@@ -58,10 +59,31 @@ async function fetchState(): Promise<SessionState> {
   }
 }
 
+/** Person und WG, zu denen der gemerkte Stand gehört. */
+let owner = '';
+
+/** Vor dem Zeichnen: Die Seiten darunter dürfen nie den Stand einer anderen Anmeldung sehen. */
+function claim(state: SessionState): void {
+  if (state.status === 'loading') return;
+  const next = state.status === 'ready' ? `${state.user.id}:${state.wg.id}` : '';
+  if (!next || (owner && owner !== next)) forget();
+  owner = next;
+}
+
+/** Merker für den nächsten Start. Ist der Server nicht erreichbar, bleibt er, wie er ist. */
+function useStartMarker(status: SessionState['status']): void {
+  useEffect(() => {
+    if (status === 'loading' || status === 'error') return;
+    rememberSignedIn(status === 'ready');
+  }, [status]);
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SessionState>({ status: 'loading' });
 
   const refresh = useCallback(async () => setState(await fetchState()), []);
+  claim(state);
+  useStartMarker(state.status);
 
   useEffect(() => {
     setApiListeners({

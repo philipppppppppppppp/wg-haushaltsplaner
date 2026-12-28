@@ -6,6 +6,8 @@ import { clientKind } from './platform';
 
 const KEEP = 'wg.theme';
 export const LAST_PAYER_PREFIX = 'wg-last-payer-';
+/** Steuert nur, was beim Start vorab geladen wird. Ohne Angaben zur Person. */
+const SIGNED_IN = 'wg-angemeldet';
 const EXPORT_FILE = /^wg-planer-daten-.*\.json$/;
 
 function removeKeys(matches: (key: string) => boolean): void {
@@ -13,6 +15,23 @@ function removeKeys(matches: (key: string) => boolean): void {
     Object.keys(localStorage).filter(matches).forEach((key) => localStorage.removeItem(key));
   } catch {
     // Ohne Speicher (privater Modus) liegt dort auch nichts.
+  }
+}
+
+export function rememberSignedIn(signedIn: boolean): void {
+  try {
+    if (signedIn) localStorage.setItem(SIGNED_IN, '1');
+    else localStorage.removeItem(SIGNED_IN);
+  } catch {
+    // Ohne Speicher wird beim Start nur weniger vorab geladen.
+  }
+}
+
+export function wasSignedIn(): boolean {
+  try {
+    return localStorage.getItem(SIGNED_IN) !== null;
+  } catch {
+    return false;
   }
 }
 

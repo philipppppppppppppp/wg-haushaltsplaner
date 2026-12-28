@@ -2,6 +2,7 @@
  * Einziger Zugang zum Server. Pfade, Methoden, Bodys und Antworten sind aus dem Vertrag
  * (schema.d.ts) typisiert; die Feature-Dateien daneben (auth.ts, wg.ts, …) geben ihnen Namen.
  */
+import { forget, keepEarly, takeEarly } from '../lib/memory';
 import { clientKind } from '../lib/platform';
 import { tokenStore } from './token';
 import type { ApiError, ErrorCode, paths } from './types';
@@ -108,32 +109,63 @@ async function toError(response: Response): Promise<RequestError> {
   return new RequestError(response.status, error.code, error.message, error.fields);
 }
 
+interface Parts {
+  body?: unknown;
+  params?: Values;
+  query?: Values;
+}
+
+/** Eine Anfrage, noch ohne Meldung an die App: Die kommt erst, wenn jemand das Ergebnis nimmt. */
+async function send(method: Method, url: string, body?: unknown): Promise<unknown> {
+  let response: Response;
+  try {
+    response = await fetch(url, buildInit(method, body));
+  } catch {
+    throw new RequestError(0, 'NETZ', NETWORK_MESSAGE);
+  }
+  if (!response.ok) throw await toError(response);
+  if (response.status === 204) return undefined;
+  try {
+    return await response.json();
+  } catch {
+    throw new RequestError(response.status, 'UNBEKANNT', UNKNOWN_MESSAGE);
+  }
+}
+
+/** Schon während die Anmeldung geprüft wird; das Ergebnis holt die erste passende Anfrage ab. */
+export function requestEarly(path: PathWith<'get'>): void {
+  const url = buildUrl(path, undefined, undefined);
+  // In der App braucht schon diese Anfrage das Token. Im Browser geht sie ohne Umweg raus, damit
+  // sie vor allem anderen an der Reihe ist.
+  const answer =
+    clientKind() === 'native'
+      ? tokenStore.load().then(() => send('get', url))
+      : send('get', url);
+  // Nimmt niemand das Ergebnis, ist auch sein Fehler egal.
+  answer.catch(() => {});
+  keepEarly(url, answer);
+}
+
+function answerFor(method: Method, url: string, body: unknown): Promise<unknown> {
+  if (method === 'get') return takeEarly(url) ?? send(method, url);
+  // Vor und nach jeder Änderung: Alter Stand gilt nicht mehr.
+  forget();
+  return send(method, url, body).finally(forget);
+}
+
 export async function request<M extends Method, P extends PathWith<M>>(
   method: M,
   path: P,
   ...[options]: Args<Operation<P, M>>
 ): Promise<Success<Operation<P, M>>> {
-  const { body, params, query } = (options ?? {}) as {
-    body?: unknown;
-    params?: Values;
-    query?: Values;
-  };
-  let response: Response;
+  const { body, params, query } = (options ?? {}) as Parts;
   try {
-    response = await fetch(buildUrl(path, params, query), buildInit(method, body));
-  } catch {
-    throw new RequestError(0, 'NETZ', NETWORK_MESSAGE);
-  }
-  if (!response.ok) {
-    const error = await toError(response);
-    notify(error.code);
+    return (await answerFor(method, buildUrl(path, params, query), body)) as Success<
+      Operation<P, M>
+    >;
+  } catch (error) {
+    if (error instanceof RequestError) notify(error.code);
     throw error;
-  }
-  if (response.status === 204) return undefined as Success<Operation<P, M>>;
-  try {
-    return (await response.json()) as Success<Operation<P, M>>;
-  } catch {
-    throw new RequestError(response.status, 'UNBEKANNT', UNKNOWN_MESSAGE);
   }
 }
 
