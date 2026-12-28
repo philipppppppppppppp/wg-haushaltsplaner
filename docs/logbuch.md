@@ -17,6 +17,48 @@ Jeder Pull Request liefert Modell, Ergebnis, Eingriff und Learning; der DOKU-Age
 
 ---
 
+### 2026-12-28 · #24 README, Anleitung, Logbuch und Kursdokumentation
+- Rolle und Modell: DOKU, Claude Sonnet 5.6; [PR PR-NR-24](https://github.com/philipppppppppppppp/wg-haushaltsplaner/pull/PR-NR-24)
+- Ergebnis: Logbuch für M4, [Kursdokumentation](kursdokumentation.md), [Anleitung](anleitung/lokal-testen.md) um Anwesenheit, „Mehr“ und Datenschutz ergänzt und mit neuen Bildern, [Wörterverzeichnis](anleitung/woerterverzeichnis.md), README und Roadmap auf Stand M4. Dazu drei kleine Korrekturen in Design, Stories und Protokoll. Kein App-Code geändert.
+- Lief gut: Die neuen Klickwege liefen per Skript in Chrome gegen den gebauten Server, die Beschriftungen stammen aus der App. README und Anleitung liefen in einem frischen Klon ([Protokoll M4](qa/integrationstests/m4.md#anleitung-im-frischen-klon)).
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Offen: Windows, macOS, VS Code und ein echtes Handy hat niemand von Hand ausprobiert.
+- Learning: Eine Anleitung nennt Knöpfe wörtlich. Deshalb muss man jeden Klickweg am laufenden Stand durchgehen, nicht aus dem Code abschreiben.
+
+### 2026-12-28 · #22 Gesamt-Integrationstest, Testdokumentation und Qualitätsbericht
+- Rolle und Modell: QA, Claude Sonnet 5.6; SEC prüft; [PR PR-NR-22](https://github.com/philipppppppppppppp/wg-haushaltsplaner/pull/PR-NR-22)
+- Ergebnis: Browsertests für Anwesenheit, Konto, Datenschutz und ein Gesamtlauf über F1 bis F7, 137 Browsertests grün. Testfall-Liste mit Prüfskript (139 von 141 Kriterien mit Test), [Protokoll M4](qa/integrationstests/m4.md), [Qualitätsbericht](qa/berichte/2026-12-28-gesamtpruefung.md). Im Verhalten der Web-App kein Fehler; die fehlenden nativen Teile und die fehlende Komprimierung sind als Mängel gemeldet.
+- Lief gut: Vorhandene Helfer und Muster trugen die neuen Tests; Anwesenheit und Konto liefen im ersten Anlauf.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Das Review gab „Nachbessern“ mit fünf Mängeln: Zwei Zeilen der Testfall-Liste nannten den falschen Test, das Prüfskript zählte auch Stellen, die nie laufen, ein Satz der Teststrategie stimmte nicht, und der Gesamtlauf prüfte bei der Abwesenheit zu wenig. Behoben. Dabei zeigten sich drei Kriterien (AK-F3-4c, 4e, 4f), die nur in Kommentaren standen. Eigene Fehler in Tests und in der ersten Fassung des Skripts, selbst behoben.
+- Learning: Eine genannte AK-ID heißt nicht, dass das ganze Kriterium geprüft ist. Ein Prüfskript braucht selbst eine Gegenprobe mit Fällen, die durchfallen müssen.
+
+### 2026-12-28 · #23 Sicherheitsprüfung nach OWASP ASVS Level 1
+- Rolle und Modell: SEC, Claude Sonnet 5.6; QA prüft; [PR 90](https://github.com/philipppppppppppppp/wg-haushaltsplaner/pull/90)
+- Ergebnis: [Checkliste](sicherheit/asvs-checkliste.md) mit Nachweisen (52 erfüllt, 4 nicht erfüllt, 14 nicht anwendbar), [Bericht](sicherheit/reviews/2026-12-28-asvs-level-1.md), ein Test mit zwei WGs über alle Operationen des Vertrags, drei Härtungen (unsichtbare Zeichen, Datumsbereich, Gelöschtes wird in der Datenbank überschrieben). Offen und wichtig: kein HTTPS.
+- Lief gut: Der Zwei-WG-Test liest die Pfade aus dem Vertrag. Die Angriffsversuche gegen den Produktions-Build zeigten keine Lücke zu fremden Daten.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. QA fand vier Mängel: Der Zwei-WG-Test blieb bei Summen grün, obwohl der WG-Filter ausgebaut war; die Checkliste nannte falsche Testpfade; der Bericht verwies auf eine Liste, die es dort nicht gab; ein Name von Apple oder Google konnte unsichtbar werden. Behoben, vier Gegenproben scheitern jetzt wie verlangt. Eigene Fehler außerdem: falsch erwarteter Status im Test, und eine neue Datumsgrenze überschrieb eine Fehlermeldung.
+- Learning: Eine Trennung ist erst belegt, wenn der Test beim Ausbau des Filters scheitert; Summen brauchen exakte Zahlen.
+
+### 2026-12-28 · #18 Anwesenheit, WG- und Kontoverwaltung, Datenschutz (Oberfläche)
+- Rolle und Modell: FE, Claude Sonnet 5.6 (kleine UX-Ergänzungen in Styles und Design-Doku mit Erlaubnis); QA prüft; [PR 89](https://github.com/philipppppppppppppp/wg-haushaltsplaner/pull/89)
+- Ergebnis: Seiten „Anwesenheit“ und „Datenschutz“, ausgebautes „Mehr“, „Wer ist weg?“ auf „Mein Plan“. 481 Komponententests und 111 Browsertests grün, JS/CSS 217,03 kB. Die Wege der nativen App wurden nur mit nachgebildeten Plugins geprüft.
+- Lief gut: Vertragstypen und vorhandene Bausteine reichten fast überall; Server und Oberfläche konnten gleichzeitig entstehen. Beim Umstieg auf die echten Routen war nichts anzupassen.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. (1) Der Koordinator gab Rückmeldung zum Aussehen; dabei zeigte sich, dass die Datenschutzseite dreimal mehr zusagte, als der Server hält. (2) Das Review gab „Nachbessern“ mit sechs Mängeln: fehlender Hinweis auf den Einladungscode nach dem Entfernen, veraltete eigene Rolle, zwei Dialoge mit Personen, die schon gegangen waren, und zwei Fehler nur in der nativen App. Alle behoben, je mit Test. Ein Zwischen-Commit entstand trotz eines roten Tests und wurde mit dem nächsten behoben.
+- Learning: Zusagen in Texten gegen den Code des Servers prüfen, nicht nur gegen das Konzept. Nachgebildete Antworten müssen untereinander stimmen.
+
+### 2026-12-28 · #31 Routen und Vertragstests Anwesenheit, Datenschutz
+- Rolle und Modell: API, Claude Sonnet 5.6; QA und SEC prüfen; [PR 88](https://github.com/philipppppppppppppp/wg-haushaltsplaner/pull/88)
+- Ergebnis: Sechs neue Routen, Abwesenheiten in der Übersicht, keine ausstehenden Bereiche mehr. 790 Server-Tests grün. Review beim ersten Mal bestanden, mit fünf Hinweisen (zwei davon, unsichtbare Zeichen und Datumsgrenzen, hat #23 behoben).
+- Lief gut: Die Services aus #17 passten ohne Änderung.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Eigener Fehler: In der ersten Commit-Nachricht stand ein Link auf eine private Claude-Sitzung, obwohl das Repo öffentlich ist. Vor dem Hochladen bemerkt und entfernt.
+- Learning: Allgemeine Vorgaben zu Commit-Zeilen immer gegen die Regeln des Projekts prüfen.
+
+### 2026-12-28 · #17 Anwesenheit und Datenschutz (Server)
+- Rolle und Modell: BE, Claude Sonnet 5.6; QA und SEC prüfen; [PR 87](https://github.com/philipppppppppppppp/wg-haushaltsplaner/pull/87)
+- Ergebnis: Abwesenheiten, Datenauskunft, Konto löschen, tägliches Aufräumen; Überfälliges wird beim Weggang neu verteilt. 761 Server-Tests grün.
+- Lief gut: Die vorhandenen Bausteine ließen sich wiederverwenden. Ein Test über alle Tabellen belegt, dass nach dem Löschen weder Name noch E-Mail übrig sind.
+- Eingriff nötig (was, warum, wie gelöst): Kein Eingriff durch Philipp. Das Review gab „Nachbessern“: Nach dem Aufräumen kam bei „Rückgängig“ 404 statt 409, und der erste Test hatte das falsche Verhalten festgeschrieben. Behoben. Eigener Fehler: Ein Formatierer ohne Projekteinstellung hatte fast alle Server-Dateien umformatiert, per Drei-Wege-Merge zurückgeholt.
+- Learning: Ein Test für das Aufräumen muss gegen die Anforderung prüfen, nicht gegen das, was der Code gerade tut. Vor einem Formatierer prüfen, ob das Projekt ihn nutzt.
+
 ### 2026-12-28 · #71 Minispiele dokumentieren
 - Rolle und Modell: DOKU, Claude Sonnet 5.6
 - Ergebnis: Logbuch für #64 bis #71, README, Anleitung „Minispiele ausprobieren“, Abnahmekriterien zu F3, Roadmap, Entscheidung 0004 und die Bauanleitung für ein neues Spiel. Nur Dokumente, kein Code.
