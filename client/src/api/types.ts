@@ -57,6 +57,8 @@ export type DuelResult = Schema['DuelResult'];
 export type DuelList = Schema['DuelList'];
 export type DuelInput = Schema['DuelInput'];
 export type DuelPlayInput = Schema['DuelPlayInput'];
+export type DuelRun = Schema['DuelRun'];
+export type MiniGameId = Schema['MiniGameId'];
 
 export type Category = Schema['Category'];
 export type Expense = Schema['Expense'];

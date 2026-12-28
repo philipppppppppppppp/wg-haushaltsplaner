@@ -1,11 +1,11 @@
-/* „Duelle“: Regeln, offene Herausforderungen, Verlauf (US-F3-1 bis US-F3-3). */
+/* „Duelle“: offene Herausforderungen, Spiele, Verlauf (US-F3-1 bis US-F3-5). */
 import type { ReactNode } from 'react';
 import { listDuels } from '../../api/duels';
 import { listTasks } from '../../api/tasks';
-import type { DuelList } from '../../api/types';
+import type { DuelList, UnresolvedDuel } from '../../api/types';
 import { Button } from '../../components/Button';
 import { DuelRequest } from '../../components/duel/DuelRequest';
-import { BEATS, MOVE_LABELS } from '../../components/duel/moves';
+import { GAMES, type GameEntry } from '../../components/duel/games/registry';
 import { useDuelDialogs } from '../../components/duel/useDuelDialogs';
 import { Icon } from '../../components/Icons';
 import { PageHeader } from '../../components/PageHeader';
@@ -22,19 +22,23 @@ async function loadDuels() {
   return { duels, today: tasks.today };
 }
 
-function Rules() {
+function Games({ onOpen }: { onOpen: (game: GameEntry) => void }) {
   return (
-    <ul className="wg-card wg-rules" aria-label="Regeln">
-      {(['rock', 'scissors', 'paper'] as const).map((move) => (
-        <li key={move} className="wg-rule">
-          <span className="wg-rule__icon">
-            <Icon name={move} />
-          </span>
-          <span>
-            <b>{MOVE_LABELS[move]}</b>
-            <br />
-            schlägt {MOVE_LABELS[BEATS[move]]}
-          </span>
+    <ul className="wg-games">
+      {GAMES.map((game) => (
+        <li key={game.id}>
+          <button type="button" className="wg-game-tile" onClick={() => onOpen(game)}>
+            <img
+              className="wg-photo"
+              src={game.photo}
+              alt={game.photoAlt}
+              width="720"
+              height="540"
+              loading="lazy"
+            />
+            <span className="wg-game-tile__name">{game.name}</span>
+            <span className="wg-meta">{game.text}</span>
+          </button>
         </li>
       ))}
     </ul>
@@ -52,27 +56,32 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+type Dialogs = ReturnType<typeof useDuelDialogs>;
+
 interface ListsProps {
   duels: DuelList;
   today: string;
-  dialogs: ReturnType<typeof useDuelDialogs>;
+  dialogs: Dialogs;
+}
+
+function Incoming({ duels, onPlay }: { duels: UnresolvedDuel[]; onPlay: Dialogs['play'] }) {
+  const actions = useDuelActions();
+  if (duels.length === 0) return null;
+  return (
+    <Section title="Für dich offen">
+      <ul className="wg-list">
+        {duels.map((duel) => (
+          <DuelRequest key={duel.id} duel={duel} actions={actions} onPlay={onPlay} />
+        ))}
+      </ul>
+    </Section>
+  );
 }
 
 function Lists({ duels, today, dialogs }: ListsProps) {
   const actions = useDuelActions();
   return (
     <>
-      <Section title="Für dich offen">
-        {duels.incoming.length === 0 ? (
-          <p className="wg-muted">Gerade fordert dich niemand heraus.</p>
-        ) : (
-          <ul className="wg-list">
-            {duels.incoming.map((duel) => (
-              <DuelRequest key={duel.id} duel={duel} actions={actions} onPlay={dialogs.play} />
-            ))}
-          </ul>
-        )}
-      </Section>
       <Section title="Du wartest auf">
         <Outgoing duels={duels.outgoing} today={today} actions={actions} />
       </Section>
@@ -88,21 +97,26 @@ export default function DuellePage() {
   useRefreshOnReturn(refresh);
   useOnDataChange(reload);
   const dialogs = useDuelDialogs();
+  // Liegt eine Herausforderung offen, ist „Spielen“ der eine Hauptknopf.
+  const waiting = (data?.duels.incoming.length ?? 0) > 0;
 
   return (
     <>
       <PageHeader
         title="Duelle"
         backToMore
-        text="Schere, Stein, Papier über drei Runden. Wer mehr Runden gewinnt, gibt seinen Einsatz an die andere Person ab. Ablehnen ist immer okay."
+        text="Spielt um eine Aufgabe: Wer gewinnt, gibt den eigenen Einsatz an die andere Person ab."
         actions={
-          <Button variant="accent" onClick={() => dialogs.challenge()}>
+          <Button variant={waiting ? 'secondary' : 'accent'} onClick={() => dialogs.challenge()}>
             <Icon name="duel" />
             Herausfordern
           </Button>
         }
       />
-      <Rules />
+      {data && <Incoming duels={data.duels.incoming} onPlay={dialogs.play} />}
+      <Section title="Spiele">
+        <Games onOpen={dialogs.showGame} />
+      </Section>
       {loading && <Skeleton />}
       {error !== null && <ErrorState error={error} onRetry={reload} />}
       {data && <Lists duels={data.duels} today={data.today} dialogs={dialogs} />}

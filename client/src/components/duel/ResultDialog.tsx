@@ -1,4 +1,4 @@
-/* Ergebnis Runde für Runde, überspringbar (AK-F3-2a, 3a, 3b). */
+/* Ergebnis: Runde für Runde (überspringbar) oder beide Punktstände (AK-F3-2a, 3a, 3b). */
 import { useId, useRef, useState, type CSSProperties } from 'react';
 import type { DuelResult, FinishedDuel, Move, PersonRef } from '../../api/types';
 import { useMember } from '../../lib/session';
@@ -8,6 +8,7 @@ import { Dialog } from '../Dialog';
 import { Icon } from '../Icons';
 import { MOVE_LABELS } from './moves';
 import { nameFor, outcome } from './outcome';
+import { Score } from './Score';
 
 /** Ohne Bewegung steht alles sofort da (base.css schaltet die Animation ab). */
 const reducedMotion = () =>
@@ -57,27 +58,45 @@ function Round({ round, index, names, still }: RoundProps) {
   );
 }
 
-export function ResultDialog({ duel, onClose }: { duel: FinishedDuel; onClose: () => void }) {
+interface PointsProps {
+  duel: FinishedDuel;
+  userId: number;
+}
+
+function Points({ duel, userId }: PointsProps) {
+  const { scores, winner } = duel.result;
+  const sides = [
+    { person: duel.challenger, points: scores!.challenger },
+    { person: duel.opponent, points: scores!.opponent },
+  ];
+  return (
+    <ul className="wg-scores" aria-label="Punktestände">
+      {sides.map(({ person, points }) => (
+        <li key={person.id} className={winner?.id === person.id ? 'is-winner' : undefined}>
+          <span>{nameFor(person, userId)}</span>
+          <Score points={points} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+interface RoundsProps {
+  duel: FinishedDuel;
+  still?: CSSProperties;
+  summaryId: string;
+  onEnd: () => void;
+}
+
+/** Schere, Stein, Papier: eine Zeile je Runde, darunter die Folge. */
+function Rounds({ duel, still, summaryId, onEnd }: RoundsProps) {
   const { user } = useMember();
-  const [done, setDone] = useState(reducedMotion);
-  const skip = useRef<HTMLButtonElement>(null);
-  const close = useRef<HTMLButtonElement>(null);
-  const summaryId = useId();
   const { title, text } = outcome(duel, user.id);
   const names: [string, string] = [
     nameFor(duel.challenger, user.id),
     nameFor(duel.opponent, user.id),
   ];
-  const still = done ? { animation: 'none' } : undefined;
-
-  function finish() {
-    // Der Knopf zum Überspringen verschwindet: Der Fokus darf nicht mit ihm gehen.
-    if (document.activeElement === skip.current) close.current?.focus();
-    setDone(true);
-  }
-
   return (
-    <Dialog title="Duell-Ergebnis" onClose={onClose}>
       <ol className="wg-result">
         <li className="wg-result__row wg-result__row--head">
           <span />
@@ -89,11 +108,43 @@ export function ResultDialog({ duel, onClose }: { duel: FinishedDuel; onClose: (
           // Es sind immer genau drei Runden in fester Reihenfolge.
           <Round key={index} round={round} index={index} names={names} still={still} />
         ))}
-        <li className="wg-result__final" style={still} onAnimationEnd={finish} id={summaryId}>
+        <li className="wg-result__final" style={still} onAnimationEnd={onEnd} id={summaryId}>
           <h3>{title}</h3>
           <p>{text}</p>
         </li>
       </ol>
+  );
+}
+
+export function ResultDialog({ duel, onClose }: { duel: FinishedDuel; onClose: () => void }) {
+  const { user } = useMember();
+  const { scores } = duel.result;
+  const [done, setDone] = useState(() => scores !== null || reducedMotion());
+  const skip = useRef<HTMLButtonElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  const summaryId = useId();
+  const { title, text } = outcome(duel, user.id);
+  const still = done ? { animation: 'none' } : undefined;
+
+  function finish() {
+    // Der Knopf zum Überspringen verschwindet: Der Fokus darf nicht mit ihm gehen.
+    if (document.activeElement === skip.current) close.current?.focus();
+    setDone(true);
+  }
+
+  return (
+    <Dialog title="Duell-Ergebnis" onClose={onClose}>
+      {scores ? (
+        <div className="wg-stack">
+          <Points duel={duel} userId={user.id} />
+          <div className="wg-outcome" id={summaryId}>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+        </div>
+      ) : (
+        <Rounds duel={duel} still={still} summaryId={summaryId} onEnd={finish} />
+      )}
       <div className="wg-dialog__actions">
         {!done && (
           <button

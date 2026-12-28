@@ -19,7 +19,7 @@ export const stakeOptions = (tasks: Task[], today: string): Option[] =>
   tasks.map((task) => ({
     value: String(task.id),
     label: task.title,
-    note: ` · ${dueLabel(task.dueDate, today)}`,
+    note: `, ${dueLabel(task.dueDate, today)}`,
   }));
 
 /** Zustandsfehler: sagen, wie es weitergeht, und die Listen neu laden. */
@@ -37,6 +37,13 @@ export async function sendDuel<T>(action: () => Promise<T>): Promise<T> {
     throw new RequestError(error.status, error.code, error.message + next, error.fields);
   }
 }
+
+/** Der Server weist das Protokoll ab. Die Meldung am Feld `log` hat im Formular keinen Platz. */
+export const logRejected = (error: unknown): error is RequestError =>
+  error instanceof RequestError && error.status === 400 && error.fields.log !== undefined;
+
+export const UNREADABLE_MESSAGE =
+  'Dieses Spiel ließ sich nicht auswerten. Spiel es noch einmal.';
 
 interface Props {
   title: string;

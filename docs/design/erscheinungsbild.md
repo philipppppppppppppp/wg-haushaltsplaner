@@ -76,5 +76,3 @@ Ausschnitt aus „Brown Photostudio 02“, Poly Haven, Lizenz CC0 1.0: <https://
 - Zentrierte Leerzustände mit Icon.
 - Hover, der Flächen anhebt.
 - Alles aus dem Klingelbrett.
-
-Eine Ausnahme: Die Regel-Kacheln auf „Duelle“ kommen aus `duell.css`, das ein anderer Arbeitsstrang pflegt.

@@ -1,0 +1,36 @@
+{
+  "kasten": {
+    "groesse": 1400,
+    "faecher": 8,
+    "ursprung": [
+      0.087173,
+      0.087173
+    ],
+    "fach": 0.0934,
+    "raster": 0.104608
+  },
+  "steine": {
+    "datei": "steine.webp",
+    "bild": 176,
+    "spalten": "variante 0-2",
+    "zeilen": [
+      "marmor",
+      "schiefer",
+      "terrakotta",
+      "eiche",
+      "messing",
+      "keramik"
+    ],
+    "rand": {
+      "links": 0.06,
+      "oben": 0.06,
+      "rechts": 0.113333,
+      "unten": 0.113333
+    },
+    "randEinheit": "Anteil der Fachbreite"
+  },
+  "tisch": {
+    "groesse": 1800,
+    "massstabZumKasten": 1.0
+  }
+}
