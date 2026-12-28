@@ -18,6 +18,12 @@ export function checkoutTitle(names: readonly string[]): string {
   return `Einkauf: ${joined.length > NAMES_LENGTH ? `${short} …` : short}`;
 }
 
+export interface CheckoutInput {
+  amountCents: number;
+  /** Die Artikel im Korb, die die Person beim Abrechnen gesehen hat. */
+  itemIds: number[];
+}
+
 interface CheckoutRow {
   expenseId: number;
   actorId: number;
@@ -26,27 +32,42 @@ interface CheckoutRow {
 }
 
 export function checkoutActions(db: Db, deps: Clock) {
-  function cartNames(wgId: number): string[] {
+  function cartItems(wgId: number): { id: number; name: string }[] {
     return db
       .prepare(
-        `SELECT name FROM shopping_items WHERE wg_id = ? AND in_cart = 1 AND deleted_at IS NULL
+        `SELECT id, name FROM shopping_items
+         WHERE wg_id = ? AND in_cart = 1 AND deleted_at IS NULL
          ORDER BY created_at DESC, id DESC`,
       )
-      .pluck()
-      .all(wgId) as string[];
+      .all(wgId) as { id: number; name: string }[];
   }
 
-  /** Ausgabe auf alle Mitglieder, von der handelnden Person bezahlt; der Korb ist danach leer. */
-  function create(actor: Actor, amountCents: number) {
-    assertAmountCents(amountCents);
-    const names = cartNames(actor.wgId);
-    if (names.length === 0) {
+  /** Die Namen im Korb, wenn er genau dem gesehenen Stand (`itemIds`) entspricht. */
+  function seenCartNames(wgId: number, itemIds: readonly number[]): string[] {
+    const cart = cartItems(wgId);
+    if (cart.length === 0) {
       throw new AppError(
         409,
         'KORB_LEER',
         'Im Korb liegt nichts (mehr). Lege zuerst Artikel in den Korb.',
       );
     }
+    const seen = new Set(itemIds);
+    // Jeder Artikel im Korb wurde gesehen, und die Anzahl passt: nichts fehlt, nichts doppelt.
+    if (itemIds.length !== cart.length || !cart.every((item) => seen.has(item.id))) {
+      throw new AppError(
+        409,
+        'KORB_GEAENDERT',
+        'Der Korb hat sich geändert. Prüfe die Artikel und den Betrag und rechne dann erneut ab.',
+      );
+    }
+    return cart.map((item) => item.name);
+  }
+
+  /** Ausgabe auf alle Mitglieder, von der handelnden Person bezahlt; der Korb ist danach leer. */
+  function create(actor: Actor, { amountCents, itemIds }: CheckoutInput) {
+    assertAmountCents(amountCents);
+    const names = seenCartNames(actor.wgId, itemIds);
     const now = deps.now();
     const expenseId = insertExpense(
       db,

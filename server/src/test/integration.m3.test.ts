@@ -19,7 +19,7 @@ it('Einkauf wird zur Ausgabe, ändert die Salden, wird ausgeglichen und überleb
   env.shopping.setInCart(env.actor(anna), { itemId: id, inCart: true });
   expect(env.settlement.balanceOf(env.actor(anna))).toBe(0);
 
-  env.shopping.checkout(env.actor(anna), { amountCents: 1000 });
+  env.shopping.checkout(env.actor(anna), { amountCents: 1000, itemIds: [id] });
   const before = contracted('Settlement', env.settlement.get(env.actor(anna)));
   expect(before.balances.map((b) => b.balanceCents)).toEqual([666, -333, -333]);
   for (const s of before.suggestions) {
@@ -27,6 +27,7 @@ it('Einkauf wird zur Ausgabe, ändert die Salden, wird ausgeglichen und überleb
       fromUserId: s.from.id,
       toUserId: s.to.id,
       amountCents: s.amountCents,
+      lastPaymentId: env.settlement.get(env.actor(anna)).lastPaymentId,
     });
   }
   const { wgId } = env.actor(anna);
@@ -49,8 +50,13 @@ it('AK-A-6c: geht die letzte Person, verschwinden auch Ausgaben, Zahlungen und E
   const [anna, ben] = env.household('Anna', 'Ben') as [number, number];
   const { id } = env.shopping.add(env.actor(anna), { name: 'Brot' });
   env.shopping.setInCart(env.actor(anna), { itemId: id, inCart: true });
-  env.shopping.checkout(env.actor(anna), { amountCents: 500 });
-  env.settlement.pay(env.actor(ben), { fromUserId: ben, toUserId: anna, amountCents: 250 });
+  env.shopping.checkout(env.actor(anna), { amountCents: 500, itemIds: [id] });
+  env.settlement.pay(env.actor(ben), {
+    fromUserId: ben,
+    toUserId: anna,
+    amountCents: 250,
+    lastPaymentId: null,
+  });
   env.wg.leave(env.actor(ben));
   env.wg.leave(env.actor(anna));
   for (const table of [

@@ -1,7 +1,7 @@
 /* Ausgleich: Salden, Vorschläge, letzte Zahlungen (US-F5-1, US-F5-2). */
 import { useId } from 'react';
 import { createPayment, getSettlement, undoPayment } from '../../api/settlement';
-import type { Balance, Payment, PersonRef, Suggestion } from '../../api/types';
+import type { Balance, Payment, PersonRef, Settlement, Suggestion } from '../../api/types';
 import { Avatar } from '../../components/Avatar';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -63,7 +63,8 @@ function Balances({ balances }: { balances: Balance[] }) {
   );
 }
 
-function useMarkPaid() {
+/** `lastPaymentId` ist der Stand, zu dem die angezeigten Vorschläge gehören. */
+function useMarkPaid(lastPaymentId: Settlement['lastPaymentId']) {
   const { run, busy } = useAction();
   const key = ({ from, to }: Suggestion) => `${from.id}-${to.id}`;
   const pay = (suggestion: Suggestion) =>
@@ -73,6 +74,7 @@ function useMarkPaid() {
         fromUserId: from.id,
         toUserId: to.id,
         amountCents,
+        lastPaymentId,
       });
       return {
         message: `${from.name} an ${to.name}: ${formatEuro(amountCents)} als bezahlt eingetragen.`,
@@ -82,10 +84,10 @@ function useMarkPaid() {
   return { pay, isBusy: (suggestion: Suggestion) => busy.has(key(suggestion)) };
 }
 
-function Transfers({ suggestions }: { suggestions: Suggestion[] }) {
+function Transfers({ suggestions, lastPaymentId }: Omit<Settlement, 'balances' | 'payments'>) {
   const { user } = useMember();
   const name = useName();
-  const { pay, isBusy } = useMarkPaid();
+  const { pay, isBusy } = useMarkPaid(lastPaymentId);
   const hintId = useId();
   const count = suggestions.length;
   return (
@@ -177,7 +179,7 @@ export function SettlementView() {
                 text="Niemand schuldet gerade jemandem etwas."
               />
             ) : (
-              <Transfers suggestions={data.suggestions} />
+              <Transfers suggestions={data.suggestions} lastPaymentId={data.lastPaymentId} />
             )}
           </Card>
           <Payments payments={data.payments} />

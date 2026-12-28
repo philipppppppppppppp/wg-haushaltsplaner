@@ -20,6 +20,7 @@ const paymentInput = z.strictObject({
   fromUserId: bodyId(AGAIN),
   toUserId: bodyId(AGAIN),
   amountCents: z.int({ error: AGAIN }).positive({ error: AGAIN }),
+  lastPaymentId: bodyId(AGAIN).nullable(),
 });
 
 export function aufteilungRouter({ db, now }: RouteDeps, guards: Guards): Router {

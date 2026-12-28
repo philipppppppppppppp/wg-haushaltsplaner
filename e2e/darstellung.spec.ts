@@ -1,14 +1,18 @@
 /*
- * Alle Seiten aus M1 und M2 (Duelle): axe hell und dunkel (AK-M-1c, Q-IA-1), 320/390/820/1440 px ohne
+ * Alle Seiten aus M1 bis M3 (Duelle, Kosten, Einkauf): axe hell und dunkel (AK-M-1c, Q-IA-1), 320/390/820/1440 px ohne
  * Querscrollen und mit Tippzielen ab 44 px (AK-M-1b), Navigation je Breite (AK-M-1a).
  */
 import type { Page } from '@playwright/test';
 import {
+  addItem,
+  call,
+  createExpense,
   createTask,
   expect,
   expectNoSevereAxe,
   navLink,
   offerSwap,
+  settlement,
   test,
   type Person,
 } from './support.js';
@@ -20,7 +24,10 @@ const SIZES = [
   { width: 1440, height: 900 },
 ];
 
-/** Bedienelemente, die zu klein sind oder seitlich aus dem Bild ragen. */
+/**
+ * Bedienelemente, die zu klein sind oder seitlich aus dem Bild ragen. In einer gewollt seitlich
+ * scrollbaren Zeile (Filter- und Monats-Chips, wie im Prototyp) zählt nur die Größe.
+ */
 const badTargets = (page: Page) =>
   page.evaluate(() => {
     const root = document.querySelector('dialog[open]') ?? document.body;
@@ -29,7 +36,10 @@ const badTargets = (page: Page) =>
       .filter((element) => element.checkVisibility() && !element.matches('.wg-skip'))
       .map((element) => ({ element, box: element.getBoundingClientRect() }))
       .filter(
-        ({ box }) => box.width < 43.5 || box.height < 43.5 || box.right > innerWidth + 0.5,
+        ({ element, box }) =>
+          box.width < 43.5 ||
+          box.height < 43.5 ||
+          (box.right > innerWidth + 0.5 && !element.closest('.wg-chips--scroll')),
       )
       .map(({ element, box }) => {
         const name = element.getAttribute('aria-label') ?? element.textContent?.trim();
@@ -206,6 +216,101 @@ test('Dialoge: neue Aufgabe, Tausch anbieten, Löschen bestätigen', async ({ ne
   ] as const) {
     await page.setViewportSize(SIZES[1]!);
     await page.goto(path);
+    await page.getByRole('button', { name: button }).click();
+    await expect(page.getByRole('dialog', { name: title })).toBeVisible();
+    await audit(page, `Dialog ${title}`);
+  }
+});
+
+/**
+ * Lange Namen, Zwecke und Artikel ohne Trennstelle, der höchste Betrag, offene Vorschläge, eine
+ * Zahlung und ein ehemaliges Mitglied.
+ */
+async function costFlat(newFlat: (names: string[], wgName?: string) => Promise<Person[]>) {
+  const people = await newFlat(
+    ['Maximiliane-Charlotte Oberbeck', 'Bartholomäus', 'Cleo'],
+    'WG Obere Wilhelmshöher Gartenstraße 117b',
+  );
+  const [first, second, third] = people as [Person, Person, Person];
+  await createExpense(first, people, {
+    amountCents: 10_000_000,
+    category: 'rent',
+    title: 'Donaudampfschifffahrtsgesellschaftsnebenkostenabrechnung',
+  });
+  await createExpense(second, people, {
+    amountCents: 123456,
+    category: 'utilities',
+    title: 'Abschlag für Strom, Wasser und Internet im ganzen Haus',
+  });
+  await createExpense(third, [first, third], { amountCents: 2599, category: 'leisure' });
+  const { suggestions, lastPaymentId } = await settlement(second);
+  await call(second.page, 'post', '/api/settlement/payments', {
+    fromUserId: second.userId,
+    toUserId: first.userId,
+    amountCents: suggestions.find((entry) => entry.from.id === second.userId)!.amountCents,
+    lastPaymentId,
+  });
+  await call(third.page, 'post', '/api/wg/leave', {});
+  await addItem(first, 'Geschirrspülmaschinenreinigungstabletten', false, '12 Packungen');
+  await addItem(second, 'Hafermilch ungesüßt aus dem Bioladen', true, '2 l');
+  await addItem(first, 'Brot', true);
+  return first;
+}
+
+for (const [name, path] of [
+  ['Ausgaben', '/kosten'],
+  ['Kosten-Übersicht', '/kosten?ansicht=uebersicht'],
+  ['Ausgleich', '/kosten?ansicht=ausgleich'],
+  ['Einkaufsliste', '/einkauf'],
+  ['Mein Plan mit Saldo und Einkauf', '/'],
+] as const) {
+  test(`gefüllte Seite ${name}`, async ({ newFlat }) => {
+    test.setTimeout(60_000);
+    const first = await costFlat(newFlat);
+    await first.page.goto(path);
+    await expect(first.page.locator('h1')).toBeVisible();
+    await audit(first.page, name);
+  });
+}
+
+test('leere WG: Kosten, Übersicht, Ausgleich und Einkaufsliste', async ({ newFlat }) => {
+  test.setTimeout(90_000);
+  const [alva] = await newFlat(['Alva']);
+  for (const path of ['/kosten', '/kosten?ansicht=uebersicht', '/kosten?ansicht=ausgleich', '/einkauf']) {
+    await alva!.page.goto(path);
+    await expect(alva!.page.locator('h1')).toBeVisible();
+    await audit(alva!.page, `leer ${path}`);
+  }
+});
+
+test('Dialoge: Ausgabe erfassen, bearbeiten, löschen', async ({ newFlat }) => {
+  test.setTimeout(90_000);
+  const page = (await costFlat(newFlat)).page;
+  await page.goto('/kosten');
+  await page.getByRole('button', { name: 'Ausgabe', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Neue Ausgabe' })).toBeVisible();
+  await page.getByRole('button', { name: 'Ausgabe speichern' }).click();
+  await audit(page, 'Dialog Neue Ausgabe mit Fehlermeldung');
+  await page.keyboard.press('Escape');
+
+  await page.setViewportSize(SIZES[1]!);
+  await page.getByRole('button', { name: /Nebenkosten|Abschlag/ }).last().click();
+  await expect(page.getByRole('dialog', { name: 'Ausgabe bearbeiten' })).toBeVisible();
+  await audit(page, 'Dialog Ausgabe bearbeiten');
+  await page.getByRole('button', { name: 'Ausgabe löschen' }).click();
+  await expect(page.getByRole('dialog', { name: 'Ausgabe löschen?' })).toBeVisible();
+  await audit(page, 'Dialog Ausgabe löschen');
+});
+
+test('Dialoge: Einkauf abrechnen und Artikel entfernen', async ({ newFlat }) => {
+  test.setTimeout(60_000);
+  const page = (await costFlat(newFlat)).page;
+  for (const [button, title] of [
+    ['Einkauf abrechnen', 'Einkauf abrechnen'],
+    ['Brot entfernen', 'Artikel entfernen?'],
+  ] as const) {
+    await page.setViewportSize(SIZES[1]!);
+    await page.goto('/einkauf');
     await page.getByRole('button', { name: button }).click();
     await expect(page.getByRole('dialog', { name: title })).toBeVisible();
     await audit(page, `Dialog ${title}`);

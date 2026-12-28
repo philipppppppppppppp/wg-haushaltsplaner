@@ -853,7 +853,7 @@ export interface paths {
         };
         /**
          * Salden, Vorschläge, letzte Zahlungen
-         * @description Salden nach R8 (Summe 0), Vorschläge nach R9, die letzten 8 Zahlungen.
+         * @description Salden nach R8 (Summe 0), Vorschläge nach R9, die letzten 8 Zahlungen und mit `lastPaymentId` der Stand, den „Bezahlt“ zurückschickt.
          *
          *     AK: AK-F5-1a, AK-F5-1b, AK-F5-2a, AK-F5-2b, AK-F5-2e
          */
@@ -877,7 +877,7 @@ export interface paths {
         put?: never;
         /**
          * Vorschlag als bezahlt eintragen
-         * @description Werte genau wie im Vorschlag; passt er nicht mehr, 409. Nur Zahler, Empfänger oder Admin. IDs, die nie zur WG gehörten: 404.
+         * @description Werte genau wie im Vorschlag, `lastPaymentId` genau wie in der angezeigten `Settlement`. 409, wenn sich die neueste gültige Zahlung der WG seit der Anzeige geändert hat (eine neue eingetragen oder die neueste zurückgenommen), dieselbe Überweisung in den letzten 60 Sekunden gebucht wurde oder der Vorschlag nicht mehr passt. Nur Zahler, Empfänger oder Admin. IDs, die nie zur WG gehörten: 404.
          *
          *     AK: AK-F5-2b, AK-F5-2c
          */
@@ -1015,7 +1015,7 @@ export interface paths {
         put?: never;
         /**
          * Einkauf abrechnen
-         * @description Alles im Korb wird zu einer Ausgabe auf alle Mitglieder; alles oder nichts.
+         * @description Alles im Korb wird zu einer Ausgabe auf alle Mitglieder; alles oder nichts. `itemIds` sind die angezeigten Artikel im Korb: Ist der Korb leer, 409 `KORB_LEER`; entspricht er nicht genau `itemIds`, 409 `KORB_GEAENDERT`.
          *
          *     AK: AK-F6-2a, AK-F6-2b
          */
@@ -1182,7 +1182,7 @@ export interface components {
         /** @description Betrag in ganzen Cent */
         Cents: number;
         /** @enum {string} */
-        ErrorCode: "UNGUELTIGE_EINGABE" | "BESTAETIGUNG_FEHLT" | "NICHT_ANGEMELDET" | "ANMELDUNG_FEHLGESCHLAGEN" | "TOKEN_UNGUELTIG" | "CSRF" | "NUR_ADMIN" | "NICHT_BERECHTIGT" | "NICHT_ZUSTAENDIG" | "NUR_URHEBER_ODER_ADMIN" | "PASSWORT_FALSCH" | "NICHT_GEFUNDEN" | "CODE_UNBEKANNT" | "ANBIETER_NICHT_AKTIV" | "EMAIL_VERGEBEN" | "KONTO_VORHANDEN" | "KEIN_PASSWORT" | "KEINE_WG" | "BEREITS_IN_WG" | "SELBST_ENTFERNEN" | "AUFGABE_PAUSIERT" | "AUFGABE_VERAENDERT" | "NICHT_DEINE_AUFGABE" | "GEGENAUFGABE_PASST_NICHT" | "PERSON_ABWESEND" | "ANGEBOT_NICHT_OFFEN" | "DUELL_NICHT_OFFEN" | "VORSCHLAG_VERALTET" | "KORB_LEER" | "RUECKGAENGIG_NICHT_MOEGLICH" | "ZU_GROSS" | "ZU_VIELE_VERSUCHE" | "ANBIETER_NICHT_ERREICHBAR" | "INTERNER_FEHLER";
+        ErrorCode: "UNGUELTIGE_EINGABE" | "BESTAETIGUNG_FEHLT" | "NICHT_ANGEMELDET" | "ANMELDUNG_FEHLGESCHLAGEN" | "TOKEN_UNGUELTIG" | "CSRF" | "NUR_ADMIN" | "NICHT_BERECHTIGT" | "NICHT_ZUSTAENDIG" | "NUR_URHEBER_ODER_ADMIN" | "PASSWORT_FALSCH" | "NICHT_GEFUNDEN" | "CODE_UNBEKANNT" | "ANBIETER_NICHT_AKTIV" | "EMAIL_VERGEBEN" | "KONTO_VORHANDEN" | "KEIN_PASSWORT" | "KEINE_WG" | "BEREITS_IN_WG" | "SELBST_ENTFERNEN" | "AUFGABE_PAUSIERT" | "AUFGABE_VERAENDERT" | "NICHT_DEINE_AUFGABE" | "GEGENAUFGABE_PASST_NICHT" | "PERSON_ABWESEND" | "ANGEBOT_NICHT_OFFEN" | "DUELL_NICHT_OFFEN" | "VORSCHLAG_VERALTET" | "KORB_LEER" | "KORB_GEAENDERT" | "RUECKGAENGIG_NICHT_MOEGLICH" | "ZU_GROSS" | "ZU_VIELE_VERSUCHE" | "ANBIETER_NICHT_ERREICHBAR" | "INTERNER_FEHLER";
         Error: {
             error: {
                 code: components["schemas"]["ErrorCode"];
@@ -1497,11 +1497,15 @@ export interface components {
             balances: components["schemas"]["Balance"][];
             suggestions: components["schemas"]["Suggestion"][];
             payments: components["schemas"]["Payment"][];
+            /** @description Neueste nicht zurückgenommene Zahlung der WG */
+            lastPaymentId: components["schemas"]["Id"] | null;
         };
         PaymentInput: {
             fromUserId: components["schemas"]["Id"];
             toUserId: components["schemas"]["Id"];
             amountCents: number;
+            /** @description Wert aus der angezeigten Settlement */
+            lastPaymentId: components["schemas"]["Id"] | null;
         };
         PaymentCreated: {
             payment: components["schemas"]["Payment"];
@@ -1526,6 +1530,8 @@ export interface components {
         };
         CheckoutInput: {
             amountCents: number;
+            /** @description Die angezeigten Artikel im Korb */
+            itemIds: components["schemas"]["Id"][];
         };
         Checkout: {
             checkoutId: components["schemas"]["Id"];
@@ -2194,8 +2200,8 @@ export interface components {
                 };
             };
         };
-        /** @description Zustand passt nicht: KEINE_WG, KORB_LEER */
-        Fehler409KeineWgKorbLeer: {
+        /** @description Zustand passt nicht: KEINE_WG, KORB_LEER, KORB_GEAENDERT */
+        Fehler409KeineWgKorbLeerKorbGeaendert: {
             headers: {
                 [name: string]: unknown;
             };
@@ -2203,7 +2209,7 @@ export interface components {
                 "application/json": {
                     error: {
                         /** @enum {string} */
-                        code: "KEINE_WG" | "KORB_LEER";
+                        code: "KEINE_WG" | "KORB_LEER" | "KORB_GEAENDERT";
                         message: string;
                         fields?: {
                             [key: string]: string;
@@ -5353,7 +5359,8 @@ export interface operations {
                      *           "canPay": true
                      *         }
                      *       ],
-                     *       "payments": []
+                     *       "payments": [],
+                     *       "lastPaymentId": null
                      *     }
                      */
                     "application/json": components["schemas"]["Settlement"];
@@ -5383,7 +5390,8 @@ export interface operations {
                  * @example {
                  *       "fromUserId": 2,
                  *       "toUserId": 1,
-                 *       "amountCents": 333
+                 *       "amountCents": 333,
+                 *       "lastPaymentId": null
                  *     }
                  */
                 "application/json": components["schemas"]["PaymentInput"];
@@ -5755,7 +5763,10 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "amountCents": 1000
+                 *       "amountCents": 1000,
+                 *       "itemIds": [
+                 *         71
+                 *       ]
                  *     }
                  */
                 "application/json": components["schemas"]["CheckoutInput"];
@@ -5824,7 +5835,7 @@ export interface operations {
             400: components["responses"]["Fehler400UngueltigeEingabe"];
             401: components["responses"]["Fehler401NichtAngemeldet"];
             403: components["responses"]["Fehler403Csrf"];
-            409: components["responses"]["Fehler409KeineWgKorbLeer"];
+            409: components["responses"]["Fehler409KeineWgKorbLeerKorbGeaendert"];
             413: components["responses"]["Fehler413ZuGross"];
             429: components["responses"]["Fehler429ZuVieleVersuche"];
         };

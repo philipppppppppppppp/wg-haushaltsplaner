@@ -288,12 +288,13 @@ async function demoExpenses(anna: Device, payerId: number) {
 }
 
 async function demoSettlement(anna: Device) {
-  const { suggestions } = await quick(anna, 'GET', '/api/settlement');
+  const { suggestions, lastPaymentId } = await quick(anna, 'GET', '/api/settlement');
   const [first] = suggestions;
   const transfer = {
     fromUserId: first.from.id,
     toUserId: first.to.id,
     amountCents: first.amountCents,
+    lastPaymentId,
   };
   const paid = await quick(anna, 'POST', '/api/settlement/payments', transfer, 201);
   await quick(anna, 'POST', `/api/settlement/payments/${paid.payment.id}/undo`, undefined, 204);
@@ -307,7 +308,10 @@ async function demoShopping(anna: Device) {
   });
   await quick(anna, 'DELETE', `/api/shopping/items/${item.id}`);
   await quick(anna, 'POST', `/api/shopping/items/${item.id}/restore`);
-  const done = await quick(anna, 'POST', '/api/shopping/checkout', { amountCents: 2000 }, 201);
+  const { items } = await quick(anna, 'GET', '/api/shopping');
+  const itemIds = items.filter((i: { inCart: boolean }) => i.inCart).map((i: { id: number }) => i.id);
+  const body = { amountCents: 2000, itemIds };
+  const done = await quick(anna, 'POST', '/api/shopping/checkout', body, 201);
   expect(done.removedCount).toBe(3);
   const url = `/api/shopping/checkouts/${done.checkoutId}/undo`;
   await quick(anna, 'POST', url, undefined, 204);
