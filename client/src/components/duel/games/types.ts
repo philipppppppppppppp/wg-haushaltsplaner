@@ -6,6 +6,11 @@ export interface GameScore {
   rest: string;
   /** Protokoll aller Eingaben bis hierher, so wie der Server es nachspielt. */
   log: string;
+  /**
+   * Läuft gerade ein Zug: rechnet ihn zu Ende und gibt die Punkte, die für `log` gelten. So stimmt,
+   * was „Beenden“ mitten in der Bewegung abschickt.
+   */
+  settle?: () => number;
 }
 
 export interface GameProps {

@@ -3,6 +3,7 @@
  * mit dem zweiten Konto annehmen, eine unterbrochene Partie fortsetzen und axe.
  */
 import type { Page } from '@playwright/test';
+import { score } from 'spiele/fallobst';
 import {
   createTask,
   expect,
@@ -219,7 +220,7 @@ test('200 % Schrift: Name, Punkte und „Beenden“ überlappen nicht @handy', a
     const box = async (selector: string) => (await game(page).locator(selector).boundingBox())!;
     const name = await box('.wg-game__name h2');
     const points = await box('.wg-game__score');
-    const button = await box('.wg-game__bar > button');
+    const button = await box('.wg-game__bar button');
     expect(points.y).toBeGreaterThanOrEqual(name.y + name.height);
     expect(points.x + points.width).toBeLessThanOrEqual(button.x);
     expect(button.x + button.width).toBeLessThanOrEqual(width);
@@ -270,6 +271,59 @@ test('Endspiel üben mit der Tastatur: zwei Züge, beenden, axe @handy', async (
   await expect(chess.getByText('Noch 10 Züge')).toBeVisible();
   await chess.getByRole('button', { name: 'Beenden' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('Fallobst üben mit der Tastatur: ein Schuss, beenden, axe @handy', async ({ newFlat }) => {
+  const { alva } = await flat(newFlat);
+  const page = alva.page;
+  await openDuels(page);
+  await page.getByRole('button', { name: /Fallobst Obst/ }).click();
+  const garden = page.getByRole('dialog', { name: 'Fallobst' });
+  await garden.getByRole('button', { name: 'Üben' }).click();
+  const sling = garden.getByRole('application');
+  await expect(sling).toBeVisible();
+  await expectNoSevereAxe(page, 'Fallobst');
+  await sling.press('ArrowUp');
+  await expect(garden.getByText('Winkel 36 Grad, Kraft 70')).toBeAttached();
+  await sling.press('Enter');
+  await expect(garden.getByText('Noch 4 Schuss')).toBeVisible();
+  await expect(garden.getByText(/^Schuss 1: /)).toBeAttached({ timeout: 15_000 });
+  await garden.getByRole('button', { name: 'Beenden' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('Fallobst als Duell: die Punkte im Browser sind die nachgerechneten @handy', async ({
+  newFlat,
+}) => {
+  const { alva } = await flat(newFlat);
+  const page = alva.page;
+  await openDuels(page);
+  await page.getByRole('button', { name: /Fallobst Obst/ }).click();
+  const garden = page.getByRole('dialog', { name: 'Fallobst' });
+  await garden.getByRole('button', { name: 'Herausfordern' }).click();
+  const started = page.waitForResponse((response) => response.url().endsWith('/api/duels/runs'));
+  await page.getByRole('dialog', { name: 'Herausfordern' }).getByRole('button', { name: 'Spielen' }).click();
+  const { seed, runId } = (await (await started).json()) as { seed: number; runId: number };
+
+  const sling = garden.getByRole('application');
+  const done = garden.getByRole('button', { name: 'Zum Ergebnis' });
+  for (let shot = 1; shot <= 5 && !(await done.isVisible()); shot += 1) {
+    await sling.press('Enter');
+    await expect(garden.getByText(new RegExp(`^Schuss ${shot}: `))).toBeAttached({
+      timeout: 15_000,
+    });
+  }
+  await expect(done).toBeVisible();
+  const saved = await page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key)!) as { log: string; score: number },
+    `wg-spiel:run-${runId}`,
+  );
+  expect(saved.score).toBe(score(seed, saved.log));
+  await done.click();
+  const form = page.getByRole('dialog', { name: 'Herausfordern' });
+  await expect(form.locator('.wg-score b')).toHaveText(String(saved.score));
+  await form.getByRole('button', { name: 'An Bodo schicken' }).click();
+  await expect(toast(page, 'Bodo ist herausgefordert.')).toBeVisible();
 });
 
 /** Irgendeine Figur mit einem stillen Zug suchen und ziehen, nur mit Tasten. */

@@ -13,6 +13,13 @@ export function score({ result }: FinishedDuel): string {
   return versus(challengerWins, opponentWins);
 }
 
+/** Knapp war ein Punkteduell, wenn höchstens ein Zehntel der höheren Punktzahl fehlt. */
+function close({ result: { scores } }: FinishedDuel): boolean {
+  if (!scores) return true;
+  const { challenger, opponent } = scores;
+  return Math.abs(challenger - opponent) <= Math.max(challenger, opponent) / 10;
+}
+
 /** „Du gewinnst 2:1“, „Ben gewinnt 1:0“, „Unentschieden 1:1“ */
 export function summary(duel: FinishedDuel, userId: Id): string {
   const { winner } = duel.result;
@@ -30,7 +37,7 @@ export function outcome(duel: FinishedDuel, userId: Id): { title: string; text: 
   const loser = winner.id === duel.challenger.id ? duel.opponent : duel.challenger;
   let title = `${winner.name} gewinnt`;
   if (winner.id === userId) title = 'Gewonnen';
-  if (loser.id === userId) title = 'Knapp verloren';
+  if (loser.id === userId) title = close(duel) ? 'Knapp verloren' : 'Verloren';
   const receiver = loser.id === userId ? 'dich' : loser.name;
   return {
     title,
