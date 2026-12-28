@@ -56,7 +56,7 @@ function RemoveDialog({ absence, today, onClose }: RemoveProps) {
   );
 }
 
-type Open = { kind: 'create' } | { kind: 'remove'; absence: Absence } | null;
+type Open = { kind: 'create' } | { kind: 'remove'; absence: Absence; today: string } | null;
 
 function Entered({ data, onRemove }: { data: Absences; onRemove: (absence: Absence) => void }) {
   return (
@@ -117,11 +117,9 @@ export default function AnwesenheitPage() {
       />
       {loading && <Skeleton />}
       {error !== null && <ErrorState error={error} onRetry={reload} />}
-      {data && <Entries data={data} onRemove={(absence) => setOpen({ kind: 'remove', absence })} />}
+      {data && <Entries data={data} onRemove={(absence) => setOpen({ kind: 'remove', absence, today: data.today })} />}
       {open?.kind === 'create' && ready && <AbsenceDialog today={data.today} onClose={close} />}
-      {open?.kind === 'remove' && data && (
-        <RemoveDialog absence={open.absence} today={data.today} onClose={close} />
-      )}
+      {open?.kind === 'remove' && <RemoveDialog {...open} onClose={close} />}
     </>
   );
 }
