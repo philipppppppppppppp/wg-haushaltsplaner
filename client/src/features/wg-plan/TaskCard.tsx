@@ -4,7 +4,7 @@ import { Avatar } from '../../components/Avatar';
 import { Button, IconButton } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { DueText } from '../../components/task/DueText';
-import { intervalLabel } from '../../lib/format';
+import { daysBetween, intervalLabel } from '../../lib/format';
 import { useMember } from '../../lib/session';
 
 export interface TaskActions {
@@ -43,6 +43,8 @@ export function TaskCard({ task, today, busy, actions, adminHintId }: Props) {
   const { user, isAdmin } = useMember();
   const mine = task.assignee.id === user.id;
   const pause = task.paused ? 'fortsetzen' : 'pausieren';
+  // Hervorgehoben nur, was heute dran oder überfällig ist.
+  const due = daysBetween(today, task.dueDate) <= 0;
   return (
     <li className={task.paused ? 'wg-task is-paused' : 'wg-task'}>
       <div className="wg-task__head">
@@ -54,6 +56,7 @@ export function TaskCard({ task, today, busy, actions, adminHintId }: Props) {
         <div className="wg-task__done">
           <Button
             small
+            variant={due ? 'primary' : 'secondary'}
             busy={busy}
             onClick={() => actions.complete(task)}
             aria-label={`${task.title} erledigt`}

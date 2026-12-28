@@ -39,8 +39,12 @@ function useShowPressed(selected: string) {
     if (!row || !pressed) return;
     const view = row.getBoundingClientRect();
     const button = pressed.getBoundingClientRect();
+    // Am Rand bleibt so viel Luft, wie `scroll-padding` vorgibt.
+    const style = getComputedStyle(row);
+    const start = view.left + (parseFloat(style.scrollPaddingLeft) || 0);
+    const end = view.right - (parseFloat(style.scrollPaddingRight) || 0);
     // Rechts überstehend: vorwärts. Links abgeschnitten: zurück.
-    row.scrollLeft += Math.max(0, button.right - view.right) + Math.min(0, button.left - view.left);
+    row.scrollLeft += Math.max(0, button.right - end) + Math.min(0, button.left - start);
   }, [selected]);
   return ref;
 }
