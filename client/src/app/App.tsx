@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Route, Routes, useNavigate } from 'react-router';
 import { RequestError } from '../api/client';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { ErrorState, Loading } from '../components/States';
@@ -23,6 +23,22 @@ function StartError({ message }: { message: string }) {
   );
 }
 
+/*
+ * Wie <Navigate replace>, leitet aber auch erneut um, wenn ein noch laufendes history.back()
+ * (Spiel geschlossen, siehe useBackGuard) wieder auf der alten Adresse landet, bevor die neue
+ * gezeichnet ist. <Navigate> bliebe dabei eingehängt, täte nichts mehr und die Seite leer.
+ */
+function Redirect({ to }: { to: string }) {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const go = () => void navigate(to, { replace: true });
+    go();
+    window.addEventListener('popstate', go);
+    return () => window.removeEventListener('popstate', go);
+  }, [navigate, to]);
+  return null;
+}
+
 /** Der Anmelde-Zustand entscheidet, welche Bildschirme es gibt. */
 function Screens() {
   const { state } = useSession();
@@ -36,14 +52,14 @@ function Screens() {
         <Routes>
           <Route path="/anmelden" element={<AuthPage />} />
           <Route path="/registrieren" element={<AuthPage register />} />
-          <Route path="*" element={<Navigate to="/anmelden" replace />} />
+          <Route path="*" element={<Redirect to="/anmelden" />} />
         </Routes>
       );
     case 'noWg':
       return (
         <Routes>
           <Route path="/onboarding" element={<OnboardingPage />} />
-          <Route path="*" element={<Navigate to="/onboarding" replace />} />
+          <Route path="*" element={<Redirect to="/onboarding" />} />
         </Routes>
       );
     case 'ready':

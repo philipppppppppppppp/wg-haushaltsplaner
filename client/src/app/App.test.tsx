@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react';
+import { vi } from 'vitest';
 import { setRequestCounts } from '../lib/counts';
 import {
   empty, fail, json, mockServer, offline, overview, renderApp, unauthorized,
@@ -45,6 +46,42 @@ describe('Angemeldet bleiben und abmelden (US-A-3)', () => {
     renderApp('/mehr');
     expect(await screen.findByRole('heading', { name: 'Willkommen zurück' })).toBeInTheDocument();
     expect(window.location.pathname).toBe('/anmelden');
+  });
+});
+
+describe('Umleitung, während „Zurück“ noch unterwegs ist (#70)', () => {
+  /*
+   * Schließt ein Spiel, geht sein Rahmen mit history.back() zurück. Das wirkt erst später: Leitet
+   * die App inzwischen um, landet man danach wieder auf der alten Adresse.
+   */
+  function backAfterRedirect(target: string) {
+    const replace = window.history.replaceState.bind(window.history);
+    const race = { happened: false };
+    vi.spyOn(window.history, 'replaceState').mockImplementation((state, unused, url) => {
+      const before = [window.history.state, window.location.pathname] as const;
+      replace(state, unused, url);
+      if (url !== target || race.happened) return;
+      race.happened = true;
+      // Noch bevor React die neue Adresse gezeichnet hat.
+      queueMicrotask(() => {
+        replace(before[0], '', before[1]);
+        window.dispatchEvent(new PopStateEvent('popstate', { state: before[0] }));
+      });
+    });
+    return race;
+  }
+
+  it.each([
+    ['die WG weg', fail(409, 'KEINE_WG', 'Du bist in keiner WG.'), '/onboarding'],
+    ['die Sitzung abgelaufen', unauthorized, '/anmelden'],
+  ])('bleibt nicht leer, wenn %s ist', async (_, answer, target) => {
+    mockServer({ 'GET /api/overview': answer });
+    const race = backAfterRedirect(target);
+    renderApp('/mehr');
+    await vi.waitFor(() => expect(race.happened).toBe(true));
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+    await vi.waitFor(() => expect(window.location.pathname).toBe(target));
+    vi.restoreAllMocks();
   });
 });
 
