@@ -8,6 +8,12 @@ import { UNDO_WINDOW_MS } from './undo.js';
 
 const DAY_MS = 86_400_000;
 
+/**
+ * Rückgängig-Vorgänge (keine Namen) bleiben länger als die 10 Minuten: Ohne sie ergäbe ein zu
+ * spätes „Rückgängig“ nach dem Aufräumen 404 statt 409 (R10).
+ */
+const UNDO_KEPT_MS = 30 * DAY_MS;
+
 /** Weich Gelöschtes, dessen 10 Minuten um sind (R10). */
 const SOFT_DELETED = [
   // Abgerechnete Artikel zählen dazu: „Abrechnen rückgängig“ ist dann ebenfalls vorbei.
@@ -22,7 +28,6 @@ const SOFT_DELETED = [
      AND id NOT IN (SELECT counter_task_id FROM swaps WHERE counter_task_id IS NOT NULL)
      AND id NOT IN (SELECT challenger_task_id FROM duels)
      AND id NOT IN (SELECT opponent_task_id FROM duels WHERE opponent_task_id IS NOT NULL)`,
-  'DELETE FROM undo_operations WHERE created_at < ?',
 ];
 
 const EXPIRED = [
@@ -31,9 +36,10 @@ const EXPIRED = [
 ];
 
 export function purgeExpired(db: Db, now: Date): void {
-  const cutoff = new Date(now.getTime() - UNDO_WINDOW_MS).toISOString();
+  const before = (ms: number) => new Date(now.getTime() - ms).toISOString();
   db.transaction(() => {
-    for (const sql of SOFT_DELETED) db.prepare(sql).run(cutoff);
+    for (const sql of SOFT_DELETED) db.prepare(sql).run(before(UNDO_WINDOW_MS));
+    db.prepare('DELETE FROM undo_operations WHERE created_at < ?').run(before(UNDO_KEPT_MS));
     for (const sql of EXPIRED) db.prepare(sql).run(now.toISOString());
   }).immediate();
 }

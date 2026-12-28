@@ -87,6 +87,19 @@ describe('Datenauskunft (US-D-1)', () => {
     for (let i = 0; i < 12; i += 1) {
       const { id } = t.swap.offer(t.actor(t.anna), { taskId: task.id, toUserId: t.jonas });
       t.swap.withdraw(t.actor(t.anna), { swapId: id });
+      const duel = t.duel.challenge(t.actor(t.anna), {
+        opponentId: t.jonas,
+        stakeTaskId: task.id,
+        moves: ['rock', 'rock', 'rock'],
+      });
+      t.duel.withdraw(t.actor(t.anna), { duelId: duel.id });
+      t.cost.create(t.actor(t.anna), {
+        amountCents: 100,
+        category: 'other',
+        date: TODAY,
+        payerId: t.anna,
+        participantIds: [t.jonas],
+      });
       t.db
         .prepare(
           `INSERT INTO completions (wg_id, title, user_id, done_on, created_at)
@@ -95,7 +108,8 @@ describe('Datenauskunft (US-D-1)', () => {
         .run(t.actor(t.anna).wgId, t.anna, START);
     }
     const data = t.privacy.exportData({ userId: t.anna });
-    expect([data.swaps.length, data.completions.length]).toEqual([12, 12]);
+    const lists = [data.swaps, data.completions, data.duels, data.expenses];
+    expect(lists.map((list) => list.length)).toEqual([12, 12, 12, 12]);
   });
 
   it('AK-D-1b: kein Hash, keine fremde E-Mail, keine verdeckten Züge, Protokolle oder Punkte', async () => {

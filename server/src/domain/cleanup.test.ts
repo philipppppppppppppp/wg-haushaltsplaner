@@ -47,15 +47,37 @@ describe('Tägliches Aufräumen (Datenschutzkonzept)', () => {
     t.absence.restore(t.actor(t.anna), ids);
   });
 
-  it('Q-SA-1: danach ist Gelöschtes samt Rückgängig-Vorgang endgültig weg', () => {
+  it('R10: nach dem Lauf ist Gelöschtes weg, Rückgängig ergibt weiter 409', () => {
     const t = household();
     const ids = deleteEverything(t);
     const kept = t.task(t.anna, t.jonas);
+    t.wg.removeMember(t.actor(t.anna), { userId: t.jonas });
     t.clock.advance(11);
     t.purge();
     expect(TABLES.map(t.count)).toEqual([1, 0, 0, 0, 0]);
-    expect(t.count('undo_operations')).toBe(0);
     expect(t.plan.list(t.actor(t.anna)).tasks.map((x) => x.id)).toEqual([kept.id]);
+    const anna = t.actor(t.anna);
+    const restores = [
+      () => t.absence.restore(anna, ids),
+      () => t.plan.restore(anna, ids),
+      () => t.cost.restore(anna, ids),
+      () => t.shopping.restore(anna, ids),
+      () => t.wg.restoreMember(anna, { userId: t.jonas }),
+    ];
+    for (const restore of restores) {
+      expect(failure(restore)).toEqual([409, 'RUECKGAENGIG_NICHT_MOEGLICH']);
+    }
+  });
+
+  it('R10: Rückgängig-Vorgänge bleiben 30 Tage, danach sind sie weg', () => {
+    const t = household();
+    const ids = deleteEverything(t);
+    t.clock.advance(30 * 24 * 60);
+    t.purge();
+    expect(t.count('undo_operations')).toBe(4);
+    t.clock.advance(1);
+    t.purge();
+    expect(t.count('undo_operations')).toBe(0);
     expect(failure(() => t.plan.restore(t.actor(t.anna), ids))).toEqual([404, 'NICHT_GEFUNDEN']);
   });
 

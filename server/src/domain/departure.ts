@@ -1,4 +1,4 @@
-/** Austritt, Entfernen (und später Kontolöschung): Aufgaben weitergeben, Angebote verfallen. */
+/** Austritt, Entfernen und Kontolöschung: Aufgaben weitergeben, Angebote verfallen. */
 import type { Db } from '../db/database.js';
 import { listMembers, personResolver, type PersonRef } from './members.js';
 import { expireOffersOfUser } from './offers.js';

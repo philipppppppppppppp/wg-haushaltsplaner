@@ -23,8 +23,8 @@ import { expireOffersForTask } from '../../domain/offers.js';
 import { requireTask, setAssignee, type TaskRecord } from '../../domain/tasks.js';
 import { AppError } from '../../lib/errors.js';
 import { invalid, logEntry, movesEntry, type Entry, type Stored } from './entry.js';
-import { evaluate, higherScore, type Move, type Side } from './evaluate.js';
-import { unpackMoves } from './moves.js';
+import { evaluate, higherScore, type Move, type Side } from '../../domain/duelRules.js';
+import { unpackMoves } from '../../domain/duelMoves.js';
 import { releaseRun, startRun, submitRun, type DuelRun } from './runs.js';
 
 /** Schere-Stein-Papier mit Zügen, oder ein Minispiel mit Startlage und Protokoll. */
