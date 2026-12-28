@@ -64,7 +64,29 @@ async function flat(newFlat: (names: string[]) => Promise<Person[]>) {
   return { alva, bodo };
 }
 
-test('üben: spielen und beenden, ohne Einsatz und ohne Nachfrage @handy', async ({ newFlat }) => {
+test('AK-F3-4a: beim Herausfordern steht zuerst die Wahl unter sechs Spielen @handy', async ({
+  newFlat,
+}) => {
+  const { alva } = await flat(newFlat);
+  const page = alva.page;
+  await openDuels(page);
+  await page.getByRole('button', { name: 'Herausfordern', exact: true }).click();
+  const form = page.getByRole('dialog', { name: 'Herausfordern' });
+  for (const name of [
+    'Schere, Stein, Papier',
+    'Setzkasten',
+    'Endspiel',
+    'Fallobst',
+    'Überschlag',
+    'Trödelschlacht',
+  ]) {
+    await expect(form.getByRole('radio', { name })).toBeVisible();
+  }
+  // Die Spielwahl ist das erste Bedienelement im Formular.
+  await expect(form.locator('input, select').first()).toHaveAttribute('type', 'radio');
+});
+
+test('AK-F3-4c, AK-F3-4e: üben: spielen und beenden, ohne Einsatz und ohne Nachfrage @handy', async ({ newFlat }) => {
   const { alva } = await flat(newFlat);
   const page = alva.page;
   await openDuels(page);
@@ -73,6 +95,7 @@ test('üben: spielen und beenden, ohne Einsatz und ohne Nachfrage @handy', async
   await placeIn(page, 'oben links');
   await expect(game(page).getByText('Noch 29 Teile')).toBeVisible();
   await game(page).getByRole('button', { name: 'Beenden' }).click();
+  // AK-F3-4c, AK-F3-4e: ohne Nachfrage zu, nichts beim Server eingetragen.
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(tile(page)).toBeFocused();
   await expect(page.getByText('Keine offenen Herausforderungen von dir.')).toBeVisible();
@@ -84,6 +107,11 @@ test('herausfordern mit der Tastatur, annehmen, beide sehen das Ergebnis @handy'
   const { alva, bodo } = await flat(newFlat);
   await startChallenge(alva);
   await placeIn(alva.page, 'oben links');
+  // AK-F3-4e: Im Duell fragt „Beenden“ nach und nennt den Stand.
+  await game(alva.page).getByRole('button', { name: 'Beenden' }).press('Enter');
+  const ask = alva.page.getByRole('dialog', { name: /^Mit \d+ Punkt(en)? beenden\?$/ });
+  await expect(ask).toBeVisible();
+  await ask.getByRole('button', { name: 'Abbrechen' }).press('Enter');
   await quit(alva.page);
   const form = alva.page.getByRole('dialog', { name: 'Herausfordern' });
   await expect(form.locator('.wg-score')).toHaveText(/^\d+ Punkte?$/);
@@ -121,7 +149,7 @@ test('herausfordern mit der Tastatur, annehmen, beide sehen das Ergebnis @handy'
   expect((await findTask(alva, 'Bad putzen')).assignee.id).toBe(alva.userId);
 });
 
-test('Zurück verlässt das Spiel nicht; nach dem Schließen geht es weiter @handy', async ({
+test('AK-F3-4f: Zurück verlässt das Spiel nicht; nach dem Schließen geht es weiter @handy', async ({
   newFlat,
 }) => {
   const { alva } = await flat(newFlat);
@@ -135,7 +163,7 @@ test('Zurück verlässt das Spiel nicht; nach dem Schließen geht es weiter @han
   await question.getByRole('button', { name: 'Abbrechen' }).click();
   await expect(game(alva.page)).toBeVisible();
 
-  // Fenster schließen und neu öffnen: dieselbe Startlage, derselbe Stand.
+  // AK-F3-4f: Fenster schließen und neu öffnen: dieselbe Startlage, derselbe Stand.
   const context = alva.page.context();
   await alva.page.close();
   const page = await context.newPage();

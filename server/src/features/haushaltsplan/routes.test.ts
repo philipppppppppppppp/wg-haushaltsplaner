@@ -83,7 +83,7 @@ it('AK-F1-3a, AK-F1-3b, AK-F1-3c, AK-F1-3e: abhaken und rückgängig', async () 
   await log.check(post(anna!, undo), 409, 'RUECKGAENGIG_NICHT_MOEGLICH');
 });
 
-it('AK-F1-3f: pausierte Aufgabe lässt sich nicht abhaken', async () => {
+it('AK-F1-3d: pausierte Aufgabe lässt sich nicht abhaken', async () => {
   const task = await newTask(anna!);
   await log.check(call(api, anna!, 'patch', `/api/tasks/${task.id}`).send({ paused: true }), 200);
   await log.check(

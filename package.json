@@ -35,7 +35,8 @@
     "api:check": "openapi-typescript docs/api/openapi.yaml -o client/src/api/schema.d.ts --check",
     "db:migrate": "npm run db:migrate -w server",
     "predb:seed": "node scripts/pruefe-voraussetzungen.mjs && npm run build -w spiele",
-    "db:seed": "npm run db:seed -w server"
+    "db:seed": "npm run db:seed -w server",
+    "test:faelle": "node scripts/pruefe-testfaelle.mjs"
   },
   "overrides": {
     "openapi-typescript": {
