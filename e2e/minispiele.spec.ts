@@ -165,7 +165,7 @@ test('zweiter Tab mit derselben Startlage: Meldung, dann geht es weiter @handy',
   await expect(first.getByText('Keine offenen Herausforderungen von dir.')).toBeVisible();
 
   await late.getByRole('button', { name: 'An Bodo schicken' }).click();
-  await expect(late.getByRole('alert')).toContainText(/Dein Ergebnis von \d+ Punkten? gilt noch\./);
+  await expect(late.getByRole('alert')).toContainText(/Dein Ergebnis von \d+ Punkt(en)? gilt noch\./);
   await expect(late.getByRole('button', { name: 'An Bodo schicken' })).toBeFocused();
   await second.keyboard.press('Enter');
   await expect(toast(second, 'Bodo ist herausgefordert.')).toBeVisible();
