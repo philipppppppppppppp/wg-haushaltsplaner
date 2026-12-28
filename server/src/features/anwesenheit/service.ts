@@ -16,6 +16,7 @@ import {
   undoUntil,
 } from '../../domain/undo.js';
 import { AppError, type FieldErrors } from '../../lib/errors.js';
+import { cleanText } from '../../lib/text.js';
 
 export interface AbsenceInput {
   userId?: number;
@@ -65,7 +66,7 @@ function periodProblems({ from, to }: Period): FieldErrors {
 /** Getrimmter Grund, leer wird „Abwesend“; null, wenn er zu lang ist. */
 function cleanReason(raw = ''): string | null {
   if (raw.length > MAX_RAW_REASON) return null;
-  const reason = raw.replace(/\p{Cc}/gu, '').trim();
+  const reason = cleanText(raw);
   return [...reason].length <= MAX_REASON ? reason || DEFAULT_REASON : null;
 }
 

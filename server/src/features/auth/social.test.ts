@@ -127,7 +127,14 @@ describe('Apple und Google', () => {
     expect(session.user.name).toBe('Neues Mitglied');
   });
 
+  it('AK-A-2b: ein nach dem Kürzen unsichtbarer Name wird zu „Neues Mitglied“', async () => {
+    const name = `${'\u200B'.repeat(30)}x`;
+    const session = await signIn(setup(), { claims: { name } });
+    expect(session.user.name).toBe('Neues Mitglied');
+  });
+
   it.each<[string, TokenOptions]>([
+    ['unsichtbarem Zeichen in der E-Mail', { claims: { email: 'k\u200Bim@example.org' } }],
     ['falschem iss', { claims: { iss: 'https://boese.example' } }],
     ['falschem aud', { claims: { aud: 'andere-app' } }],
     ['abgelaufenem Token', { claims: { exp: seconds - 120 } }],

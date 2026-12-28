@@ -1193,7 +1193,7 @@ export interface components {
         Id: number;
         /**
          * Format: date
-         * @description Kalendertag JJJJ-MM-TT (Europe/Berlin)
+         * @description Kalendertag JJJJ-MM-TT (Europe/Berlin). Eingaben gehen von 2000-01-01 bis 2099-12-31.
          */
         Date: string;
         /**

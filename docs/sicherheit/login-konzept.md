@@ -1,6 +1,6 @@
 # Login-Konzept (SEC)
 
-Stand: 26.12.2026 · **Verbindlich** für API (Vertrag #7), BE, FE und die Umsetzung in #9.
+Stand: 28.12.2026 · **Verbindlich** für API (Vertrag #7), BE, FE und die Umsetzung in #9.
 
 ## 1. Passwörter
 
@@ -22,7 +22,7 @@ Stand: 26.12.2026 · **Verbindlich** für API (Vertrag #7), BE, FE und die Umset
 | Geltung | nur beim Registrieren und Ändern. Anmelden prüft die Liste nicht; die Demo-Daten setzen `passwort123` direkt, obwohl es als neues Passwort abgelehnt würde. |
 | Eingabefeld (FE) | `type=password`, Einfügen und Passwort-Manager erlaubt, `autocomplete` wie im Prototyp |
 
-**E-Mail-Adresse:** Der Service normalisiert sie vor jedem Speichern, Suchen und Zählen (Registrieren, Anmelden, Apple/Google, Versuchsgrenzen): trimmen, `normalize('NFC')`, `toLowerCase()`. `COLLATE NOCASE` in der Datenbank wirkt nur auf ASCII (`ä@…` und `Ä@…` gälten sonst als zwei Konten). #9 testet das mit Umlauten.
+**E-Mail-Adresse:** Der Service normalisiert sie vor jedem Speichern, Suchen und Zählen (Registrieren, Anmelden, Apple/Google, Versuchsgrenzen): trimmen, `normalize('NFC')`, `toLowerCase()`. `COLLATE NOCASE` in der Datenbank wirkt nur auf ASCII (`ä@…` und `Ä@…` gälten sonst als zwei Konten). #9 testet das mit Umlauten. Unsichtbare Zeichen, Steuer- und Richtungszeichen sind in Adressen nicht erlaubt (`lib/email.ts`).
 
 **Passwort ändern (US-A-7):** `PUT /api/auth/password` mit `currentPassword` und `newPassword`.
 
@@ -116,7 +116,7 @@ Der eigene Header erzwingt bei fremden Seiten eine CORS-Vorabfrage, die nicht er
 
 **Verknüpfungsregel AK-A-2d: bestätigt.** Es wird nie automatisch verknüpft, denn Passwort-Konten haben unbestätigte E-Mails: Sonst könnte jemand vorab ein Konto mit fremder Adresse anlegen und später mitlesen. Die Regel gilt auch zwischen Apple und Google. Die 409-Meldung nennt den vorhandenen Weg: „Melde dich mit E-Mail und Passwort an.“ bzw. „… mit Google an.“ / „… mit Apple an.“
 
-**Name:** Google aus dem Token, Apple aus `name`; Steuerzeichen entfernen, trimmen, auf 30 Zeichen kürzen; leer ergibt „Neues Mitglied“. Das Onboarding fragt ihn bei `isNew` ab (AK-A-2b) und speichert per `PATCH /api/auth/me`.
+**Name:** Google aus dem Token, Apple aus `name`; säubern (`lib/text.ts`), trimmen, auf 30 Zeichen kürzen; leer ergibt „Neues Mitglied“. Das Onboarding fragt ihn bei `isNew` ab (AK-A-2b) und speichert per `PATCH /api/auth/me`.
 
 ID-Tokens werden weder gespeichert noch geloggt.
 
@@ -139,7 +139,7 @@ ID-Tokens werden weder gespeichert noch geloggt.
 - Antwort: 429 `ZU_VIELE_VERSUCHE`, Header `Retry-After` (Sekunden), Meldung „Zu viele Versuche. Bitte versuche es in N Minuten erneut.“
 - „IP“ heißt bei IPv6 das **/56-Präfix**, nicht die einzelne Adresse, sonst umgeht ein Anschluss die Grenze durch Adresswechsel. Eigene `keyGenerator` (z. B. IP + E-Mail) nutzen dafür `ipKeyGenerator` aus `express-rate-limit`; #9 testet zwei Adressen aus demselben Präfix.
 - Keine Sperre nur nach E-Mail, damit niemand ein fremdes Konto von außen blockieren kann.
-- Zähler liegen im Speicher (`express-rate-limit`). Hinter einem Proxy muss `TRUST_PROXY` stimmen, sonst teilen sich alle eine IP.
+- Zähler liegen im Speicher (`express-rate-limit`) und werden beim Neustart leer. Ein Schlüssel (IP, bei der Anmeldung IP und E-Mail) bleibt höchstens doppelt so lange wie sein Zeitfenster, also bis zu 2 Stunden. Hinter einem Proxy muss `TRUST_PROXY` stimmen, sonst teilen sich alle eine IP.
 - Nur bei `NODE_ENV=test` darf `RATE_LIMIT_DISABLED=true` die Grenzen abschalten (für E2E-Tests).
 
 ## 8. Einladungscode
@@ -151,6 +151,7 @@ ID-Tokens werden weder gespeichert noch geloggt.
 - eindeutig; Eingabe wird getrimmt und großgeschrieben
 - Erneuern (nur Admin) macht den alten sofort ungültig. Bei Kollision neu würfeln.
 - Gehört in keine URL und kein Log.
+- Der Code läuft nicht ab (ASVS 6.4.1, in #23 als offener Mangel benannt). Bis dahin: nach Auszügen erneuern.
 
 **Warum 6 Zeichen:** 4 Zeichen wären rund 1 Million Möglichkeiten. Allein die Grenze je IP erlaubt 2880 Versuche am Tag, mit 100 IP-Adressen wäre ein Code in wenigen Tagen erraten. 6 Zeichen sind rund 1 Milliarde; mit der Grenze für den ganzen Server (4800 am Tag) dauert das im Mittel Jahrhunderte.
 

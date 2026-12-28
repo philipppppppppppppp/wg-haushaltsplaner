@@ -1,6 +1,6 @@
 # Berechtigungen (SEC)
 
-Stand: 26.12.2026 · Wer darf was. Der Server prüft jede Zeile; ausgeblendete Knöpfe sind nur Komfort.
+Stand: 28.12.2026 · Wer darf was. Der Server prüft jede Zeile; ausgeblendete Knöpfe sind nur Komfort.
 
 ## Grundregeln
 
@@ -8,6 +8,12 @@ Stand: 26.12.2026 · Wer darf was. Der Server prüft jede Zeile; ausgeblendete K
 2. `wgId` und Rolle kommen nur aus der Datenbank, nie aus der Anfrage.
 3. Reihenfolge: angemeldet (401) → in einer WG (409) → gehört zur eigenen WG (404) → Recht (403) → Zustand (409).
 4. „Beteiligt“ heißt: die in der Zeile genannte Person. Admin zu sein ersetzt das nur, wo es dasteht.
+
+## Eingaben, die für alle gelten
+
+- Datumsangaben nur von 2000-01-01 bis 2099-12-31 (`calendarDay` in `server/src/http/routes.ts`), sonst 400.
+- Freitexte verlieren Steuerzeichen und Zeichen, die die Schreibrichtung umdrehen. Text nur aus unsichtbaren Zeichen gilt als leer (`server/src/lib/text.ts`).
+- E-Mail-Adressen mit unsichtbaren Zeichen, Steuer- oder Richtungszeichen werden abgewiesen (400 am Feld `email`, `server/src/lib/email.ts`).
 
 ## Kurz: Admin und Mitglied
 
@@ -72,5 +78,7 @@ Stand: 26.12.2026 · Wer darf was. Der Server prüft jede Zeile; ausgeblendete K
 „Ehemalige“ (ausgetreten oder entfernt) zählen wie **Ohne WG**: kein Zugriff auf Daten der früheren WG, auch nicht auf selbst angelegte.
 
 ## Tests (BE, API, QA)
+
+`server/src/test/integration.zweiwgs.test.ts` prüft jede Operation des Vertrags mit Mitgliedern einer zweiten WG; ein neuer Endpunkt braucht dort einen Eintrag.
 
 Je Endpunkt mindestens: ohne Anmeldung, ohne WG, Mitglied einer anderen WG (404 und unverändert), und bei „nur …“-Zeilen eine nicht berechtigte Person, auch als Admin.

@@ -1,6 +1,6 @@
 # Datenschutz (SEC)
 
-Stand: 26.12.2026 · Technisches Konzept, **keine Rechtsberatung**. Vor öffentlichem Betrieb oder Store-Veröffentlichung Datenschutzerklärung und Impressum prüfen lassen.
+Stand: 28.12.2026 (geprüft in #23) · Technisches Konzept, **keine Rechtsberatung**. Vor öffentlichem Betrieb oder Store-Veröffentlichung Datenschutzerklärung und Impressum prüfen lassen.
 
 ## In Alltagssprache
 
@@ -21,9 +21,10 @@ Die App merkt sich, wie du heißt, deine E-Mail-Adresse und was ihr in der WG ei
 | Ausgaben, Zahlungen | Abrechnung | deine WG | Ende der WG |
 | Ergebnisse gespielter Minispiele (`duel_runs`): Startwert, Spielprotokoll, Punkte deiner Startlage | faires Duell, nur ein Versuch | Punkte nur du, Protokoll niemand (nur Server) | jemand dagegen gespielt oder das Duell abgelehnt hat; sonst (auch nach Zurückziehen, Verfall oder Austritt) bis Kontolöschung oder Ende der WG |
 | Abwesenheiten mit Grund | Aufgaben verteilen | deine WG | Löschen, Austritt, Kontolöschung |
-| IP-Adresse | Versuchsgrenzen | niemand | höchstens 1 Stunde, nur im Arbeitsspeicher |
+| IP-Adresse (bei IPv6 das /56-Netz) | Versuchsgrenzen | niemand | nur im Arbeitsspeicher, höchstens 2 Stunden (bis zum Neustart des Servers, falls früher). Die Zähler werden in zwei Runden gelöscht: je nach Grenze nach höchstens 2 Minuten, 30 Minuten oder 2 Stunden |
+| E-Mail bei Anmeldeversuchen | Versuchsgrenze je IP und E-Mail | niemand | nur im Arbeitsspeicher, höchstens 30 Minuten |
 
-Gelöschte Einträge, die noch wiederherstellbar sind (R10), werden nach Ablauf der 10 Minuten endgültig entfernt, spätestens beim nächsten täglichen Aufräumen. Ausnahme: Aufgaben, zu denen es einen Tausch oder ein Duell gibt, bleiben als Teil des Verlaufs bis zum Ende der WG. Die Vorgänge für „Rückgängig“ (keine Namen, nur Nummern, Termine und Rolle) werden nach 30 Tagen entfernt, damit ein zu spätes „Rückgängig“ eine passende Meldung bekommt. In Backups bleiben gelöschte Daten, bis das Backup überschrieben wird; die Dauer legt `docs/betrieb/` fest.
+Gelöschte Einträge, die noch wiederherstellbar sind (R10), werden nach Ablauf der 10 Minuten endgültig entfernt, spätestens beim nächsten täglichen Aufräumen. Ausnahme: Aufgaben, zu denen es einen Tausch oder ein Duell gibt, bleiben als Teil des Verlaufs bis zum Ende der WG. Die Vorgänge für „Rückgängig“ (keine Namen, nur Nummern, Termine und Rolle) werden nach 30 Tagen entfernt, damit ein zu spätes „Rückgängig“ eine passende Meldung bekommt. In der Datenbankdatei wird Gelöschtes überschrieben (`PRAGMA secure_delete`). In der Zusatzdatei `wg.db-wal` kann es stehen bleiben, bis SQLite sie neu beschreibt oder der Server sauber beendet wird. In Backups bleiben gelöschte Daten, bis das Backup überschrieben wird; die Dauer soll `docs/betrieb/` festlegen (noch nicht beschrieben).
 
 Nicht erhoben: Telefon, Adresse, Geburtsdatum, Standort, Kontakte, Kontodaten, Werbe-ID. Keine Analytics, keine Schriften oder Skripte von Dritten. Ausnahme: Die Anmeldeskripte von Apple bzw. Google, wenn der Betreiber den Anbieter einschaltet. Von ihnen übernimmt die App nur Kennung, E-Mail und Name; kein Foto.
 
@@ -36,7 +37,7 @@ Nicht erhoben: Telefon, Adresse, Geburtsdatum, Standort, Kontakte, Kontodaten, W
 | Löschen | „Datenschutz“ → Konto löschen (AK-D-2a bis 2d) |
 | Fragen, Widerspruch | an die Person, die den Server betreibt |
 
-**Datenauskunft:** nur eigene Daten. Nie enthalten: Passwort-Hash, Token, Nonces, `sub`, E-Mails anderer, Züge offener Duelle (auch die eigenen nicht). Andere Personen erscheinen nur mit Anzeigenamen.
+**Datenauskunft:** nur eigene Daten aus dem Konto und der WG, in der du gerade bist. Einträge aus früheren WGs sind nicht enthalten; dafür musst du dich an die Person wenden, die den Server betreibt. Nie enthalten: Passwort-Hash, Token, Nonces, `sub`, E-Mails anderer, Züge offener Duelle (auch die eigenen nicht). Andere Personen erscheinen nur mit Anzeigenamen.
 
 ## Konto löschen
 
@@ -53,6 +54,8 @@ Vorher sagt die App, dass das nicht rückgängig geht. Bestätigung: Passwort, b
 **Offen vor einer Store-Veröffentlichung:** Apple erwartet bei „Mit Apple anmelden“ zusätzlich den Widerruf der Apple-Tokens beim Löschen. Die App speichert keine solchen Tokens. Bis das gebaut ist, zeigt sie den Hinweis, den Zugriff in den Einstellungen des Apple-Kontos zu entfernen; ob das für die Prüfung reicht, ist ungeklärt.
 
 ## Logs ohne Personendaten
+
+**Stand heute:** Der Server schreibt nur Start, Stopp, Migrationen und unerwartete Fehler (Methode, Pfad, Stacktrace). Anfragen und Anmeldeversuche werden nicht protokolliert. Die folgenden Regeln gelten, falls mehr dazukommt.
 
 - **Erlaubt:** Zeit, Methode, Pfad ohne Query, Statuscode, Dauer, Ereignisname (z. B. `login_failed`), Nutzer-ID.
 - **Verboten:** E-Mail, Name, IP-Adresse, Header, Cookies, Token, Passwort, ID-Token, Nonce, Einladungscode, Anfrage-Inhalte, Freitext.
