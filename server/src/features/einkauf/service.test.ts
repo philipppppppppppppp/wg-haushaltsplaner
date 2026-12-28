@@ -10,11 +10,16 @@ function home() {
   const inCart = (itemId: number, value = true, by = anna) =>
     env.shopping.setInCart(env.actor(by), { itemId, inCart: value });
   const list = () => env.shopping.get(env.actor(anna));
-  const checkout = (amountCents = 1000, by = anna) =>
-    env.shopping.checkout(env.actor(by), { amountCents });
+  const cartIds = () =>
+    list()
+      .items.filter((i) => i.inCart)
+      .map((i) => i.id);
+  /** `itemIds` ist ohne Angabe der aktuelle Korb (frisch geöffneter Dialog). */
+  const checkout = (amountCents = 1000, by = anna, itemIds = cartIds()) =>
+    env.shopping.checkout(env.actor(by), { amountCents, itemIds });
   const count = (table: string) =>
     env.db.prepare(`SELECT COUNT(*) FROM ${table}`).pluck().get() as number;
-  return { ...env, anna, ben, cem, add, inCart, list, checkout, count };
+  return { ...env, anna, ben, cem, add, inCart, list, cartIds, checkout, count };
 }
 
 it('AK-F6-1a: alle sehen den Artikel mit Namen; leer oder zu lang ist 400', () => {
@@ -129,6 +134,52 @@ it('AK-F6-2b: leerer Korb oder Doppeltipp 409, ungültiger Betrag 400, nichts ä
   expect(h.count('expenses')).toBe(1);
 });
 
+it('AK-F6-2b: ein Korb, der nicht den gesehenen Artikeln entspricht, ergibt 409 ohne Ausgabe', () => {
+  const h = home();
+  const coffee = h.add('Kaffee').id;
+  h.inCart(coffee);
+  const seen = h.cartIds();
+  h.checkout(600);
+  const eggs = h.add('Eier').id;
+  h.inCart(eggs);
+  const bread = h.add('Brot').id;
+  h.inCart(bread);
+  for (const itemIds of [
+    seen, // abgerechnet, inzwischen liegt Neues im Korb
+    [], // nichts gesehen
+    [eggs], // ein Artikel kam dazu
+    [eggs, bread, coffee], // einer zu viel
+    [eggs, coffee], // gleiche Anzahl, anderer Artikel
+    [eggs, eggs], // doppelt
+  ]) {
+    expect(failure(() => h.checkout(600, h.ben, itemIds))).toEqual([409, 'KORB_GEAENDERT']);
+  }
+  expect(h.count('expenses')).toBe(1);
+  expect(h.cartIds()).toHaveLength(2);
+  // Die Reihenfolge ist egal.
+  expect(h.checkout(700, h.ben, [eggs, bread]).removedCount).toBe(2);
+});
+
+it('AK-F6-2b: entfernt oder zurückgelegt zählt als geänderter Korb', () => {
+  const h = home();
+  const [first, second] = [h.add('Brot').id, h.add('Eier').id];
+  h.inCart(first);
+  h.inCart(second);
+  const seen = h.cartIds();
+  h.inCart(second, false);
+  expect(failure(() => h.checkout(500, h.anna, seen))).toEqual([409, 'KORB_GEAENDERT']);
+  h.inCart(second);
+  h.shopping.remove(h.actor(h.anna), { itemId: second });
+  expect(failure(() => h.checkout(500, h.anna, seen))).toEqual([409, 'KORB_GEAENDERT']);
+  expect(h.count('expenses')).toBe(0);
+});
+
+it('AK-F6-2a: auch ein sehr voller Korb lässt sich abrechnen', () => {
+  const h = home();
+  for (let i = 0; i < 1500; i += 1) h.inCart(h.add(`Artikel ${i}`).id);
+  expect(h.checkout(100).removedCount).toBe(1500);
+});
+
 it('AK-F6-2b: scheitert ein Schritt, bleibt nichts zurück (alles oder nichts)', () => {
   const h = home();
   h.inCart(h.add('Brot').id);
@@ -201,7 +252,7 @@ it('Q-SE-3: eine andere WG sieht und ändert nichts', () => {
   ]) {
     expect(failure(call)).toEqual([404, 'NICHT_GEFUNDEN']);
   }
-  expect(failure(() => h.shopping.checkout(actor, { amountCents: 100 }))).toEqual([
+  expect(failure(() => h.shopping.checkout(actor, { amountCents: 100, itemIds: [id] }))).toEqual([
     409,
     'KORB_LEER',
   ]);

@@ -4,6 +4,7 @@
  */
 import type { Page } from '@playwright/test';
 import {
+  agePayments,
   balances,
   call,
   createExpense,
@@ -202,13 +203,15 @@ test('zwei Personen gleichzeitig: veralteter Vorschlag bucht nichts (AK-F5-2c)',
 
   // Alva sieht den Vorschlag noch und tippt darauf.
   await alva.page.getByRole('button', { name: /^Bezahlt: Bodo an Du/ }).click();
-  await expect(toast(alva.page, 'gerade schon gebucht')).toContainText(
+  await expect(toast(alva.page, 'Inzwischen wurde eine Zahlung')).toContainText(
     'Die Ansicht wurde neu geladen.',
   );
   await expect(payButtons(alva.page)).toHaveCount(2);
   expect((await settlement(alva)).payments).toHaveLength(1);
 
   // Inzwischen ändern sich die Salden durch eine neue Ausgabe.
+  await openCosts(cleo, 'ausgleich');
+  await expect(payButtons(cleo.page)).toHaveCount(2);
   await createExpense(cleo, [alva], { amountCents: 1000 });
   await cleo.page.getByRole('button', { name: /^Bezahlt: Du an Alva/ }).click();
   await expect(toast(cleo.page, 'Die Salden haben sich geändert.')).toContainText(
@@ -216,6 +219,46 @@ test('zwei Personen gleichzeitig: veralteter Vorschlag bucht nichts (AK-F5-2c)',
   );
   await expect(cleo.page.getByRole('button', { name: /^Bezahlt: Du an Alva, 15,00/ })).toBeVisible();
   expect((await settlement(alva)).payments).toHaveLength(1);
+});
+
+test('derselbe Vorschlag entsteht neu: veraltete Anzeige bucht auch nach 60 s nichts (AK-F5-2c)', async ({
+  newFlat,
+}) => {
+  const people = await newFlat(['Alva', 'Bodo', 'Cleo', 'Dana', 'Emil']);
+  const [alva, bodo, cleo, dana, emil] = people as [Person, Person, Person, Person, Person];
+  // Nachdem Cleo 2,00 € an Alva gezahlt hat, schlägt R9 genau diese Zahlung noch einmal vor.
+  await createExpense(alva, [bodo], { amountCents: 600 });
+  await createExpense(alva, [cleo], { amountCents: 400 });
+  await createExpense(dana, [cleo], { amountCents: 200 });
+  await createExpense(dana, [emil], { amountCents: 800 });
+  await openCosts(alva, 'ausgleich');
+  await openCosts(cleo, 'ausgleich');
+  const own = cleo.page.getByRole('button', { name: /^Bezahlt: Du an Alva, 2,00/ });
+  const other = alva.page.getByRole('button', { name: /^Bezahlt: Cleo an Du, 2,00/ });
+  await expect(other).toBeVisible();
+
+  await own.click();
+  await expect(toast(cleo.page, 'Cleo an Alva')).toBeVisible();
+  await expect(cleo.page.locator('.wg-mini li')).toHaveCount(1);
+  // Doppeltipp, der die schon neu geladene Anzeige trifft: derselbe Vorschlag steht wieder da.
+  await own.click();
+  await expect(toast(cleo.page, 'gerade schon gebucht')).toBeVisible();
+  expect((await settlement(alva)).payments).toHaveLength(1);
+
+  // Alvas Anzeige stammt von vor der Zahlung; die 60 Sekunden sind vorbei.
+  agePayments(cleo.userId, 2);
+  await other.click();
+  await expect(toast(alva.page, 'Inzwischen wurde eine Zahlung')).toContainText(
+    'Die Ansicht wurde neu geladen.',
+  );
+  await expect(alva.page.locator('.wg-mini li')).toHaveCount(1);
+  expect((await settlement(alva)).payments).toHaveLength(1);
+  expect(await balances(alva)).toEqual([800, -600, -400, 1000, -800]);
+
+  // Auf der neu geladenen Anzeige ist die zweite Zahlung eine bewusste Entscheidung.
+  await other.click();
+  await expect(alva.page.locator('.wg-mini li')).toHaveCount(2);
+  expect((await settlement(alva)).payments).toHaveLength(2);
 });
 
 test('ehemaliges Mitglied: bleibt mit Saldo sichtbar, alte Ausgabe änderbar, nicht neu wählbar', async ({

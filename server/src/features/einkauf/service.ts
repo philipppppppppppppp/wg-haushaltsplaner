@@ -13,7 +13,7 @@ import {
   undoUntil,
 } from '../../domain/undo.js';
 import { AppError } from '../../lib/errors.js';
-import { checkoutActions } from './checkout.js';
+import { checkoutActions, type CheckoutInput } from './checkout.js';
 
 /** AK-F6-1b */
 const QUICK = [
@@ -164,8 +164,8 @@ export function createEinkaufService(db: Db, deps: Clock) {
         .immediate();
     },
 
-    checkout(actor: Actor, input: { amountCents: number }) {
-      return db.transaction(() => checkouts.create(actor, input.amountCents)).immediate();
+    checkout(actor: Actor, input: CheckoutInput) {
+      return db.transaction(() => checkouts.create(actor, input)).immediate();
     },
 
     undoCheckout(actor: Actor, input: { checkoutId: number }): void {

@@ -12,8 +12,13 @@ const post = (who: Person, url: string, body?: object) => call(api, who, 'post',
 const patch = (who: Person, url: string, body: object) => call(api, who, 'patch', url).send(body);
 const list = async (who: Person) =>
   (await log.check(call(api, who, 'get', '/api/shopping'), 200)).body;
-const checkout = (who: Person, amountCents: unknown) =>
-  post(who, '/api/shopping/checkout', { amountCents });
+const cartIds = async (who: Person) =>
+  ((await list(who)).items as { id: number; inCart: boolean }[])
+    .filter((i) => i.inCart)
+    .map((i) => i.id);
+/** Kein async: `log.check` braucht die Anfrage selbst, nicht schon die Antwort. */
+const checkout = (who: Person, amountCents: unknown, itemIds: unknown) =>
+  post(who, '/api/shopping/checkout', { amountCents, itemIds });
 
 async function item(name = 'Brot') {
   const res = await log.check(post(anna!, '/api/shopping/items', { name }), 201);
@@ -96,13 +101,22 @@ it('AK-F6-2a, AK-F6-2b, AK-F6-2c: abrechnen und zurücknehmen', async () => {
   for (const { id } of (await list(anna!)).items as { id: number }[]) {
     await call(api, anna!, 'delete', `/api/shopping/items/${id}`);
   }
-  await log.check(checkout(anna!, 1000), 409, 'KORB_LEER');
+  await log.check(checkout(anna!, 1000, []), 409, 'KORB_LEER');
   await inCart();
+  const seen = await cartIds(anna!);
   for (const amount of [undefined, 0, -1, 1.5, '10', 10_000_001, 1e300]) {
-    const res = await log.check(checkout(anna!, amount), 400, 'UNGUELTIGE_EINGABE');
+    const res = await log.check(checkout(anna!, amount, seen), 400, 'UNGUELTIGE_EINGABE');
     expect(res.body.error.fields.amountCents).toContain('Betrag');
   }
-  const done = await log.check(checkout(ben!, 1000), 201);
+  const tooMany = Array.from({ length: 5001 }, (_, i) => i + 1);
+  for (const itemIds of [undefined, null, 'x', [0], [1.5], ['1'], [seen[0], seen[0]], tooMany]) {
+    const res = await log.check(checkout(anna!, 1000, itemIds), 400, 'UNGUELTIGE_EINGABE');
+    expect(Object.keys(res.body.error.fields)).toEqual(['itemIds']);
+  }
+  // 5000 große IDs passen noch unter die Grenze für die Anfragegröße: 409, nicht 413.
+  const most = Array.from({ length: 5000 }, (_, i) => Number.MAX_SAFE_INTEGER - i);
+  await log.check(checkout(anna!, 1000, most), 409, 'KORB_GEAENDERT');
+  const done = await log.check(checkout(ben!, 1000, seen), 201);
   expect(done.body).toMatchObject({
     removedCount: 1,
     expense: { title: 'Einkauf: Brot' },
@@ -119,8 +133,9 @@ it('Q-SE-3: Artikel und Einkäufe einer anderen WG sind 404 und unsichtbar', asy
   await log.check(patch(fremd!, own.url, { inCart: false }), 404, 'NICHT_GEFUNDEN');
   await log.check(call(api, fremd!, 'delete', own.url), 404, 'NICHT_GEFUNDEN');
   await log.check(post(fremd!, `${own.url}/restore`), 404, 'NICHT_GEFUNDEN');
-  await log.check(checkout(fremd!, 100), 409, 'KORB_LEER');
-  const done = await log.check(checkout(anna!, 100), 201);
+  const seen = await cartIds(anna!);
+  await log.check(checkout(fremd!, 100, seen), 409, 'KORB_LEER');
+  const done = await log.check(checkout(anna!, 100, seen), 201);
   const url = `/api/shopping/checkouts/${done.body.checkoutId as number}/undo`;
   await log.check(post(fremd!, url), 404, 'NICHT_GEFUNDEN');
   expect((await list(fremd!)).items).toEqual([]);

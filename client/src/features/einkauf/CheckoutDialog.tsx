@@ -1,6 +1,10 @@
-/* Einkauf abrechnen (US-F6-2). */
+/*
+ * Einkauf abrechnen (US-F6-2). Der Dialog zeigt den Korb, wie er beim Öffnen war, und rechnet
+ * genau diesen ab. Er ändert sich erst, wenn der Server ihn als veraltet ablehnt.
+ */
+import { useState } from 'react';
 import { RequestError } from '../../api/client';
-import { checkoutShopping, undoCheckout } from '../../api/shopping';
+import { checkoutShopping, getShoppingList, undoCheckout } from '../../api/shopping';
 import type { ShoppingItem } from '../../api/types';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
@@ -13,8 +17,20 @@ import { useSubmit } from '../../lib/useSubmit';
 
 type Values = { amountCents: string };
 
+/** Der Korb, wie ihn der Server jetzt kennt. Ist er nicht erreichbar, bleibt der alte Stand. */
+function useSeenCart(initial: ShoppingItem[]) {
+  const [seen, setSeen] = useState(initial);
+  const update = () =>
+    getShoppingList().then(
+      (list) => setSeen(list.items.filter((item) => item.inCart)),
+      () => undefined,
+    );
+  return [seen, update] as const;
+}
+
 export function CheckoutDialog({ items, onClose }: { items: ShoppingItem[]; onClose: () => void }) {
   const showToast = useToast();
+  const [seen, update] = useSeenCart(items);
   const { formRef, onSubmit, busy, fieldErrors, formError } = useSubmit<Values>({
     validate: (values) => {
       const amount = parseAmount(values.amountCents);
@@ -23,7 +39,10 @@ export function CheckoutDialog({ items, onClose }: { items: ShoppingItem[]; onCl
     send: async (values) => {
       const amount = parseAmount(values.amountCents);
       try {
-        const done = await checkoutShopping({ amountCents: amount.ok ? amount.cents : 0 });
+        const done = await checkoutShopping({
+          amountCents: amount.ok ? amount.cents : 0,
+          itemIds: seen.map((item) => item.id),
+        });
         onClose();
         showToast({
           message: `Einkauf über ${formatEuro(done.expense.amountCents)} gespeichert und auf ${done.expense.shares.length} aufgeteilt.`,
@@ -31,8 +50,12 @@ export function CheckoutDialog({ items, onClose }: { items: ShoppingItem[]; onCl
         });
         dataChanged();
       } catch (error) {
-        // Korb inzwischen leer (jemand anderes war schneller): Liste dahinter neu laden.
-        if (error instanceof RequestError && error.status === 409) dataChanged();
+        // Korb inzwischen leer oder anders: neuen Stand zeigen, auch in der Liste dahinter.
+        // Abgeschickt wird erst wieder, wenn die Person erneut auf „Abrechnen“ tippt.
+        if (error instanceof RequestError && error.status === 409) {
+          dataChanged();
+          await update();
+        }
         throw error;
       }
     },
@@ -42,7 +65,7 @@ export function CheckoutDialog({ items, onClose }: { items: ShoppingItem[]; onCl
     <Dialog title="Einkauf abrechnen" onClose={onClose}>
       <form className="wg-form" ref={formRef} onSubmit={onSubmit} noValidate>
         <ul className="wg-chips" aria-label="Im Korb">
-          {items.map((item) => (
+          {seen.map((item) => (
             <li key={item.id} className="wg-chip">
               {item.name}
             </li>
@@ -62,7 +85,7 @@ export function CheckoutDialog({ items, onClose }: { items: ShoppingItem[]; onCl
           Wird als Ausgabe „Einkauf“ gespeichert, von dir bezahlt und auf alle in der WG
           aufgeteilt. Die Artikel verschwinden von der Liste.
         </p>
-        <FormAlert message={formError} />
+        <FormAlert message={formError ?? fieldErrors.itemIds ?? null} />
         <div className="wg-dialog__actions">
           <Button variant="ghost" onClick={onClose}>
             Abbrechen

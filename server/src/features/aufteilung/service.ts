@@ -10,13 +10,18 @@ import { assertMayUndo, assertStillUndoable, undoUntil } from '../../domain/undo
 import { AppError } from '../../lib/errors.js';
 
 const RECENT_PAYMENTS = 8;
-/** So lange gilt dieselbe Überweisung als Doppeltipp. */
+/** So lange gilt dieselbe Überweisung als Doppeltipp, auch auf schon neu geladener Anzeige. */
 const REPEAT_BLOCK_MS = 60_000;
 
 export interface PaymentInput {
   fromUserId: number;
   toUserId: number;
   amountCents: number;
+}
+
+/** `lastPaymentId` ist der Stand, den die Person beim Bestätigen gesehen hat. */
+export interface PaymentRequest extends PaymentInput {
+  lastPaymentId: number | null;
 }
 
 export interface PaymentView {
@@ -56,9 +61,32 @@ export function createAufteilungService(db: Db, deps: Clock) {
     });
   }
 
+  /** Die neueste nicht zurückgenommene Zahlung der WG. */
+  const lastPaymentId = (wgId: number) =>
+    db
+      .prepare('SELECT MAX(id) FROM payments WHERE wg_id = ? AND undone_at IS NULL')
+      .pluck()
+      .get(wgId) as number | null;
+
   /**
-   * Nach einer Zahlung kann R9 denselben Vorschlag erneut ergeben. Die Salden allein erkennen
-   * einen Doppeltipp deshalb nicht.
+   * AK-F5-2c: Nach einer Zahlung kann R9 denselben Vorschlag erneut ergeben, die Salden allein
+   * erkennen eine veraltete Anzeige deshalb nicht. IDs werden nie neu vergeben: Stimmt der
+   * gesehene Wert, ist seither keine Zahlung dazugekommen, die noch gilt, auch wenn inzwischen
+   * eine gebucht und wieder zurückgenommen wurde.
+   */
+  function assertSeenCurrent(wgId: number, seen: number | null): void {
+    if (seen === lastPaymentId(wgId)) return;
+    throw new AppError(
+      409,
+      'VORSCHLAG_VERALTET',
+      'Inzwischen wurde eine Zahlung eingetragen oder zurückgenommen. ' +
+        'Lade die Seite neu und prüfe den Vorschlag.',
+    );
+  }
+
+  /**
+   * Der Stand oben erkennt nicht, ob jemand auf der schon neu geladenen Anzeige sofort noch
+   * einmal tippt (Doppeltipp, wenn R9 denselben Vorschlag erneut ergibt).
    */
   function assertNotJustPaid(wgId: number, input: PaymentInput): void {
     const since = new Date(deps.now().getTime() - REPEAT_BLOCK_MS).toISOString();
@@ -79,10 +107,10 @@ export function createAufteilungService(db: Db, deps: Clock) {
   }
 
   /**
-   * 404 für IDs, die nie zur WG gehörten; 403; 409, wenn dieselbe Zahlung gerade gebucht wurde
-   * oder der Vorschlag nicht mehr passt.
+   * 404 für IDs, die nie zur WG gehörten; 403; 409, wenn die Anzeige veraltet war, dieselbe
+   * Zahlung gerade gebucht wurde oder der Vorschlag nicht mehr passt.
    */
-  function assertPayable(actor: Actor, input: PaymentInput): void {
+  function assertPayable(actor: Actor, input: PaymentRequest): void {
     const known = memberOrder(db, actor.wgId);
     if (![input.fromUserId, input.toUserId].every((id) => known.includes(id))) throw notFound();
     if (!mayPay(actor, input)) {
@@ -92,6 +120,7 @@ export function createAufteilungService(db: Db, deps: Clock) {
         'Das dürfen nur die betroffenen Personen. Bitte sie darum.',
       );
     }
+    assertSeenCurrent(actor.wgId, input.lastPaymentId);
     assertNotJustPaid(actor.wgId, input);
     const open = suggestTransfers(loadBalances(db, actor.wgId));
     if (!open.some((t) => sameTransfer(t, input))) {
@@ -125,6 +154,7 @@ export function createAufteilungService(db: Db, deps: Clock) {
           canPay: mayPay(actor, t),
         })),
         payments: payments.map(paymentViewer(actor.wgId)),
+        lastPaymentId: lastPaymentId(actor.wgId),
       };
     },
 
@@ -135,12 +165,17 @@ export function createAufteilungService(db: Db, deps: Clock) {
     },
 
     /** AK-F5-2c: Die Prüfungen und das Eintragen laufen in einer Transaktion. */
-    pay(actor: Actor, input: PaymentInput) {
+    pay(actor: Actor, input: PaymentRequest) {
       return db
         .transaction(() => {
           assertPayable(actor, input);
           const now = deps.now();
-          const row = { ...input, date: dayOf(now) };
+          const row = {
+            fromUserId: input.fromUserId,
+            toUserId: input.toUserId,
+            amountCents: input.amountCents,
+            date: dayOf(now),
+          };
           const id = db
             .prepare(
               `INSERT INTO payments (wg_id, from_user_id, to_user_id, amount_cents, date,

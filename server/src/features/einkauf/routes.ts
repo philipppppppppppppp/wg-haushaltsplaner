@@ -16,8 +16,30 @@ const itemInput = z.strictObject({
 const itemPatch = z.strictObject({
   inCart: z.boolean({ error: 'Bitte sage, ob der Artikel im Korb liegt.' }),
 });
+/**
+ * Weit über jedem echten Korb und noch deutlich unter der Grenze für die Anfragegröße (100 kB).
+ * Ein vollerer Korb lässt sich in mehreren Schritten abrechnen.
+ */
+const MAX_CHECKOUT_ITEMS = 5000;
+const ITEMS =
+  `Schicke die Artikel im Korb mit, jeden nur einmal und höchstens ${MAX_CHECKOUT_ITEMS}. ` +
+  'Lade die Seite neu oder lege einen Teil zurück auf die Liste.';
+
+const isId = (value: unknown) => Number.isSafeInteger(value) && (value as number) > 0;
+
+/** Ein Feld, eine Meldung: auch eine einzelne falsche ID zählt als `itemIds`. */
+const itemIds = z.custom<number[]>(
+  (value) =>
+    Array.isArray(value) &&
+    value.length <= MAX_CHECKOUT_ITEMS &&
+    value.every(isId) &&
+    new Set(value).size === value.length,
+  { error: ITEMS },
+);
+
 const checkoutInput = z.strictObject({
   amountCents: z.int({ error: AMOUNT }).min(1, AMOUNT).max(MAX_AMOUNT_CENTS, AMOUNT),
+  itemIds,
 });
 
 export function einkaufRouter({ db, now }: RouteDeps, guards: Guards): Router {

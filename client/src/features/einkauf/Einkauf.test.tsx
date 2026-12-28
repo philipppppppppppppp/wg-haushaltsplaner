@@ -1,8 +1,9 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { Checkout, ShoppingItem, ShoppingList } from '../../api/types';
+import { dataChanged } from '../../lib/changes';
 import { anna, ben, fullWg } from '../../test-fixtures';
-import { empty, fail, json, mockServer, renderApp, type Routes } from '../../test-utils';
+import { empty, fail, json, mockServer, offline, renderApp, type Routes } from '../../test-utils';
 
 const item = (values: Partial<ShoppingItem> = {}): ShoppingItem => ({
   id: 71,
@@ -148,7 +149,10 @@ describe('Abrechnen (US-F6-2)', () => {
     const view = await start({ 'POST /api/shopping/checkout': json(checkout, 201) });
     await pay(view, '10');
     expect(await screen.findByText(/auf 2 aufgeteilt/)).toBeInTheDocument();
-    expect(view.server.sent('POST /api/shopping/checkout')[0]?.body).toEqual({ amountCents: 1000 });
+    expect(view.server.sent('POST /api/shopping/checkout')[0]?.body).toEqual({
+      amountCents: 1000,
+      itemIds: [72],
+    });
   });
 
   it('AK-F6-2a lässt den Fokus nach dem Abrechnen auf „Noch zu kaufen“', async () => {
@@ -176,6 +180,61 @@ describe('Abrechnen (US-F6-2)', () => {
     await pay(view, '10');
     expect(await dialog().findByRole('alert')).toHaveTextContent('Im Korb liegt nichts mehr.');
     expect(view.server.sent('GET /api/shopping').length).toBeGreaterThan(1);
+  });
+
+  const eggs = item({ id: 73, name: 'Eier', quantity: '', inCart: true });
+  const changed: ShoppingList = { items: [eggs], suggestions: [] };
+  const inCart = () => within(dialog().getByRole('list', { name: 'Im Korb' }));
+  const conflict = fail(409, 'KORB_GEAENDERT', 'Der Korb hat sich geändert. Prüfe die Artikel.');
+
+  it('AK-F6-2b zeigt bei geändertem Korb den neuen Inhalt und schickt nicht von selbst', async () => {
+    const view = await start({ 'POST /api/shopping/checkout': conflict });
+    view.server.routes['GET /api/shopping'] = json(changed);
+    await pay(view, '10');
+    expect(await dialog().findByRole('alert')).toHaveTextContent('Der Korb hat sich geändert.');
+    expect(inCart().getByText('Eier')).toBeInTheDocument();
+    expect(inCart().queryByText('Brot')).not.toBeInTheDocument();
+    expect(dialog().getByLabelText('Was hast du bezahlt? (in €)')).toHaveValue('10');
+    expect(view.server.sent('POST /api/shopping/checkout')).toHaveLength(1);
+
+    view.server.routes['POST /api/shopping/checkout'] = json(checkout, 201);
+    await view.actor.click(dialog().getByRole('button', { name: 'Abrechnen' }));
+    expect(await screen.findByText(/auf 2 aufgeteilt/)).toBeInTheDocument();
+    expect(view.server.sent('POST /api/shopping/checkout')[1]?.body).toEqual({
+      amountCents: 1000,
+      itemIds: [73],
+    });
+  });
+
+  it('AK-F6-2b rechnet den Stand vom Öffnen ab, auch wenn die Liste dahinter neu lädt', async () => {
+    const view = await start({ 'POST /api/shopping/checkout': conflict });
+    view.server.routes['GET /api/shopping'] = json(changed);
+    act(() => dataChanged()); // wie nach einer eigenen Aktion oder bei Rückkehr zum Fenster
+    await screen.findByText('0 offen · 1 im Korb');
+    expect(inCart().getByText('Brot')).toBeInTheDocument();
+    await pay(view, '10');
+    expect(view.server.sent('POST /api/shopping/checkout')[0]?.body).toMatchObject({
+      itemIds: [72],
+    });
+  });
+
+  it('AK-F6-2b behält den alten Stand, wenn der neue nicht geladen werden kann', async () => {
+    const view = await start({ 'POST /api/shopping/checkout': conflict });
+    view.server.routes['GET /api/shopping'] = offline;
+    await pay(view, '10');
+    expect(await dialog().findByRole('alert')).toHaveTextContent('Der Korb hat sich geändert.');
+    expect(inCart().getByText('Brot')).toBeInTheDocument();
+  });
+
+  it('AK-F6-2b zeigt auch eine Ablehnung der Artikelliste im Dialog', async () => {
+    const message = 'Schicke die Artikel im Korb mit.';
+    const view = await start({
+      'POST /api/shopping/checkout': fail(400, 'UNGUELTIGE_EINGABE', 'Bitte prüfe.', {
+        itemIds: message,
+      }),
+    });
+    await pay(view, '10');
+    expect(await dialog().findByRole('alert')).toHaveTextContent(message);
   });
 
   it('AK-F6-2c macht das Abrechnen rückgängig', async () => {
@@ -210,7 +269,7 @@ describe('„Mein Plan“', () => {
     mockServer({
       'GET /api/overview': json(overview),
       'GET /api/expense-stats': fail(404, 'NICHT_GEFUNDEN', 'Das gibt es nicht.'),
-      'GET /api/settlement': json({ balances: [], suggestions: [], payments: [] }),
+      'GET /api/settlement': json({ balances: [], suggestions: [], payments: [], lastPaymentId: null }),
     });
     const { actor } = renderApp('/');
     expect(await screen.findByText('Du schuldest der WG Geld.')).toBeInTheDocument();

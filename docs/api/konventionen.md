@@ -78,8 +78,9 @@ Reihenfolge der Prüfungen: angemeldet (401), in einer WG (409 `KEINE_WG`), Eing
 | `PERSON_ABWESEND` | 409 | Jonas ist gerade weg. Das geht erst wieder, wenn Jonas zurück ist. |
 | `ANGEBOT_NICHT_OFFEN` | 409 | Dieses Angebot gilt nicht mehr. |
 | `DUELL_NICHT_OFFEN` | 409 | Dieses Duell gilt nicht mehr. |
-| `VORSCHLAG_VERALTET` | 409 | Die Salden haben sich geändert. Lade die Seite neu und prüfe den Vorschlag. |
+| `VORSCHLAG_VERALTET` | 409 | Die Salden haben sich geändert. Lade die Seite neu und prüfe den Vorschlag. (Auch, wenn seit der Anzeige eine Zahlung dazukam oder zurückgenommen wurde.) |
 | `KORB_LEER` | 409 | Im Korb liegt nichts (mehr). Lege zuerst Artikel in den Korb. |
+| `KORB_GEAENDERT` | 409 | Der Korb hat sich geändert. Prüfe die Artikel und den Betrag und rechne dann erneut ab. |
 | `RUECKGAENGIG_NICHT_MOEGLICH` | 409 | Rückgängig geht nicht mehr: Die Zeit ist um oder es hat sich inzwischen etwas geändert. |
 | `ZU_GROSS` | 413 | Die Anfrage ist zu groß. Bitte sende weniger Daten. |
 | `ZU_VIELE_VERSUCHE` | 429 | Zu viele Versuche. Bitte versuche es in 15 Minuten erneut. |
@@ -230,7 +231,7 @@ Die Züge offener Duelle dürfen in keiner Rückgabe stehen. `result` ist außer
 | `setInCart(actor, …)` | `{ itemId, inCart }` | `ShoppingItem` | `PATCH /api/shopping/items/{itemId}` |
 | `remove(actor, …)` | `{ itemId }` | `UndoWindow` | `DELETE /api/shopping/items/{itemId}` |
 | `restore(actor, …)` | `{ itemId }` | `ShoppingItem` | `POST /api/shopping/items/{itemId}/restore` |
-| `checkout(actor, …)` | `{ amountCents }` | `Checkout` | `POST /api/shopping/checkout` |
+| `checkout(actor, …)` | `CheckoutInput` | `Checkout` | `POST /api/shopping/checkout` |
 | `undoCheckout(actor, …)` | `{ checkoutId }` | `void` | `POST /api/shopping/checkouts/{checkoutId}/undo` |
 
 ### anwesenheit · `createAnwesenheitService`
