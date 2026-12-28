@@ -1,6 +1,6 @@
 # Komponenten (Vertrag mit FE)
 
-Stand: 26.12.2026 · Quelle: `client/src/styles/` (Einstieg `index.css`, schon in `main.tsx` importiert) · Zielbild: [Klickprototyp](../prototyp/wg-haushaltsplaner-prototyp.html).
+Stand: 28.12.2026 · Quelle: `client/src/styles/` (Einstieg `index.css`, in `main.tsx` importiert) · Aussehen: [erscheinungsbild.md](erscheinungsbild.md). Der [Klickprototyp](../prototyp/wg-haushaltsplaner-prototyp.html) gilt nur noch für die Funktionen.
 
 FE baut alle Bildschirme nur mit diesen Klassen. Fehlt etwas, ist das eine Übergabe an UX; Änderungen an Tokens laufen über ein Issue „4 · Entscheidung“.
 
@@ -8,12 +8,13 @@ FE baut alle Bildschirme nur mit diesen Klassen. Fehlt etwas, ist das eine Über
 
 - Präfix `wg-`. Teile heißen `wg-teil__element`, Varianten `wg-teil--variante`.
 - Zustände möglichst über ARIA (`aria-pressed`, `aria-current`, `aria-invalid`, `disabled`), sonst `is-*` (`is-done`, `is-leaving`, `is-paused`, `is-today`, `is-winner`, `is-parent`, `is-checked`).
+- Angaben in Meta-Zeilen trennt ein Komma („heute, wöchentlich“), kein Mittelpunkt. `document.title` mit Gedankenstrich („Kosten – WG-Planer“).
 - `style` nur für Messwerte: `style={{ '--wg-value': '42%' } as React.CSSProperties}`. Farben kommen immer aus Klassen.
 - Beim Zusammensetzen gilt: eigene Überschriftenebenen sinnvoll wählen (eine `h1` je Seite).
 
 ## Darstellung (Hell, Dunkel, System)
 
-`data-theme="light"` oder `data-theme="dark"` am `<html>`-Element. Für „System“ das Attribut entfernen. Die Wahl speichert FE (AK-M-2a). Tokens: `--wg-bg`, `--wg-surface`, `--wg-ink`, `--wg-muted`, `--wg-primary`, `--wg-accent`, `--wg-ok`, `--wg-bad`, `--wg-warn`, `--wg-space-1…6`, `--wg-radius-s…xl`, `--wg-text-xs…display`, `--wg-dur`. Vollständig in `tokens.css`, Werte nachgerechnet in [kontraste.md](kontraste.md).
+`data-theme="light"` oder `data-theme="dark"` am `<html>`-Element. Für „System“ das Attribut entfernen. Die Wahl speichert FE (AK-M-2a). Tokens: `--wg-bg`, `--wg-surface`, `--wg-ink`, `--wg-muted`, `--wg-primary`, `--wg-accent`, `--wg-ok`, `--wg-bad`, `--wg-warn`, `--wg-bell`, `--wg-on-bell`, `--wg-bar`, `--wg-hero`, `--wg-font`, `--wg-font-display`, `--wg-space-1…6`, `--wg-radius-s…xl`, `--wg-text-xs…display`, `--wg-dur`. Vollständig in `tokens.css`, Werte nachgerechnet in [kontraste.md](kontraste.md).
 
 ## Hilfsklassen
 
@@ -22,14 +23,14 @@ FE baut alle Bildschirme nur mit diesen Klassen. Fehlt etwas, ist das eine Über
 | `wg-stack` | untereinander mit Abstand |
 | `wg-row`, `--end`, `--between`, `--center` | nebeneinander mit Umbruch |
 | `wg-grow` | füllt den Rest einer Zeile |
-| `wg-columns` | Karten in 1 bis 3 Spalten, je nach Breite |
+| `wg-columns` | Flächen in 1 bis 3 Spalten, je nach Breite |
 | `wg-fields` | Formularfelder nebeneinander, am Handy untereinander |
 | `wg-muted`, `wg-small`, `wg-meta`, `wg-pos`, `wg-neg` | Text |
 | `wg-sr-only` | nur für Screenreader |
 
 ## Icons
 
-Inline-SVG, `class="wg-icon"`, `viewBox="0 0 24 24"`, `aria-hidden="true"`. Die Pfade stehen im Prototyp unter „Icons“. Ein Knopf nur mit Icon braucht `aria-label`, das auch das Ziel nennt („Bad putzen tauschen“).
+Nur, wo ein Wort nicht reicht (Tauschen, Duellieren, Bearbeiten, Schließen). Inline-SVG, `class="wg-icon"`, `viewBox="0 0 24 24"`, `aria-hidden="true"`. Ein Knopf nur mit Icon braucht `aria-label`, das auch das Ziel nennt („Bad putzen tauschen“). Die Navigation hat keine Icons.
 
 ## App-Rahmen und Navigation
 
@@ -37,19 +38,21 @@ Inline-SVG, `class="wg-icon"`, `viewBox="0 0 24 24"`, `aria-hidden="true"`. Die 
 <div class="wg-app">
   <a class="wg-skip" href="#inhalt">Zum Inhalt springen</a>
   <nav class="wg-nav" aria-label="Hauptnavigation">
-    <div class="wg-nav__brand">
-      <span class="wg-logo">…</span>
-      <span class="wg-nav__brand-text"><b>WG-Planer</b><span class="wg-meta">WG-Name</span></span>
+    <div class="wg-nav__brand"><b class="wg-wordmark">WG-Planer</b></div>
+    <div class="wg-nav__board">
+      <a class="wg-nav__link" href="/" aria-current="page">
+        <span class="wg-nav__label">Mein Plan</span>
+        <span class="wg-bell wg-bell--on wg-badge">2<span class="wg-sr-only"> offene Anfragen</span></span>
+      </a>
+      <a class="wg-nav__link" href="/wg-plan">
+        <span class="wg-nav__label">WG-Plan</span><span class="wg-bell" aria-hidden="true"></span>
+      </a>
+      <a class="wg-nav__link wg-nav__link--extra" href="/duelle">…</a>
     </div>
-    <a class="wg-nav__link" href="/" aria-current="page">
-      <span class="wg-nav__icon">…</span><span class="wg-nav__label">Mein Plan</span>
-      <span class="wg-badge">2<span class="wg-sr-only"> offene Anfragen</span></span>
-    </a>
-    <a class="wg-nav__link wg-nav__link--extra" href="/anwesenheit">…</a>
   </nav>
   <div class="wg-app__col">
     <header class="wg-top">
-      <span class="wg-logo">…</span><span class="wg-top__title">WG-Name</span>
+      <span class="wg-top__title">WG Kastanienallee 12</span>
       <button type="button" class="wg-icon-btn" aria-label="Darstellung: System, wechseln">…</button>
     </header>
     <main class="wg-main" id="inhalt" tabindex="-1"><div class="wg-page">…</div></main>
@@ -58,7 +61,8 @@ Inline-SVG, `class="wg-icon"`, `viewBox="0 0 24 24"`, `aria-hidden="true"`. Die 
 ```
 
 - Reihenfolge der Links: Mein Plan, WG-Plan, Kosten, Einkauf, Anwesenheit*, Duelle*, Tausch*, Mehr. Die mit * tragen `wg-nav__link--extra` (am Handy ausgeblendet, dort über „Mehr“ erreichbar).
-- Am Handy bekommt „Mehr“ auf Anwesenheit, Duelle, Tausch und Datenschutz die Klasse `is-parent`.
+- Am Handy bekommt „Mehr“ auf diesen Unterseiten die Klasse `is-parent`.
+- `wg-top` ist am Handy die Kopfzeile, ab 760 px der Fuß der Seitenleiste.
 - `wg-page--narrow` für Einkauf, Duelle, Tausch, Anwesenheitsliste, Datenschutz.
 - Nach einem Seitenwechsel Fokus auf `main` und `document.title` setzen.
 
@@ -99,22 +103,25 @@ Inline-SVG, `class="wg-icon"`, `viewBox="0 0 24 24"`, `aria-hidden="true"`. Die 
 - Ein deaktivierter Knopf braucht eine sichtbare Erklärung (z. B. „Löschen dürfen nur Admins.“), ein `title` allein reicht nicht.
 - Links, die wie Knöpfe aussehen: `<a class="wg-btn">`.
 
-## Karte, Chip, Avatar
+## Fläche, Chip, Initialen
 
 ```html
-<section class="wg-card"><h2>Titel</h2>…</section>
-<span class="wg-chip wg-chip--accent">jetzt</span>
-<span class="wg-avatar wg-member-2" aria-hidden="true">B</span>
-<span class="wg-avatar-pair" aria-hidden="true"><span class="wg-avatar wg-member-1">A</span><span class="wg-avatar wg-member-2">B</span></span>
+<section class="wg-card wg-card--soft"><h2>Dein Saldo</h2>…</section>
+<section class="wg-plain"><h2>Zuletzt erledigt</h2><ul class="wg-lines"><li>…</li></ul></section>
+<span class="wg-chip wg-chip--accent">weg</span>
+<span class="wg-avatar wg-member-2" aria-hidden="true">J</span>
+<span class="wg-avatar-pair" aria-hidden="true"><span class="wg-avatar wg-member-1">A</span><span class="wg-avatar wg-member-2">J</span></span>
 <div class="wg-person"><span class="wg-avatar wg-avatar--large wg-member-1" aria-hidden="true">A</span>
   <div class="wg-person__text"><b>Du</b><span class="wg-meta">heute</span></div></div>
-<ul class="wg-mini"><li><span class="wg-avatar wg-member-4" aria-hidden="true">D</span>
-  <div class="wg-item__text"><b>David</b><span class="wg-meta">bis So., 27.12.</span></div></li></ul>
+<ul class="wg-mini"><li><span class="wg-avatar wg-member-4" aria-hidden="true">T</span>
+  <div class="wg-item__text"><b>Tim</b><span class="wg-meta">bis So., 27.12.</span></div></li></ul>
 <ul class="wg-chips"><li class="wg-chip">Hafermilch</li></ul>
 ```
 
-- Karte: `--warn`, `--soft`. Chip: `--primary`, `--accent`, `--ok`, `--warn`.
-- Avatar: `--small`, `--large`; Farbe `wg-member-1` bis `-6` (Beitrittsreihenfolge, danach von vorn), Ehemalige `wg-member-former`. Der Name steht immer als Text daneben, die Farbe allein sagt nichts aus. `wg-dot` ist der farbige Punkt.
+- `wg-card`: ohne Rand und Schatten, nie ineinander. `--soft` (hervorgehoben), `--warn`.
+- `wg-plain` mit `wg-lines`: Abschnitt ohne Fläche, Zeilen mit dünner Linie (rechte Spalte).
+- `wg-chip` ist nur Text. `--accent` ist das gelbe Schildchen, `--ok` und `--warn` färben den Text.
+- Initialen: `--small`, `--large`; Farbe `wg-member-1` bis `-6` (Beitrittsreihenfolge, danach von vorn), Ehemalige `wg-member-former`. Der Name steht immer als Text daneben, die Farbe allein sagt nichts aus.
 
 ## Aufgabenzeile (auch Einkaufsartikel, Abwesenheit, offene Angebote)
 
@@ -124,7 +131,7 @@ Inline-SVG, `class="wg-icon"`, `viewBox="0 0 24 24"`, `aria-hidden="true"`. Die 
     <button type="button" class="wg-check" aria-label="Bad putzen als erledigt markieren">…Haken…</button>
     <div class="wg-item__text">
       <span class="wg-item__title">Bad putzen</span>
-      <span class="wg-meta"><span class="wg-due wg-due--over">seit 2 Tagen fällig</span> · wöchentlich</span>
+      <span class="wg-meta"><span class="wg-due wg-due--over">seit 2 Tagen fällig</span>, wöchentlich</span>
     </div>
     <div class="wg-item__actions">
       <button type="button" class="wg-icon-btn" aria-label="Bad putzen tauschen">…</button>
@@ -134,52 +141,61 @@ Inline-SVG, `class="wg-icon"`, `viewBox="0 0 24 24"`, `aria-hidden="true"`. Die 
 </ul>
 ```
 
-- Fälligkeit: `wg-due`, `--today`, `--over`. Der Text („heute“, „seit …“) trägt die Bedeutung, nicht die Farbe.
+- `wg-list` ist die Klingelbrett-Liste: Schilder direkt untereinander, außen 8-px-Ecken.
+- Fälligkeit: `wg-due`, `--today`, `--over` (gelbes Schildchen). Der Text („heute“, „seit …“) trägt die Bedeutung, nicht die Farbe.
+- `wg-check` ist ein Klingelknopf: Ring und Scheibe; gedrückt oder erledigt füllt die Scheibe den Ring.
 - Abhaken: `wg-check` bekommt `is-checked`, die Zeile `is-leaving`; nach 260 ms (bei reduzierter Bewegung sofort) aktualisieren.
 - Einkauf: `wg-check` mit `aria-pressed`, Zeile im Korb `is-done`.
 
-## WG-Plan-Karte
+## WG-Plan-Zeile
 
 ```html
 <ul class="wg-tasks">
   <li class="wg-task">
-    <div class="wg-task__head"><h3>Bad putzen</h3><span class="wg-chip">wöchentlich</span></div>
+    <div class="wg-task__head"><h2>Bad putzen</h2><span class="wg-chip">wöchentlich</span></div>
     <div class="wg-person">…</div>
-    <p class="wg-meta">Danach: Ben → Carla → David</p>
+    <p class="wg-meta wg-task__next">Danach Jonas, Mira, Tim</p>
     <div class="wg-task__foot">
       <button type="button" class="wg-btn wg-btn--small">Erledigt</button>
+      <span class="wg-grow"></span>
       <button type="button" class="wg-icon-btn" aria-label="Bad putzen bearbeiten">…</button>
     </div>
   </li>
 </ul>
 ```
 
-Pausiert: `wg-task is-paused` und das Wort „pausiert“ im Text.
+Ab 1000 px eine Zeile mit vier festen Spalten, darunter gestapelt. Pausiert: `wg-task is-paused` (gestrichelter Rahmen) und das Wort „pausiert“ im Text.
 
-## Mein Plan: Kopfkarte, Anfrage, Seitenspalte
+## Mein Plan: Seitenkopf, Brett, Anfrage, rechte Spalte
 
 ```html
 <div class="wg-dash">
   <div>
     <section class="wg-hero">
-      <div><p class="wg-hero__greeting">Hallo Anna · Samstag, 26. Dezember</p><h1>Heute ist eine Aufgabe dran</h1></div>
-      <ul class="wg-stats"><li class="wg-stat"><b>4</b>offen</li>…</ul>
-      <svg class="wg-hero__art" aria-hidden="true">…</svg>
+      <div class="wg-hero__text">
+        <h1>Heute ist eine Aufgabe dran</h1>
+        <p class="wg-hero__greeting">Hallo Anna, heute ist Montag, 28. Dezember.</p>
+        <ul class="wg-stats"><li class="wg-stat"><b>3</b>offen</li>…</ul>
+      </div>
+      <div class="wg-board wg-hero__board" aria-hidden="true">
+        <div class="wg-board__row wg-member-1"><span class="wg-board__name">Anna</span><span class="wg-bell"></span></div>
+        <div class="wg-board__row wg-member-4 is-away"><span class="wg-board__name">Tim</span><span class="wg-board__note">weg</span><span class="wg-bell"></span></div>
+      </div>
     </section>
     <section class="wg-section">
       <ul class="wg-list">
         <li class="wg-request wg-request--duel">
-          <div class="wg-request__body"><span class="wg-avatar …">C</span><p><span class="wg-chip wg-chip--accent">Duell</span><br><b>Carla</b> fordert dich heraus.</p></div>
+          <div class="wg-request__body"><span class="wg-avatar …">M</span><p><span class="wg-chip">Duell</span><br><b>Mira</b> fordert dich heraus.</p></div>
           <div class="wg-row"><button class="wg-btn wg-btn--accent">Spielen</button><button class="wg-btn wg-btn--ghost">Ablehnen</button></div>
         </li>
       </ul>
     </section>
   </div>
-  <aside class="wg-dash__aside" aria-label="Aus der WG">…Karten…</aside>
+  <aside class="wg-dash__aside" aria-label="Aus der WG">…</aside>
 </div>
 ```
 
-Tausch-Anfrage: `wg-request` ohne `--duel`. Saldo-Karte: `<p class="wg-amount-big wg-neg">−12,00 €</p>` plus erklärender Satz. Ab 1120 px zweispaltig.
+Die Anfrage ist eine gelbe Fläche, in hell und dunkel gleich; der erste Knopf darin ist gefüllt, der zweite umrandet. Das Brett erscheint ab 1120 px. Saldo: `wg-card wg-card--soft` mit `<p class="wg-amount-big wg-neg">-12,00 €</p>`, Satz und `wg-link`.
 
 ## Formular, Eingabefeld, Fehler
 
@@ -202,7 +218,7 @@ Tausch-Anfrage: `wg-request` ohne `--duel`. Saldo-Karte: `<p class="wg-amount-bi
 ```
 
 - `select` und `textarea` bekommen ebenfalls `wg-input`. Hinweis unter dem Feld: `wg-hint` (per `aria-describedby` verbinden).
-- Kategorien: `wg-pick` mit Radio und `<span class="wg-dot wg-cat--miete"></span>`.
+- Kategorien: `wg-pick` mit Radio und dem Wort.
 - Beim Fehler: `aria-invalid="true"`, Meldung verbinden, Fokus ins erste fehlerhafte Feld, Eingaben bleiben erhalten.
 - Ohne `aria-invalid` das Attribut weglassen. `wg-alert` erst einfügen, wenn es einen Fehler gibt.
 
@@ -242,7 +258,7 @@ Tausch-Anfrage: `wg-request` ohne `--duel`. Saldo-Karte: `<p class="wg-amount-bi
 
 Die Hülle bleibt immer im Dokument, nur `wg-toast` kommt und geht. Mit „Rückgängig“ mindestens 6 Sekunden (R10), empfohlen 8; Zeit anhalten, solange Maus oder Fokus darauf sind. Ohne Rückgängig 4 Sekunden.
 
-## Segment-Umschalter und Filter
+## Segment-Reiter und Filter
 
 ```html
 <div class="wg-seg" role="group" aria-label="Aufgaben filtern">
@@ -250,17 +266,16 @@ Die Hülle bleibt immer im Dokument, nur `wg-toast` kommt und geht. Mit „Rück
   <button type="button" class="wg-seg__btn" aria-pressed="false">Meine</button>
 </div>
 <div class="wg-chips wg-chips--scroll" role="group" aria-label="Kategorie">
-  <button type="button" class="wg-filter" aria-pressed="false"><span class="wg-dot wg-cat--miete"></span>Miete</button>
+  <button type="button" class="wg-filter" aria-pressed="false">Miete</button>
 </div>
 ```
 
-`wg-filter` auch für Schnellvorschläge im Einkauf (dann ohne `aria-pressed`).
+Segment: große Text-Reiter mit Unterstrich. `wg-filter`: Schild mit Rahmen, gewählt gefüllt; auch für Schnellvorschläge im Einkauf (dann ohne `aria-pressed`).
 
 ## Leer-, Lade- und Fehlerzustand
 
 ```html
-<div class="wg-card wg-state">
-  <div class="wg-state__icon">…</div>
+<div class="wg-state">
   <h3>Noch keine Aufgaben</h3><p class="wg-muted">Lege die erste an, zum Beispiel „Bad putzen“.</p>
   <button type="button" class="wg-btn">Erste Aufgabe anlegen</button>
 </div>
@@ -268,23 +283,36 @@ Die Hülle bleibt immer im Dokument, nur `wg-toast` kommt und geht. Mit „Rück
 <div class="wg-state" role="status"><div class="wg-spinner" aria-hidden="true"></div><p>Lädt …</p></div>
 <div class="wg-stack" role="status"><span class="wg-sr-only">Lädt …</span><div class="wg-skeleton"></div><div class="wg-skeleton"></div></div>
 
-<div class="wg-card wg-state wg-state--error" role="alert">
-  <div class="wg-state__icon">…</div>
+<div class="wg-state wg-state--error" role="alert">
   <h3>Keine Verbindung zum Server</h3><p class="wg-muted">Prüfe dein Netz und versuche es erneut.</p>
   <button type="button" class="wg-btn">Erneut versuchen</button>
 </div>
 ```
 
-Hinweisleiste: `<div class="wg-note">` (Warnung) oder `wg-note wg-note--error` mit `<span class="wg-note__text">` und optional Knopf oder Link.
+Linksbündig, ohne Icon und Karte; Fehler mit rotem Balken links. Hinweisleiste: `<div class="wg-note">` (Warnung) oder `wg-note wg-note--error` mit `<span class="wg-note__text">` und optional Knopf oder Link.
 
 ## Kosten
 
 ```html
-<div class="wg-kpis"><div class="wg-kpi wg-kpi--main">Gesamt im Dezember<b>3.120,40 €</b></div><div class="wg-kpi">Dein Anteil<b>780,10 €</b></div></div>
+<!-- Ausgaben: Kontoauszug -->
+<div class="wg-section-head"><h2>Dezember 2026</h2><b class="wg-ledger__sum">2.722,51 €</b></div>
+<ul class="wg-list wg-ledger">
+  <li><button type="button" class="wg-rowbtn">
+    <span class="wg-day-mark" aria-hidden="true"><b>17</b>Do.</span>
+    <span class="wg-rowbtn__text"><b>Weihnachtsdeko</b><span class="wg-meta"><span class="wg-sr-only">Do., 17.12., </span>Freizeit, von Mira, für alle</span></span>
+    <span class="wg-rowbtn__amount"><b>23,90 €</b><span class="wg-meta">dein Teil 5,98 €</span></span>
+  </button></li>
+</ul>
+
+<!-- Übersicht -->
+<div class="wg-totals">
+  <p class="wg-total wg-total--main"><b>2.722,51 €</b>gesamt im Dezember</p>
+  <p class="wg-total"><b>684,15 €</b>dein Anteil</p>
+</div>
 
 <ul class="wg-bars">
-  <li class="wg-bar wg-cat--miete">
-    <div class="wg-bar__label"><span class="wg-bar__name"><span class="wg-dot"></span>Miete</span><b>2.400,00 €</b></div>
+  <li class="wg-bar">
+    <div class="wg-bar__label"><span class="wg-bar__name">Miete</span><b>2.400,00 €</b></div>
     <div class="wg-bar__track" aria-hidden="true"><span class="wg-bar__fill" style="--wg-value: 100%"></span></div>
   </li>
 </ul>
@@ -295,14 +323,7 @@ Hinweisleiste: `<div class="wg-note">` (Warnung) oder `wg-note wg-note--error` m
   </button>
 </div>
 
-<ul class="wg-rows wg-card">
-  <li><button type="button" class="wg-rowbtn">
-    <span class="wg-tile wg-cat--lebensmittel" aria-hidden="true">L</span>
-    <span class="wg-rowbtn__text"><b>Wocheneinkauf</b><span class="wg-meta">Sa., 26.12. · von dir · für alle</span></span>
-    <span class="wg-rowbtn__amount"><b>64,37 €</b><span class="wg-meta">dein Teil 16,10 €</span></span>
-  </button></li>
-</ul>
-
+<!-- Ausgleich -->
 <ul class="wg-list">
   <li class="wg-balance"><span class="wg-avatar wg-member-1" aria-hidden="true">A</span>
     <div class="wg-balance__body">
@@ -310,25 +331,27 @@ Hinweisleiste: `<div class="wg-note">` (Warnung) oder `wg-note wg-note--error` m
       <div class="wg-diverge" aria-hidden="true"><span class="wg-diverge__plus" style="--wg-value: 80%"></span></div>
     </div>
   </li>
+</ul>
+<ul class="wg-list">
   <li class="wg-transfer">
-    <div class="wg-transfer__flow">Ben → Anna</div>
+    <div class="wg-transfer__flow">…Jonas zahlt Mira…</div>
     <span class="wg-transfer__amount">12,00 €</span>
     <button type="button" class="wg-btn wg-btn--secondary wg-btn--small">Bezahlt</button>
   </li>
 </ul>
 ```
 
-- Kategorien: `wg-cat--miete`, `--nebenkosten`, `--lebensmittel`, `--haushalt`, `--freizeit`, `--sonstiges`.
-- `--wg-value` = Wert geteilt durch den größten Wert. Balken für „Wer hat bezahlt?“ nehmen `wg-member-n` statt der Kategorie. Schulden: `wg-diverge__minus`.
+- Alle Balken sind `primary`; Kategorie und Person stehen als Wort da. Nicht gewählte Säulen `--wg-bar`.
+- `--wg-value` = Wert geteilt durch den größten Wert. Schulden: `wg-diverge__minus`.
 - Balken sind Zierde; der Betrag steht immer als Text dabei (AK-F4-3c).
 
 ## Einkauf
 
 ```html
-<form class="wg-card wg-add">
+<form class="wg-add">
   <input class="wg-input" aria-label="Artikel" placeholder="Was fehlt?">
   <input class="wg-input" aria-label="Menge" placeholder="Menge">
-  <button type="submit" class="wg-btn" aria-label="Hinzufügen">+<span class="wg-add__label">Hinzufügen</span></button>
+  <button type="submit" class="wg-btn">Hinzufügen</button>
 </form>
 <div class="wg-card wg-card--soft wg-checkout"><div><b>Fertig eingekauft?</b><p class="wg-meta">…</p></div><button type="button" class="wg-btn">Einkauf abrechnen</button></div>
 ```
@@ -383,9 +406,10 @@ Hinweisleiste: `<div class="wg-note">` (Warnung) oder `wg-note wg-note--error` m
 ```html
 <div class="wg-auth">
   <section class="wg-brand"><div class="wg-brand__inner">
-    <span class="wg-logo wg-logo--large">…</span><h1>WG-Planer</h1><p>Claim</p>
-    <svg class="wg-brand__art" aria-hidden="true">…</svg>
-    <ul class="wg-features"><li>…Icon…Text</li></ul>
+    <h1>WG-Planer</h1><p>Satz zur App</p>
+    <ul class="wg-board wg-board--large">
+      <li class="wg-board__row"><span class="wg-board__name">Putzplan</span><span class="wg-board__note">dreht sich von selbst weiter</span><span class="wg-bell" aria-hidden="true"></span></li>
+    </ul>
   </div></section>
   <main class="wg-auth__panel"><div class="wg-auth__box">
     <h2>Willkommen zurück</h2> …Apple, Google… <div class="wg-divider">oder mit E-Mail</div> <form class="wg-form">…</form>
@@ -393,17 +417,17 @@ Hinweisleiste: `<div class="wg-note">` (Warnung) oder `wg-note wg-note--error` m
 </div>
 
 <main class="wg-onboarding"><div class="wg-onboarding__box wg-onboarding__box--wide">
-  <p class="wg-step">Schritt 2 von 2</p><h1>Wo wohnst du?</h1><div class="wg-columns">…zwei wg-card wg-form…</div>
+  <h1>Hallo Anna! Wo wohnst du?</h1><p class="wg-step">Schritt 2 von 2</p><div class="wg-columns">…zwei wg-card wg-form…</div>
 </div></main>
 ```
 
-`--wide` nur für „beitreten oder gründen“. Apple- und Google-Knopf nur, wenn der Anbieter konfiguriert ist (AK-A-2a).
+Das große Brett erscheint ab 900 px; die Knöpfe leuchten einmal nacheinander auf, der erste bleibt gelb. `--wide` nur für „beitreten oder gründen“. Apple- und Google-Knopf nur, wenn der Anbieter konfiguriert ist (AK-A-2a).
 
 ## Mehr und Datenschutz
 
 ```html
-<ul class="wg-card wg-rows wg-menu wg-only-phone">
-  <li><a class="wg-rowbtn" href="/duelle"><span class="wg-tile">…Icon…</span><span class="wg-rowbtn__text"><b>Duelle</b><span class="wg-meta">Schere, Stein, Papier um Aufgaben</span></span><span class="wg-chip wg-chip--accent">1</span></a></li>
+<ul class="wg-list wg-only-phone">
+  <li><a class="wg-rowbtn" href="/duelle"><span class="wg-rowbtn__text"><b>Zu den Duellen</b><span class="wg-meta">Schere, Stein, Papier um Aufgaben</span></span></a></li>
 </ul>
 <div class="wg-invite">
   <div class="wg-invite__text"><span class="wg-meta">Einladungscode</span><b class="wg-invite__code">AHORNWEG-7K2Q</b></div>

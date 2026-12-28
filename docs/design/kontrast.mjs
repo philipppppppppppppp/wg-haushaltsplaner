@@ -24,7 +24,7 @@ const color = (name, mode) => {
 };
 const plain = (name) => (mode) => color(name, mode);
 const blend = (a, b, share) => (mode) => mix(color(a, mode), color(b, mode), share);
-const statTile = (mode) => mix([255, 255, 255], color('hero', mode), 0.1);
+const white = () => [255, 255, 255];
 
 const rows = [];
 const add = (use, fg, bg, min) => {
@@ -38,41 +38,40 @@ const each = (use, fg, backgrounds, min) =>
 const surfaces = ['bg', 'surface', 'surface-2'];
 each('Text ink', 'ink', [...surfaces, 'surface-raised', 'primary-soft'], 4.5);
 each('Nebentext muted', 'muted', [...surfaces, 'primary-soft'], 4.5);
-each('Link primary', 'primary', [...surfaces, 'primary-soft'], 4.5);
-add('Primärknopf', 'on-primary', 'primary', 4.5);
+each('Link und Knopftext primary', 'primary', [...surfaces, 'primary-soft'], 4.5);
+add('Primärknopf, aktiver Tab, erledigter Haken', 'on-primary', 'primary', 4.5);
 add('Primärknopf (Hover)', 'on-primary', 'primary-hover', 4.5);
-add('Akzentknopf und Zähler', 'on-accent', 'accent', 4.5);
-add('Akzentknopf (Hover)', 'on-accent', blend('accent', 'ink', 0.9), 4.5);
+add('on-accent auf accent', 'on-accent', 'accent', 4.5);
+add('Klingelgelb: Anfrage, Zähler, überfällig, Duell-Knopf', 'on-bell', 'bell', 4.5);
+add('Gefüllter Knopf in der Anfrage', white, 'on-bell', 4.5);
 add('Apple-Knopf, Filter aktiv, Toast', 'bg', 'ink', 4.5);
 add('Rückgängig im Toast', 'toast-action', 'ink', 4.5);
-each('Akzent (überfällig)', 'accent', ['bg', 'surface', 'accent-soft'], 4.5);
-each('Positiv', 'ok', ['bg', 'surface', 'surface-2', 'ok-soft'], 4.5);
-each('Negativ / Fehler', 'bad', ['bg', 'surface', 'surface-2', 'bad-soft'], 4.5);
+each('Akzent als Text', 'accent', [...surfaces, 'accent-soft'], 4.5);
+each('Positiv', 'ok', [...surfaces, 'ok-soft', 'primary-soft'], 4.5);
+each('Negativ / Fehler', 'bad', [...surfaces, 'bad-soft', 'primary-soft'], 4.5);
 add('Warnhinweis', 'warn', 'warn-soft', 4.5);
-add('Kopfkarte', 'on-hero', 'hero', 4.5);
-add('Kennzahl in der Kopfkarte', 'on-hero', statTile, 4.5);
-add('Großes Logo', 'hero', 'on-hero', 3);
-each('Rand von Feld und Knopf', 'line-strong', surfaces, 3);
+add('Leiste, Kopfzeile, Anmeldefläche', 'on-hero', 'hero', 4.5);
+add('Leiste: Zeile unter der Maus', 'on-hero', blend('on-hero', 'hero', 0.1), 4.5);
+add('Leiste: aktive Zeile, heller Knopf im Seitenkopf', 'hero', 'on-hero', 4.5);
+add('Klingelgelb auf der Leiste', 'bell', 'hero', 3);
+each('Rand von Feld, Knopf und Klingelknopf', 'line-strong', surfaces, 3);
+add(
+  'Rand des Umrissknopfs im Seitenkopf (Handy)',
+  blend('on-hero', 'hero', 0.6),
+  'hero',
+  3,
+);
 each('Fokusrahmen', 'focus', surfaces, 3);
-add('Fokusrahmen in der Kopfkarte', 'on-hero', 'hero', 3);
+add('Fokusrahmen auf der Leiste', 'on-hero', 'hero', 3);
+add('Fokusrahmen in der Anfrage', 'on-bell', 'bell', 3);
 add('Markierte Auswahl', 'primary', 'primary-soft', 3);
-add('Heute-Rahmen im Raster', 'primary', 'primary-soft', 3);
-add('Abwesend-Streifen', 'accent', 'accent-soft', 3);
+add('Abwesend-Streifen', 'line-strong', 'surface-2', 3);
+each('Säule (nicht gewählt)', 'bar', ['surface'], 3);
+each('Balken primary', 'primary', ['surface-2'], 3);
 each('Balken Saldo plus', 'ok', ['surface-2'], 3);
 each('Balken Saldo minus', 'bad', ['surface-2'], 3);
-for (const n of [1, 2, 3, 4, 5, 6, 'former']) {
-  add(`Avatar-Buchstabe ${n}`, 'on-member', `member-${n}`, 4.5);
-  add(`Person ${n} als Balken`, `member-${n}`, 'surface-2', 3);
-}
-for (const c of ['miete', 'nebenkosten', 'lebensmittel', 'haushalt', 'freizeit', 'sonstiges']) {
-  add(`Kategorie ${c} als Balken`, `cat-${c}`, 'surface-2', 3);
-  add(
-    `Kategorie ${c}: Buchstabe auf Kachel`,
-    blend(`cat-${c}`, 'ink', 0.7),
-    blend(`cat-${c}`, 'surface', 0.16),
-    4.5,
-  );
-}
+for (const n of [1, 2, 3, 4, 5, 6, 'former'])
+  add(`Initiale auf Namensschild ${n}`, 'on-member', `member-${n}`, 4.5);
 
 const failed = rows.filter((r) => r.values.some((v) => v < r.min));
 const nr = (v) => v.toFixed(2).replace('.', ',');
@@ -96,7 +95,7 @@ Mindestwerte: Text 4,5:1; große Schrift, Ränder von Bedienelementen und grafis
 |---|---|---|---|---|
 ${table}
 
-Nicht bewertet (von WCAG ausgenommen): deaktivierte Knöpfe (45 % Deckkraft), Trennlinien und Kartenränder (\`line\`) sowie reine Zierde (Illustration, Schatten).
+Nicht bewertet (von WCAG ausgenommen): deaktivierte Knöpfe (45 % Deckkraft), Trennlinien (\`line\`) sowie reine Zierde (Klingelbrett neben der Überschrift und auf der Anmeldung, Namensschild-Farben neben ausgeschriebenen Namen, Schatten).
 `,
 );
 console.log(`${rows.length} Paare, ${failed.length} Verstöße`);
