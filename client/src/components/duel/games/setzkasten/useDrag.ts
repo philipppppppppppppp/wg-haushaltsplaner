@@ -1,5 +1,5 @@
 /* Ziehen mit Pointer Events (Finger, Stift und Maus gleich). */
-import { useRef, useState, type PointerEvent, type RefObject } from 'react';
+import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import type { Piece, Slot } from 'spiele/setzkasten';
 import { lift, spotUnder, type Lifted, type Spot } from './position';
 
@@ -41,6 +41,22 @@ export function useDrag(
     setDrag(null);
   }
 
+  useEffect(() => {
+    // Zurück (Rücktaste) bricht das Ziehen ab; das Loslassen danach legt nichts mehr.
+    const abort = () => {
+      start.current = null;
+      setDrag(null);
+    };
+    // Nach einer Größenänderung stimmen Lage und Maße nicht mehr; die nächste Bewegung rechnet neu.
+    const discard = () => setDrag(null);
+    window.addEventListener('popstate', abort);
+    window.addEventListener('resize', discard);
+    return () => {
+      window.removeEventListener('popstate', abort);
+      window.removeEventListener('resize', discard);
+    };
+  }, []);
+
   const handlers = (slot: Slot, piece: Piece) => ({
     onPointerDown(event: PointerEvent<HTMLElement>) {
       if (event.button !== 0 || start.current) return;
@@ -61,7 +77,9 @@ export function useDrag(
       if (dragged.current) onDrop(slot, at(event).spot);
       stop();
     },
-    onPointerCancel: stop,
+    onPointerCancel(event: PointerEvent) {
+      if (start.current?.id === event.pointerId) stop();
+    },
   });
 
   return { drag, handlers, wasDragged: () => dragged.current };

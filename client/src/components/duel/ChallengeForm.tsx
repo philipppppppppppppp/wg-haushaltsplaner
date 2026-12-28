@@ -2,7 +2,8 @@
  * Spiel, Gegner, Einsatz. Danach bei Schere, Stein, Papier die Züge; bei einem Minispiel erst
  * spielen, dann mit demselben Formular abschicken.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { RequestError } from '../../api/client';
 import { createDuel } from '../../api/duels';
 import type { Id, Member, TaskList } from '../../api/types';
 import { dataChanged } from '../../lib/changes';
@@ -13,7 +14,7 @@ import { Button } from '../Button';
 import { ChoiceField } from '../ChoiceField';
 import { FormAlert } from '../Field';
 import { useToast } from '../toastContext';
-import { openTasksOf, sendDuel, stakeOptions } from './DuelDialogFrame';
+import { logRejected, openTasksOf, sendDuel, stakeOptions } from './DuelDialogFrame';
 import { GamePicker } from './GamePicker';
 import { GameFrame } from './games/GameFrame';
 import { findGame, GAMES, type MiniGameEntry } from './games/registry';
@@ -21,6 +22,7 @@ import { runKey } from './games/storage';
 import { MovePicker, missingMoves, movesFrom } from './MovePicker';
 import { Score } from './Score';
 import { useChallengeRun, type Round } from './useChallengeRun';
+import { useFocusSubmit } from './useFocusSubmit';
 
 const opponentOptions = (members: Member[]): Option[] =>
   members.map((member) => ({
@@ -88,14 +90,20 @@ function useChallenge(props: Props) {
     const { round } = run;
     if (!round?.result) return run.start(mini);
     const { log } = round.result;
-    await sendDuel(() =>
-      createDuel({ ...to, runId: round.runId, ...(log !== undefined && { log }) }),
-    );
+    try {
+      await sendDuel(() =>
+        createDuel({ ...to, runId: round.runId, ...(log !== undefined && { log }) }),
+      );
+    } catch (error) {
+      if (!logRejected(error)) throw error;
+      throw new RequestError(error.status, error.code, await run.reload(mini, round.runId));
+    }
     run.clear(round.runId);
     done('Dein Ergebnis bleibt geheim.');
   }
 
   const { formRef, ...form } = useSubmit({ validate, send });
+  useEffect(() => mini?.preload?.(), [mini]);
   const round = mini ? run.round : null;
   const name = chosen?.name ?? '';
   const view = { ...choices, ...form, away, mini, gameId, setGameId, run, round, name };
@@ -187,6 +195,7 @@ export function ChallengeForm(props: Props) {
   const { formRef, view: challenge } = useChallenge(props);
   const { mini, run, round, name, fieldErrors, busy } = challenge;
   const played = round?.result != null;
+  useFocusSubmit(formRef, challenge, played || challenge.formError !== null);
 
   return (
     <>

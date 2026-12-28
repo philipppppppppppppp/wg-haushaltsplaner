@@ -39,6 +39,9 @@ async function quit(page: Page) {
   await question.getByRole('button', { name: 'Beenden' }).press('Enter');
 }
 
+/** Kein Fokus auf der Seite selbst: Tastatur und Vorlesehilfe wissen, wo es weitergeht. */
+const focusedTag = (page: Page) => page.evaluate(() => document.activeElement?.tagName);
+
 async function startChallenge(from: Person) {
   const page = from.page;
   await openDuels(page);
@@ -68,6 +71,7 @@ test('üben: spielen und beenden, ohne Einsatz und ohne Nachfrage @handy', async
   await expect(game(page).getByText('Noch 29 Teile')).toBeVisible();
   await game(page).getByRole('button', { name: 'Beenden' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(tile(page)).toBeFocused();
   await expect(page.getByText('Keine offenen Herausforderungen von dir.')).toBeVisible();
 });
 
@@ -81,7 +85,8 @@ test('herausfordern mit der Tastatur, annehmen, beide sehen das Ergebnis @handy'
   const form = alva.page.getByRole('dialog', { name: 'Herausfordern' });
   await expect(form.locator('.wg-score')).toHaveText(/^\d+ Punkte?$/);
   const alvaScore = await form.locator('.wg-score b').innerText();
-  await form.getByRole('button', { name: 'An Bodo schicken' }).press('Enter');
+  await expect(form.getByRole('button', { name: 'An Bodo schicken' })).toBeFocused();
+  await alva.page.keyboard.press('Enter');
   await expect(toast(alva.page, 'Bodo ist herausgefordert.')).toBeVisible();
 
   // Dieselbe Startlage, ein Teil mehr: Bodo hat sicher mehr Punkte.
@@ -101,7 +106,10 @@ test('herausfordern mit der Tastatur, annehmen, beide sehen das Ergebnis @handy'
   const scores = result.getByRole('list', { name: 'Punktestände' }).getByRole('listitem');
   await expect(scores.first()).toContainText(`Alva${alvaScore}`);
   await expect(scores.last()).toContainText('Du');
-  await result.getByRole('button', { name: 'Fertig' }).click();
+  await expect(result.getByRole('button', { name: 'Fertig' })).toBeFocused();
+  await bodo.page.keyboard.press('Enter');
+  await expect(result).toHaveCount(0);
+  expect(await focusedTag(bodo.page)).not.toBe('BODY');
 
   await openDuels(alva.page);
   await alva.page.getByRole('button', { name: /^Ansehen: .*Setzkasten: Bodo gewinnt/ }).click();
@@ -131,6 +139,96 @@ test('Zurück verlässt das Spiel nicht; nach dem Schließen geht es weiter @han
   await startChallenge({ ...alva, page });
   await expect(game(page).getByText('Noch 29 Teile')).toBeVisible();
   await expect(pieces(page).getByRole('button')).toHaveCount(2);
+});
+
+test('zweiter Tab mit derselben Startlage: Meldung, dann geht es weiter @handy', async ({
+  newFlat,
+}) => {
+  const { alva } = await flat(newFlat);
+  const second = alva.page;
+  await startChallenge(alva);
+  await placeIn(second, 'oben links');
+  await quit(second);
+  const late = second.getByRole('dialog', { name: 'Herausfordern' });
+  await expect(late.getByRole('button', { name: 'An Bodo schicken' })).toBeVisible();
+
+  // Erster Tab: dieselbe Partie abschicken und zurückziehen.
+  const first = await second.context().newPage();
+  await openDuels(first);
+  await tile(first).click();
+  await game(first).getByRole('button', { name: 'Herausfordern' }).click();
+  const form = first.getByRole('dialog', { name: 'Herausfordern' });
+  await form.getByRole('button', { name: 'Spielen' }).click();
+  await form.getByRole('button', { name: 'An Bodo schicken' }).click();
+  await expect(toast(first, 'Bodo ist herausgefordert.')).toBeVisible();
+  await first.getByRole('button', { name: /^Zurückziehen/ }).click();
+  await expect(first.getByText('Keine offenen Herausforderungen von dir.')).toBeVisible();
+
+  await late.getByRole('button', { name: 'An Bodo schicken' }).click();
+  await expect(late.getByRole('alert')).toContainText(/Dein Ergebnis von \d+ Punkten? gilt noch\./);
+  await expect(late.getByRole('button', { name: 'An Bodo schicken' })).toBeFocused();
+  await second.keyboard.press('Enter');
+  await expect(toast(second, 'Bodo ist herausgefordert.')).toBeVisible();
+});
+
+test('unbrauchbares gespeichertes Protokoll: Meldung und neu spielen @handy', async ({
+  newFlat,
+}) => {
+  const { alva, bodo } = await flat(newFlat);
+  await startChallenge(alva);
+  await placeIn(alva.page, 'oben links');
+  await quit(alva.page);
+  await alva.page.getByRole('button', { name: 'An Bodo schicken' }).click();
+  await expect(toast(alva.page, 'Bodo ist herausgefordert.')).toBeVisible();
+
+  const page = bodo.page;
+  await openDuels(page);
+  const listed = await page.request.get('/api/duels', { headers: { 'X-WG-Client': 'web' } });
+  const [duel] = ((await listed.json()) as { incoming: { id: number }[] }).incoming;
+  await page.evaluate(
+    (id) =>
+      localStorage.setItem(
+        `wg-spiel:duel-${id}`,
+        JSON.stringify({ log: 'kaputt', score: 7, done: true }),
+      ),
+    duel!.id,
+  );
+  await page.getByRole('button', { name: /^Spielen gegen Alva / }).click();
+  const dialog = page.getByRole('dialog', { name: 'Duell gegen Alva' });
+  await dialog.getByRole('button', { name: 'Erneut abschicken' }).click();
+  await expect(dialog.getByRole('alert')).toHaveText(
+    'Dieses Spiel ließ sich nicht auswerten. Spiel es noch einmal.',
+  );
+  await expect(dialog.getByRole('button', { name: 'Spielen' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await placeIn(page, 'oben links');
+  await quit(page);
+  await expect(page.getByRole('dialog', { name: 'Duell-Ergebnis' })).toBeVisible();
+});
+
+test('200 % Schrift: Name, Punkte und „Beenden“ überlappen nicht @handy', async ({ newFlat }) => {
+  const { alva } = await flat(newFlat);
+  const page = alva.page;
+  await openDuels(page);
+  await tile(page).click();
+  await game(page).getByRole('button', { name: 'Üben' }).click();
+  await expect(pieces(page)).toBeVisible();
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  for (const width of [390, 360]) {
+    await page.setViewportSize({ width, height: 844 });
+    const box = async (selector: string) => (await game(page).locator(selector).boundingBox())!;
+    const name = await box('.wg-game__name h2');
+    const points = await box('.wg-game__score');
+    const button = await box('.wg-game__bar > button');
+    expect(points.y).toBeGreaterThanOrEqual(name.y + name.height);
+    expect(points.x + points.width).toBeLessThanOrEqual(button.x);
+    expect(button.x + button.width).toBeLessThanOrEqual(width);
+    // Eine Zeile: Der Name bricht nicht mitten im Wort.
+    const lineHeight = await game(page)
+      .locator('.wg-game__name h2')
+      .evaluate((h2) => parseFloat(getComputedStyle(h2).lineHeight));
+    expect(name.height).toBeLessThan(lineHeight * 1.5);
+  }
 });
 
 test('axe: Duelle-Seite, Spiel-Dialog und Spielrahmen @handy', async ({ newFlat }) => {

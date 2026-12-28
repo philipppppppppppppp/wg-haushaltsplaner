@@ -81,6 +81,13 @@ describe('GameFrame', () => {
     expect(window.history.state).toMatchObject({ wgGame: true });
   });
 
+  it('ist das Spiel schon geladen, liegt der Fokus auf dem ersten Teil', async () => {
+    (await open(null)).unmount();
+    await open(null);
+    const pieces = screen.getByRole('group', { name: 'Deine Teile' });
+    expect(within(pieces).getAllByRole('button')[0]).toHaveFocus();
+  });
+
   it('Escape fragt nach, statt zu schließen', async () => {
     await open();
     fireEvent(frame(), new Event('cancel', { cancelable: true }));

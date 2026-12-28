@@ -112,11 +112,24 @@ export function GameFrame({ game, seed, storageKey, onLeave, onFinish }: Props) 
 
   useBackGuard(requestEnd);
 
+  // Wie in Dialog.tsx: Danach geht der Fokus dorthin zurück, wo er vorher war.
   useEffect(() => {
     const dialog = ref.current!;
+    const opener = document.activeElement;
     dialog.showModal();
-    return () => dialog.close();
+    // Ist das Spiel schon geladen, stand sein Fokus vor dem Öffnen ins Leere.
+    dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    return () => {
+      dialog.close();
+      const back = opener?.isConnected ? opener : document.getElementById('inhalt');
+      if (back instanceof HTMLElement) back.focus();
+    };
   }, []);
+
+  // Nichts geht mehr: weiter mit „Zum Ergebnis“.
+  useEffect(() => {
+    if (end !== null) ref.current!.querySelector<HTMLElement>('.wg-game__bar button')?.focus();
+  }, [end]);
 
   const { Component } = game;
   return (

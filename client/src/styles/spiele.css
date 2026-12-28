@@ -202,6 +202,9 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+.wg-game {
+  container: wg-spielrahmen / inline-size;
+}
 .wg-game[open] {
   display: flex;
   flex-direction: column;
@@ -249,6 +252,28 @@ html:has(.wg-game[open]) {
   font-weight: 700;
   white-space: nowrap;
 }
+/*
+ * Große Schrift auf schmalem Bildschirm (em wächst mit): Name in eine eigene Zeile, darunter
+ * Punkte und „Beenden“.
+ */
+@container wg-spielrahmen (max-width: 18em) {
+  .wg-game__bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .wg-game__name {
+    grid-column: 1 / -1;
+  }
+  .wg-game__score {
+    justify-self: start;
+    text-align: left;
+  }
+  .wg-game__score b {
+    display: inline;
+  }
+  .wg-game__gain {
+    left: calc(100% + var(--wg-space-2));
+  }
+}
 .wg-game__end {
   padding: var(--wg-space-2) var(--wg-space-4);
   border-bottom: 1px solid var(--wg-line);
@@ -268,9 +293,11 @@ html:has(.wg-game[open]) {
 
 /* Setzkasten */
 .wg-kasten {
+  /* Mittel aus tisch.webp: steht da, solange die Bilder laden. */
+  --holz: #b19983;
   height: 100%;
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  background: var(--tisch) center / cover;
+  background: var(--tisch) center / cover var(--holz);
 }
 .wg-kasten__feld {
   /* Kantenlänge des Kastenbilds; die Ablage braucht gut ein Drittel davon. */
@@ -329,9 +356,15 @@ html:has(.wg-game[open]) {
   display: flex;
   flex: none;
   justify-content: center;
-  /* Ein Feld in der Ablage als Anteil des Kastens: am Handy 72 % eines Fachs (0,1046). */
+  /*
+   * Ein Feld in der Ablage als Anteil des Kastens: am Handy mindestens 72 % eines Fachs (0,1046).
+   * Ist unter dem Kasten Platz, wächst es bis zur vollen Fachgröße.
+   */
   --anteil: 0.0753;
-  --basis: calc(var(--brett) * var(--anteil));
+  --basis: max(
+    var(--brett) * var(--anteil),
+    min(var(--brett) * 0.1046, (100cqh - var(--brett) - 64px) / 5)
+  );
   --feld: min(var(--basis), (var(--brett) - 36px) / var(--breiten));
   width: var(--brett);
 }

@@ -1,6 +1,6 @@
 /* Bedienung: ziehen, antippen und dann ein Feld antippen, oder mit der Tastatur. */
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
-import { canFit, canPlace, type Move, type Slot, type State } from 'spiele/setzkasten';
+import { canFit, canPlace, SIZE, type Move, type Slot, type State } from 'spiele/setzkasten';
 import { around, fieldAt, inside, type Spot } from './position';
 import { useDrag } from './useDrag';
 import type { useKasten } from './useKasten';
@@ -16,7 +16,8 @@ const CENTER: Spot = { column: 3, row: 3 };
 
 function where(state: State, move: Move): string {
   const fits = canPlace(state, move) ? 'passt' : 'passt nicht';
-  return `Spalte ${move.column + 1}, Reihe ${move.row + 1}, ${fits}`;
+  const cell = state.board[move.row * SIZE + move.column] === null ? 'frei' : 'belegt';
+  return `Spalte ${move.column + 1}, Reihe ${move.row + 1}, ${fits}, Fach ${cell}`;
 }
 
 export function useControls(
@@ -35,6 +36,13 @@ export function useControls(
     refocus.current = false;
     tray.current?.querySelector<HTMLElement>('button:enabled')?.focus();
   }, [state, tray]);
+
+  // Nach einer Größenänderung liegt die Vorschau nicht mehr unter dem Zeiger.
+  useEffect(() => {
+    const discard = () => setCursor(null);
+    window.addEventListener('resize', discard);
+    return () => window.removeEventListener('resize', discard);
+  }, []);
 
   function reset() {
     setSelected(null);

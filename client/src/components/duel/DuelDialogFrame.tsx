@@ -38,6 +38,13 @@ export async function sendDuel<T>(action: () => Promise<T>): Promise<T> {
   }
 }
 
+/** Der Server weist das Protokoll ab. Die Meldung am Feld `log` hat im Formular keinen Platz. */
+export const logRejected = (error: unknown): error is RequestError =>
+  error instanceof RequestError && error.status === 400 && error.fields.log !== undefined;
+
+export const UNREADABLE_MESSAGE =
+  'Dieses Spiel ließ sich nicht auswerten. Spiel es noch einmal.';
+
 interface Props {
   title: string;
   onClose: () => void;

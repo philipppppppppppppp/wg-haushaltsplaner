@@ -4,6 +4,9 @@
  */
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { MiniGameId } from '../../../api/types';
+import kasten from './setzkasten/bilder/kasten.webp';
+import steine from './setzkasten/bilder/steine.webp';
+import tisch from './setzkasten/bilder/tisch.webp';
 import setzkastenPhoto from './setzkasten/bilder/vorschau.webp';
 import sspPhoto from './ssp/bilder/vorschau.webp';
 import type { GameProps } from './types';
@@ -23,15 +26,24 @@ export interface MiniGameEntry extends Info {
   id: MiniGameId;
   /** Als eigener Chunk geladen, erst beim Spielen. */
   Component: LazyExoticComponent<ComponentType<GameProps>>;
+  /** Code und Spielbilder vorab holen, damit der Spielrahmen nicht leer aufgeht. */
+  preload?: () => void;
 }
 
 /** Schere, Stein, Papier wird im Dialog gewählt, ohne Spielrahmen und ohne Üben. */
 interface MovesEntry extends Info {
   id: 'ssp';
   Component?: undefined;
+  preload?: undefined;
 }
 
 export type GameEntry = MiniGameEntry | MovesEntry;
+
+const loadSetzkasten = () => import('./setzkasten/Setzkasten');
+
+function preloadImages(sources: readonly string[]): void {
+  for (const source of sources) new Image().src = source;
+}
 
 export const GAMES: readonly GameEntry[] = [
   {
@@ -46,7 +58,12 @@ export const GAMES: readonly GameEntry[] = [
     ],
     photo: setzkastenPhoto,
     photoAlt: 'Holzkasten mit 8 mal 8 Fächern, teils mit Steinen belegt',
-    Component: lazy(() => import('./setzkasten/Setzkasten')),
+    Component: lazy(loadSetzkasten),
+    preload: () => {
+      // Schlägt das fehl, meldet es der Spielrahmen beim Öffnen.
+      loadSetzkasten().catch(() => {});
+      preloadImages([tisch, kasten, steine]);
+    },
   },
   {
     id: 'ssp',

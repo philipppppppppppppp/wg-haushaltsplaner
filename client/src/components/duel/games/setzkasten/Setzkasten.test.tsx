@@ -62,6 +62,20 @@ describe('Setzkasten mit der Tastatur', () => {
   });
 });
 
+describe('Setzkasten für Vorlesehilfen', () => {
+  it('nennt je Reihe die Belegung und beim Bewegen, ob das Fach frei ist', async () => {
+    const { actor } = open('000');
+    const rows = within(screen.getByRole('list', { name: 'Belegung je Reihe' }));
+    const filled = place(start, decode('000')![0]!)!.state.board.slice(0, 8).filter((c) => c !== null);
+    expect(rows.getAllByRole('listitem')).toHaveLength(8);
+    expect(rows.getAllByRole('listitem')[0]).toHaveTextContent(
+      `Reihe 1: ${filled.length} von 8 belegt`,
+    );
+    await actor.keyboard('{Enter}{ArrowLeft>8/}{ArrowUp>8/}');
+    expect(news()).toHaveTextContent(/Spalte 1, Reihe 1, passt nicht, Fach (frei|belegt)/);
+  });
+});
+
 describe('Setzkasten durch Antippen', () => {
   it('erst das Teil, dann ein Feld: Das Teil liegt mittig darauf', () => {
     const { onScore } = open();

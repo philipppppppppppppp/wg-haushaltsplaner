@@ -1,4 +1,5 @@
 /* Ein Spiel ansehen: Foto, Regeln, dann herausfordern oder üben. */
+import { useEffect } from 'react';
 import { Button } from '../Button';
 import { Dialog } from '../Dialog';
 import type { GameEntry, MiniGameEntry } from './games/registry';
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function GameDialog({ game, onChallenge, onPractice, onClose }: Props) {
+  useEffect(() => game.preload?.(), [game]);
   return (
     <Dialog title={game.name} onClose={onClose}>
       <div className="wg-stack wg-game-info">

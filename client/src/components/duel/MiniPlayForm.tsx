@@ -3,6 +3,7 @@
  * Klappt das nicht, bleibt es stehen und lässt sich erneut abschicken (US-F3-5).
  */
 import { useEffect, useRef, useState } from 'react';
+import { RequestError } from '../../api/client';
 import { playDuel } from '../../api/duels';
 import type { TaskList } from '../../api/types';
 import { dataChanged } from '../../lib/changes';
@@ -12,12 +13,19 @@ import { useSubmit } from '../../lib/useSubmit';
 import { Button } from '../Button';
 import { ChoiceField } from '../ChoiceField';
 import { FormAlert } from '../Field';
-import { openTasksOf, sendDuel, stakeOptions } from './DuelDialogFrame';
+import {
+  logRejected,
+  openTasksOf,
+  sendDuel,
+  stakeOptions,
+  UNREADABLE_MESSAGE,
+} from './DuelDialogFrame';
 import { GameFrame } from './games/GameFrame';
 import type { MiniGameEntry } from './games/registry';
 import { clearGame, duelKey, loadGame } from './games/storage';
 import { ChallengerStake, type PlayProps } from './playProps';
 import { Score } from './Score';
+import { useFocusSubmit } from './useFocusSubmit';
 
 function useMiniPlay({ duel, list, onPlayed }: PlayProps & { list: TaskList }) {
   const { user } = useMember();
@@ -36,7 +44,13 @@ function useMiniPlay({ duel, list, onPlayed }: PlayProps & { list: TaskList }) {
     send: async () => {
       if (!result) return setPlaying(true);
       const body = { stakeTaskId: Number(stake.value), log: result.log };
-      const finished = await sendDuel(() => playDuel(duel.id, body));
+      const finished = await sendDuel(() => playDuel(duel.id, body)).catch((error: unknown) => {
+        if (!logRejected(error)) throw error;
+        // Das gespeicherte Protokoll taugt nicht: verwerfen, dieselbe Startlage neu spielen.
+        clearGame(key);
+        setResult(null);
+        throw new RequestError(error.status, error.code, UNREADABLE_MESSAGE);
+      });
       clearGame(key);
       onPlayed(finished);
       dataChanged();
@@ -65,6 +79,8 @@ export function MiniPlayForm(props: PlayProps & { list: TaskList; game: MiniGame
   const { duel, game, onClose } = props;
   const { formRef: ref, view: play } = useMiniPlay(props);
   const { result, busy, formError } = play;
+  useFocusSubmit(ref, play, result !== null || formError !== null);
+  useEffect(() => game.preload?.(), [game]);
 
   return (
     <>

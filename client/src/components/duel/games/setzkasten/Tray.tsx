@@ -29,6 +29,7 @@ interface Props {
 
 export function Tray({ ref, state, selected, drag, onPick }: Props) {
   const pieces = state.hand.filter((piece) => piece !== null);
+  const first = SLOTS.find((slot) => state.hand[slot] && canFit(state, slot));
   const sum = (side: 'width' | 'height') => pieces.reduce((total, piece) => total + piece[side], 0);
   const cells = { '--breiten': sum('width') || 1, '--hoehen': sum('height') || 1 } as CSSProperties;
   return (
@@ -43,6 +44,7 @@ export function Tray({ ref, state, selected, drag, onPick }: Props) {
             key={slot}
             type="button"
             data-slot={slot}
+            data-autofocus={slot === first || undefined}
             className={fits ? 'wg-ablage__platz' : 'wg-ablage__platz is-stuck'}
             aria-label={label(piece, fits)}
             aria-pressed={selected === slot}
