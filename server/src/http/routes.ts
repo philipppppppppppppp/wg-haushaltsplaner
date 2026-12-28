@@ -87,9 +87,17 @@ export function secret(min: number, max: number, message: string) {
   return z.string({ error: message }).refine(between(min, max), { error: message });
 }
 
-/** Kalendertag JJJJ-MM-TT, den es wirklich gibt. */
+/** Außerhalb davon ist es ein Tippfehler, und Tagesrechnungen verlassen die vier Stellen. */
+const FIRST_DAY = '2000-01-01';
+const LAST_DAY = '2099-12-31';
+
+/** Kalendertag JJJJ-MM-TT, den es wirklich gibt, in den Jahren 2000 bis 2099. */
 export function calendarDay(message = 'Bitte wähle ein gültiges Datum.') {
-  return z.iso.date({ error: message });
+  return z.iso
+    .date({ error: message })
+    .refine((day) => day >= FIRST_DAY && day <= LAST_DAY, {
+      error: 'Bitte wähle ein Datum zwischen 2000 und 2099.',
+    });
 }
 
 /** `requireAuth` und `requireWg` als eine Middleware, damit die Handler ihre Typen behalten. */
