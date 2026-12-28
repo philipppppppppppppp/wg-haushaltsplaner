@@ -1,0 +1,83 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Gleichheit > kommt für feste Startzahlen auf feste Endwerte 1`] = `
+[
+  [
+    "zeit",
+    2400,
+    764,
+    "740,0,2400,380,1400,2400",
+  ],
+  [
+    "zeit",
+    2400,
+    1192,
+    "370,800,2400,740,400,2400",
+  ],
+  [
+    "zeit",
+    2400,
+    871,
+    "1180,0,2400,80,1400,2400",
+  ],
+]
+`;
+
+exports[`jede Karte gegen jede > ergibt die festgehaltene Tabelle 1`] = `
+[
+  [
+    "elefant",
+    "offen",
+    "offen",
+    "offen",
+    "offen",
+    "offen",
+    "links 81",
+  ],
+  [
+    "pferd",
+    "offen",
+    "beide weg",
+    "links 27",
+    "rechts 6",
+    "rechts 30",
+    "offen",
+  ],
+  [
+    "enten",
+    "offen",
+    "links 25",
+    "beide weg",
+    "rechts 10",
+    "rechts 26",
+    "rechts 100",
+  ],
+  [
+    "kanone",
+    "offen",
+    "links 6",
+    "links 29",
+    "beide weg",
+    "rechts 20",
+    "offen",
+  ],
+  [
+    "katze",
+    "offen",
+    "links 30",
+    "links 39",
+    "links 20",
+    "offen",
+    "offen",
+  ],
+  [
+    "falle",
+    "rechts 81",
+    "rechts 50",
+    "links 100",
+    "offen",
+    "rechts 64",
+    "offen",
+  ],
+]
+`;

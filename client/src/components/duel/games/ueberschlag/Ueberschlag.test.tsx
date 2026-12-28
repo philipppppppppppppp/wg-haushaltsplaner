@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createRide, decode, score, STEP } from 'spiele/ueberschlag';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadImages } from './images';
 import { RIDES } from '../../../../../../spiele/src/ueberschlag/solutions.fixture';
 import { GameFrame } from '../GameFrame';
 import { findGame, type MiniGameEntry } from '../registry';
@@ -11,7 +12,9 @@ import Ueberschlag from './Ueberschlag';
 
 vi.mock('./images', () => ({
   SOURCES: {},
-  loadImages: () => Promise.resolve(new Proxy({}, { get: (_, key) => (key === 'then' ? undefined : {}) })),
+  loadImages: vi.fn(() =>
+    Promise.resolve(new Proxy({}, { get: (_, key) => (key === 'then' ? undefined : {}) })),
+  ),
 }));
 
 const drawn = vi.fn();
@@ -378,5 +381,23 @@ describe('Kamera, Gelände und Federung', () => {
     expect(spring.offset).toBeLessThan(0);
     for (let i = 0; i < 300; i += 1) settleSpring(spring, STEP);
     expect(Math.abs(spring.offset)).toBeLessThan(0.01);
+  });
+});
+
+describe('Überschlag ohne Bilder', () => {
+  it('fährt nicht los, solange ein Bild fehlt, und lädt auf Knopfdruck neu', async () => {
+    vi.mocked(loadImages).mockRejectedValueOnce(new Error('Bild fehlt'));
+    const { onScore } = await open();
+    expect(screen.getByRole('alert')).toHaveTextContent('Die Bilder konnten nicht geladen werden.');
+    space('keyDown');
+    expect(frames.size).toBe(0);
+    space('keyUp');
+    await act(async () =>
+      void fireEvent.click(screen.getByRole('button', { name: 'Noch einmal laden' })),
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+    space('keyDown');
+    play(20);
+    expect(steps(last(onScore))).toBeGreaterThan(0);
   });
 });

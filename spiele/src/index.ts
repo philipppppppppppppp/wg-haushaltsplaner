@@ -5,9 +5,10 @@
 import { score as endspiel } from './endspiel/index.js';
 import { score as fallobst } from './fallobst/index.js';
 import { score as setzkasten } from './setzkasten/index.js';
+import { score as troedelschlacht } from './troedelschlacht/index.js';
 import { score as ueberschlag } from './ueberschlag/index.js';
 
-const SCORERS = { setzkasten, endspiel, fallobst, ueberschlag };
+const SCORERS = { setzkasten, endspiel, fallobst, ueberschlag, troedelschlacht };
 
 export type GameId = keyof typeof SCORERS;
 

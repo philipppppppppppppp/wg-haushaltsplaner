@@ -1,13 +1,13 @@
 /* Fallobst: mit der Steinschleuder auf Gartenzwerge, auf Fotos aus dem Garten. */
 import { useEffect, useRef, useState } from 'react';
-import { Loading } from '../../../States';
+import { ImageNotice } from '../images';
 import type { GameProps } from '../types';
 import { byPointer } from '../lastInput';
 import { useAim } from './useAim';
 import { useStage } from './useStage';
 
 export default function Fallobst(props: GameProps) {
-  const { canvas, camera, party, news, turn, failed } = useStage(props);
+  const { canvas, camera, party, news, turn, images, retry } = useStage(props);
   const [spoken, setSpoken] = useState('');
   const controls = useAim(party, camera, setSpoken);
   const area = useRef<HTMLDivElement>(null);
@@ -33,9 +33,8 @@ export default function Fallobst(props: GameProps) {
       >
         <canvas ref={canvas} aria-hidden="true" />
       </div>
-      {failed && <p className="wg-obst__hinweis">Die Bilder konnten nicht geladen werden.</p>}
-      {!failed && !party && <Loading />}
-      {turn.ready && turn.shots === 0 && !failed && (
+      <ImageNotice state={images} onRetry={retry} />
+      {turn.ready && turn.shots === 0 && images === 'da' && (
         <p className="wg-obst__hinweis">Nach hinten ziehen und loslassen.</p>
       )}
       <p className="wg-sr-only" aria-live="polite">

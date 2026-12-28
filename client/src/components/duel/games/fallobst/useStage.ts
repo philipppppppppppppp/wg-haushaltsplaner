@@ -1,5 +1,6 @@
 /* Verbindet die Partie mit der Zeichenfläche: Größe, Bilder, Farben und Lebensdauer. */
 import { useEffect, useRef, useState } from 'react';
+import { loadGameImages, type ImageState } from '../images';
 import type { GameProps } from '../types';
 import { createCamera, type Camera } from './camera';
 import { drawScene, type View } from './draw';
@@ -33,7 +34,8 @@ export function useStage({ seed, log, onScore, onDone }: GameProps) {
   const [party, setParty] = useState<Party | null>(null);
   const [news, setNews] = useState('');
   const [turn, setTurn] = useState({ ready: false, shots: 0 });
-  const [failed, setFailed] = useState(false);
+  const [state, setState] = useState<ImageState>('laedt');
+  const retry = useRef<() => void>(() => {});
   // Protokoll und Startzahl gelten nur beim ersten Anzeigen.
   const [start] = useState(() => ({ seed, log }));
 
@@ -42,7 +44,6 @@ export function useStage({ seed, log, onScore, onDone }: GameProps) {
     let images: Images | null = null;
     let current: View | null = null;
     let colors: Colors | null = null;
-    let gone = false;
     const paint = (view: View) => {
       current = view;
       const ctx = element.getContext('2d');
@@ -68,20 +69,23 @@ export function useStage({ seed, log, onScore, onDone }: GameProps) {
     observer?.observe(element);
     created.start();
     created.redraw();
-    setParty(created);
-    loadImages().then(
+    // Geschossen wird erst, wenn man den Garten sieht.
+    const loading = loadGameImages(
+      loadImages,
       (loaded) => {
         images = loaded;
-        if (!gone) created.redraw();
+        created.redraw();
+        setParty(created);
       },
-      () => setFailed(true),
+      setState,
     );
+    retry.current = loading.retry;
     return () => {
-      gone = true;
+      loading.cancel();
       observer?.disconnect();
       created.stop();
     };
   }, [start, onScore, onDone]);
 
-  return { canvas, camera, party, news, turn, failed };
+  return { canvas, camera, party, news, turn, images: state, retry: () => retry.current() };
 }

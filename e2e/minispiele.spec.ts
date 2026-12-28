@@ -4,6 +4,7 @@
  */
 import type { Page } from '@playwright/test';
 import { score } from 'spiele/fallobst';
+import { score as marketScore } from 'spiele/troedelschlacht';
 import { score as rideScore } from 'spiele/ueberschlag';
 import {
   createTask,
@@ -233,6 +234,34 @@ test('200 % Schrift: Name, Punkte und „Beenden“ überlappen nicht @handy', a
   }
 });
 
+test('Trödelschlacht bei 200 % Schrift: das Feld behält 45 % der Bühne @handy', async ({
+  newFlat,
+}) => {
+  const { alva } = await flat(newFlat);
+  const page = alva.page;
+  await openDuels(page);
+  await page.getByRole('button', { name: /Trödelschlacht Figuren/ }).click();
+  const market = page.getByRole('dialog', { name: 'Trödelschlacht' });
+  await market.getByRole('button', { name: 'Üben' }).click();
+  await expect(market.getByRole('application')).toBeVisible();
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  for (const [width, height] of [
+    [320, 568],
+    [360, 640],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(async () => {
+        const field = (await market.getByRole('application').boundingBox())!;
+        const stage = (await page.locator('.wg-game__stage').boundingBox())!;
+        return field.height / stage.height;
+      })
+      .toBeGreaterThanOrEqual(0.45);
+    // Die Namen bleiben für Vorlesehilfen.
+    await expect(market.getByRole('button', { name: /[a-z].*, \d Kleingeld/ })).toHaveCount(3);
+  }
+});
+
 test('axe: Duelle-Seite, Spiel-Dialog und Spielrahmen @handy', async ({ newFlat }) => {
   const { alva } = await flat(newFlat);
   const page = alva.page;
@@ -378,3 +407,39 @@ async function moveByKeyboard(page: Page) {
   }
   throw new Error('Kein Zug möglich');
 }
+
+test('Trödelschlacht als Duell mit der Tastatur: Punkte wie nachgerechnet, axe @handy', async ({
+  newFlat,
+}) => {
+  const { alva } = await flat(newFlat);
+  const page = alva.page;
+  await openDuels(page);
+  await page.getByRole('button', { name: /Trödelschlacht Figuren/ }).click();
+  const market = page.getByRole('dialog', { name: 'Trödelschlacht' });
+  await market.getByRole('button', { name: 'Herausfordern' }).click();
+  const started = page.waitForResponse((response) => response.url().endsWith('/api/duels/runs'));
+  await page.getByRole('dialog', { name: 'Herausfordern' }).getByRole('button', { name: 'Spielen' }).click();
+  const { seed, runId } = (await (await started).json()) as { seed: number; runId: number };
+
+  const field = market.getByRole('application');
+  await expect(field).toBeFocused();
+  await expect(market.getByText('Karte wählen, dann auf deinen Tisch tippen.')).toBeVisible();
+  await page.keyboard.press('1');
+  await page.keyboard.press('Enter');
+  await expect(market.getByText(/ gesetzt\.$/)).toBeAttached();
+  await expect(market.getByText('1:58')).toBeVisible({ timeout: 10_000 });
+  await expectNoSevereAxe(page, 'Trödelschlacht');
+  await market.getByRole('button', { name: 'Beenden' }).press('Enter');
+  const question = page.getByRole('dialog', { name: /beenden\?$/ });
+  await expect(question).toBeVisible();
+  const saved = await page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key)!) as { log: string; score: number },
+    `wg-spiel:run-${runId}`,
+  );
+  expect(saved.score).toBe(marketScore(seed, saved.log));
+  await question.getByRole('button', { name: 'Beenden' }).press('Enter');
+  const form = page.getByRole('dialog', { name: 'Herausfordern' });
+  await expect(form.locator('.wg-score b')).toHaveText(String(saved.score));
+  await form.getByRole('button', { name: 'An Bodo schicken' }).click();
+  await expect(toast(page, 'Bodo ist herausgefordert.')).toBeVisible();
+});
