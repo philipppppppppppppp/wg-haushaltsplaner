@@ -276,7 +276,7 @@ Die Hülle bleibt immer im Dokument, nur `wg-toast` kommt und geht. Mit „Rück
 </div>
 ```
 
-Segment: große Text-Reiter mit Unterstrich, der Text beginnt an der linken Fluchtlinie (Tippziel mindestens 44 px). `wg-filter`: Rahmen mit Radius 12, gewählt in Tinte gefüllt; auch für Schnellvorschläge im Einkauf (dann ohne `aria-pressed`).
+Segment: große Text-Reiter, je 8 px Polster und 8 px Abstand; die Leiste steht um 8 px nach außen, so beginnen Text und Trennlinie auf der Fluchtlinie. Der Unterstrich steht nur unter dem Wort (Tippziel mindestens 44 px). `wg-chips--scroll` scrollt am Handy waagerecht, mit 20 px Rand an beiden Enden, und bricht ab 760 px um. „Erledigt“ im WG-Plan ist nur bei heute fälligen und überfälligen Aufgaben der Hauptknopf, sonst `wg-btn--secondary`. `wg-filter`: Rahmen mit Radius 12, gewählt in Tinte gefüllt; auch für Schnellvorschläge im Einkauf (dann ohne `aria-pressed`).
 
 ## Leer-, Lade- und Fehlerzustand
 

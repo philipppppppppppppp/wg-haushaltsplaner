@@ -83,13 +83,39 @@
   font-size: var(--wg-text-m);
   font-weight: 680;
 }
-@media (max-width: 480px) and (max-resolution: 1.5dppx) {
+@media (max-width: 480px) and (max-resolution: 1dppx) {
   .wg-hero {
     background-image: url('./fotos/kueche-breit-900.webp');
   }
 }
-/* Am Handy liegt die Kopfzeile durchsichtig über dem Foto und scrollt mit. */
+/*
+ * Handy: Das Foto ist so groß, dass das Regal mit den Tassen zwischen WG-Name und Überschrift
+ * steht. Die Abdunklung endet oben früh und beginnt unten erst knapp über der Überschrift.
+ */
 @media (max-width: 759px) {
+  .wg-hero {
+    min-height: calc(400px + env(safe-area-inset-top));
+    background-position: 46% 0;
+    background-size: auto max(100%, calc(440px + env(safe-area-inset-top)));
+  }
+  .wg-hero::before {
+    background:
+      linear-gradient(
+        var(--wg-shade-top) calc(44px + env(safe-area-inset-top)),
+        var(--wg-shade-none) calc(80px + env(safe-area-inset-top))
+      ),
+      linear-gradient(var(--wg-shade-dim), var(--wg-shade-dim));
+  }
+  .wg-hero__text {
+    padding-top: 40px;
+    background: linear-gradient(
+      var(--wg-shade-none),
+      var(--wg-shade-large) 36px,
+      var(--wg-shade-text) 80px,
+      var(--wg-shade-deep)
+    );
+  }
+  /* Am Handy liegt die Kopfzeile durchsichtig über dem Foto und scrollt mit. */
   .wg-app:has(.wg-page > .wg-dash:first-child .wg-hero) .wg-top {
     --wg-focus: var(--wg-on-hero);
     position: absolute;

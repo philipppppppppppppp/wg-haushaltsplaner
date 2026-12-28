@@ -219,6 +219,12 @@
     scrollbar-width: none;
   }
 }
+@media (min-width: 760px) {
+  .wg-chips--scroll {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
 
 /* Filter (Umschalter und Schnellvorschläge) */
 .wg-filter {
@@ -247,24 +253,28 @@
   color: var(--wg-bg);
 }
 
-/* Reiter */
+/*
+ * Reiter. 8 px Polster je Seite, dafür die Leiste um 8 px nach außen: So sind die Lücken
+ * zwischen den Wörtern gleich, und Wort und Linie stehen auf der Fluchtlinie.
+ */
 .wg-seg {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 24px;
-  box-shadow: inset 0 -1px var(--wg-line);
+  column-gap: 8px;
+  margin-inline: -8px;
+  background: linear-gradient(var(--wg-line), var(--wg-line)) bottom / calc(100% - 16px) 1px
+    no-repeat;
 }
 .wg-seg__btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  /* Bündig links: Ein kurzes Wort wie „Alle“ bleibt trotz 44 px Breite in der Flucht. */
   justify-content: flex-start;
   gap: 6px;
   min-height: var(--wg-tap);
   min-width: var(--wg-tap);
-  padding: 2.5px 0 0;
+  padding: 2.5px 8px;
   border: 0;
-  border-bottom: 2.5px solid transparent;
   background: none;
   color: var(--wg-muted);
   font-size: var(--wg-text-m);
@@ -274,8 +284,14 @@
   color: var(--wg-ink);
 }
 .wg-seg__btn[aria-pressed='true'] {
-  border-bottom-color: var(--wg-ink);
   color: var(--wg-ink);
+}
+/* Der Strich steht nur unter dem Wort. Als Rahmen bleibt er auch bei erzwungenen Farben. */
+.wg-seg__btn[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 8px 0;
+  border-bottom: 2.5px solid;
 }
 .wg-seg + * {
   margin-top: var(--wg-space-4);

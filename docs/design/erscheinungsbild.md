@@ -53,8 +53,9 @@ Eine Familie: **Hanken Grotesk** (variabel, 100 bis 900), selbst gehostet unter 
 
 Ausschnitt aus „Brown Photostudio 02“, Poly Haven, Lizenz CC0 1.0: <https://polyhaven.com/a/brown_photostudio_02>. Dateien und Quelle in `client/src/styles/fotos/`.
 
-- CSS-Hintergrund, reine Zierde. Die kleine Datei gilt bis 480 px Breite und bis 1,5-facher Dichte.
-- Die Abdunklung sichert den Kontrast unabhängig vom Bild: hinter Fließtext mindestens 0,58, hinter großer Schrift mindestens 0,45, oben für WG-Name und Knopf 0,6. Sie hängt am Text und wächst mit ihm. Im Dunkeln liegen zusätzlich 0,15 über dem ganzen Foto.
+- CSS-Hintergrund, reine Zierde. Die kleine Datei gilt bis 480 px Breite und bis 1,5-facher Dichte, im Kopf von „Mein Plan“ nur bei einfacher Dichte.
+- Handy, „Mein Plan“: Kopf mindestens 400 px hoch, Foto mindestens 440 px hoch, sodass das Regal mit den Tassen zwischen WG-Name und Überschrift steht. Die Abdunklung oben endet bei 80 px, die untere beginnt 40 px über der Überschrift.
+- Die Abdunklung sichert den Kontrast unabhängig vom Bild: hinter Fließtext mindestens 0,58, hinter großer Schrift mindestens 0,45, oben für WG-Name und Knopf 0,6 (am Handy auf den ersten 44 px). Sie hängt am Text und wächst mit ihm. Im Dunkeln liegen zusätzlich 0,15 über dem ganzen Foto.
 
 ## Formen und Aufbau
 

@@ -70,6 +70,6 @@ Nachgemessen am 28.12.2026 an Bildschirmfotos mit unsichtbarem Text (hellster Bi
 |---|---|---|
 | Überschrift auf „Mein Plan“ und „Anmelden“ | 3,60 | 3,00 |
 | Gruß, Satz und Zahlen | 5,35 | 4,50 |
-| WG-Name oben (Handy) | 5,27 | 4,50 |
+| WG-Name oben (Handy) | 5,34 | 4,50 |
 
 Nicht bewertet (von WCAG ausgenommen): deaktivierte Knöpfe (45 % Deckkraft), Trennlinien (`line`), die nicht gewählten Säulen und die Spuren der Balken (der Wert steht als Text daneben) sowie reine Zierde (Initialen auf dem Foto, Personenfarben neben ausgeschriebenen Namen, Schatten).
