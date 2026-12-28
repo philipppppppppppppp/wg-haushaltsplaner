@@ -2,6 +2,7 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import request from 'supertest';
 import { migrate, openDatabase } from '../db/database.js';
 import { apiApp, call } from './apiApp.js';
 
@@ -46,4 +47,25 @@ it('Q-SE-4: Gelöschtes steht danach nicht mehr in der Datenbankdatei', () => {
   db.close();
   expect(readFileSync(file).includes(marker)).toBe(false);
   rmSync(dir, { recursive: true, force: true });
+});
+
+it.each([
+  ['post', '/api/auth/logout', undefined],
+  ['post', '/api/auth/logout-all', undefined],
+  ['delete', '/api/account', { confirm: 'LÖSCHEN' }],
+] as const)('AK-A-3b: %s %s leert auch das __Host-Cookie der Produktion', async (method, url, body) => {
+  const api = apiApp({ env: { COOKIE_SECURE: 'true' } });
+  const person = api.user();
+  const res = await request(api.app)
+    [method](url)
+    .set('X-WG-Client', 'web')
+    .set('Cookie', `__Host-wg_session=${person.token}`)
+    .send(body);
+  expect(res.status).toBe(204);
+  const [cookie] = res.headers['set-cookie'] as unknown as string[];
+  expect(cookie).toMatch(/^__Host-wg_session=;/);
+  expect(cookie).toContain('Path=/;');
+  expect(cookie).toContain('Expires=Thu, 01 Jan 1970');
+  expect(cookie).toContain('Secure');
+  expect(cookie).not.toContain('Domain=');
 });
