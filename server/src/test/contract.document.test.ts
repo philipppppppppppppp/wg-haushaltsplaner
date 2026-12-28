@@ -1,5 +1,6 @@
 /** Prüft den Vertrag selbst: Beispiele, Pflichtangaben, Fehlercodes, verdeckte Züge. */
 import { readFileSync } from 'node:fs';
+import { GAME_IDS } from 'spiele';
 import { contract, validateAt, type MediaType } from './contract.js';
 
 const operations = Object.entries(contract.paths).flatMap(([path, methods]) =>
@@ -58,6 +59,10 @@ describe('Vertrag', () => {
     expect(ohneAk.map((o) => o.operationId)).toEqual([]);
   });
 
+  it('kennt genau die Minispiele aus dem Paket spiele/', () => {
+    expect(contract.components.schemas.MiniGameId!.enum).toEqual(GAME_IDS);
+  });
+
   it('führt jeden Fehlercode mit derselben Meldung in konventionen.md', () => {
     const doc = readFileSync(
       new URL('../../../docs/api/konventionen.md', import.meta.url),
@@ -77,7 +82,7 @@ describe('Vertrag', () => {
   });
 });
 
-describe('Verdeckte Duell-Züge (AK-F3-1d, AK-D-1b)', () => {
+describe('Verdeckte Duell-Züge, Protokolle und Punkte (AK-F3-1d, AK-D-1b)', () => {
   const listDuels = ['paths', '/api/duels', 'get', 'responses', '200', ...json];
   const example = contract.paths['/api/duels']!.get!.responses['200']!.content!['application/json']
     .example as { incoming: object[]; history: { result: object }[] };
@@ -92,6 +97,8 @@ describe('Verdeckte Duell-Züge (AK-F3-1d, AK-D-1b)', () => {
   it.each([
     ['Züge als eigenes Feld', { ...open, challengerMoves: ['rock', 'rock', 'rock'] }],
     ['ein Ergebnis mit Zügen', { ...open, result: example.history[0]!.result }],
+    ['Punkte als eigenes Feld', { ...open, challengerScore: 120 }],
+    ['ein Protokoll als eigenes Feld', { ...open, challengerLog: '000' }],
   ])('weist bei offenem Duell %s ab', (_name, duel) => {
     expect(leak(duel)).not.toEqual([]);
   });

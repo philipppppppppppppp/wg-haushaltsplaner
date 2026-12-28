@@ -50,6 +50,10 @@ function away(who: Person) {
 
 genericCases(log, ['duell']);
 
+it('AK-F3-4b: eine Startlage holen', async () => {
+  await log.check(post(cleo!, '/api/duels/runs', { game: 'setzkasten' }), 200);
+});
+
 it('AK-F3-2a, AK-F3-2b: spielen wertet aus und gibt die Aufgabe weiter', async () => {
   const duel = await challenge();
   const stakeTaskId = await task(ben!);

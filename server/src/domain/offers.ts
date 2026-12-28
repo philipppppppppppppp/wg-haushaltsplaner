@@ -1,12 +1,12 @@
 /**
  * Verfall offener Tausch-Angebote und Duelle (R5), an einer Stelle, damit Haushaltsplan, Tausch,
- * Duell und WG nichts voneinander importieren müssen. Duelle leben nie wieder auf (ihre Züge
- * werden dabei gelöscht), auch nicht durch ein Rückgängig.
+ * Duell und WG nichts voneinander importieren müssen. Duelle leben nie wieder auf (Züge bzw. Protokoll
+ * und Punkte werden dabei gelöscht), auch nicht durch ein Rückgängig.
  */
 import type { Db } from '../db/database.js';
 
-const EXPIRE_DUELS = `UPDATE duels SET status = 'expired', challenger_moves = NULL, resolved_at = ?
-  WHERE status = 'open'`;
+const EXPIRE_DUELS = `UPDATE duels SET status = 'expired', challenger_moves = NULL,
+  challenger_log = NULL, challenger_score = NULL, resolved_at = ? WHERE status = 'open'`;
 
 /**
  * Verfallen alle offenen Angebote und Duelle mit dieser Aufgabe.

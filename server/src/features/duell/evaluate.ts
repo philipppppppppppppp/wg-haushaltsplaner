@@ -51,3 +51,9 @@ export function evaluate(challenger: readonly Move[], opponent: readonly Move[])
   }
   return { rounds, challengerWins, opponentWins, winner };
 }
+
+/** R6 bei Minispielen: mehr Punkte gewinnt, bei Gleichstand niemand. */
+export function higherScore(challenger: number, opponent: number): Side | null {
+  if (challenger === opponent) return null;
+  return challenger > opponent ? 'challenger' : 'opponent';
+}
