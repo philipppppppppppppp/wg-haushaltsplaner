@@ -255,17 +255,19 @@ test('Endspiel üben mit der Tastatur: zwei Züge, beenden, axe @handy', async (
   const chess = page.getByRole('dialog', { name: 'Endspiel' });
   // Immer dieselbe Startlage: Ein Schachgebot würde sonst zufällig den Text der Leiste ändern.
   await page.evaluate(() => {
-    Math.random = () => 0;
+    Math.random = () => 25.5 / 2 ** 32;
   });
   await chess.getByRole('button', { name: 'Üben' }).click();
   await expect(chess.getByRole('grid')).toBeVisible();
   await expectNoSevereAxe(page, 'Endspiel');
 
-  for (const rest of ['Noch 11 Züge', 'Noch 10 Züge']) {
-    await moveByKeyboard(page);
-    await expect(chess.getByText(rest)).toBeVisible();
-    await expect(chess.getByRole('gridcell', { name: /letzter Zug/ })).toHaveCount(2);
-  }
+  // Erster Zug per Klick ein Feld nach vorn, der zweite mit der Tastatur.
+  await chess.getByRole('gridcell', { name: /^a6,/ }).click();
+  await chess.getByRole('gridcell', { name: /^a7,/ }).click();
+  await expect(chess.getByText('Noch 11 Züge')).toBeVisible();
+  await expect(chess.getByRole('gridcell', { name: /letzter Zug/ })).toHaveCount(2);
+  await moveByKeyboard(page);
+  await expect(chess.getByText('Noch 10 Züge')).toBeVisible();
   await chess.getByRole('button', { name: 'Beenden' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });

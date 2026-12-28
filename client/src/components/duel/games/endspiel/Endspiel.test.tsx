@@ -30,6 +30,13 @@ function open(log = '') {
 }
 
 const square = (name: string) => screen.getByRole('gridcell', { name: new RegExp(`^${name},`) });
+/** Antippen in der Feldmitte, Felder 100 × 100. */
+const tap = (field: string) =>
+  fireEvent.click(square(field), {
+    detail: 1,
+    clientX: (squareAt(field) % 8) * 100 + 50,
+    clientY: (7 - Math.floor(squareAt(field) / 8)) * 100 + 50,
+  });
 const news = () => screen.getByText((_, element) => element?.getAttribute('aria-live') === 'polite');
 const last = (onScore: ReturnType<typeof vi.fn>) =>
   onScore.mock.lastCall![0] as { log: string; score: number; rest: string };
@@ -98,11 +105,11 @@ describe('Endspiel mit Finger und Maus', () => {
   it('antippen, antippen; ein zweites Antippen hebt die Wahl auf', () => {
     const { onScore } = open();
     const { uci, from, to } = first();
-    fireEvent.click(square(name(from)), { detail: 1 });
-    fireEvent.click(square(name(from)), { detail: 1 });
+    tap(name(from));
+    tap(name(from));
     expect(square(name(from))).toHaveAttribute('aria-selected', 'false');
-    fireEvent.click(square(name(from)), { detail: 1 });
-    fireEvent.click(square(name(to)), { detail: 1 });
+    tap(name(from));
+    tap(name(to));
     expect(last(onScore).log).toBe(uci);
   });
 
@@ -133,13 +140,51 @@ describe('Endspiel mit Finger und Maus', () => {
   }
   const selected = () => square('a1').getAttribute('aria-selected');
 
-  it('Kopf: erst wählen, dann abwählen, nie ziehen', () => {
+  it('Doppeltipp auf den Kopf zieht nicht; später zieht derselbe Tipp', () => {
+    const now = vi.spyOn(Event.prototype, 'timeStamp', 'get').mockReturnValue(1000);
     const { onScore, at } = rook();
     fireEvent.click(square('a2'), at(0.6));
     expect(selected()).toBe('true');
+    now.mockReturnValue(1200);
     fireEvent.click(square('a2'), at(0.6));
     expect(selected()).toBe('false');
     expect(last(onScore).log).toBe('');
+    fireEvent.click(square('a2'), at(0.6));
+    now.mockReturnValue(1600);
+    fireEvent.click(square('a2'), at(0.6));
+    expect(last(onScore).log).toBe('a1a2');
+    now.mockRestore();
+  });
+
+  // Springer und Läufer ziehen nie gerade nach vorn: bei ihnen das nächste Feld schräg.
+  it.each([
+    ['König', 'K', 'e1', 'e2'],
+    ['Dame', 'Q', 'a1', 'a2'],
+    ['Turm', 'R', 'a1', 'a2'],
+    ['Bauer', 'P', 'a2', 'a3'],
+    ['Läufer', 'B', 'c1', 'd2'],
+    ['Springer', 'N', 'b1', 'c3'],
+  ])('%s wählen und die Mitte des Zielfelds davor antippen', (_, piece, from, to) => {
+    const boards: Record<string, string> = {
+      K: '4k3/8/8/8/8/8/7P/4K3',
+      Q: '4k3/8/8/8/8/8/8/Q3K3',
+      R: '4k3/8/8/8/8/8/8/R3K3',
+      P: '4k3/8/8/8/8/8/P7/4K3',
+      B: '4k3/8/8/8/8/8/7P/2B1K3',
+      N: '4k3/8/8/8/8/8/7P/1N2K3',
+    };
+    test.fen = `${boards[piece]!} w - - 0 1`;
+    const { onScore } = open();
+    const rect = { left: 0, top: 0, width: 800, height: 800 } as DOMRect;
+    vi.spyOn(screen.getByRole('grid'), 'getBoundingClientRect').mockReturnValue(rect);
+    const center = (field: string) => ({
+      detail: 1,
+      clientX: (squareAt(field) % 8) * 100 + 50,
+      clientY: (7 - Math.floor(squareAt(field) / 8)) * 100 + 50,
+    });
+    fireEvent.click(square(from), center(from));
+    fireEvent.click(square(to), center(to));
+    expect(last(onScore).log).toBe(from + to);
   });
 
   it.each([
@@ -176,20 +221,20 @@ describe('Umwandlung, Schach und Ende', () => {
   it('fragt nach der Figur; Escape bricht ab', async () => {
     test.fen = '8/P6k/8/8/8/8/8/4K3 w - - 0 1';
     const { actor, onScore } = open();
-    fireEvent.click(square('a7'), { detail: 1 });
-    fireEvent.click(square('a8'), { detail: 1 });
+    tap('a7');
+    tap('a8');
     expect(screen.getByRole('button', { name: 'Dame' })).toHaveFocus();
     await actor.keyboard('{Escape}');
     expect(screen.queryByRole('group', { name: 'Bauer umwandeln' })).toBeNull();
     expect(last(onScore).log).toBe('');
-    fireEvent.click(square('a7'), { detail: 1 });
-    fireEvent.click(square('a8'), { detail: 1 });
+    tap('a7');
+    tap('a8');
     // Ein Tipp daneben schließt die Wahl, ohne zu ziehen.
-    fireEvent.click(square('e1'), { detail: 1 });
+    tap('e1');
     expect(screen.queryByRole('group', { name: 'Bauer umwandeln' })).toBeNull();
     expect(square('e1')).toHaveAttribute('aria-selected', 'false');
-    fireEvent.click(square('a7'), { detail: 1 });
-    fireEvent.click(square('a8'), { detail: 1 });
+    tap('a7');
+    tap('a8');
     await actor.click(screen.getByRole('button', { name: 'Springer' }));
     expect(last(onScore).log).toBe('a7a8n');
   });
@@ -197,8 +242,8 @@ describe('Umwandlung, Schach und Ende', () => {
   it('Matt: ein Satz zum Ende', () => {
     test.fen = '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1';
     const { onDone } = open();
-    fireEvent.click(square('d1'), { detail: 1 });
-    fireEvent.click(square('d8'), { detail: 1 });
+    tap('d1');
+    tap('d8');
     expect(onDone).toHaveBeenCalledWith('d1d8', 'Matt im 1. Zug.');
     expect(square('g8')).toHaveAccessibleName('g8, schwarzer König, im Schach');
   });

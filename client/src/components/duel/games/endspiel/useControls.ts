@@ -4,6 +4,7 @@
  */
 import {
   useEffect,
+  useRef,
   useState,
   type KeyboardEvent,
   type MouseEvent,
@@ -19,6 +20,19 @@ const ARROWS: Partial<Record<string, readonly [number, number]>> = {
   ArrowUp: [0, 1],
   ArrowDown: [0, -1],
 };
+
+/** Doppeltippen: so schnell und so nah (Pixel) zieht der zweite Tipp nach dem Wählen nicht. */
+const DOUBLE_MS = 350;
+const DOUBLE_PX = 16;
+
+interface Tap {
+  at: number;
+  x: number;
+  y: number;
+}
+
+const isDouble = (last: Tap, tap: Tap) =>
+  tap.at - last.at < DOUBLE_MS && Math.hypot(tap.x - last.x, tap.y - last.y) < DOUBLE_PX;
 
 const clamp = (value: number) => Math.min(Math.max(value, 0), 7);
 
@@ -36,6 +50,8 @@ export function useControls(
   const [selected, setSelected] = useState<number | null>(null);
   const [cursor, setCursor] = useState(home);
   const [promoting, setPromoting] = useState<Choice[] | null>(null);
+  /** Wann und wo zuletzt angetippt und gewählt wurde. */
+  const chosen = useRef({ at: -Infinity, x: 0, y: 0 });
   const movable = (square: number) => open.some((choice) => choice.from === square);
   const between = (from: number, to: number) =>
     open.filter((choice) => choice.from === from && choice.to === to);
@@ -85,14 +101,20 @@ export function useControls(
     // Ein Tipp neben die offene Umwandlungswahl schließt sie.
     if (promoting) return setPromoting(null);
     setCursor(square);
-    const own = pointer
-      ? figureAt(square, event.clientX, event.clientY)
-      : movable(square)
-        ? square
-        : null;
-    // Ein Tipp auf die gewählte Figur, auch auf ihren Kopf, zieht nie.
-    if (selected !== null && own !== selected && attempt(selected, square)) return;
-    setSelected(own === selected ? null : own);
+    const tap = { at: event.timeStamp, x: event.clientX, y: event.clientY };
+    const double = pointer && isDouble(chosen.current, tap);
+    // Ein erlaubtes Zielfeld geht vor, auch wenn der Kopf der gewählten Figur hineinragt.
+    if (selected !== null && !double && attempt(selected, square)) return;
+    const next = pick(square, pointer, tap.x, tap.y);
+    if (pointer && next !== null) chosen.current = tap;
+    setSelected(next);
+  }
+
+  /** Die angetippte Figur; dieselbe noch einmal (Feld oder Kopf) wählt ab. */
+  function pick(square: number, pointer: boolean, x: number, y: number): number | null {
+    let own = movable(square) ? square : null;
+    if (pointer) own = figureAt(square, x, y);
+    return own === selected ? null : own;
   }
 
   function onKeyDown(event: KeyboardEvent) {
