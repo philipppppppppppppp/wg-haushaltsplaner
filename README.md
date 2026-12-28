@@ -25,7 +25,8 @@ Stand 28.12.2026:
 - **M0 (Planung und Grundgerüst): fertig.** Anforderungen, Design, Sicherheitskonzept, API-Vertrag, Monorepo und automatische Prüfungen.
 - **M1 (Anmeldung, Haushaltsplan, Tausch): fertig.** Konto anlegen, WG gründen oder beitreten, Aufgaben anlegen, abhaken, pausieren, löschen, Aufgaben tauschen. [Integrationstest](docs/qa/integrationstests/m1.md).
 - **M2 (Duell-Minispiel): fertig.** Schere, Stein, Papier um Aufgaben, mit verdeckten Zügen. [Integrationstest](docs/qa/integrationstests/m2.md).
-- **M3 (Kosten, Ausgleich, Einkaufsliste): fertig.** Ausgaben erfassen, ändern, löschen und je Monat auswerten; Salden und Vorschläge, wer wem wie viel überweist; gemeinsame Einkaufsliste, die sich als Ausgabe abrechnen lässt. [Integrationstest](docs/qa/integrationstests/m3.md), zwei kleine Darstellungsmängel sind offen ([#63](https://github.com/philipppppppppppppp/wg-haushaltsplaner/issues/63)).
+- **M3 (Kosten, Ausgleich, Einkaufsliste): fertig.** Ausgaben erfassen, ändern, löschen und je Monat auswerten; Salden und Vorschläge, wer wem wie viel überweist; gemeinsame Einkaufsliste, die sich als Ausgabe abrechnen lässt. [Integrationstest](docs/qa/integrationstests/m3.md).
+- **Neues Erscheinungsbild (Meilenstein 7):** „Zuhause“ mit Küchenfoto, neuer Schrift und ruhigen Listen ([Beschreibung](docs/design/erscheinungsbild.md), [Entscheidung 0003](docs/entscheidungen/0003-erscheinungsbild-zuhause.md)).
 - **Als Nächstes M4:** Anwesenheit eintragen, Datenschutz und Datenexport, WG- und Kontoverwaltung, Anmeldung mit Apple und Google, Apps für iOS und Android, Gesamttest.
 
 Noch nicht geprüft: Safari/WebKit, echte Handys und Vorleseprogramme.

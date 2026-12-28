@@ -105,7 +105,7 @@ Fragt Windows dabei, ob Node.js im Netzwerk erreichbar sein darf, kannst du „A
 
 Öffne [http://localhost:5173](http://localhost:5173) (oder klicke im Terminal mit gedrückter Strg- bzw. Cmd-Taste auf die Adresse).
 
-![Anmeldeseite des WG-Planers mit den Feldern E-Mail und Passwort und dem Knopf „Anmelden“](bilder/anmelden.png)
+![Anmeldeseite des WG-Planers: links ein Küchenfoto mit dem Namen „WG-Planer“, rechts die Felder E-Mail und Passwort und der Knopf „Anmelden“](bilder/anmelden.png)
 
 Melde dich mit einem der Demo-Konten an. Die Personen sind erfunden.
 
@@ -116,7 +116,7 @@ Melde dich mit einem der Demo-Konten an. Die Personen sind erfunden.
 
 **Geklappt hat es, wenn** du „Hallo Anna“ und ihre Aufgaben siehst:
 
-![„Mein Plan“ von Anna: links die Navigation mit Kosten und Einkauf, in der Mitte die Zahlen zu offenen Aufgaben und ein Tauschangebot von Jonas, rechts „Dein Saldo“, die Einkaufsliste und „Zuletzt erledigt“](bilder/mein-plan.png)
+![„Mein Plan“ von Anna: links die Navigation und unten der Name der WG, oben ein Küchenfoto mit „Heute ist eine Aufgabe dran“, darunter ein Tauschangebot von Jonas und „Meine Aufgaben“, rechts „Dein Saldo“ und die Einkaufsliste](bilder/mein-plan.png)
 
 ### App beenden
 
@@ -194,7 +194,7 @@ Für die Beträge unten brauchst du **frisch angelegte** Demo-Daten ([zurückset
 - [ ] **Ansehen:** als **Anna** „Kosten“ anklicken. Erwartet: oben „… bisher 2.722,51 € ausgegeben“ mit dem Namen des laufenden Monats, darunter die Ausgaben dieses und des letzten Monats, bei jeder „dein Teil …“.
 - [ ] **Filtern:** auf „Lebensmittel“ klicken. Erwartet: nur Einkäufe von Lebensmitteln, beim laufenden Monat die Summe 102,17 €. Dann „Alle“ und ganz unten „Ältere Monate anzeigen (4)“. Erwartet: Es kommen vier weitere Monate dazu.
 - [ ] **Auswertung:** oben „Übersicht“. Erwartet: „Gesamt“ 2.722,51 €, „Dein Anteil“ 684,15 €, „Ohne Miete“ 322,51 €, dazu Balken nach Kategorie und danach, wer bezahlt hat. Klick auf eine andere Säule unter „Letzte 6 Monate ohne Miete“: Die Zahlen wechseln zu diesem Monat.
-- [ ] **Ausgabe erfassen:** oben „Ausgabe“ (mit dem Plus) → Betrag `10,00`, Wofür „Kaffee“, unter „Aufgeteilt auf“ **Tim** abwählen → „Ausgabe speichern“. Erwartet: „10,00 € für „Kaffee“ erfasst.“ Unter „Ausgaben“ steht „Kaffee“ mit „dein Teil 3,34 €“ (10 € lassen sich nicht glatt durch drei teilen, einer zahlt einen Cent mehr).
+- [ ] **Ausgabe erfassen:** oben „Neue Ausgabe“ → Betrag `10,00`, Wofür „Kaffee“, unter „Aufgeteilt auf“ **Tim** abwählen → „Ausgabe speichern“. Erwartet: „10,00 € für „Kaffee“ erfasst.“ Unter „Ausgaben“ steht „Kaffee“ mit „dein Teil 3,34 €“ (10 € lassen sich nicht glatt durch drei teilen, einer zahlt einen Cent mehr).
 - [ ] **Ändern:** die Zeile „Kaffee“ anklicken. Erwartet: die gespeicherten Anteile 3,34 €, 3,33 €, 3,33 €. Betrag auf `12` ändern → „Speichern“. Erwartet: „Ausgabe gespeichert.“, dein Teil ist jetzt 4,00 €.
 - [ ] **Löschen:** „Kaffee“ anklicken → „Ausgabe löschen“ → „Löschen“. Erwartet: „Ausgabe gelöscht.“ Mit „Rückgängig“ ist sie wieder da. Danach noch einmal löschen, damit die nächsten Beträge stimmen.
 
@@ -211,8 +211,8 @@ Die App überweist kein Geld. „Bezahlt“ heißt nur: Ihr habt das außerhalb 
 
 ### Einkaufsliste
 
-- [ ] **Hinzufügen:** als **Anna** „Einkauf“ → bei „Was fehlt?“ `Milch`, bei „Menge“ `2 l` → Knopf mit dem Plus („Hinzufügen“). Erwartet: „Milch“ steht unter „Noch zu kaufen“.
-- [ ] **Schnellvorschlag:** eines der Wörter mit Plus darüber anklicken, zum Beispiel „Eier“. Erwartet: „Eier steht auf der Liste.“
+- [ ] **Hinzufügen:** als **Anna** „Einkauf“ → bei „Was fehlt?“ `Milch`, bei „Menge“ `2 l` → „Hinzufügen“. Erwartet: „Milch“ steht unter „Noch zu kaufen“.
+- [ ] **Schnellvorschlag:** eines der vorgeschlagenen Wörter darüber anklicken, zum Beispiel „Eier“. Erwartet: „Eier steht auf der Liste.“
 - [ ] **In den Korb:** den Kreis links neben „Milch“ anklicken. Erwartet: „Milch“ steht unter „Im Korb“. Jonas sieht das in seinem Fenster unter „Einkauf“ auch.
 - [ ] **Entfernen:** das **×** bei „Tomaten“ → „Entfernen“. Erwartet: „Von der Liste entfernt.“ Mit „Rückgängig“ sind die Tomaten wieder da.
 - [ ] **Liste hat sich inzwischen geändert:** als **Anna** „Einkauf abrechnen“ anklicken und das Fenster mit dem Betrag offen lassen. Als **Jonas** „Hafermilch“ in den Korb legen. Zurück zu **Anna**: Betrag `12,50` eintragen → „Abrechnen“. Erwartet: Es wird noch nichts gebucht. Du liest „Der Korb hat sich geändert. …“, und „Hafermilch“ steht jetzt mit in der Aufzählung.
@@ -225,14 +225,14 @@ Die App überweist kein Geld. „Bezahlt“ heißt nur: Ihr habt das außerhalb 
 - [ ] Im Fenster von Jonas: „Mehr“ → „Abmelden“. Dann „Neu hier? Konto anlegen“ mit erfundenen Angaben (zum Beispiel `test@wg.local`, Passwort mit mindestens 8 Zeichen; häufige wie `test1234` oder `passwort1` lehnt die App ab). Erwartet: „Hallo …! Wo wohnst du?“
 - [ ] Unter „Neue WG gründen“ einen Namen eintragen → „WG gründen“. Erwartet: ein Einladungscode und der Knopf „Los geht’s“.
 - [ ] „Los geht’s“. Erwartet: eine leere WG mit „Noch keine Aufgaben“ und „Hol deine WG dazu“. Lass dieses private Fenster so stehen und merke dir den Einladungscode.
-- [ ] **Zweite Person tritt bei:** Im normalen Fenster (Anna): „Mehr“ → „Abmelden“, ein weiteres Konto anlegen (zum Beispiel `test2@wg.local`), unter „Einer WG beitreten“ den Code eintragen → „Beitreten“. Dann zurück ins private Fenster wechseln, **ohne** neu zu laden. Erwartet: Nach einem Moment ist auf „Mein Plan“ die Karte „Hol deine WG dazu“ verschwunden, und unter „WG-Plan“ → „Neue Aufgabe“ lässt sich die neue Person bei „Wer fängt an?“ auswählen. (Ausweg: neu laden.) Danach kannst du dich im normalen Fenster wieder als Anna anmelden.
+- [ ] **Zweite Person tritt bei:** Im normalen Fenster (Anna): „Mehr“ → „Abmelden“, ein weiteres Konto anlegen (zum Beispiel `test2@wg.local`), unter „Einer WG beitreten“ den Code eintragen → „Beitreten“. Dann zurück ins private Fenster wechseln, **ohne** neu zu laden. Erwartet: Nach einem Moment ist auf „Mein Plan“ der Abschnitt „Hol deine WG dazu“ verschwunden, und unter „WG-Plan“ → „Neue Aufgabe“ lässt sich die neue Person bei „Wer fängt an?“ auswählen. (Ausweg: neu laden.) Danach kannst du dich im normalen Fenster wieder als Anna anmelden.
 
 ### Aussehen
 
 - [ ] **Hell und Dunkel:** „Mehr“ → „Darstellung“ → „Dunkel“, dann „Hell“, dann „System“. Erwartet: Die Farben wechseln sofort. Die Wahl bleibt nach dem Neuladen.
 - [ ] **Handy-Ansicht:** das Browserfenster ganz schmal ziehen, oder F12 drücken und dann Strg+Umschalt+M (Mac, Chrome: Cmd+Option+I, dann Cmd+Umschalt+M). Erwartet: Die Navigation ist unten mit „Mein Plan“, „WG-Plan“, „Kosten“, „Einkauf“ und „Mehr“. „Duelle“ und „Tausch“ findest du unter „Mehr“. Nichts ragt seitlich heraus.
 
-<img src="bilder/handy.png" width="260" alt="Handy-Ansicht von „Mein Plan“ mit Tauschangebot und der Navigation mit fünf Punkten am unteren Rand">
+<img src="bilder/handy.png" width="260" alt="Handy-Ansicht von „Mein Plan“ mit Küchenfoto, darunter ein Tauschangebot von Jonas, am unteren Rand die Navigation mit fünf Punkten">
 
 ### Das fehlt noch und ist kein Fehler
 
@@ -243,8 +243,6 @@ Diese Teile kommen in späteren Schritten:
 - Anmeldung mit Apple oder Google
 - Verwaltung von WG und Konto unter „Mehr“ (dort gibt es bisher Abmelden und Darstellung, am Handy auch Duelle und Tausch)
 - Apps für iPhone und Android
-
-**Schon bekannt** ([Issue #63](https://github.com/philipppppppppppppp/wg-haushaltsplaner/issues/63)), du musst es nicht melden: Am schmalen Bildschirm ist unter „Kosten“ → „Übersicht“ der gewählte Monat in der oberen Knopfreihe erst nach seitlichem Schieben zu sehen, und bei sehr schmalen Fenstern bricht das Wort „Ausgleich“ um.
 
 ## 6 Probleme und Lösungen
 
@@ -310,4 +308,4 @@ Dafür brauchst du ein kostenloses GitHub-Konto.
 
 ---
 
-*Stand 28.12.2026. Die Befehle wurden in einer frischen Kopie des Projekts unter Linux ausgeführt und die Testliste in Chrome per Skript durchgeklickt (der Fensterwechsel wurde dabei nachgestellt). Auch das Aktualisieren einer Kopie vom Stand M2 und das Zurücksetzen wurden ausprobiert, mit Git im Terminal und durch Löschen des Ordners, nicht mit den Knöpfen in VS Code. Unter Windows und macOS prüft ein automatischer Lauf auf GitHub `npm install`, `npm run db:seed` und `npm run dev`. Die Installationsprogramme und die Klickwege in VS Code wurden nicht an einem echten Rechner nachgespielt.*
+*Stand 28.12.2026. Die Befehle wurden in einer frischen Kopie des Projekts unter Linux ausgeführt und die Testliste in Chrome per Skript durchgeklickt (der Fensterwechsel wurde dabei nachgestellt). Auch das Aktualisieren einer Kopie vom Stand M2 und das Zurücksetzen wurden ausprobiert, mit Git im Terminal und durch Löschen des Ordners, nicht mit den Knöpfen in VS Code. Unter Windows und macOS prüft ein automatischer Lauf auf GitHub `npm install`, `npm run db:seed` und `npm run dev`. Die Installationsprogramme und die Klickwege in VS Code wurden nicht an einem echten Rechner nachgespielt. Nach dem neuen Erscheinungsbild wurden die Bilder und die Beschriftungen angepasst; die ganze Testliste wurde danach nicht noch einmal durchgeklickt.*
