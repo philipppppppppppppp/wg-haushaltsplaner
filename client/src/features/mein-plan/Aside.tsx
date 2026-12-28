@@ -4,7 +4,7 @@ import type { Overview } from '../../api/types';
 import { Avatar } from '../../components/Avatar';
 import { Card } from '../../components/Card';
 import { InviteCode } from '../../components/InviteCode';
-import { relativeDay } from '../../lib/format';
+import { formatRange, relativeDay } from '../../lib/format';
 import { formatEuro } from '../../lib/money';
 import { useWg } from '../../lib/wg';
 
@@ -72,12 +72,48 @@ function ShoppingLines({ overview }: { overview: Overview }) {
   );
 }
 
+/** Jetzt und in den nächsten 14 Tagen (so liefert es der Server). */
+function AwayLines({ overview }: { overview: Overview }) {
+  const { absences, today } = overview;
+  return (
+    <section className="wg-plain">
+      <div className="wg-section-head">
+        <h2>Wer ist weg?</h2>
+        <Link className="wg-link" to="/anwesenheit">
+          Anwesenheit
+        </Link>
+      </div>
+      {absences.length === 0 ? (
+        <p className="wg-muted">In den nächsten zwei Wochen sind alle da.</p>
+      ) : (
+        <ul className="wg-lines">
+          {absences.map(({ id, person, reason, from, to }) => (
+            <li key={id}>
+              <Avatar person={person} size="small" />
+              <div className="wg-item__text">
+                <span>
+                  <b>{person.name}</b>, {reason}
+                </span>
+                <span className="wg-meta">
+                  {from <= today ? 'gerade weg, ' : ''}
+                  {formatRange(from, to)}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export function Aside({ overview }: { overview: Overview }) {
   const { recentCompletions, today } = overview;
   return (
     <aside className="wg-dash__aside" aria-label="Aus der WG">
       <InviteCard />
       <BalanceCard cents={overview.balanceCents} />
+      <AwayLines overview={overview} />
       <ShoppingLines overview={overview} />
       <section className="wg-plain">
         <h2>Zuletzt erledigt</h2>

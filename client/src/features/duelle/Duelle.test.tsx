@@ -448,7 +448,7 @@ describe('Einbindung', () => {
   it('AK-F3-3a „Mehr“ führt zu den Duellen und nennt die offenen', async () => {
     server();
     const { actor } = renderApp('/mehr');
-    await actor.click(await screen.findByRole('link', { name: 'Zu den Duellen (1 für dich)' }));
+    await actor.click(await screen.findByRole('link', { name: /^Zu den Duellen \(1 für dich\)/ }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Duelle' })).toBeInTheDocument();
   });
 

@@ -129,10 +129,76 @@
   font-weight: 600;
 }
 
-/* Mehr: Einladungscode und Datenschutz */
-.wg-only-phone + .wg-columns {
-  margin-top: var(--wg-space-5);
+/* Mehr: Abschnitte ohne Flächen, getrennt durch Raum und Linien */
+.wg-more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
 }
+.wg-more section,
+.wg-more__side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wg-space-3);
+}
+.wg-more__side {
+  gap: 40px;
+}
+.wg-more section > .wg-link {
+  justify-self: start;
+}
+.wg-subhead {
+  margin-top: var(--wg-space-3);
+  color: var(--wg-muted);
+  font-size: var(--wg-text-s);
+}
+.wg-member-actions {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--wg-space-5);
+}
+.wg-member-row {
+  align-items: flex-start;
+}
+.wg-account {
+  margin-bottom: var(--wg-space-2);
+}
+.wg-signout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--wg-space-5);
+  row-gap: var(--wg-space-2);
+}
+.wg-menu {
+  border-block: 1px solid var(--wg-line);
+}
+@media (min-width: 760px) {
+  /* Die ausgeblendeten Handy-Zeilen hinterlassen keine doppelte Linie. */
+  .wg-menu > .wg-only-phone + li {
+    border-top: 0;
+  }
+}
+@media (min-width: 1000px) {
+  .wg-more {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-areas: 'wg menu' 'wg side';
+    grid-template-rows: auto 1fr;
+    column-gap: 56px;
+  }
+  .wg-more > .wg-menu {
+    grid-area: menu;
+  }
+  .wg-more__wg {
+    grid-area: wg;
+  }
+  .wg-more__side {
+    grid-area: side;
+  }
+}
+
+/* Einladungscode und Datenschutz */
 .wg-invite {
   display: flex;
   flex-wrap: wrap;
@@ -165,4 +231,88 @@
   gap: var(--wg-space-2);
   margin: 0 0 var(--wg-space-3);
   padding-left: var(--wg-space-5);
+}
+
+/* Datenschutz: Lesetext mit Linien zwischen den Teilen */
+.wg-privacy__part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--wg-space-2);
+  max-width: 38rem;
+  padding-block: var(--wg-space-5);
+}
+.wg-privacy__part + .wg-privacy__part {
+  border-top: 1px solid var(--wg-line);
+}
+.wg-privacy__part > .wg-btn {
+  margin-top: var(--wg-space-2);
+}
+
+/* „Meine Daten“: Angaben als Paare, je Art aufklappbar */
+.wg-facts {
+  display: grid;
+  gap: var(--wg-space-1);
+  margin: 0;
+}
+.wg-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--wg-space-4);
+}
+.wg-facts dt {
+  color: var(--wg-muted);
+}
+.wg-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.wg-details {
+  border-top: 1px solid var(--wg-line);
+}
+.wg-details + .wg-details {
+  margin-top: calc(-1 * var(--wg-space-3));
+}
+.wg-details summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--wg-space-3);
+  min-height: var(--wg-tap);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.wg-details summary::-webkit-details-marker {
+  display: none;
+}
+.wg-details summary > :first-child::after {
+  content: ' +';
+  color: var(--wg-muted);
+  font-weight: 400;
+}
+.wg-details[open] summary > :first-child::after {
+  content: ' −';
+}
+.wg-details ul {
+  display: grid;
+  gap: var(--wg-space-1);
+  margin: 0 0 var(--wg-space-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--wg-text-s);
+  overflow-wrap: anywhere;
+}
+.wg-details > p {
+  margin-bottom: var(--wg-space-3);
+}
+.wg-json {
+  max-height: 40dvh;
+  margin: 0 0 var(--wg-space-3);
+  padding: var(--wg-space-3);
+  overflow: auto;
+  border-radius: var(--wg-radius-m);
+  background: var(--wg-surface-2);
+  font-size: var(--wg-text-xs);
 }

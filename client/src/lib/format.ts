@@ -25,6 +25,21 @@ export function formatShortDate(isoDate: string): string {
   return `${WEEKDAYS[date.getUTCDay()]}., ${pad(date.getUTCDate())}.${pad(date.getUTCMonth() + 1)}.`;
 }
 
+/** Nach Kalendertagen verschoben. */
+export function addDays(isoDate: string, days: number): string {
+  return new Date(toUtc(isoDate).getTime() + days * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** 0 ist Sonntag, 6 Samstag. */
+export function weekday(isoDate: string): number {
+  return toUtc(isoDate).getUTCDay();
+}
+
+/** „Sa., 02.01. bis So., 03.01.“; ein einzelner Tag steht nur einmal. */
+export function formatRange(from: string, to: string): string {
+  return from === to ? formatShortDate(from) : `${formatShortDate(from)} bis ${formatShortDate(to)}`;
+}
+
 /** Kalendertag eines Zeitpunkts in der Zeitzone der WG. */
 export function localDate(instant: string): string {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date(instant));

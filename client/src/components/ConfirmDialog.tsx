@@ -10,12 +10,14 @@ interface Props {
   /** Ein Satz zu den Folgen. */
   text: string;
   confirmLabel: string;
+  /** Rot ist dem Löschen vorbehalten; anderes bestätigt man mit dem Hauptknopf. */
+  variant?: 'primary' | 'danger';
   onConfirm: () => Promise<void>;
   onClose: () => void;
 }
 
-/** Bestätigung vor dem Löschen (R10); „Abbrechen“ ist vorausgewählt. */
-export function ConfirmDialog({ title, text, confirmLabel, onConfirm, onClose }: Props) {
+/** Bestätigung vor dem Löschen (R10) und vor anderen Schritten mit Folgen; „Abbrechen“ ist vorausgewählt. */
+export function ConfirmDialog({ title, text, confirmLabel, variant = 'danger', onConfirm, onClose }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,7 +42,7 @@ export function ConfirmDialog({ title, text, confirmLabel, onConfirm, onClose }:
           <Button variant="ghost" onClick={onClose} data-autofocus>
             Abbrechen
           </Button>
-          <Button variant="danger" busy={busy} onClick={() => void confirm()}>
+          <Button variant={variant} busy={busy} onClick={() => void confirm()}>
             {confirmLabel}
           </Button>
         </div>

@@ -100,7 +100,7 @@ describe('Handy, Tablet, PC und Tastatur (US-M-1)', () => {
     await startHeading();
     const links = within(nav()).getAllByRole('link');
     expect(links.map((link) => link.getAttribute('href'))).toEqual(
-      AREAS.filter((area) => area.load).map((area) => area.path),
+      AREAS.filter((area) => area.load && area.placement !== 'sub').map((area) => area.path),
     );
     expect(links[0]).toHaveAttribute('aria-current', 'page');
     expect(within(screen.getByRole('banner')).getByText('WG Kastanie')).toBeInTheDocument();
@@ -114,6 +114,7 @@ describe('Handy, Tablet, PC und Tastatur (US-M-1)', () => {
     expect(screen.getByRole('link', { name: 'Zum Inhalt springen' })).toHaveFocus();
     await actor.tab();
     expect(within(nav()).getByRole('link', { name: 'Mein Plan' })).toHaveFocus();
+    await actor.tab();
     await actor.tab();
     await actor.tab();
     await actor.tab();

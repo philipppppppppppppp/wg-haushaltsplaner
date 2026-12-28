@@ -90,3 +90,24 @@
   border-radius: 4px;
   background: var(--wg-primary-soft);
 }
+
+/* Lange Namen kürzen, damit die Tage nicht aus dem Bild rutschen. */
+.wg-timeline__name {
+  display: inline-block;
+  max-width: 7.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+.wg-absences {
+  max-width: 720px;
+}
+/* Schnellwahl und Vorschläge im Dialog */
+.wg-form .wg-chips {
+  gap: var(--wg-space-2);
+}
+@media (max-width: 479px) {
+  .wg-timeline__name {
+    max-width: 4.5rem;
+  }
+}
