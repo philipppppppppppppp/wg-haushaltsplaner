@@ -8,6 +8,8 @@ import brettQuer from './endspiel/bilder/brett-quer.webp';
 import brett from './endspiel/bilder/brett.webp';
 import figuren from './endspiel/bilder/figuren.webp';
 import endspielPhoto from './endspiel/bilder/vorschau.webp';
+import fallobstPhoto from './fallobst/bilder/vorschau.webp';
+import { SOURCES as fallobstImages } from './fallobst/images';
 import kasten from './setzkasten/bilder/kasten.webp';
 import steine from './setzkasten/bilder/steine.webp';
 import tisch from './setzkasten/bilder/tisch.webp';
@@ -45,6 +47,7 @@ export type GameEntry = MiniGameEntry | MovesEntry;
 
 const loadSetzkasten = () => import('./setzkasten/Setzkasten');
 const loadEndspiel = () => import('./endspiel/Endspiel');
+const loadFallobst = () => import('./fallobst/Fallobst');
 
 /** Das `preload` eines Spiels: Code und Spielbilder holen. */
 function preloading(load: () => Promise<unknown>, images: readonly string[]): () => void {
@@ -85,6 +88,21 @@ export const GAMES: readonly GameEntry[] = [
     photoAlt: 'Schachfiguren aus Stein auf einem Brett',
     Component: lazy(loadEndspiel),
     preload: preloading(loadEndspiel, [brett, brettQuer, figuren]),
+  },
+  {
+    id: 'fallobst',
+    name: 'Fallobst',
+    text: 'Obst gegen Gartenzwerge',
+    rules: [
+      'Du hast fünf Schüsse mit der Steinschleuder.',
+      'Jeder umgeworfene Zwerg zählt 1000 Punkte, jede Kiste, Dose oder Schachtel 50.',
+      'Liegen alle Zwerge, zählt jeder übrige Schuss 500.',
+      'Mehr Punkte gewinnt.',
+    ],
+    photo: fallobstPhoto,
+    photoAlt: 'Gartenzwerge auf Kisten und Dosen, davor eine Steinschleuder mit einem Apfel',
+    Component: lazy(loadFallobst),
+    preload: preloading(loadFallobst, Object.values(fallobstImages)),
   },
   {
     id: 'ssp',

@@ -7,6 +7,8 @@ import { Loading } from '../../States';
 import type { MiniGameEntry } from './registry';
 import { loadGame, saveGame } from './storage';
 import type { GameScore } from './types';
+// Schon hier geladen, damit der Tipp auf „Üben“ mitgezählt wird.
+import './lastInput';
 import { useBackGuard } from './useBackGuard';
 
 interface Props {
@@ -20,7 +22,7 @@ interface Props {
   onFinish: (log: string, score: number) => void;
 }
 
-/** Wie lange der Zugewinn neben der Punktzahl steht. */
+/** Wie lange der Zugewinn an der Stelle des Wortes „Punkte“ steht. */
 const GAIN_MS = 1200;
 
 function useGain() {
@@ -76,16 +78,24 @@ function Bar({ titleId, name, state, gain, over, onEnd }: BarProps) {
         <p className="wg-meta">{state?.rest}</p>
       </div>
       <p className="wg-game__score">
-        <b>{points}</b> {unit(points, 'Punkt', 'Punkte')}
-        {gain && (
-          <span className="wg-game__gain" key={gain.at} aria-hidden="true">
-            +{gain.points}
+        <b>{points}</b>{' '}
+        {/* Der Zuwachs steht so lange an der Stelle des Wortes: Beide teilen sich einen Platz. */}
+        <span className="wg-game__unit">
+          <span className={gain ? 'is-covered' : undefined}>
+            {unit(points, 'Punkt', 'Punkte')}
           </span>
-        )}
+          {gain && (
+            <span className="wg-game__gain" key={gain.at} aria-hidden="true">
+              +{gain.points}
+            </span>
+          )}
+        </span>
       </p>
-      <Button small variant={over ? 'accent' : 'ghost'} onClick={onEnd}>
-        {over ? 'Zum Ergebnis' : 'Beenden'}
-      </Button>
+      <div className="wg-game__action">
+        <Button small variant={over ? 'accent' : 'ghost'} onClick={onEnd}>
+          {over ? 'Zum Ergebnis' : 'Beenden'}
+        </Button>
+      </div>
     </header>
   );
 }
@@ -95,12 +105,14 @@ export function GameFrame({ game, seed, storageKey, onLeave, onFinish }: Props) 
   const titleId = useId();
   const [asking, setAsking] = useState(false);
   const { log, current, shown, gain, end, onScore, onDone } = useGameState(storageKey);
-  const points = shown?.score ?? 0;
+  // Die Nachfrage nennt den Stand, der abgeschickt würde, auch wenn noch etwas fliegt.
+  const points = (asking ? shown?.settle?.() : undefined) ?? shown?.score ?? 0;
 
   function finish() {
-    const state = current.current ?? { log, score: 0 };
-    if (storageKey) saveGame(storageKey, { log: state.log, score: state.score, done: true });
-    onFinish(state.log, state.score);
+    const state: GameScore = current.current ?? { log, score: 0, rest: '' };
+    const total = state.settle?.() ?? state.score;
+    if (storageKey) saveGame(storageKey, { log: state.log, score: total, done: true });
+    onFinish(state.log, total);
   }
 
   /** Beenden, Escape und Zurück führen alle hierher. */

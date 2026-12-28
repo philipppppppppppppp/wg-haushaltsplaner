@@ -355,7 +355,7 @@ describe('Ansehen (US-F3-3)', () => {
   it('AK-F3-3a zeigt Spiele, offene Duelle und den Verlauf; Beendete lassen sich ansehen', async () => {
     const { actor } = await open();
     const games = screen.getByRole('heading', { name: 'Spiele' }).closest('section')!;
-    expect(within(games).getAllByRole('button')).toHaveLength(3);
+    expect(within(games).getAllByRole('button')).toHaveLength(4);
     expect(screen.getByText('Du gewinnst 1:0, vor 2 Tagen')).toBeInTheDocument();
     expect(screen.getByText('Abgelehnt, vor 4 Tagen')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /^Ansehen/ })).toHaveLength(1);

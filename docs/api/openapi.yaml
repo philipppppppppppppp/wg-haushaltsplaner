@@ -5691,6 +5691,7 @@ components:
       enum:
         - setzkasten
         - endspiel
+        - fallobst
     GameId:
       description: ssp ist Schere, Stein, Papier
       anyOf:

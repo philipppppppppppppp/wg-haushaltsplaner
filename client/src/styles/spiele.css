@@ -213,8 +213,8 @@ html:has(.wg-game[open]) {
   overflow: hidden;
 }
 .wg-game__bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--wg-space-2);
   padding: calc(var(--wg-space-2) + env(safe-area-inset-top))
@@ -224,8 +224,24 @@ html:has(.wg-game[open]) {
   background: var(--wg-bg);
   font-variant-numeric: tabular-nums;
 }
-.wg-game__bar > button {
-  justify-self: end;
+.wg-game__action {
+  display: flex;
+  justify-content: flex-end;
+}
+.wg-game__action > button {
+  white-space: nowrap;
+}
+/*
+ * Name und Knopf sind gleich breit, so stehen die Punkte in der Mitte. Wird die Leiste schmaler
+ * als 16em (große Schrift), nimmt der Name die ganze Zeile: (16em - 100%) wird dann positiv. Ohne
+ * Container-Abfrage, denn die wertet Chromium bei wachsender Schrift erst später neu aus.
+ */
+.wg-game__name,
+.wg-game__action {
+  flex: 1 1 0;
+}
+.wg-game__name {
+  flex-basis: clamp(0px, (16em - 100%) * 999, 100%);
 }
 .wg-game__name h2 {
   font-size: var(--wg-text-m);
@@ -235,7 +251,6 @@ html:has(.wg-game[open]) {
   line-height: 1.3;
 }
 .wg-game__score {
-  position: relative;
   text-align: center;
   font-size: var(--wg-text-s);
   line-height: 1.1;
@@ -244,35 +259,21 @@ html:has(.wg-game[open]) {
   display: block;
   font-size: var(--wg-text-xl);
 }
+.wg-game__unit {
+  display: inline-grid;
+  justify-items: center;
+  vertical-align: bottom;
+}
+.wg-game__unit > * {
+  grid-area: 1 / 1;
+}
+/* Unsichtbar, aber vorlesbar und mit seiner Breite, damit nichts springt. */
+.wg-game__unit > .is-covered {
+  opacity: 0;
+}
 .wg-game__gain {
-  position: absolute;
-  top: 0.15em;
-  left: calc(50% + 2.2rem);
-  font-size: var(--wg-text-m);
   font-weight: 700;
   white-space: nowrap;
-}
-/*
- * Große Schrift auf schmalem Bildschirm (em wächst mit): Name in eine eigene Zeile, darunter
- * Punkte und „Beenden“.
- */
-@container wg-spielrahmen (max-width: 18em) {
-  .wg-game__bar {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .wg-game__name {
-    grid-column: 1 / -1;
-  }
-  .wg-game__score {
-    justify-self: start;
-    text-align: left;
-  }
-  .wg-game__score b {
-    display: inline;
-  }
-  .wg-game__gain {
-    left: calc(100% + var(--wg-space-2));
-  }
 }
 .wg-game__end {
   padding: var(--wg-space-2) var(--wg-space-4);
@@ -650,4 +651,46 @@ button.wg-ablage__platz {
     border-radius: var(--wg-radius-m);
     background: var(--wg-surface);
   }
+}
+
+/* Fallobst: Das Foto füllt die Fläche, gezeichnet wird auf eine Zeichenfläche. */
+.wg-obst {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+.wg-obst__flaeche {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.wg-obst__flaeche:active {
+  cursor: grabbing;
+}
+.wg-obst__flaeche:focus-visible {
+  outline: 3px solid var(--wg-focus);
+  outline-offset: -3px;
+}
+.wg-obst__flaeche[data-zeiger]:focus-visible {
+  outline: none;
+}
+.wg-obst__flaeche canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wg-obst__hinweis {
+  position: absolute;
+  left: 50%;
+  top: var(--wg-space-4);
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--wg-space-4));
+  padding: var(--wg-space-2) var(--wg-space-4);
+  border-radius: var(--wg-radius-m);
+  background: var(--wg-surface);
+  color: var(--wg-ink);
+  text-align: center;
+  pointer-events: none;
 }

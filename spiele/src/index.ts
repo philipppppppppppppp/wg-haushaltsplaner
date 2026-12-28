@@ -3,9 +3,10 @@
  * unter src/ und eine Zeile in SCORERS (dazu sein Name im Enum des API-Vertrags).
  */
 import { score as endspiel } from './endspiel/index.js';
+import { score as fallobst } from './fallobst/index.js';
 import { score as setzkasten } from './setzkasten/index.js';
 
-const SCORERS = { setzkasten, endspiel };
+const SCORERS = { setzkasten, endspiel, fallobst };
 
 export type GameId = keyof typeof SCORERS;
 
