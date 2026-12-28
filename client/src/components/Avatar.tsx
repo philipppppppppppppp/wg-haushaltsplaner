@@ -7,7 +7,7 @@ export interface AvatarPerson {
   former?: boolean;
 }
 
-function memberClass(person: AvatarPerson): string {
+export function memberClass(person: AvatarPerson): string {
   const index = MEMBER_COLORS.indexOf(person.color.toLowerCase());
   return person.former ? 'wg-member-former' : `wg-member-${Math.max(index, 0) + 1}`;
 }

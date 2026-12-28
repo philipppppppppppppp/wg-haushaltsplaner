@@ -81,6 +81,8 @@ describe('Handy, Tablet, PC und Tastatur (US-M-1)', () => {
     await actor.tab();
     await actor.tab();
     await actor.tab();
+    await actor.tab();
+    await actor.tab();
     await actor.keyboard('{Enter}');
     expect(await screen.findByRole('heading', { name: 'Mehr' })).toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveFocus();

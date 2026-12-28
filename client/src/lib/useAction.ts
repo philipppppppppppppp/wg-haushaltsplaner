@@ -1,4 +1,4 @@
-/* Aktionen auf Knopfdruck: nie doppelt, immer mit Meldung, danach neu laden. */
+/* Aktionen auf Knopfdruck: nie doppelt, mit Meldung bei Erfolg oder Fehler, danach neu laden. */
 import { useCallback, useRef, useState } from 'react';
 import { errorMessage, RequestError } from '../api/client';
 import { useToast, type ToastMessage } from '../components/toastContext';
@@ -35,12 +35,14 @@ export function useAction() {
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
 
   const run = useCallback(
-    async (key: string, action: () => Promise<ToastMessage>) => {
+    async (key: string, action: () => Promise<ToastMessage | undefined>) => {
       if (running.current.has(key)) return;
       running.current.add(key);
       setBusy(new Set(running.current));
       try {
-        showToast(await action());
+        const toast = await action();
+        // Ohne Meldung, wenn man das Ergebnis direkt sieht (z. B. „in den Korb“).
+        if (toast) showToast(toast);
       } catch (error) {
         showToast({ message: conflictMessage(error) });
       } finally {

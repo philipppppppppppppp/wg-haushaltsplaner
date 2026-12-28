@@ -60,3 +60,22 @@ export const INTERVALS = [
 export function intervalLabel(days: number): string {
   return INTERVALS.find(([value]) => value === days)?.[1] ?? `alle ${days} Tage`;
 }
+
+const MONTHS = [
+  'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+  'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember',
+];
+const SHORT_MONTHS = [
+  'Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni',
+  'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.',
+];
+
+/** „Dezember“ für „2026-12“. */
+export function monthName(month: string): string {
+  return MONTHS[Number(month.slice(5, 7)) - 1] ?? month;
+}
+
+/** „Dez.“ für „2026-12“. */
+export function shortMonthName(month: string): string {
+  return SHORT_MONTHS[Number(month.slice(5, 7)) - 1] ?? month;
+}
