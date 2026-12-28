@@ -22,7 +22,7 @@ import { Navigation } from './Navigation';
 type Page = { area: Area; Component: ComponentType };
 
 /** Erst wenn die erste Seite steht: Sonst bremst das Vorabladen ihre Daten und ihr Foto. */
-export const PRELOAD_AFTER_MS = 2000;
+const PRELOAD_AFTER_MS = 2000;
 
 /** Die übrigen Bereiche stehen beim ersten Antippen dann ohne Warten auf ihren Code da. */
 function usePreloadAreas(areas: readonly Area[]) {
