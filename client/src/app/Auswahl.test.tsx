@@ -7,7 +7,7 @@ import { bath, ben, fullWg, kitchen, offer, plants, swapList, task, taskList, tr
 import { fail, json, mockServer, renderApp } from '../test-utils';
 
 const flat = fullWg();
-const counterTitle = `${kitchen.title} · morgen`;
+const counterTitle = `${kitchen.title}, morgen`;
 const select = (label: string) => screen.getByLabelText<HTMLSelectElement>(label);
 const chosen = (label: string) => select(label).selectedOptions[0]!.textContent;
 const options = (label: string) =>
@@ -68,8 +68,8 @@ describe('Tausch-Dialog bei Rückkehr zum Fenster (#51)', () => {
     const { tasks } = await swapDialog();
     tasks([bath, trash, kitchen, task({ id: 77, title: 'Neu dazu' })]);
     await comeBack();
-    expect(options('Deine Aufgabe')).toContain('Neu dazu · heute');
-    expect(options('Deine Aufgabe')).not.toContain(`${plants.title} · Di., 05.01.`);
+    expect(options('Deine Aufgabe')).toContain('Neu dazu, heute');
+    expect(options('Deine Aufgabe')).not.toContain(`${plants.title}, Di., 05.01.`);
   });
 
   it('„Im Gegenzug“: eine weggefallene Gegenaufgabe wird nie still zu „Nichts“', async () => {
@@ -89,7 +89,7 @@ describe('Tausch-Dialog bei Rückkehr zum Fenster (#51)', () => {
 
   it.each([
     ['die Vorauswahl', null, bath, [trash, plants, kitchen]],
-    ['die gewählte Aufgabe', `${trash.title} · heute`, trash, [bath, plants, kitchen]],
+    ['die gewählte Aufgabe', `${trash.title}, heute`, trash, [bath, plants, kitchen]],
   ])('„Deine Aufgabe“: %s wird nicht durch eine andere ersetzt', async (_, pick, gone, rest) => {
     const { actor, server, tasks, send } = await swapDialog();
     if (pick) await actor.selectOptions(select('Deine Aufgabe'), pick);

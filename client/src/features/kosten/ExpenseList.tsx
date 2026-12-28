@@ -99,7 +99,6 @@ interface Actions {
 function Empty({ filtered, onCreate }: { filtered: boolean; onCreate: () => void }) {
   return (
     <EmptyState
-      icon="kosten"
       title="Keine Ausgaben"
       text={
         filtered

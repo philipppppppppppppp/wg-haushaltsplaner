@@ -169,7 +169,6 @@ export function ExpenseOverview({ onCreate }: { onCreate: () => void }) {
           <Totals stats={data} />
           {data.totalCents === 0 && (
             <EmptyState
-              icon="kosten"
               title={`Keine Ausgaben im ${monthName(data.month)}`}
               text="Erfasse eine Ausgabe, dann siehst du hier die Auswertung."
               action={<Button onClick={onCreate}>Ausgabe erfassen</Button>}

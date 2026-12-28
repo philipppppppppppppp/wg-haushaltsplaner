@@ -31,7 +31,6 @@ function Items({ list, onCheckout, ...actions }: Lists) {
         </div>
         {open.length === 0 ? (
           <EmptyState
-            icon="einkauf"
             title={cart.length > 0 ? 'Alles im Korb' : 'Liste ist leer'}
             text="Füge oben hinzu, was fehlt."
           />

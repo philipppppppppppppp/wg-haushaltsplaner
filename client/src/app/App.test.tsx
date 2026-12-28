@@ -66,7 +66,7 @@ describe('Handy, Tablet, PC und Tastatur (US-M-1)', () => {
       AREAS.filter((area) => area.load).map((area) => area.path),
     );
     expect(links[0]).toHaveAttribute('aria-current', 'page');
-    expect(within(nav()).getByText('WG Kastanie')).toBeInTheDocument();
+    expect(within(screen.getByRole('banner')).getByText('WG Kastanie')).toBeInTheDocument();
   });
 
   it('AK-M-1c bietet einen Sprunglink und setzt nach dem Seitenwechsel den Fokus auf den Inhalt', async () => {
@@ -86,7 +86,7 @@ describe('Handy, Tablet, PC und Tastatur (US-M-1)', () => {
     await actor.keyboard('{Enter}');
     expect(await screen.findByRole('heading', { name: 'Mehr' })).toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveFocus();
-    expect(document.title).toBe('Mehr · WG-Planer');
+    expect(document.title).toBe('Mehr – WG-Planer');
   });
 
   it('AK-M-1d zeigt beim Start den Ladezustand', () => {

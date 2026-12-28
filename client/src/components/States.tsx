@@ -2,7 +2,6 @@
 import type { ReactNode } from 'react';
 import { errorMessage, RequestError } from '../api/client';
 import { Button } from './Button';
-import { Icon, type IconName } from './Icons';
 
 export function Loading({ label = 'Lädt …' }: { label?: string }) {
   return (
@@ -28,16 +27,12 @@ interface EmptyProps {
   title: string;
   /** Erklärt den nächsten Schritt. */
   text: string;
-  icon?: IconName;
   action?: ReactNode;
 }
 
-export function EmptyState({ title, text, icon = 'plan', action }: EmptyProps) {
+export function EmptyState({ title, text, action }: EmptyProps) {
   return (
-    <div className="wg-card wg-state">
-      <div className="wg-state__icon">
-        <Icon name={icon} />
-      </div>
+    <div className="wg-state">
       <h3>{title}</h3>
       <p className="wg-muted">{text}</p>
       {action}
@@ -48,10 +43,7 @@ export function EmptyState({ title, text, icon = 'plan', action }: EmptyProps) {
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const offline = error instanceof RequestError && error.code === 'NETZ';
   return (
-    <div className="wg-card wg-state wg-state--error" role="alert">
-      <div className="wg-state__icon">
-        <Icon name="offline" />
-      </div>
+    <div className="wg-state wg-state--error" role="alert">
       <h3>{offline ? 'Keine Verbindung zum Server' : 'Das hat nicht geklappt'}</h3>
       <p className="wg-muted">
         {offline ? 'Prüfe dein Netz und versuche es erneut.' : errorMessage(error)}

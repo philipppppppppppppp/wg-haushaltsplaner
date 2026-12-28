@@ -1,5 +1,4 @@
 import { NavLink, useLocation } from 'react-router';
-import { Icon } from '../components/Icons';
 import { useRequestCounts, type RequestCounts } from '../lib/counts';
 import type { Area } from './areas';
 
@@ -11,10 +10,11 @@ function linkClass(area: Area, current: Area | undefined): string {
   return classes.join(' ');
 }
 
-function Badge({ count }: { count: number }) {
-  if (count === 0) return null;
+/** Klingelknopf am Ende der Zeile; er leuchtet und zeigt die Zahl, wenn etwas offen ist. */
+function Bell({ count }: { count: number }) {
+  if (count === 0) return <span className="wg-bell" aria-hidden="true" />;
   return (
-    <span className="wg-badge">
+    <span className="wg-bell wg-bell--on wg-badge">
       {count}
       <span className="wg-sr-only">{count === 1 ? ' offene Anfrage' : ' offene Anfragen'}</span>
     </span>
@@ -24,35 +24,28 @@ function Badge({ count }: { count: number }) {
 function AreaLink({ area, className, counts }: { area: Area; className: string; counts: RequestCounts }) {
   return (
     <NavLink className={className} to={area.path} end={area.path === '/'}>
-      <span className="wg-nav__icon">
-        <Icon name={area.icon} />
-      </span>
       <span className="wg-nav__label">{area.label}</span>
-      <Badge count={area.badge?.(counts) ?? 0} />
+      <Bell count={area.badge?.(counts) ?? 0} />
     </NavLink>
   );
 }
 
-export function Navigation({ areas, wgName }: { areas: readonly Area[]; wgName: string }) {
+export function Navigation({ areas }: { areas: readonly Area[] }) {
   const counts = useRequestCounts();
   const { pathname } = useLocation();
   const current = areas.find((area) => area.path === pathname);
   return (
     <nav className="wg-nav" aria-label="Hauptnavigation">
       <div className="wg-nav__brand">
-        <span className="wg-logo">
-          <Icon name="wg" />
-        </span>
-        <span className="wg-nav__brand-text">
-          <b>WG-Planer</b>
-          <span className="wg-meta">{wgName}</span>
-        </span>
+        <b className="wg-wordmark">WG-Planer</b>
       </div>
-      {areas
-        .filter((area) => area.placement !== 'sub')
-        .map((area) => (
-          <AreaLink key={area.id} area={area} counts={counts} className={linkClass(area, current)} />
-        ))}
+      <div className="wg-nav__board">
+        {areas
+          .filter((area) => area.placement !== 'sub')
+          .map((area) => (
+            <AreaLink key={area.id} area={area} counts={counts} className={linkClass(area, current)} />
+          ))}
+      </div>
     </nav>
   );
 }

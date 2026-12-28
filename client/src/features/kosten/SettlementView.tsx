@@ -174,7 +174,6 @@ export function SettlementView() {
             <h2>Wer schuldet wem?</h2>
             {data.suggestions.length === 0 ? (
               <EmptyState
-                icon="check"
                 title="Alles ausgeglichen"
                 text="Niemand schuldet gerade jemandem etwas."
               />

@@ -4,7 +4,6 @@
  * bei ihrem Eintrag nur diese eine Zeile.
  */
 import type { ComponentType } from 'react';
-import type { IconName } from '../components/Icons';
 import type { RequestCounts } from '../lib/counts';
 
 export type AreaId =
@@ -23,7 +22,6 @@ export interface Area {
   path: string;
   /** Beschriftung in der Navigation und Seitentitel. */
   label: string;
-  icon: IconName;
   /**
    * main: immer in der Navigation. extra: ab Tablet, am Handy über „Mehr“.
    * sub: nur über „Mehr“ erreichbar.
@@ -43,7 +41,6 @@ export const AREAS: readonly Area[] = [
     id: 'mein-plan',
     path: '/',
     label: 'Mein Plan',
-    icon: 'plan',
     placement: 'main',
     badge: (c) => c.incomingSwaps + c.incomingDuels,
     load: () => import('../features/mein-plan/MeinPlanPage'),
@@ -52,7 +49,6 @@ export const AREAS: readonly Area[] = [
     id: 'wg-plan',
     path: '/wg-plan',
     label: 'WG-Plan',
-    icon: 'wg',
     placement: 'main',
     load: () => import('../features/wg-plan/WgPlanPage'),
   },
@@ -60,7 +56,6 @@ export const AREAS: readonly Area[] = [
     id: 'kosten',
     path: '/kosten',
     label: 'Kosten',
-    icon: 'kosten',
     placement: 'main',
     load: () => import('../features/kosten/KostenPage'),
   },
@@ -68,7 +63,6 @@ export const AREAS: readonly Area[] = [
     id: 'einkauf',
     path: '/einkauf',
     label: 'Einkauf',
-    icon: 'einkauf',
     placement: 'main',
     narrow: true,
     load: () => import('../features/einkauf/EinkaufPage'),
@@ -77,7 +71,6 @@ export const AREAS: readonly Area[] = [
     id: 'anwesenheit',
     path: '/anwesenheit',
     label: 'Anwesenheit',
-    icon: 'anw',
     placement: 'extra',
     description: 'Wer ist wann nicht da?',
   },
@@ -85,7 +78,6 @@ export const AREAS: readonly Area[] = [
     id: 'duelle',
     path: '/duelle',
     label: 'Duelle',
-    icon: 'duel',
     placement: 'extra',
     description: 'Schere, Stein, Papier um Aufgaben',
     narrow: true,
@@ -96,7 +88,6 @@ export const AREAS: readonly Area[] = [
     id: 'tausch',
     path: '/tausch',
     label: 'Tausch',
-    icon: 'swap',
     placement: 'extra',
     description: 'Aufgaben untereinander tauschen',
     narrow: true,
@@ -107,7 +98,6 @@ export const AREAS: readonly Area[] = [
     id: 'datenschutz',
     path: '/datenschutz',
     label: 'Datenschutz',
-    icon: 'shield',
     placement: 'sub',
     narrow: true,
   },
@@ -115,7 +105,6 @@ export const AREAS: readonly Area[] = [
     id: 'mehr',
     path: '/mehr',
     label: 'Mehr',
-    icon: 'mehr',
     placement: 'main',
     load: () => import('../features/mehr/MehrPage'),
   },
