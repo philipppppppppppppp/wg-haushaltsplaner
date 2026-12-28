@@ -63,6 +63,9 @@ export function errorHandler(logger: Logger): ErrorRequestHandler {
       next(error);
       return;
     }
+    // Vom Ausliefern einer Datei können Cache-Regel und Typ schon gesetzt sein (412, 416, 404).
+    res.set('Cache-Control', 'no-store');
+    res.removeHeader('Content-Type');
     const known = toAppError(error);
     if (known) {
       send(res, known);

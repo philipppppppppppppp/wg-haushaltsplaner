@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -p tsconfig.json && vite build",
+    "build": "tsc -p tsconfig.json && vite build && node ../scripts/komprimiere.mjs dist",
     "preview": "vite preview",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
