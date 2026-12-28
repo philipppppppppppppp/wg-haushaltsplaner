@@ -339,6 +339,26 @@ describe('Überschlag bedienen', () => {
   });
 });
 
+describe('Überschlag zeichnen', () => {
+  it('skaliert jedes Bahnteil einmal und kopiert es danach nur noch', async () => {
+    const images = new Map<string | symbol, object>();
+    vi.mocked(loadImages).mockResolvedValueOnce(
+      new Proxy({} as Record<string, CanvasImageSource>, {
+        get: (_, key) => {
+          if (key === 'then') return undefined;
+          if (!images.has(key)) images.set(key, {});
+          return images.get(key);
+        },
+      }),
+    );
+    await open();
+    space('keyDown');
+    play(30);
+    const scaled = drawn.mock.calls.filter(([image]) => image === images.get('bahn-start'));
+    expect(scaled).toHaveLength(1);
+  });
+});
+
 describe('Kamera, Gelände und Federung', () => {
   it('hochkant etwa 65 cm, quer etwa 120 cm; bei Tempo voraus, ohne Bewegung nicht', () => {
     const tall = createCamera(780, 1400);

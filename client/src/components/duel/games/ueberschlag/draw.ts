@@ -23,29 +23,50 @@ const PARALLAX = 0.1;
 const FLOOR_AT = 4;
 /** So viele cm blendet das Parkettbild oben ein. */
 const FADE = 7;
+/** Ab diesem Anteil seiner Höhe deckt das Parkettbild ganz (etwas Luft für das Glätten). */
+const SOLID_FROM = 0.12;
 const TURN = 2 * Math.PI;
 
 const mod = (value: number, size: number) => ((value % size) + size) % size;
 
+interface Layer {
+  width: number;
+  height: number;
+  /** Ohne Durchsicht: Der Browser kopiert, statt jeden Bildpunkt zu mischen. */
+  opaque?: boolean;
+  /** Ab dieser Zeile des vorskalierten Bilds. */
+  from?: number;
+  quality?: ImageSmoothingQuality;
+}
+
+function prescale(source: CanvasImageSource, layer: Layer) {
+  const { width, height, opaque = false, from = 0, quality = 'high' } = layer;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height - from;
+  const ctx = canvas.getContext('2d', { alpha: !opaque });
+  if (ctx) {
+    ctx.imageSmoothingQuality = quality;
+    ctx.drawImage(source, 0, -from, width, height);
+  }
+  return canvas;
+}
+
 /** Vorskaliert, damit je Bild nur noch kopiert wird. */
 function createCache() {
-  const made = new Map<string, HTMLCanvasElement>();
-  return (name: string, source: CanvasImageSource, width: number, height: number) => {
-    let canvas = made.get(name);
-    if (!canvas || canvas.width !== width || canvas.height !== height) {
-      canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(source, 0, 0, width, height);
-      }
-      made.set(name, canvas);
+  const made = new Map<string, { key: string; canvas: HTMLCanvasElement }>();
+  return (name: string, source: CanvasImageSource, layer: Layer) => {
+    const key = `${layer.width}x${layer.height}`;
+    let entry = made.get(name);
+    if (entry?.key !== key) {
+      entry = { key, canvas: prescale(source, layer) };
+      made.set(name, entry);
     }
-    return canvas;
+    return entry.canvas;
   };
 }
+
+type Cache = ReturnType<typeof createCache>;
 
 interface Frame {
   ctx: CanvasRenderingContext2D;
@@ -58,12 +79,12 @@ interface Frame {
   calm: boolean;
 }
 
-function room({ ctx, camera, images, left, row, calm }: Frame, cache: ReturnType<typeof createCache>) {
+function room({ ctx, camera, images, left, row, calm }: Frame, cache: Cache) {
   const floor = camera.row + FLOOR_AT * camera.scale;
   const zoom = Math.max(floor / ROOM_FLOOR, camera.height / masse.raum.hoehe);
   const width = Math.round(masse.raum.breite * zoom);
   const height = Math.round(masse.raum.hoehe * zoom);
-  const image = cache('raum', images.raum!, width, height);
+  const image = cache('raum', images.raum!, { width, height, opaque: true });
   const top = Math.min(
     0,
     Math.round(floor - ROOM_FLOOR * zoom + (calm ? 0 : camera.lift * camera.scale * PARALLAX)),
@@ -78,24 +99,35 @@ function room({ ctx, camera, images, left, row, calm }: Frame, cache: ReturnType
   }
 }
 
-function floorboards({ ctx, camera, images, left, row }: Frame, cache: ReturnType<typeof createCache>) {
+function floorboards({ ctx, camera, images, left, row }: Frame, cache: Cache) {
   const { boden } = masse;
   const width = Math.round((boden.breite / boden.pxJeCm) * camera.scale);
   const height = Math.round((boden.hoehe / boden.pxJeCm) * camera.scale);
-  const image = cache('boden', images.boden!, width, height);
   const top = Math.round(row - boden.yOben * camera.scale);
-  for (let x = -mod(left, width); x < camera.width; x += width) ctx.drawImage(image, x, top);
+  // Nur der obere Rand blendet ein, darunter deckt das Parkett.
+  const solid = Math.ceil(height * SOLID_FROM);
+  const fade = cache('boden-rand', images.boden!, { width, height });
+  const floor = cache('boden', images.boden!, { width, height, opaque: true, from: solid });
+  for (let x = -mod(left, width); x < camera.width; x += width) {
+    ctx.drawImage(fade, 0, 0, width, solid, x, top, width, solid);
+    ctx.drawImage(floor, x, top + solid);
+  }
 }
 
-function track({ ctx, camera, images, left, row }: Frame, pieces: readonly Piece[]) {
+function track({ ctx, camera, images, left, row }: Frame, pieces: readonly Piece[], cache: Cache) {
   const { yOben, yUnten } = masse.bahn;
   const top = Math.round(row - yOben * camera.scale);
   const height = Math.round((yOben - yUnten) * camera.scale);
   for (const piece of pieces) {
-    const from = Math.round(piece.x * camera.scale) - left;
-    const to = Math.round((piece.x + piece.length) * camera.scale) - left;
-    if (to <= 0 || from >= camera.width) continue;
-    ctx.drawImage(images[`bahn-${piece.id}`]!, from, top, to - from, height);
+    const start = Math.round(piece.x * camera.scale);
+    const width = Math.round((piece.x + piece.length) * camera.scale) - start;
+    const from = start - left;
+    if (from + width <= 0 || from >= camera.width) continue;
+    const name = `bahn-${piece.id}`;
+    // Je nach Lage ist ein Teil einen Pixel breiter oder schmaler: je Breite ein eigenes Bild.
+    const slot = `${name}-${width - Math.round(piece.length * camera.scale)}`;
+    const image = cache(slot, images[name]!, { width, height, quality: 'low' });
+    ctx.drawImage(image, from, top);
   }
 }
 
@@ -198,7 +230,7 @@ export function createPainter(ctx: CanvasRenderingContext2D, images: Images, cal
     ctx.imageSmoothingQuality = 'low';
     room(frame, cache);
     floorboards(frame, cache);
-    track(frame, view.pieces);
+    track(frame, view.pieces, cache);
     shadow(frame, view);
     body(frame, view);
     wheels(frame, view);

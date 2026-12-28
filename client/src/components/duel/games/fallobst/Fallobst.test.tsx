@@ -98,6 +98,39 @@ function drag(shot: Shot) {
   fireEvent.pointerUp(area(), to);
 }
 
+describe('Fallobst zeichnen', () => {
+  it('skaliert das Bühnenfoto nur bei neuer Größe, nicht in jedem Bild', async () => {
+    const buehne = {};
+    vi.mocked(loadImages).mockResolvedValueOnce({
+      buehne,
+      gegenstaende: {},
+      schatten: {},
+      hinten: {},
+      vorn: {},
+    } as never);
+    let resize = () => {};
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resize = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const scaled = () => drawn.mock.calls.filter(([image]) => image === buehne).length;
+    await open();
+    fireEvent.keyDown(area(), { key: 'ArrowUp' });
+    fireEvent.keyDown(area(), { key: 'Enter' });
+    await wait(1000);
+    expect(scaled()).toBe(1);
+    act(() => resize());
+    expect(scaled()).toBe(2);
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('Fallobst bedienen', () => {
   it('zeigt Aufbau und Rest und zeichnet das Foto', async () => {
     const { onScore } = await open();
