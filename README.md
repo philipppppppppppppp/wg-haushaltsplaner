@@ -1,6 +1,6 @@
 # WG-Haushaltsplaner
 
-Eine App, mit der Wohngemeinschaften (3 bis 6 Personen) ihren Haushalt organisieren: Aufgaben, Kosten, Einkauf und Anwesenheit. Entwickelt im Uni-Kurs „Agentische Systementwicklung“, fast vollständig von 10 KI-Agenten (9 Fach-Agenten und ein Doku-Agent). Philipp gibt die Ziele vor, gibt frei und entscheidet.
+Eine App, mit der Wohngemeinschaften (3 bis 6 Personen) ihren Haushalt organisieren: Aufgaben, Kosten, Einkauf und Anwesenheit. Entwickelt im Uni-Kurs „Agentische Systementwicklung“, fast vollständig von 10 KI-Agenten (9 Fach-Agenten und ein Doku-Agent). Ein Koordinator startet sie und führt ihre Arbeit zusammen. Philipp gibt die Ziele vor, gibt frei und entscheidet.
 
 ![Mein Entwicklungsvorgehen](docs/bilder/entwicklungsvorgehen.png)
 
@@ -20,19 +20,22 @@ Dann [http://localhost:5173](http://localhost:5173) öffnen und mit dem erfunden
 
 ## Projektstand
 
-Stand 26.12.2026:
+Stand 28.12.2026:
 
 - **M0 (Planung und Grundgerüst): fertig.** Anforderungen, Design, Sicherheitskonzept, API-Vertrag, Monorepo und automatische Prüfungen.
-- **M1 (Anmeldung, Haushaltsplan, Tausch): fertig.** Konto anlegen, WG gründen oder beitreten, Aufgaben anlegen, abhaken, pausieren, löschen, Aufgaben tauschen. Der [Integrationstest ist protokolliert](docs/qa/integrationstests/m1.md).
-- **Als Nächstes M2:** das Duell-Minispiel.
-- **M3 und M4: offen.** Kosten, Einkauf, Anwesenheit, Datenschutz, Anmeldung mit Apple und Google, Apps für iOS und Android.
+- **M1 (Anmeldung, Haushaltsplan, Tausch): fertig.** Konto anlegen, WG gründen oder beitreten, Aufgaben anlegen, abhaken, pausieren, löschen, Aufgaben tauschen. [Integrationstest](docs/qa/integrationstests/m1.md).
+- **M2 (Duell-Minispiel): fertig.** Schere, Stein, Papier um Aufgaben, mit verdeckten Zügen. [Integrationstest](docs/qa/integrationstests/m2.md).
+- **M3 (Kosten, Ausgleich, Einkaufsliste): fertig.** Ausgaben erfassen, ändern, löschen und je Monat auswerten; Salden und Vorschläge, wer wem wie viel überweist; gemeinsame Einkaufsliste, die sich als Ausgabe abrechnen lässt. [Integrationstest](docs/qa/integrationstests/m3.md), zwei kleine Darstellungsmängel sind offen ([#63](https://github.com/philipppppppppppppp/wg-haushaltsplaner/issues/63)).
+- **Als Nächstes M4:** Anwesenheit eintragen, Datenschutz und Datenexport, WG- und Kontoverwaltung, Anmeldung mit Apple und Google, Apps für iOS und Android, Gesamttest.
+
+Noch nicht geprüft: Safari/WebKit, echte Handys und Vorleseprogramme.
 
 ## So wird hier entwickelt
 
 Jede Aufgabe durchläuft die 10 Schritte aus dem Schaubild oben:
 
 1. **Idee, Plan, Freigabe (Schritte 1–3):** Philipp legt Idee und Kriterien fest, der PM-Agent plant daraus Aufgaben, Philipp gibt sie frei.
-2. **Umsetzung (Schritte 4–5):** Ein Fach-Agent übernimmt ein Issue aus dem Board und arbeitet in einem eigenen Branch. Der Koordinator (Orchestrator) stimmt die Agenten ab.
+2. **Umsetzung (Schritte 4–5):** Ein Fach-Agent übernimmt ein Issue aus dem Board und arbeitet in einem eigenen Branch. Der Koordinator (Orchestrator) stimmt die Agenten ab; er zählt nicht zu den 10 und schreibt keinen Code.
 3. **Drei Qualitätskontrollen (Schritte 6–9):** automatische Tests und ISO-25010-Quality-Gate, Review durch QA- und Sicherheits-Agent, Merge durch den Koordinator (mit Philipps Erlaubnis, er kann jederzeit eingreifen).
 4. **Doku & Logbuch (Schritt 10):** Ergebnis und Learnings landen in `docs/logbuch.md`.
 
@@ -65,12 +68,12 @@ Wie diese Schritte in GitHub umgesetzt sind (Vorlagen, Labels, Board-Spalten, Pr
 
 ## Technik
 
-Client mit React, Vite und TypeScript; Server mit Node.js, Express und SQLite; Tests mit Vitest und Playwright. Die App-Store-Version über Capacitor folgt in Meilenstein M4.
+Client mit React, Vite und TypeScript; Server mit Node.js, Express und SQLite; Tests mit Vitest und Playwright. Die Apps für iOS und Android über Capacitor folgen in Meilenstein M4.
 
 ## Kursregeln
 
 - Philipp schreibt keinen Code selbst. Die Agenten liefern vollständige Dateien.
-- Es arbeiten kleinere KI-Modelle (kein Claude Opus/Fable, kein GPT Astra/Sol). Jeder Pull Request nennt das genutzte Modell.
+- Vorgabe: Es arbeiten kleinere KI-Modelle (kein Claude Opus/Fable, kein GPT Astra/Sol). Code, Tests und Doku schreiben in M3 Agenten mit Claude Sonnet 5.6. Offen gesagt: Die Koordination von M3 lief mit Claude Opus 5.6, das Einrichten des Repositorys mit Claude Opus 5.5 (siehe [Logbuch](docs/logbuch.md)). Jeder Pull Request nennt das genutzte Modell.
 - Kein Agent prüft seine eigene Arbeit.
 
 ## Lizenz
