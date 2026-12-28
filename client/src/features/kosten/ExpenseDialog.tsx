@@ -17,7 +17,7 @@ import { useMember } from '../../lib/session';
 import { staleErrors } from '../../lib/useHeldChoice';
 import { useSubmit, type FieldErrors } from '../../lib/useSubmit';
 import { useRefreshWgOnOpen, useWg } from '../../lib/wg';
-import { CATEGORIES } from './categories';
+import { CATEGORIES, categoryOf } from './categories';
 import { rememberPayer } from './lastPayer';
 import {
   toExpenseInput,
@@ -121,6 +121,11 @@ function useSave(expense: Expense | undefined, wgId: number) {
   };
 }
 
+/** Ohne eigenen Zweck trägt die Ausgabe den Kategorienamen und folgt ihm beim Wechsel (AK-F4-1c). */
+function ownTitle(expense: Expense): string {
+  return expense.title === categoryOf(expense.category).label ? '' : expense.title;
+}
+
 function TextFields({ expense, errors }: { expense?: Expense; errors: FieldErrors }) {
   return (
     <div className="wg-fields">
@@ -141,7 +146,7 @@ function TextFields({ expense, errors }: { expense?: Expense; errors: FieldError
         maxLength={60}
         placeholder="z. B. Wocheneinkauf"
         hint="Leer: Name der Kategorie"
-        defaultValue={expense?.title}
+        defaultValue={expense && ownTitle(expense)}
         error={errors.title}
       />
     </div>

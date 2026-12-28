@@ -311,6 +311,23 @@ describe('Erfassen und bearbeiten (US-F4-1)', () => {
     expect(mock.sent('POST /api/expenses')).toHaveLength(0);
   });
 
+  it('AK-F4-1c ohne eigenen Zweck folgt der Titel beim Bearbeiten der neuen Kategorie', async () => {
+    const plain = expense({ title: 'Lebensmittel' });
+    const { actor, server: mock } = await editDialog(
+      {
+        'GET /api/expenses': json({ ...page, months: [{ ...page.months[0]!, expenses: [plain] }] }),
+        'PUT /api/expenses/51': json(plain),
+      },
+      'Lebensmittel.*von dir',
+    );
+    expect(dialog().getByLabelText('Wofür?')).toHaveValue('');
+    await actor.click(dialog().getByRole('radio', { name: 'Haushalt' }));
+    await actor.click(dialog().getByRole('button', { name: 'Speichern' }));
+    await screen.findByText('Ausgabe gespeichert.');
+    expect(mock.sent('PUT /api/expenses/51')[0]?.body).toMatchObject({ category: 'household' });
+    expect(mock.sent('PUT /api/expenses/51')[0]?.body).not.toHaveProperty('title');
+  });
+
   it('AK-F4-1d zeigt die Anteile je Person', async () => {
     await editDialog();
     const shares = dialog().getByRole('list', { name: 'Gespeicherte Anteile' });
