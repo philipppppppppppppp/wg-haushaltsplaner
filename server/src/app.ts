@@ -4,8 +4,10 @@ import cookieParser from 'cookie-parser';
 import express, { Router, type Express } from 'express';
 import type { Config } from './config.js';
 import type { Db } from './db/database.js';
+import { anwesenheitRouter } from './features/anwesenheit/routes.js';
 import { aufteilungRouter } from './features/aufteilung/routes.js';
 import { authRouter } from './features/auth/routes.js';
+import { datenschutzRouter } from './features/datenschutz/routes.js';
 import { duellRouter } from './features/duell/routes.js';
 import { einkaufRouter } from './features/einkauf/routes.js';
 import { healthRouter } from './features/health/routes.js';
@@ -42,6 +44,8 @@ export const mountFeatureRoutes: MountRoutes = (api, guards, deps) => {
   api.use(kostenRouter(deps, guards)); // /expenses und /expense-stats
   api.use('/settlement', aufteilungRouter(deps, guards));
   api.use('/shopping', einkaufRouter(deps, guards));
+  api.use('/absences', anwesenheitRouter(deps, guards));
+  api.use('/account', datenschutzRouter(deps, guards));
   api.use('/overview', overviewRouter(deps, guards));
 };
 
