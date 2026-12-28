@@ -4,24 +4,20 @@
  */
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { MiniGameId } from '../../../api/types';
+import { CATALOG } from './catalog';
 import brettQuer from './endspiel/bilder/brett-quer.webp';
 import brett from './endspiel/bilder/brett.webp';
 import figuren from './endspiel/bilder/figuren.webp';
-import endspielPhoto from './endspiel/bilder/vorschau.webp';
-import fallobstPhoto from './fallobst/bilder/vorschau.webp';
 import { SOURCES as fallobstImages } from './fallobst/images';
 import kasten from './setzkasten/bilder/kasten.webp';
 import steine from './setzkasten/bilder/steine.webp';
 import tisch from './setzkasten/bilder/tisch.webp';
-import setzkastenPhoto from './setzkasten/bilder/vorschau.webp';
-import sspPhoto from './ssp/bilder/vorschau.webp';
 import { SOURCES as troedelImages } from './troedelschlacht/images';
-import troedelPhoto from './troedelschlacht/bilder/vorschau.webp';
 import type { GameProps } from './types';
-import ueberschlagPhoto from './ueberschlag/bilder/vorschau.webp';
 import { SOURCES as ueberschlagImages } from './ueberschlag/images';
 
 interface Info {
+  /** Name und Foto stehen in catalog.ts. */
   name: string;
   /** Eine Zeile unter dem Foto. */
   text: string;
@@ -67,7 +63,7 @@ function preloading(load: () => Promise<unknown>, images: readonly string[]): ()
 export const GAMES: readonly GameEntry[] = [
   {
     id: 'setzkasten',
-    name: 'Setzkasten',
+    ...CATALOG.setzkasten,
     text: 'Steine legen, Reihen räumen',
     rules: [
       'Lege die Steine in den Kasten.',
@@ -75,14 +71,13 @@ export const GAMES: readonly GameEntry[] = [
       'Nach 30 Teilen oder wenn nichts mehr passt, ist Schluss.',
       'Mehr Punkte gewinnt.',
     ],
-    photo: setzkastenPhoto,
     photoAlt: 'Holzkasten mit 8 mal 8 Fächern, teils mit Steinen belegt',
     Component: lazy(loadSetzkasten),
     preload: preloading(loadSetzkasten, [tisch, kasten, steine]),
   },
   {
     id: 'endspiel',
-    name: 'Endspiel',
+    ...CATALOG.endspiel,
     text: 'Schach, matt in zwölf Zügen',
     rules: [
       'Du spielst Weiß gegen den Rechner und hast zwölf Züge.',
@@ -90,7 +85,6 @@ export const GAMES: readonly GameEntry[] = [
       'Ohne Matt zählt, was du mehr schlägst, als du verlierst, bei Remis die Hälfte.',
       'Bist du selbst matt, gibt es nichts.',
     ],
-    photo: endspielPhoto,
     photoAlt: 'Schachfiguren aus Stein auf einem Brett',
     Component: lazy(loadEndspiel),
     // Nur das Brett zum Fenster (quer: breiter als die Fläche unter der Leiste hoch ist). Das
@@ -102,7 +96,7 @@ export const GAMES: readonly GameEntry[] = [
   },
   {
     id: 'fallobst',
-    name: 'Fallobst',
+    ...CATALOG.fallobst,
     text: 'Obst gegen Gartenzwerge',
     rules: [
       'Du hast fünf Schüsse mit der Steinschleuder.',
@@ -110,14 +104,13 @@ export const GAMES: readonly GameEntry[] = [
       'Liegen alle Zwerge, zählt jeder übrige Schuss 500.',
       'Mehr Punkte gewinnt.',
     ],
-    photo: fallobstPhoto,
     photoAlt: 'Gartenzwerge auf Kisten und Dosen, davor eine Steinschleuder mit einem Apfel',
     Component: lazy(loadFallobst),
     preload: preloading(loadFallobst, Object.values(fallobstImages)),
   },
   {
     id: 'ueberschlag',
-    name: 'Überschlag',
+    ...CATALOG.ueberschlag,
     text: 'Mit dem Holzauto über die Bahn',
     rules: [
       'Halten gibt Gas, in der Luft dreht Halten das Auto.',
@@ -126,14 +119,13 @@ export const GAMES: readonly GameEntry[] = [
         'Im Ziel gibt es 500 Punkte, für eine schnelle Fahrt mehr.',
       'Mehr Punkte gewinnt.',
     ],
-    photo: ueberschlagPhoto,
     photoAlt: 'Blaues Holzauto auf einer Holzbahn über Büchern und Bauklötzen',
     Component: lazy(loadUeberschlag),
     preload: preloading(loadUeberschlag, Object.values(ueberschlagImages)),
   },
   {
     id: 'troedelschlacht',
-    name: 'Trödelschlacht',
+    ...CATALOG.troedelschlacht,
     text: 'Figuren gegen Uhren, zwei Minuten',
     rules: [
       'Wähle eine Karte und setze die Figur auf deinen Tisch.',
@@ -141,21 +133,19 @@ export const GAMES: readonly GameEntry[] = [
       'Nach zwei Minuten ist Schluss, mit einer Tischuhr sofort.',
       'Umgeworfene und beschädigte Uhren zählen, mehr Punkte gewinnt.',
     ],
-    photo: troedelPhoto,
     photoAlt: 'Zwei Holztische mit Uhren und Figuren, verbunden durch zwei Bretter',
     Component: lazy(loadTroedelschlacht),
     preload: preloading(loadTroedelschlacht, Object.values(troedelImages)),
   },
   {
     id: 'ssp',
-    name: 'Schere, Stein, Papier',
+    ...CATALOG.ssp,
     text: 'Drei Züge, verdeckt gewählt',
     rules: [
       'Ihr wählt beide drei Züge im Voraus.',
       'Stein schlägt Schere, Schere schlägt Papier, Papier schlägt Stein.',
       'Wer mehr Runden gewinnt, gewinnt das Duell.',
     ],
-    photo: sspPhoto,
     photoAlt: 'Schere, Kiesel und zerknittertes Blatt auf einem Holztisch',
   },
 ];
