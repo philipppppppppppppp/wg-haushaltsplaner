@@ -415,7 +415,7 @@ test('Schrift und Foto kommen vom eigenen Server, keine Anfrage an fremde Adress
       if (url.protocol !== 'data:' && url.protocol !== 'blob:') requested.push(url);
     });
     page.on('response', (response) => {
-      if (/\.(woff2|webp)$/.test(response.url()) && response.status() >= 400) failed.push(response.url());
+      if (/\.(woff2|webp|avif)$/.test(response.url()) && response.status() >= 400) failed.push(response.url());
     });
   };
   const loadedFonts = (page: Page) =>
@@ -428,7 +428,7 @@ test('Schrift und Foto kommen vom eigenen Server, keine Anfrage an fremde Adress
   /** Lädt das Hintergrundbild des Elements noch einmal und liefert seine Breite (0: kaputt). */
   const photoWidth = (page: Page, selector: string) =>
     page.locator(selector).evaluate(async (element) => {
-      const source = /url\("([^"]+\.webp)"\)/.exec(getComputedStyle(element).backgroundImage)?.[1];
+      const source = /url\("([^"]+\.(?:webp|avif))"\)/.exec(getComputedStyle(element).backgroundImage)?.[1];
       if (!source) return 0;
       const image = new Image();
       image.src = source;
@@ -454,7 +454,7 @@ test('Schrift und Foto kommen vom eigenen Server, keine Anfrage an fremde Adress
     }
   }
   expect(requested.filter((url) => url.pathname.endsWith('.woff2')).length).toBeGreaterThan(0);
-  expect(requested.filter((url) => url.pathname.endsWith('.webp')).length).toBeGreaterThan(0);
+  expect(requested.filter((url) => /\.(webp|avif)$/.test(url.pathname)).length).toBeGreaterThan(0);
   expect(failed).toEqual([]);
   const own = new URL(baseURL!).origin;
   expect(requested.filter((url) => url.origin !== own).map(String)).toEqual([]);

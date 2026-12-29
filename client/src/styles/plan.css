@@ -83,9 +83,13 @@
   font-size: var(--wg-text-m);
   font-weight: 680;
 }
-@media (max-width: 480px) and (max-resolution: 1dppx) {
+/*
+ * Schmale Fenster zeigen nur die Mitte des Fotos und laden deshalb nur diese (#95): 253 px links
+ * und 297 px rechts fehlen, bei 46 % bleibt so jeder Bildpunkt an seiner Stelle.
+ */
+@media (max-width: 480px) {
   .wg-hero {
-    background-image: url('./fotos/kueche-breit-900.webp');
+    background-image: url('./fotos/kueche-breit-schmal.avif');
   }
 }
 /*

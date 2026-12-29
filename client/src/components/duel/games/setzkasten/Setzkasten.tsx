@@ -2,9 +2,9 @@
 import { useRef, type CSSProperties } from 'react';
 import type { GameProps } from '../types';
 import { Board } from './Board';
-import kasten from './bilder/kasten.webp';
-import steine from './bilder/steine.webp';
-import tisch from './bilder/tisch.webp';
+import kasten from './bilder/kasten.avif';
+import steine from './bilder/steine.avif';
+import tisch from './bilder/tisch.avif';
 import { STONE_CORE } from './geometry';
 import { PieceStones } from './Stones';
 import { Tray } from './Tray';

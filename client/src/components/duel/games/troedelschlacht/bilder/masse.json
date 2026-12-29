@@ -7,7 +7,7 @@
     "kameraGrad": 55.0
   },
   "buehne": {
-    "datei": "buehne.webp",
+    "datei": "buehne.avif",
     "breite": 2000,
     "hoehe": 1376,
     "x0": 640,
@@ -31,7 +31,7 @@
     "oben-links"
   ],
   "figuren": {
-    "datei": "figuren.webp",
+    "datei": "figuren.avif",
     "teile": {
       "elefant": [
         {
@@ -385,7 +385,7 @@
     "falle": "Bild 0 gespannt, Bild 1 zugeschnappt; Namen: elefant, pferd, ente, katze, kanone, falle"
   },
   "scheiben": {
-    "datei": "scheiben.webp",
+    "datei": "scheiben.avif",
     "durchmesserFach": [1.15, 1.5, 2.6, 3.8],
     "teile": {
       "spieler": [
@@ -459,7 +459,7 @@
     }
   },
   "uhren": {
-    "datei": "uhren.webp",
+    "datei": "uhren.avif",
     "teile": {
       "wecker": [
         {
@@ -508,7 +508,7 @@
     "fy": 19.0
   },
   "karten": {
-    "datei": "karten.webp",
+    "datei": "karten.avif",
     "breite": 240,
     "hoehe": 320,
     "teile": {
@@ -539,7 +539,7 @@
     }
   },
   "vorschau": {
-    "datei": "vorschau.webp",
+    "datei": "vorschau.avif",
     "breite": 720,
     "hoehe": 540
   }

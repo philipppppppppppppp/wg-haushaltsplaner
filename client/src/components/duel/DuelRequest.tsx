@@ -39,7 +39,15 @@ export function DuelRequest({ duel, actions, onPlay }: Props) {
         <p>
           {/* „Schere, Stein, Papier“ hat kein Foto an der Anfrage. */}
           {entry && game !== 'ssp' && (
-            <img className="wg-photo wg-request__photo" src={entry.photo} alt="" />
+            <img
+              className="wg-photo wg-request__photo"
+              src={entry.photo}
+              alt=""
+              width="720"
+              height="540"
+              loading="lazy"
+              decoding="async"
+            />
           )}
           <Chip tone="accent">
             <Icon name="duel" />

@@ -5,7 +5,7 @@
 import { requestEarly, type PathWith } from '../api/client';
 import { preload } from '../lib/preloadable';
 import { wasSignedIn } from '../lib/traces';
-import heroNarrow from '../styles/fotos/kueche-breit-900.webp';
+import heroNarrow from '../styles/fotos/kueche-breit-schmal.avif';
 import heroWide from '../styles/fotos/kueche-breit-1560.webp';
 import brandWide from '../styles/fotos/kueche-hoch-1600.webp';
 import brandNarrow from '../styles/fotos/kueche-hoch-900.webp';
@@ -14,7 +14,7 @@ import { AREAS, loadAuthPage, preloadArea, type Area } from './areas';
 /* Dieselben Abfragen wie im CSS (plan.css, konto.css), sonst lädt das Foto doppelt. */
 export const PHOTOS = {
   hero: {
-    narrowWhen: '(max-width: 480px) and (max-resolution: 1dppx)',
+    narrowWhen: '(max-width: 480px)',
     narrow: heroNarrow,
     wide: heroWide,
   },

@@ -35,6 +35,7 @@ function Games({ onOpen }: { onOpen: (game: GameEntry) => void }) {
               width="720"
               height="540"
               loading="lazy"
+              decoding="async"
             />
             <span className="wg-game-tile__name">{game.name}</span>
             <span className="wg-meta">{game.text}</span>
