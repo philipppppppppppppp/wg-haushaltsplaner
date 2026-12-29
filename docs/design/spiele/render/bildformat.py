@@ -36,7 +36,7 @@ AVIF = {
     "troedelschlacht/uhren": (78, "4:4:4"),
     "troedelschlacht/vorschau": (64, "4:2:0"),
     "ueberschlag/auto": (70, "4:4:4"),
-    "ueberschlag/bahnen": (55, "4:4:4"),
+    "ueberschlag/bahnen": (58, "4:4:4"),
     "ueberschlag/boden": (58, "4:4:4"),
     "ueberschlag/raeder": (80, "4:4:4"),
     "ueberschlag/raum": (60, "4:2:0"),
@@ -44,6 +44,8 @@ AVIF = {
     "kueche-breit-schmal": (72, "4:2:0"),
 }
 ALPHA = {"alpha:end-usage": "q", "alpha:cq-level": "10"}
+# Das grosse Sammelbild wird so rund 15 KB kleiner, ohne sichtbaren Unterschied.
+EXTRA = {"ueberschlag/bahnen": {"color:tune": "ssim"}}
 
 # Ueberschlag: Alle Bahnteile liegen in einem Bild. Jedes Teil hat rundum RAND Bildpunkte mit
 # seiner wiederholten Kante, damit beim Komprimieren nichts vom Nachbarn hineinlaeuft.
@@ -66,7 +68,7 @@ def speichern(bild, name, ordner=None):
     ziel.parent.mkdir(parents=True, exist_ok=True)
     durchsichtig = bild.mode == "RGBA"
     bild.save(ziel, "AVIF", quality=stufe, subsampling=abtastung, speed=2,
-              advanced=ALPHA if durchsichtig else {})
+              advanced={**(ALPHA if durchsichtig else {}), **EXTRA.get(name, {})})
     print(f"{ziel.relative_to(REPO)}: {ziel.stat().st_size / 1000:.0f} KB (q{stufe}, {abtastung})")
     return ziel
 
