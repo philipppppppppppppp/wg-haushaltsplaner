@@ -30,15 +30,38 @@ export interface View {
   trail: readonly { x: number; y: number }[];
 }
 
-function drawStage(ctx: CanvasRenderingContext2D, camera: Camera, images: Images) {
+/**
+ * Das Bühnenfoto einmal in Gerätepixeln: Es steht still, und jedes Bild neu zu skalieren kostet
+ * auf schwachen Geräten mehr als alles andere zusammen.
+ */
+export function createBackdrop(
+  target: { width: number; height: number },
+  ratio: number,
+  camera: Camera,
+  images: Images,
+): HTMLCanvasElement {
+  const layer = document.createElement('canvas');
+  layer.width = target.width;
+  layer.height = target.height;
+  const ctx = layer.getContext('2d');
   const { scale } = camera;
-  ctx.drawImage(
+  ctx?.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx?.drawImage(
     images.buehne,
     screenX(camera, -PHOTO.left),
     camera.table - PHOTO.above * scale,
     PHOTO.width * scale,
     PHOTO.height * scale,
   );
+  return layer;
+}
+
+/** Kopiert die Bühne Pixel für Pixel. */
+function drawStage(ctx: CanvasRenderingContext2D, backdrop: CanvasImageSource) {
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(backdrop, 0, 0);
+  ctx.restore();
 }
 
 /** Ein weicher Fleck auf der Tischplatte, Mitte und Maße in cm. */
@@ -148,8 +171,9 @@ export function drawScene(
   images: Images,
   colors: Colors,
   view: View,
+  backdrop: CanvasImageSource,
 ): void {
-  drawStage(ctx, camera, images);
+  drawStage(ctx, backdrop);
   const waiting = waitingPlaces(view.waiting, Math.max(0, worldX(camera, 0)));
   for (const item of [...waiting, ...view.items]) drawShadow(ctx, camera, images, item);
   // Die vorderste (nächste) zuletzt, damit sie vorn liegt.

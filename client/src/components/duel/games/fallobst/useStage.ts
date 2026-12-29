@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { loadGameImages, type ImageState } from '../images';
 import type { GameProps } from '../types';
 import { createCamera, type Camera } from './camera';
-import { drawScene, type View } from './draw';
+import { createBackdrop, drawScene, type View } from './draw';
 import { loadImages, type Images } from './images';
 import { createParty, type Party } from './party';
 import type { Colors } from './sling';
@@ -18,10 +18,12 @@ function colorsOf(element: Element): Colors {
   };
 }
 
+const pixelRatio = () => Math.min(2, window.devicePixelRatio || 1);
+
 /** Passt die Zeichenfläche an ihren Platz an und gibt die Kamera dazu. */
 function fit(canvas: HTMLCanvasElement): Camera {
   const { clientWidth: width, clientHeight: height } = canvas;
-  const ratio = Math.min(2, window.devicePixelRatio || 1);
+  const ratio = pixelRatio();
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   canvas.getContext('2d')?.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -44,12 +46,14 @@ export function useStage({ seed, log, onScore, onDone }: GameProps) {
     let images: Images | null = null;
     let current: View | null = null;
     let colors: Colors | null = null;
+    let backdrop: HTMLCanvasElement | null = null;
     const paint = (view: View) => {
       current = view;
       const ctx = element.getContext('2d');
-      if (!ctx || !images || !camera.current) return;
+      if (!ctx || !images || !camera.current || !element.width || !element.height) return;
       colors ??= colorsOf(element);
-      drawScene(ctx, camera.current, images, colors, view);
+      backdrop ??= createBackdrop(element, pixelRatio(), camera.current, images);
+      drawScene(ctx, camera.current, images, colors, view, backdrop);
     };
     const created = createParty({
       ...start,
@@ -62,6 +66,7 @@ export function useStage({ seed, log, onScore, onDone }: GameProps) {
     });
     const resize = () => {
       camera.current = fit(element);
+      backdrop = null;
       if (current) paint(current);
     };
     resize();

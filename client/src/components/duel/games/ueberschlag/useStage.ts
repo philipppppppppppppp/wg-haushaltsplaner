@@ -23,12 +23,14 @@ function createStage(canvas: HTMLCanvasElement, still: boolean) {
 
   return {
     paint,
+    release: () => painter?.clear(),
     /** Passt die Fläche an ihren Platz an. Wahr, wenn sich hoch und quer vertauscht haben. */
     fit() {
       const ratio = Math.min(2, window.devicePixelRatio || 1);
       const width = Math.round(canvas.clientWidth * ratio);
       const height = Math.round(canvas.clientHeight * ratio);
       const turned = camera.width > 1 && camera.width > camera.height !== width > height;
+      if (canvas.width !== width || canvas.height !== height) painter?.clear();
       canvas.width = width;
       canvas.height = height;
       camera = createCamera(width, height);
@@ -97,6 +99,7 @@ export function useStage({ seed, log, onScore, onDone }: GameProps) {
       document.removeEventListener('visibilitychange', hide);
       window.removeEventListener('pagehide', created.pause);
       created.stop();
+      stage.release();
     };
   }, [start, onScore, onDone]);
 
