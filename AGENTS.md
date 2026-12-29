@@ -17,7 +17,7 @@ Diese Datei gilt für alle Agenten im Projekt. GitHub Copilot lädt sie automati
 |---|---|
 | Hauptthread | Spricht mit Philipp, startet die Agenten nach den Aufträgen der Koordination, lädt hoch (Push, Pull Request) und merged nach der Merge-Regel. |
 | Koordinations-Agent (`orchestrator`) | Plant und verteilt die Aufgaben, schreibt die Aufträge, achtet auf Reihenfolge und Abhängigkeiten, löst Überschneidungen zwischen den Bereichen, nimmt Ergebnisse ab und führt den Stand. Er schreibt keinen Code und ersetzt kein Review. |
-| Bereichs-Subagenten | Arbeiten je in ihrem Bereich (Tabelle unter „Zuständigkeiten“). Sie mergen nie. |
+| Bereichs-Subagenten | Arbeiten je in ihrem Bereich (Tabelle unter „Zuständigkeiten“). |
 
 In Claude Code kann ein als Subagent gestarteter Koordinations-Agent keine weiteren Subagenten starten, deshalb startet sie der Hauptthread. In VS Code mit GitHub Copilot kann `orchestrator` sie laut seiner Datei selbst aufrufen (nicht getestet). Startet Philipp ihn dort direkt, ist er zugleich der Hauptthread ([Entscheidung 0005](docs/entscheidungen/0005-koordination-und-cyber-security.md)).
 
@@ -68,7 +68,7 @@ In `docs/logbuch.md` schreibt nur DOKU, so entstehen keine Konflikte zwischen Br
 4. **Vor dem Start prüfen.** Offene PRs und Karten in **5 In Arbeit** ansehen. Berührt jemand dieselben Dateien: warten oder Konflikt melden.
 5. **Höchstens eine Karte pro Rolle in „5 In Arbeit“.** Das hält PRs klein.
 6. **Kein Agent prüft sich selbst.** QA prüft jeden PR (eigene PRs von QA prüft SEC), SEC ist fest für Cyber Security zuständig und prüft zusätzlich jede Änderung an Server, Anmeldung, Berechtigungen, persönlichen Daten, Daten auf dem Gerät (localStorage, Zwischenspeicher) und Abhängigkeiten, außerdem alles mit `iso:security`.
-7. **Freigaben bleiben bei Philipp.** Agenten setzen `status:braucht-freigabe` oder `status:konflikt`, entfernen sie aber nicht ohne seine ausdrückliche Erlaubnis. Nur der Hauptthread merged, nach der Merge-Regel oben. Koordinations-Agent und Fach-Agenten mergen nie.
+7. **Freigaben bleiben bei Philipp.** Agenten setzen `status:braucht-freigabe` oder `status:konflikt`, entfernen sie aber nicht ohne seine ausdrückliche Erlaubnis. Nur der Hauptthread merged, nach der Merge-Regel oben. Subagenten mergen nie.
 8. **Ausnahmen ohne neue Freigabe:** Übergaben zu einer bereits freigegebenen Aufgabe und Mängel (`typ:mangel`) darf die Koordination direkt nach **4 Bereit** ziehen.
 
 ## Integrationstests
