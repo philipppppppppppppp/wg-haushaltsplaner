@@ -180,6 +180,16 @@
     border-top: 0;
   }
 }
+/*
+ * Einspaltig wächst die WG beim Laden und schiebt das Konto darunter weg. So viel Platz hält sie
+ * frei, dass der Sprung unter dem sichtbaren Rand liegt.
+ */
+@media (max-width: 999px) {
+  .wg-more section.wg-more__wg {
+    align-content: start;
+    min-height: 26rem;
+  }
+}
 @media (min-width: 1000px) {
   .wg-more {
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
