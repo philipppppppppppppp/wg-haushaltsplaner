@@ -3,8 +3,9 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { dataChanged } from '../lib/changes';
 import { fail, json, mockServer, renderApp } from '../test-utils';
-import type { Expense, ExpensePage, ShoppingList } from '../api/types';
+import type { Expense, ExpensePage, ExpenseStats, ShoppingList } from '../api/types';
 import { anna } from '../test-fixtures';
+import { RETURN_GAP_MS } from '../lib/useRefreshOnReturn';
 
 const list = (name: string): ShoppingList => ({
   items: [{ id: 1, name, quantity: '', inCart: false, createdAt: '2026-12-26T10:00:00.000Z', addedBy: { id: 1, name: 'Anna', color: '#2f7d6a', former: false } }],
@@ -49,64 +50,121 @@ describe('Rückkehr auf eine Seite', () => {
   });
 });
 
+const stats: ExpenseStats = {
+  month: '2026-12',
+  totalCents: 1000,
+  totalWithoutRentCents: 1000,
+  myShareCents: 1000,
+  byCategory: [],
+  byPayer: [],
+  history: [],
+};
 const expenses = (amountCents: number): ExpensePage => {
   const strom: Expense = { id: 1, title: 'Strom', category: 'other', date: '2026-12-20', amountCents, payer: anna, shares: [{ person: anna, amountCents }], myShareCents: amountCents };
   return { months: [{ month: '2026-12', totalCents: amountCents, expenses: [strom] }], olderMonths: 0, nextBefore: null };
 };
 
-/** Zurück auf „Kosten“; die neue Liste kommt erst mit `answer`. */
+/** Zurück auf „Kosten“; die neue Liste kommt erst mit `answer`, die Summe mit `answerSum`. */
 async function returnToCosts() {
   const server = mockServer({
     'GET /api/expenses': json(expenses(1000)),
-    'GET /api/expenses/stats': fail(500, 'INTERNER_FEHLER', 'Ohne Summe.'),
+    'GET /api/expense-stats': json(stats),
     'GET /api/shopping': json(list('Hafermilch')),
   });
-  const { actor } = renderApp('/kosten');
+  const { actor, container } = renderApp('/kosten');
+  await screen.findByText(/bisher 10,00/);
   await screen.findByRole('button', { name: /Strom/ });
   await actor.click(nav().getByRole('link', { name: 'Einkauf' }));
   await screen.findByText('Hafermilch');
-  let answer: (response: Response) => void = () => {};
-  server.routes['GET /api/expenses'] = () => new Promise<Response>((resolve) => (answer = resolve));
+  const later = (route: string) => {
+    let answer: (response: Response) => void = () => {};
+    server.routes[route] = () => new Promise<Response>((resolve) => (answer = resolve));
+    return (response: Response) => act(async () => answer(response));
+  };
+  const answer = later('GET /api/expenses');
+  const answerSum = later('GET /api/expense-stats');
   await actor.click(nav().getByRole('link', { name: 'Kosten' }));
-  const row = () => screen.getByRole('button', { name: /Strom/ });
-  return { server, actor, row, answer: (response: Response) => answer(response) };
+  const page = () => container.querySelector<HTMLElement>('.wg-page')!;
+  const hint = () => container.querySelector<HTMLElement>('.wg-stale-hint')!;
+  return { actor, page, hint, answer, answerSum };
 }
 
-/** Die nachgeholten Klicks laufen erst nach dem Zeichnen. */
-const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+const fresh = () => Response.json(expenses(1000));
+const freshSum = () => Response.json(stats);
+const broken = () =>
+  Response.json({ error: { code: 'INTERNER_FEHLER', message: 'Kaputt.' } }, { status: 500 });
+const row = () => screen.queryByRole('button', { name: /Strom/ });
 
-describe('Öffnen aus dem gemerkten Stand', () => {
-  it('wartet auf die Antwort und öffnet dann', async () => {
-    const { actor, row, answer } = await returnToCosts();
-    await actor.click(row());
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    answer(Response.json(expenses(1000)));
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+describe('Seite mit dem gemerkten Stand', () => {
+  it('ist zu sehen, aber bis zur letzten Antwort nicht bedienbar, die Navigation schon', async () => {
+    const { page, answer, answerSum } = await returnToCosts();
+    expect(row()).toBeInTheDocument();
+    expect(page()).toHaveAttribute('inert');
+    expect(page()).toHaveAttribute('aria-busy', 'true');
+    expect(nav().getByRole('link', { name: 'Mehr' }).closest('[inert]')).toBeNull();
+    await answer(fresh());
+    expect(page()).toHaveAttribute('inert');
+    await answerSum(freshSum());
+    expect(page()).not.toHaveAttribute('inert');
+    expect(page()).not.toHaveAttribute('aria-busy');
   });
 
-  it('öffnet nie mit altem Betrag: Bei geänderter Zeile tippt man neu', async () => {
-    const { actor, row, answer } = await returnToCosts();
-    await actor.click(row());
-    answer(Response.json(expenses(9000)));
-    await screen.findAllByText('90,00 €');
-    await settle();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    await actor.click(row());
-    expect(within(await screen.findByRole('dialog')).getByLabelText(/Betrag/)).toHaveValue('90,00');
+  it('zeigt erst nach einer Weile, dass noch geladen wird', async () => {
+    const { page, hint, answer, answerSum } = await returnToCosts();
+    // Der Bereich für die Ansage steht schon vorher da, außerhalb der gesperrten Seite.
+    expect(hint()).toHaveAttribute('aria-live', 'polite');
+    expect(hint().closest('[inert]')).toBeNull();
+    expect(hint()).toBeEmptyDOMElement();
+    await waitFor(() => expect(hint()).toHaveTextContent('Lädt …'));
+    expect(page()).toHaveAttribute('inert');
+    await answer(fresh());
+    await answerSum(freshSum());
+    expect(hint()).toBeEmptyDOMElement();
   });
 
-  it('holt nach „Erneut versuchen“ keinen alten Klick nach', async () => {
-    const { server, actor, row, answer } = await returnToCosts();
-    await actor.click(row());
-    answer(Response.json({ error: { code: 'INTERNER_FEHLER', message: 'Kaputt.' } }, { status: 500 }));
-    await screen.findByText('Kaputt.');
-    await actor.click(row());
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    server.routes['GET /api/expenses'] = json(expenses(1000));
-    await actor.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
-    await waitFor(() => expect(screen.queryByText('Kaputt.')).not.toBeInTheDocument());
-    await settle();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  it('verschwindet samt Sperre, wenn das Nachladen scheitert', async () => {
+    const { page, answer, answerSum } = await returnToCosts();
+    await answerSum(freshSum());
+    await answer(broken());
+    expect(screen.getByRole('alert')).toHaveTextContent('Kaputt.');
+    expect(screen.getByRole('button', { name: 'Erneut versuchen' })).toBeInTheDocument();
+    expect(row()).not.toBeInTheDocument();
+    expect(page()).not.toHaveAttribute('inert');
+  });
+
+  it('bleibt nicht gesperrt, wenn nur die Summe scheitert', async () => {
+    const { page, answer, answerSum } = await returnToCosts();
+    await answerSum(broken());
+    expect(screen.queryByText(/bisher 10,00/)).not.toBeInTheDocument();
+    await answer(fresh());
+    expect(row()).toBeInTheDocument();
+    expect(page()).not.toHaveAttribute('inert');
+  });
+
+  it('sperrt beim stillen Nachladen ohne alten Stand nichts, auch mit offenem Dialog', async () => {
+    let clock = 0;
+    const now = vi.spyOn(Date, 'now').mockImplementation(() => clock);
+    const server = mockServer({
+      'GET /api/expenses': json(expenses(1000)),
+      'GET /api/expense-stats': json(stats),
+    });
+    const { actor, container } = renderApp('/kosten');
+    await actor.click(await screen.findByRole('button', { name: /Strom/ }));
+    server.routes['GET /api/expenses'] = () => new Promise<Response>(() => {});
+    server.routes['GET /api/expense-stats'] = () => new Promise<Response>(() => {});
+    const before = server.calls.length;
+    clock += RETURN_GAP_MS;
+    act(() => void window.dispatchEvent(new Event('focus')));
+    expect(server.calls.length).toBeGreaterThan(before);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(container.querySelector('.wg-page')).not.toHaveAttribute('inert');
+    now.mockRestore();
+  });
+
+  it('gibt die Sperre beim Weitergehen frei', async () => {
+    const { actor, page } = await returnToCosts();
+    await actor.click(nav().getByRole('link', { name: 'Mehr' }));
+    expect(page()).not.toHaveAttribute('inert');
   });
 });
 

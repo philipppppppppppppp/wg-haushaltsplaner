@@ -1,5 +1,5 @@
 /* Rahmen für angemeldete Bildschirme: Navigation, Kopfzeile, Inhalt. */
-import { Suspense, useCallback, useEffect, useMemo, useRef, type ComponentType } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, type ComponentType, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { getOverview } from '../api/overview';
 import type { Wg } from '../api/types';
@@ -12,6 +12,7 @@ import { setRequestCounts } from '../lib/counts';
 import { whenIdle } from '../lib/idle';
 import { preloadable } from '../lib/preloadable';
 import { useMember, useSession } from '../lib/session';
+import { useStalePage } from '../lib/stalePage';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { useLoad } from '../lib/useLoad';
 import { useRefreshOnReturn } from '../lib/useRefreshOnReturn';
@@ -90,6 +91,35 @@ function useRoleSync(wg: Wg | null) {
   }, [role, setRole]);
 }
 
+/*
+ * Der Seitenbereich samt Hinweis. Eigene Komponente, damit Sperren und Freigeben nicht die ganze
+ * Seite neu zeichnen. Der Hinweis steht außerhalb des Gesperrten, sonst liest ihn niemand vor, und
+ * sein Bereich ist immer da: Neu eingefügte Bereiche sagen Screenreader oft nicht an.
+ */
+function PageArea(props: { narrow?: boolean; pathname: string; children: ReactNode }) {
+  const { ref, busy, slow } = useStalePage(props.pathname);
+  return (
+    <>
+      <div
+        className={props.narrow ? 'wg-page wg-page--narrow' : 'wg-page'}
+        ref={ref}
+        inert={busy}
+        aria-busy={busy || undefined}
+      >
+        {props.children}
+      </div>
+      <div className="wg-stale-hint" aria-live="polite">
+        {slow && (
+          <p>
+            <span className="wg-spinner" aria-hidden="true" />
+            Lädt …
+          </p>
+        )}
+      </div>
+    </>
+  );
+}
+
 export function AppShell({ areas }: { areas: readonly Area[] }) {
   const pages = useMemo<Page[]>(
     () =>
@@ -123,7 +153,7 @@ export function AppShell({ areas }: { areas: readonly Area[] }) {
             <ThemeButton />
           </header>
           <main className="wg-main" id="inhalt" tabIndex={-1} ref={main}>
-            <div className={current?.narrow ? 'wg-page wg-page--narrow' : 'wg-page'}>
+            <PageArea narrow={current?.narrow} pathname={pathname}>
               {wgError !== null && <ErrorState error={wgError} onRetry={wgData.reload} />}
               <ErrorBoundary key={pathname}>
                 <Suspense fallback={<Skeleton />}>
@@ -135,7 +165,7 @@ export function AppShell({ areas }: { areas: readonly Area[] }) {
                   </Routes>
                 </Suspense>
               </ErrorBoundary>
-            </div>
+            </PageArea>
           </main>
         </div>
       </div>

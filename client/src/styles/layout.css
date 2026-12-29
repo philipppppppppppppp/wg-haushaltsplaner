@@ -83,6 +83,36 @@
 .wg-page {
   max-width: var(--wg-bp-content);
 }
+/*
+ * Noch der letzte Stand, und die Antwort braucht (lib/stalePage.ts). Schwebt unten, wo auch die
+ * Meldungen erscheinen: Nichts springt, und oben bleiben Überschrift und Knöpfe frei.
+ */
+.wg-stale-hint {
+  position: fixed;
+  bottom: calc(var(--wg-nav-height) + 16px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 30;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.wg-stale-hint > p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--wg-space-2);
+  padding: var(--wg-space-2) var(--wg-space-3);
+  border: 1px solid var(--wg-line);
+  border-radius: var(--wg-radius-pill);
+  background: var(--wg-surface);
+  color: var(--wg-muted);
+  font-size: var(--wg-text-xs);
+  white-space: nowrap;
+}
+.wg-stale-hint .wg-spinner {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+}
 .wg-page--narrow {
   max-width: 720px;
 }

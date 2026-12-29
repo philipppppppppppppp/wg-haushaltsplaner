@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
-import { dropHeldClick, holdRowClicks } from './holdStale';
 import { keeper, recall } from './memory';
+import { markStale } from './stalePage';
 
 interface LoadState<T> {
   data: T | null;
@@ -24,8 +24,9 @@ function initialState<T>(loader: (() => Promise<T>) | null): LoadState<T> {
  *
  * `remember` zeigt beim nächsten Einhängen sofort den letzten Stand dieses Loaders (lib/memory.ts).
  * Nur für Seiten mit einer Modulfunktion als Loader, nicht für Dialoge: Deren Felder sollen nicht
- * mit altem Stand beginnen. Solange `data` alt ist (`stale`), warten Klicks in Zeilen
- * (lib/holdStale.ts), und auch ein stiller Fehler wird gemeldet.
+ * mit altem Stand beginnen. Solange `data` alt ist (`stale`), ist die Seite nicht bedienbar
+ * (lib/stalePage.ts). Scheitert dann das Laden, auch das stille, verschwindet der alte Stand und
+ * der Fehler wird gemeldet, wie ohne Gemerktes.
  */
 export function useLoad<T>(loader: () => Promise<T>, remember = false) {
   const [state, setState] = useState<LoadState<T>>(() => initialState(remember ? loader : null));
@@ -43,9 +44,10 @@ export function useLoad<T>(loader: () => Promise<T>, remember = false) {
       (error: unknown) => {
         if (!current) return;
         memory?.drop();
-        setState((old) =>
-          attempt.quiet && old.from === loader && !old.stale ? old : { ...old, error },
-        );
+        setState((old) => {
+          if (old.stale) return { data: null, error, from: null, stale: false };
+          return attempt.quiet && old.from === loader ? old : { ...old, error };
+        });
       },
     );
     return () => {
@@ -54,10 +56,9 @@ export function useLoad<T>(loader: () => Promise<T>, remember = false) {
   }, [loader, attempt, remember]);
 
   const { stale } = state;
-  useLayoutEffect(() => (stale ? holdRowClicks() : undefined), [stale]);
+  useLayoutEffect(() => (stale ? markStale() : undefined), [stale]);
 
   const reload = useCallback(() => {
-    dropHeldClick();
     setState((old) => ({ ...old, error: null }));
     setAttempt({ quiet: false });
   }, []);

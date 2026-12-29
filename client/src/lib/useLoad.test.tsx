@@ -23,7 +23,7 @@ describe('useLoad', () => {
     await waitFor(() => expect(again.result.current).toMatchObject({ data: 'neu', stale: false }));
   });
 
-  it('meldet den Fehler, wenn das Nachladen zum gemerkten Stand scheitert', async () => {
+  it('verwirft den gemerkten Stand, wenn das Nachladen scheitert', async () => {
     const failure = new Error('weg');
     let fails = false;
     const loader = () => (fails ? Promise.reject(failure) : Promise.resolve('alt'));
@@ -33,6 +33,7 @@ describe('useLoad', () => {
     fails = true;
     const again = renderHook(() => useLoad(loader, true));
     await waitFor(() => expect(again.result.current.error).toBe(failure));
+    expect(again.result.current).toMatchObject({ data: null, stale: false, loading: false });
   });
 
   it('merkt sich ohne remember nichts, Dialoge beginnen nie mit altem Stand', async () => {
