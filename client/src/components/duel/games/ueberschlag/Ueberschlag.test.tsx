@@ -340,6 +340,73 @@ describe('Überschlag bedienen', () => {
 });
 
 describe('Überschlag zeichnen', () => {
+  /** Alle vorskalierten Flächen, die je kopiert wurden; `held` sind die noch belegten. */
+  const copied = () =>
+    new Set(drawn.mock.calls.map(([image]) => image).filter((i) => i instanceof HTMLCanvasElement));
+  const held = () => [...copied()].filter((canvas) => canvas.width > 0);
+
+  /** Fährt die Musterfahrt und zählt, wie viele Flächen höchstens gleichzeitig belegt sind. */
+  async function mostHeld() {
+    const solution = RIDES[0]!;
+    const { toggles, steps: total } = decode(solution.log)!;
+    const view = await open(solution.seed);
+    let next = 0;
+    let most = 0;
+    for (let i = 0; i < total; i += 1) {
+      if (i === 0 || toggles[next] === i) {
+        space(next % 2 ? 'keyUp' : 'keyDown');
+        next += 1;
+      }
+      play(1);
+      if (i % 30 === 0) most = Math.max(most, held().length);
+    }
+    return { ...view, most };
+  }
+
+  it('hält nur Zimmer, Parkett und die Bahnteile im Blick; beim Schließen nichts', async () => {
+    const { most, unmount } = await mostHeld();
+    expect(copied().size).toBeGreaterThan(6);
+    // Zimmer, Parkettrand, Parkett und höchstens drei Bahnteile.
+    expect(most).toBeLessThanOrEqual(6);
+    unmount();
+    expect(held()).toHaveLength(0);
+  });
+
+  it('hält an sehr großen Flächen höchstens zwei Bahnteile', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(2048);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(2594);
+    const { most } = await mostHeld();
+    expect(most).toBe(5);
+  });
+
+  it('leert bei neuer Größe alles Vorskalierte', async () => {
+    let resize = () => {};
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resize = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    await open();
+    const before = held();
+    expect(before.length).toBeGreaterThan(3);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(844);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(330);
+    act(() => resize());
+    expect(before.filter((canvas) => canvas.width > 0)).toHaveLength(0);
+  });
+
+  it('der Parkettrand ist nur so hoch, wie er gebraucht wird', async () => {
+    await open();
+    // 390x700: 6 Pixel je cm, Parkett 1200x408, davon blenden die oberen 49 Zeilen ein.
+    const heights = [...copied()].filter((c) => c.width === 1200).map((c) => c.height);
+    expect(heights.sort((a, b) => a - b)).toEqual([49, 359]);
+  });
+
   it('skaliert jedes Bahnteil einmal und kopiert es danach nur noch', async () => {
     const images = new Map<string | symbol, object>();
     vi.mocked(loadImages).mockResolvedValueOnce(
