@@ -22,7 +22,7 @@ AVIF = {
     "endspiel/figuren": (72, "4:4:4"),
     "endspiel/vorschau": (64, "4:2:0"),
     "fallobst/buehne": (62, "4:2:0"),
-    "fallobst/gegenstaende": (66, "4:4:4"),
+    "fallobst/gegenstaende": (68, "4:4:4"),
     "fallobst/vorschau": (64, "4:2:0"),
     "setzkasten/kasten": (62, "4:4:4"),
     "setzkasten/steine": (72, "4:4:4"),

@@ -14,7 +14,7 @@ from PIL import Image
 
 import bildformat as bf
 
-VOR_AVIF = "5d8c520"
+VOR_AVIF = "96fa763"
 
 
 def lies(stand, pfad):
