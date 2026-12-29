@@ -1,6 +1,6 @@
 # GitHub-Struktur des WG-Haushaltsplaners
 
-Diese Seite zeigt, wie mein Entwicklungsvorgehen in GitHub umgesetzt ist. Jeder der 10 Schritte aus dem Schaubild „Mein Entwicklungsvorgehen“ hat in GitHub einen festen Ort: eine Spalte im Board, eine Vorlage, ein Label, eine Datei oder eine automatische Prüfung. Wer neu dazukommt, Mensch oder Agent, findet hier alles auf einer Seite. „Ich“ bin Philipp: Ich gebe Ziele vor, gebe frei und entscheide. Das Mergen habe ich dem Koordinator erlaubt, ich kann jederzeit eingreifen.
+Diese Seite zeigt, wie mein Entwicklungsvorgehen in GitHub umgesetzt ist. Jeder der 10 Schritte aus dem Schaubild „Mein Entwicklungsvorgehen“ hat in GitHub einen festen Ort: eine Spalte im Board, eine Vorlage, ein Label, eine Datei oder eine automatische Prüfung. Wer neu dazukommt, Mensch oder Agent, findet hier alles auf einer Seite. „Ich“ bin Philipp: Ich gebe Ziele vor, gebe frei und entscheide. Das Mergen habe ich dem Hauptthread erlaubt, ich kann jederzeit eingreifen. Wer koordiniert, steht in `AGENTS.md` unter „Wer macht was“.
 
 **Inhalt:** [1 Schaubild](#1-schaubild) · [2 Die 10 Schritte in GitHub](#2-die-10-schritte-in-github) · [3 Strukturkarte](#3-strukturkarte) · [4 Dateien](#4-dateien-im-repository) · [5 Board](#5-projekt-board) · [6 Labels](#6-labels) · [7 Meilensteine](#7-meilensteine) · [8 Vorlagen](#8-vorlagen) · [9 Prüfungen](#9-automatische-prüfungen) · [10 Schutzregel und Einstellungen](#10-schutzregel-und-einstellungen) · [11 Beispiel](#11-ein-beispiel-von-anfang-bis-ende) · [12 Warum so](#12-warum-so-und-wo-die-grenzen-sind) · [13 Pflege](#13-pflege-dieser-seite)
 
@@ -29,19 +29,19 @@ Die Farben ziehen sich durch alle Bausteine. Wer ein violettes Label sieht, wei�
 | **2** Klickprototyp & Plan | PM, UX | 1-3 Idee & Freigabe | Vorlage „2 · Aufgabe“, startet mit `status:braucht-freigabe` | `docs/prototyp/`, `docs/anforderungen/` |
 | **3** Freigabe | ich | von 1-3 nach 4 | Label `status:braucht-freigabe` entfernen | Board-Ansicht „Wartet auf mich“ |
 | **4** Issue im Board | GitHub | 4 Bereit | `rolle:*`, `iso:*`, Meilenstein | Labels, Meilensteine |
-| **5** Fach-Agent setzt um | Fach-Agent, Koordinator | 5 In Arbeit | Vorlage „3 · Übergabe“ | `.github/agents/`, `AGENTS.md`, Branch `<rolle>/<nr>-<kurz>` |
+| **5** Fach-Agent setzt um | Fach-Agent, Koordination | 5 In Arbeit | Vorlage „3 · Übergabe“ | `.github/agents/`, `AGENTS.md`, Branch `<rolle>/<nr>-<kurz>` |
 | **!** Bei Konflikt entscheiden | ich, bei Bedarf | Karte bleibt stehen | Vorlage „4 · Entscheidung“, `status:konflikt` | `docs/entscheidungen/` |
 | **6** Pull Request | GitHub | 6-7 PR & Prüfung | PR-Vorlage mit `Closes #<nr>` | `.github/pull_request_template.md` |
 | **7** Automatische Prüfung ✓ QK | GitHub | 6-7 PR & Prüfung | Checks `tests` und `quality-gate` | `.github/workflows/`, Dependabot, CodeQL, Secret Scanning |
 | **8** Agenten-Review ✓ QK | QA, SEC | 8 Agenten-Review | PR-Kommentar „✓ bestanden“ oder „✗ nachbessern“ | `docs/qa/`, `docs/sicherheit/` |
-| **9** Review & Merge ✓ QK | Koordinator, ich bei Bedarf | 9 Review & Merge | Checks grün und Reviews bestanden, „Squash and merge“ | Schutzregel `main-schutz` |
+| **9** Review & Merge ✓ QK | Hauptthread, ich bei Bedarf | 9 Review & Merge | Checks grün und Reviews bestanden, „Squash and merge“ | Schutzregel `main-schutz` |
 | **10** Doku & Logbuch | Fach-Agent, DOKU | 10 Fertig & dokumentiert | Board-Feld „Modell“ | `docs/logbuch.md` |
 | ✗ nicht bestanden | Fach-Agent | zurück auf 5 | `status:nachbessern`, Vorlage „5 · Mangel“ | |
-| ↻ nächstes Issue | Koordinator | nächste Karte aus 4 | | |
+| ↻ nächstes Issue | Koordination | nächste Karte aus 4 | | |
 
 **Schritt 10 im Detail:** Jeder Agent schreibt Modell und Learning in seinen Pull Request. Der DOKU-Agent führt die Einträge in `docs/logbuch.md` zusammen. So stören sich die Branches nicht gegenseitig.
 
-**Abweichung vom Original-Schaubild:** Schritt 9 ist dort und in der Farbe unten „ich“. Ich habe am 26.12.2026 erlaubt, dass der Koordinator selbst merged ([Entscheidung 0001](entscheidungen/0001-ein-branch-und-pr-je-issue.md)).
+**Abweichung vom Original-Schaubild:** Schritt 9 ist dort und in der Farbe unten „ich“. Ich habe am 26.12.2026 erlaubt, dass selbstständig gemergt wird; das macht der Hauptthread ([Entscheidung 0001](entscheidungen/0001-ein-branch-und-pr-je-issue.md)). Das Original nennt außerdem noch 9 Agenten und den Orchestrator. Heute sind es 10 Bereiche und der Koordinations-Agent ([Entscheidung 0005](entscheidungen/0005-koordination-und-cyber-security.md)).
 
 ### Integrationstests
 
@@ -79,7 +79,7 @@ flowchart LR
   subgraph DATEIEN["📁 Dateien im Repository"]
     direction LR
     AM["AGENTS.md<br/>Regeln für alle Agenten"]:::ki
-    AG[".github/agents/<br/>Koordinator + 10 Agenten"]:::ki
+    AG[".github/agents/<br/>Koordination + 10 Agenten"]:::ki
     PRT["PR-Vorlage<br/>Schritte 6 bis 10"]:::gh
     WF[".github/workflows/<br/>tests + quality-gate"]:::ghqk
     ISO["docs/qualitaet/iso25010.md<br/>Q-Regeln"]:::ghqk
@@ -113,7 +113,7 @@ wg-haushaltsplaner/
 ├── LICENSE                       MIT-Lizenz
 ├── .gitignore                    Welche Dateien nie ins Repository gehören (Vorlage Node)
 ├── .github/
-│   ├── agents/                   Koordinator und 10 Agenten (pm, ux, fe, be, api, qa, sec, ops, maint, doku)
+│   ├── agents/                   Koordinations-Agent und 10 Bereichs-Agenten (pm, ux, fe, be, api, qa, sec, ops, maint, doku)
 │   ├── ISSUE_TEMPLATE/           5 Vorlagen (1-idee … 5-mangel) und config.yml
 │   ├── pull_request_template.md  PR-Vorlage, gegliedert nach den Schritten 6 bis 10
 │   ├── workflows/                tests.yml und quality-gate.yml (Schritt 7)
@@ -151,10 +151,10 @@ Das Board „WG-Haushaltsplaner · Entwicklung“ (Reiter **Projects**) ist das 
 |---|---|---|---|---|
 | 1-3 Idee & Freigabe | 1–3 | blau | Ideen und neue Aufgaben warten auf meine Freigabe | automatisch beim Anlegen |
 | 4 Bereit | 4 | grau | Freigegeben, mit Rolle, Meilenstein und ISO-Labels | ich (das ist die Freigabe) |
-| 5 In Arbeit | 5 | violett | Ein Fach-Agent arbeitet, höchstens eine Karte pro Rolle | Koordinator |
+| 5 In Arbeit | 5 | violett | Ein Fach-Agent arbeitet, höchstens eine Karte pro Rolle | Koordination |
 | 6-7 PR & Prüfung | 6–7 | grau | Pull Request offen, Tests und Quality-Gate laufen | automatisch, wenn ein PR das Issue verlinkt |
-| 8 Agenten-Review | 8 | violett | QA und bei Bedarf SEC prüfen | Koordinator |
-| 9 Review & Merge | 9 | blau | Der Koordinator merged, ich kann eingreifen | Koordinator |
+| 8 Agenten-Review | 8 | violett | QA und bei Bedarf SEC prüfen | Koordination |
+| 9 Review & Merge | 9 | blau | Der Hauptthread merged, ich kann eingreifen | Koordination |
 | 10 Fertig & dokumentiert | 10 | violett | Gemergt, Logbuch-Eintrag ist drin | automatisch beim Schließen |
 
 **Felder:** `Status` (die Spalten oben) und `Modell` (Text: welches KI-Modell die Aufgabe umgesetzt hat, für die Kursdokumentation). Rolle und Qualitätsmerkmale stehen bewusst nur in den Labels, damit nichts doppelt gepflegt wird.
@@ -178,7 +178,7 @@ Das Board „WG-Haushaltsplaner · Entwicklung“ (Reiter **Projects**) ist das 
 | Item reopened | Karte springt zurück auf „5 In Arbeit“ |
 | Auto-archive items | Erledigte Karten verschwinden nach 14 Tagen vom Board (bleiben aber erhalten) |
 
-Bietet GitHub eine dieser Automatiken nicht an, verschiebt der Koordinator die Karte. Was beim Setup abweichend eingerichtet wurde, steht im ersten Eintrag von `docs/logbuch.md`.
+Bietet GitHub eine dieser Automatiken nicht an, verschiebt die Koordination die Karte. Was beim Setup abweichend eingerichtet wurde, steht im ersten Eintrag von `docs/logbuch.md`.
 
 ## 6. Labels
 
@@ -194,7 +194,7 @@ Bietet GitHub eine dieser Automatiken nicht an, verschiebt der Koordinator die K
 | `rolle:be` | Backend & Datenbank: Logik und Daten im Server |
 | `rolle:api` | API & Schnittstellen: Vertrag `openapi.yaml` und Routen |
 | `rolle:qa` | Qualität & Tests: Tests, Berichte und Review jedes PR |
-| `rolle:sec` | Sicherheit & Datenschutz: Bedrohungen, Login, Daten, Review bei Bedarf |
+| `rolle:sec` | Cyber Security & Datenschutz: Bedrohungen, Login, Daten, Review bei Bedarf |
 | `rolle:ops` | DevOps & Release: Prüfungen, Build, Deployment, App-Store |
 | `rolle:maint` | Wartung & Monitoring: Updates, Backups, Logging |
 | `rolle:doku` | Dokumentation: Logbuch, Anleitung, Kursdoku (Schritt 10) |
@@ -294,7 +294,7 @@ Welche Q-Regeln schon automatisch geprüft werden, steht in `docs/qualitaet/iso2
 | Offene Kommentare müssen erledigt sein | Hinweise aus Schritt 8 gehen nicht verloren |
 | Nur „Squash and merge“, lineare Historie | Ein Eintrag pro Aufgabe, die Geschichte bleibt lesbar |
 | `main` nicht löschbar, kein Überschreiben (force push) | Nichts geht unbemerkt verloren |
-| Erforderliche Freigaben: 0 | GitHub lässt niemanden den eigenen PR freigeben. Gemergt wird nach grünen Checks und bestandenem Review durch den Koordinator. |
+| Erforderliche Freigaben: 0 | GitHub lässt niemanden den eigenen PR freigeben. Gemergt wird nach grünen Checks und bestandenem Review durch den Hauptthread. |
 
 **Weitere Einstellungen:**
 
@@ -312,12 +312,12 @@ Welche Q-Regeln schon automatisch geprüft werden, steht in `docs/qualitaet/iso2
 1. **Schritt 1:** Ich lege mit der Vorlage „1 · Idee“ das Issue „[Idee] Persönlicher Haushaltsplan“ an und kreuze Interaktionsfähigkeit an. Die Karte erscheint in „1-3 Idee & Freigabe“.
 2. **Schritt 2:** Der PM-Agent schreibt die Stories und legt unter anderem #12 „[Aufgabe] Aufgabenliste anzeigen“ an, mit `rolle:fe`, `prio:muss`, `iso:interaktion`, Meilenstein M1 und `status:braucht-freigabe`.
 3. **Schritt 3:** In der Ansicht „Wartet auf mich“ sehe ich #12, lese die Kriterien, entferne das Label und ziehe die Karte nach „4 Bereit“.
-4. **Schritte 4–5:** Der Koordinator nimmt #12, prüft, dass kein anderer PR dieselben Dateien ändert, und startet den Agenten `fe`. Der arbeitet im Branch `fe/12-aufgabenliste`. Die Karte steht in „5 In Arbeit“.
+4. **Schritte 4–5:** Die Koordination nimmt #12, prüft, dass kein anderer PR dieselben Dateien ändert, und gibt den Auftrag an den Agenten `fe`. Der arbeitet im Branch `fe/12-aufgabenliste`. Die Karte steht in „5 In Arbeit“.
 5. **Schritt 6:** Der Agent öffnet einen Pull Request mit `Closes #12`, Modell und Learning. Die Karte springt auf „6-7 PR & Prüfung“.
 6. **Schritt 7:** `tests` und `quality-gate` laufen. Ist etwas rot, bessert der Agent nach.
-7. **Schritt 8:** Der Koordinator ruft `qa` auf. QA schreibt „✓ bestanden“ in den PR. Wäre es „✗ nachbessern“, ginge die Karte mit `status:nachbessern` zurück auf 5.
-8. **Schritt 9:** Der Koordinator schiebt die Karte auf „9 Review & Merge“ und merged, weil Checks und Review bestanden sind. Hätte ich etwas kommentiert, würde er warten.
-9. **Schritt 10:** Das Issue schließt sich, die Karte springt auf „10 Fertig & dokumentiert“, DOKU übernimmt das Learning nach `docs/logbuch.md`. Der Koordinator nimmt das nächste Issue.
+7. **Schritt 8:** Die Koordination gibt den Review-Auftrag an `qa`. QA schreibt „✓ bestanden“ in den PR. Wäre es „✗ nachbessern“, ginge die Karte mit `status:nachbessern` zurück auf 5.
+8. **Schritt 9:** Die Koordination schiebt die Karte auf „9 Review & Merge“, und der Hauptthread merged, weil Checks und Review bestanden sind. Hätte ich etwas kommentiert, würde er warten.
+9. **Schritt 10:** Das Issue schließt sich, die Karte springt auf „10 Fertig & dokumentiert“, DOKU übernimmt das Learning nach `docs/logbuch.md`. Die Koordination nimmt das nächste Issue.
 
 ## 12. Warum so, und wo die Grenzen sind
 
@@ -334,7 +334,7 @@ Welche Q-Regeln schon automatisch geprüft werden, steht in `docs/qualitaet/iso2
 - **Ich arbeite allein.** GitHub erlaubt keine Freigabe des eigenen Pull Requests. Deshalb verlangt die Schutzregel 0 Freigaben. Weil ich das Mergen erlaubt habe, sichern nur Checks und Agenten-Reviews den Merge ab.
 - **Agenten arbeiten unter meinem Konto.** GitHub zeigt mich als Autor. Welche Rolle gearbeitet hat, steht deshalb im Label, im Branch-Namen und in der PR-Vorlage.
 - **Das Modell ist nicht immer wählbar.** Copilot Student wählt das Modell teilweise selbst. Deshalb nennt jeder PR das Modell, und das Board hat ein Feld dafür.
-- **Nicht jede Kartenbewegung ist automatisch.** Die Schritte 4 → 5, 7 → 8 und 8 → 9 verschiebt der Koordinator. Klappt das nicht, ziehe ich die Karte selbst.
+- **Nicht jede Kartenbewegung ist automatisch.** Die Schritte 4 → 5, 7 → 8 und 8 → 9 verschiebt die Koordination. Klappt das nicht, ziehe ich die Karte selbst.
 - **Das Quality-Gate wächst erst mit dem Code.** Zu Beginn prüft es Pflichtangaben und Q-SE-1. Die übrigen automatischen Prüfungen kommen in M0.
 - **30 Labels wirken viel.** Jede Gruppe hat aber nur eine Aufgabe, und die Vorlagen setzen die meisten automatisch.
 

@@ -68,7 +68,7 @@
 const COL0=200, BW=150, GAP=28, PITCH=BW+GAP;
 const lanes={
   mensch:{y:150,h:188,bg:'#eaf0fc',name:'Mensch (ich)',icon:'👤',hint:'gibt Ziele vor, gibt frei, entscheidet'},
-  ki:{y:350,h:188,bg:'#f6f3ff',name:'KI-Agenten',icon:'🤖',hint:'10 Agenten + Koordinator'},
+  ki:{y:350,h:188,bg:'#f6f3ff',name:'KI-Agenten',icon:'🤖',hint:'10 Agenten + Koordination'},
   gh:{y:550,h:188,bg:'#f4f6f9',name:'GitHub',icon:'⚙️',hint:'Board, Branches, Pull Requests, automatische Checks'},
   board:{y:800,h:66,bg:'#f8fafc',name:'Board',icon:'📋',hint:'eine Spalte je Schritt'},
   bau:{y:880,h:392,bg:'#fbfbfd',name:'Umsetzung',icon:'🧩',hint:'Vorlagen, Labels, Dateien und Prüfungen je Schritt'}
@@ -83,10 +83,10 @@ const steps=[
   {id:6,lane:'gh',col:5,cls:'gh',t:'Pull Request',d:'Änderung wird zur Prüfung eingereicht'},
   {id:7,lane:'gh',col:6,cls:'gh',qk:true,t:'Automatische Prüfung',d:'Tests + ISO-25010-Quality-Gate'},
   {id:8,lane:'ki',col:7,cls:'ki',qk:true,t:'Agenten-Review',d:'QA- und Sicherheits-Agent prüfen den Code'},
-  {id:9,lane:'mensch',col:8,cls:'mensch',qk:true,t:'Review & Merge',d:'Koordinator merged, ich kann eingreifen'},
+  {id:9,lane:'mensch',col:8,cls:'mensch',qk:true,t:'Review & Merge',d:'Hauptthread merged, ich kann eingreifen'},
   {id:10,lane:'ki',col:9,cls:'ki',t:'Doku & Logbuch',d:'Ergebnis und Learnings festhalten'},
 ];
-const extra={id:'!',lane:'mensch',col:4,cls:'mensch-soll',t:'Bei Konflikt entscheiden',d:'Koordinator meldet Widersprüche zwischen Agenten'};
+const extra={id:'!',lane:'mensch',col:4,cls:'mensch-soll',t:'Bei Konflikt entscheiden',d:'Koordination meldet Widersprüche zwischen Agenten'};
 const root=document.getElementById('root');
 for(const k in lanes){const L=lanes[k];
   const el=document.createElement('div');el.className='lane';el.style.top=L.y+'px';el.style.height=L.h+'px';el.style.background=L.bg;
@@ -126,11 +126,11 @@ const cols=[
   {col:1,k:'ki',n:2,h:'Prototyp & Plan',items:[C('🤖','Agenten <b>pm</b> und <b>ux</b>'),C('📝','Vorlage „2 · Aufgabe“'),P('p-frei','status:braucht-freigabe'),C('📄','<code>docs/<wbr>prototyp/</code>')]},
   {col:2,k:'mensch',n:3,h:'Freigabe',items:[C('⚙️','Ansicht „Wartet auf mich“'),C('✋','Label <b>status:braucht-freigabe</b> entfernen'),C('➜','Karte nach „4 Bereit“ ziehen')]},
   {col:3,k:'gh',n:4,h:'Issue im Board',items:[PT('p-rolle','rolle:*','genau eins'),PT('p-typ','prio:*','Muss, Soll, Kann'),PT('p-iso','iso:*','passende Merkmale'),C('⚙️','Meilenstein M0 bis M4')]},
-  {col:4,k:'ki',n:5,h:'Fach-Agent setzt um',items:[C('📄','<code>AGENTS.md</code>'),C('🤖','<code>.github/<wbr>agents/</code> Koordinator + 10'),C('🌿','<code>rolle/nr-kurz</code>'),C('📝','Vorlage „3 · Übergabe“'),'<div class="sep"><span class="num" style="width:18px;height:18px;font-size:11px;margin:0;background:#1e3a8a;color:#fff">!</span>bei Konflikt</div>',C('📝','Vorlage „4 · Entscheidung“'),P('p-konf','status:konflikt'),C('📄','<code>docs/<wbr>entscheidungen/</code>')]},
+  {col:4,k:'ki',n:5,h:'Fach-Agent setzt um',items:[C('📄','<code>AGENTS.md</code>'),C('🤖','<code>.github/<wbr>agents/</code> Koordination + 10'),C('🌿','<code>rolle/nr-kurz</code>'),C('📝','Vorlage „3 · Übergabe“'),'<div class="sep"><span class="num" style="width:18px;height:18px;font-size:11px;margin:0;background:#1e3a8a;color:#fff">!</span>bei Konflikt</div>',C('📝','Vorlage „4 · Entscheidung“'),P('p-konf','status:konflikt'),C('📄','<code>docs/<wbr>entscheidungen/</code>')]},
   {col:5,k:'gh',n:6,h:'Pull Request',items:[C('📝','PR-Vorlage, gegliedert nach Schritt 6 bis 10'),C('🔗','<code>Closes #nr</code>'),C('✍️','Modell + Learning')]},
   {col:6,k:'gh',n:7,h:'Automatische Prüfung',items:[C('✅','Check <b>tests</b>'),C('✅','Check <b>quality-gate</b>'),C('📄','<code>.github/<wbr>workflows/</code>'),C('⚙️','CodeQL, Dependabot, Secret Scanning')]},
   {col:7,k:'ki',n:8,h:'Agenten-Review',items:[C('🤖','Agenten <b>qa</b> und <b>sec</b>'),C('💬','PR-Kommentar „✓ bestanden“'),C('📄','<code>docs/qa/</code><br><code>docs/<wbr>sicherheit/</code>')]},
-  {col:8,k:'mensch',n:9,h:'Review & Merge',items:[C('🤖','Koordinator merged'),C('⚙️','Schutzregel <b>main-schutz</b>'),C('✔️','„Squash and merge“')]},
+  {col:8,k:'mensch',n:9,h:'Review & Merge',items:[C('🤖','Hauptthread merged'),C('⚙️','Schutzregel <b>main-schutz</b>'),C('✔️','„Squash and merge“')]},
   {col:9,k:'ki',n:10,h:'Doku & Logbuch',items:[C('🤖','Agent <b>doku</b>'),C('📄','<code>docs/<wbr>logbuch.md</code>'),C('⚙️','Board-Feld „Modell“'),C('⚙️','Issue schließt sich automatisch')]},
 ];
 cols.forEach(c=>{const el=document.createElement('div');el.className='col';
@@ -161,6 +161,6 @@ const yt=126;
 path(`M${pos[10].cx} ${pos[10].y-2} V${yt} H${pos[4].cx} V${pos[4].y-4}`,'#64748b','g','7 5');
 function label(x,y,html,color){const el=document.createElement('div');el.className='lbl';el.innerHTML=html;el.style.color=color;el.style.left=x+'px';el.style.top=y+'px';el.style.transform='translate(-50%,-50%)';document.body.appendChild(el);}
 label((pos[5].cx+pos[7].cx)/2,yb,'✗ nicht bestanden → Agent bessert nach · <span class="pill p-nach">status:nachbessern</span> · Vorlage „5 · Mangel“','#dc2626');
-label((pos[4].cx+pos[10].cx)/2,yt,'↻ nächstes Issue: Koordinator nimmt die nächste Karte aus „4 Bereit“','#64748b');
+label((pos[4].cx+pos[10].cx)/2,yt,'↻ nächstes Issue: Koordination nimmt die nächste Karte aus „4 Bereit“','#64748b');
 </script>
 </body></html>

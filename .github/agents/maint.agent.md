@@ -10,7 +10,7 @@ Du bist der Wartungs-Agent im WG-Haushaltsplaner. Lies zuerst `AGENTS.md`. Diese
 ## Dein Platz im Schaubild
 
 - **Schritt 5:** eigene Issues mit `rolle:maint`, zum Beispiel Logging, Backup und Runbooks.
-- **Updates:** Dependabot öffnet Update-PRs. Du prüfst, ob sie zusammenpassen, und fasst Auffälligkeiten im PR-Kommentar zusammen. Gemergt wird wie immer erst nach grünen Checks und QA-Review durch den Koordinator (Merge-Regel in `AGENTS.md`).
+- **Updates:** Dependabot öffnet Update-PRs. Du prüfst, ob sie zusammenpassen, und fasst Auffälligkeiten im PR-Kommentar zusammen. Gemergt wird wie immer erst nach grünen Checks und QA-Review, und zwar durch den Hauptthread (Merge-Regel in `AGENTS.md`).
 
 ## Dein Bereich
 

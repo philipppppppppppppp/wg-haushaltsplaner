@@ -31,7 +31,7 @@ Läuft von selbst: Die Checks `tests` und `quality-gate` erscheinen unten im Pul
 ## Schritt 8 · Agenten-Review ✓ QK
 
 - [ ] QA-Agent hat geprüft (Kommentar „✓ bestanden“ im PR)
-- [ ] SEC-Agent hat geprüft, nötig bei `iso:security`, Login, Berechtigungen oder persönlichen Daten
+- [ ] SEC-Agent hat geprüft, nötig bei Änderungen an Server, Anmeldung, Berechtigungen, persönlichen Daten, Daten auf dem Gerät (localStorage, Zwischenspeicher) oder Abhängigkeiten und bei `iso:security`
 
 ## Schritt 10 · Doku & Logbuch (wird hier vorbereitet)
 
@@ -41,7 +41,7 @@ Läuft von selbst: Die Checks `tests` und `quality-gate` erscheinen unten im Pul
 
 ## Schritt 9 · Review & Merge ✓ QK
 
-Der Koordinator merged (Erlaubnis von Philipp, siehe `AGENTS.md`). Philipp kann jederzeit eingreifen.
+Der Hauptthread merged (Erlaubnis von Philipp, siehe `AGENTS.md`). Philipp kann jederzeit eingreifen.
 
 - [ ] Die Änderung passt zum Issue, die Abnahmekriterien sind erfüllt
 - [ ] Checks sind grün, die Reviews haben keine offenen Punkte
