@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -14,7 +15,13 @@ import { tokenStore } from '../api/token';
 import type { LoginInput, Me, RegisterInput, Session, User } from '../api/types';
 import { forget } from './memory';
 import { clientKind } from './platform';
-import { clearExportFiles, clearLastPayer, clearLocalTraces, rememberSignedIn } from './traces';
+import {
+  clearExportFiles,
+  clearLastPayer,
+  clearLocalTraces,
+  onSignInElsewhere,
+  rememberSignedIn,
+} from './traces';
 
 export type SessionState =
   | { status: 'loading' }
@@ -49,10 +56,10 @@ function fromMe(me: Me): SessionState {
     : { status: 'noWg', user: me.user };
 }
 
-async function fetchState(): Promise<SessionState> {
+async function fetchState(getMe = authApi.getMe): Promise<SessionState> {
   try {
     await tokenStore.load();
-    return fromMe(await authApi.getMe());
+    return fromMe(await getMe());
   } catch (error) {
     if (error instanceof RequestError && error.status === 401) return signedOut();
     return { status: 'error', message: errorMessage(error) };
@@ -72,10 +79,38 @@ function claim(state: SessionState): void {
 
 /** Merker für den nächsten Start. Ist der Server nicht erreichbar, bleibt er, wie er ist. */
 function useStartMarker(status: SessionState['status']): void {
+  const previous = useRef(status);
   useEffect(() => {
     if (status === 'loading' || status === 'error') return;
-    rememberSignedIn(status === 'ready');
+    const before = previous.current;
+    previous.current = status;
+    rememberSignedIn(status === 'ready', before === 'anonymous' || before === 'noWg');
   }, [status]);
+}
+
+/** Abgemeldet oder ausgetreten: Das merkt dieser Tab erst bei der nächsten Anfrage, wie gehabt. */
+function hasEnded(old: SessionState, next: SessionState): boolean {
+  if (next.status === 'anonymous') return true;
+  return old.status === 'ready' && next.status === 'noWg' && old.user.id === next.user.id;
+}
+
+/*
+ * Ein anderer Tab hat die Anmeldung gewechselt: Stand vergessen und neu nachsehen. Umgeschaltet
+ * wird nur auf eine neue Anmeldung; bei derselben Person in derselben WG bleiben Eingaben und
+ * laufende Spiele stehen. Ohne Server bleibt die Sitzung, wie sie ist.
+ */
+function useSignInElsewhere(setState: (update: (old: SessionState) => SessionState) => void) {
+  useEffect(() => {
+    let latest = 0;
+    return onSignInElsewhere(() => {
+      forget();
+      const mine = ++latest;
+      void fetchState(authApi.peekMe).then((next) => {
+        if (mine !== latest || next.status === 'error') return;
+        setState((old) => (hasEnded(old, next) ? old : next));
+      });
+    });
+  }, [setState]);
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {
@@ -84,6 +119,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => setState(await fetchState()), []);
   claim(state);
   useStartMarker(state.status);
+  useSignInElsewhere(setState);
 
   useEffect(() => {
     setApiListeners({

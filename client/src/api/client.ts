@@ -169,6 +169,13 @@ export async function request<M extends Method, P extends PathWith<M>>(
   }
 }
 
+/** Nur nachsehen: Ein 401 oder 409 schaltet hier keinen Bildschirm um. */
+export async function peek<P extends PathWith<'get'>>(
+  path: P,
+): Promise<Success<Operation<P, 'get'>>> {
+  return (await send('get', buildUrl(path, undefined, undefined))) as Success<Operation<P, 'get'>>;
+}
+
 /** Meldung für Menschen (Q-IA-4). */
 export function errorMessage(error: unknown): string {
   return error instanceof RequestError ? error.message : UNKNOWN_MESSAGE;

@@ -60,7 +60,7 @@ function Screens() {
     case 'noWg':
       return (
         <Routes>
-          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/onboarding" element={<OnboardingPage key={state.user.id} />} />
           {/* Auskunft und Löschen gehen auch ohne WG (US-D-1, US-D-2). */}
           <Route
             path="/datenschutz"
@@ -76,7 +76,8 @@ function Screens() {
         </Routes>
       );
     case 'ready':
-      return <AppShell areas={AREAS} />;
+      // Eine andere Person oder WG beginnt von vorn: nichts Angezeigtes oder Getipptes bleibt.
+      return <AppShell key={`${state.user.id}:${state.wg.id}`} areas={AREAS} />;
   }
 }
 

@@ -7,3 +7,22 @@ try {
 } catch {
   // Ohne Speicher gilt die Einstellung des Geräts.
 }
+
+// Lädt das Programm nicht, bliebe „WG-Planer startet …“ für immer stehen.
+globalThis.addEventListener(
+  'error',
+  ({ target }) => {
+    var page = globalThis.document;
+    var box = target.type === 'module' && page.querySelector('#root > .wg-state');
+    if (!box) return;
+    var text = page.createElement('p');
+    text.setAttribute('role', 'alert');
+    text.textContent = 'WG-Planer konnte nicht laden.';
+    var again = page.createElement('a');
+    again.className = 'wg-link';
+    again.href = '';
+    again.textContent = 'Neu laden';
+    box.replaceChildren(text, again);
+  },
+  true,
+);

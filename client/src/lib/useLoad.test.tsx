@@ -43,6 +43,20 @@ describe('useLoad', () => {
     expect(renderHook(() => useLoad(loader)).result.current.data).toBeNull();
   });
 
+  it('schweigt nicht, solange nur der alte Stand dasteht', async () => {
+    const failure = new Error('weg');
+    let answer = () => Promise.resolve('alt');
+    const loader = () => answer();
+    const first = renderHook(() => useLoad(loader, true));
+    await waitFor(() => expect(first.result.current.data).toBe('alt'));
+    first.unmount();
+    answer = () => new Promise<string>(() => {});
+    const again = renderHook(() => useLoad(loader, true));
+    answer = () => Promise.reject(failure);
+    await act(async () => again.result.current.refresh());
+    expect(again.result.current.error).toBe(failure);
+  });
+
   it('schweigt, wenn das stille Nachladen scheitert', async () => {
     let calls = 0;
     const flaky = () => (calls++ ? Promise.reject(new Error('weg')) : Promise.resolve('alt'));

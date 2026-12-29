@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { dropHeldClick, holdRowClicks } from './holdStale';
 import { keeper, recall } from './memory';
 
 interface LoadState<T> {
@@ -23,7 +24,8 @@ function initialState<T>(loader: (() => Promise<T>) | null): LoadState<T> {
  *
  * `remember` zeigt beim nächsten Einhängen sofort den letzten Stand dieses Loaders (lib/memory.ts).
  * Nur für Seiten mit einer Modulfunktion als Loader, nicht für Dialoge: Deren Felder sollen nicht
- * mit altem Stand beginnen.
+ * mit altem Stand beginnen. Solange `data` alt ist (`stale`), warten Klicks in Zeilen
+ * (lib/holdStale.ts), und auch ein stiller Fehler wird gemeldet.
  */
 export function useLoad<T>(loader: () => Promise<T>, remember = false) {
   const [state, setState] = useState<LoadState<T>>(() => initialState(remember ? loader : null));
@@ -41,7 +43,9 @@ export function useLoad<T>(loader: () => Promise<T>, remember = false) {
       (error: unknown) => {
         if (!current) return;
         memory?.drop();
-        setState((old) => (attempt.quiet && old.from === loader ? old : { ...old, error }));
+        setState((old) =>
+          attempt.quiet && old.from === loader && !old.stale ? old : { ...old, error },
+        );
       },
     );
     return () => {
@@ -49,12 +53,16 @@ export function useLoad<T>(loader: () => Promise<T>, remember = false) {
     };
   }, [loader, attempt, remember]);
 
+  const { stale } = state;
+  useLayoutEffect(() => (stale ? holdRowClicks() : undefined), [stale]);
+
   const reload = useCallback(() => {
+    dropHeldClick();
     setState((old) => ({ ...old, error: null }));
     setAttempt({ quiet: false });
   }, []);
   const refresh = useCallback(() => setAttempt({ quiet: true }), []);
 
-  const { data, error, stale } = state;
+  const { data, error } = state;
   return { data, error, stale, loading: data === null && error === null, reload, refresh };
 }

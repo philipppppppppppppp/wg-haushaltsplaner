@@ -3,7 +3,7 @@
  * ausgefallenem Netz verhalten. Statt fester Zeiten hält der Test Antworten an.
  */
 import type { Page } from '@playwright/test';
-import { createTask, expect, test, type Person } from './support.js';
+import { createTask, expect, PASSWORD, test, type Person } from './support.js';
 
 async function hold(page: Page, url: string): Promise<() => void> {
   let release!: () => void;
@@ -100,4 +100,33 @@ test('Lädt der Dialog nicht, hilft „Erneut versuchen“', async ({ newFlat })
   await expect
     .poll(() => page.evaluate(() => [...document.styleSheets].some((s) => s.href?.includes('DuelDialogs'))))
     .toBe(true);
+});
+
+test('Lädt das Programm nicht, hilft „Neu laden“', async ({ newPage }) => {
+  const page = await newPage();
+  let broken = true;
+  await page.route('**/assets/index-*.js', (route) => (broken ? route.abort() : route.continue()));
+  await page.goto('/anmelden');
+  await expect(page.getByRole('alert')).toContainText('WG-Planer konnte nicht laden.');
+  broken = false;
+  await page.getByRole('link', { name: 'Neu laden' }).click();
+  await expect(page.getByRole('heading', { name: 'Willkommen zurück' })).toBeVisible();
+});
+
+test('Meldet sich im zweiten Tab jemand anderes an, folgt der erste', async ({ newFlat }) => {
+  const [alva] = (await newFlat(['Alva'])) as [Person];
+  const [bodo] = (await newFlat(['Bodo'])) as [Person];
+  await createTask(alva, 'Alvas Aufgabe', alva);
+  const page = alva.page;
+  await page.goto('/wg-plan');
+  await expect(page.getByText('Alvas Aufgabe').first()).toBeVisible();
+  const other = await page.context().newPage();
+  await other.goto('/mehr');
+  await other.getByRole('button', { name: 'Abmelden', exact: true }).click();
+  await other.getByLabel('E-Mail').fill(bodo.email);
+  await other.getByLabel('Passwort', { exact: true }).fill(PASSWORD);
+  await other.getByRole('button', { name: 'Anmelden', exact: true }).last().click();
+  await expect(other.getByRole('navigation', { name: 'Hauptnavigation' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Neue Aufgabe' })).toBeVisible();
+  await expect(page.getByText('Alvas Aufgabe')).toHaveCount(0);
 });
