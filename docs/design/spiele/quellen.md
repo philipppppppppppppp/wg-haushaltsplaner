@@ -54,6 +54,8 @@ Selbst modelliert bzw. prozedural (kein Fremd-Asset): Setzkasten, Steinformen, K
 
 ## Bilder neu rendern
 
+Format und Stufe je Bild stehen in `render/bildformat.py` (siehe [README.md](README.md#bildformat)).
+
 Braucht Python mit `bpy` 5.3 und `Pillow`. Ablage für Downloads: `$SPIELE_RENDER` (Vorgabe `/home/user/render`).
 
 ```sh

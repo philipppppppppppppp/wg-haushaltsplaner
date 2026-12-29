@@ -18,6 +18,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 from PIL import Image, ImageFilter
 
+import bildformat
 import fallobst as fo
 import szene as sz
 
@@ -681,7 +682,18 @@ def bild_bahn(name, args):
     kamera(0, laenge, UNTEN, OBEN)
     bild = schatten_richten(rendern(f"bahn-{name}", args), name, args.groesse)
     if name != "leer":
-        sz.als_webp(bild, BILDER / f"bahn-{name}.webp", 80)
+        bild.save(sz.WORK / f"ue-teil-{name}.png")
+
+
+def bild_bahnen():
+    """Alle fertigen Teile in ein Bild (bahnen.avif). Fehlt eines, erst alle Teile rendern."""
+    fehlt = [n for n in STUETZEN if not (sz.WORK / f"ue-teil-{n}.png").exists()]
+    if fehlt:
+        print(f"bahnen.avif nicht neu: noch nicht gerendert: {', '.join(fehlt)}")
+        return
+    teile = {n: Image.open(sz.WORK / f"ue-teil-{n}.png").convert("RGBA") for n in STUETZEN}
+    blatt, _ = bildformat.sammelbild(teile)
+    bildformat.speichern(blatt, "ueberschlag/bahnen")
 
 
 # ---------------------------------------------------------------- Boden
@@ -737,7 +749,7 @@ def bild_boden(args):
     t = np.linspace(0, 1, rand)
     alpha[:rand] = (t * t * (3 - 2 * t))[:, None]
     aus = Image.fromarray(np.dstack([bild, alpha * 255]).round().astype(np.uint8), "RGBA")
-    sz.als_webp(aus, BILDER / "boden.webp", 74, 110)
+    sz.als_bild(aus, BILDER / "boden.avif", 74, 110)
 
 
 def weich_wrap(rgb, radius):
@@ -808,7 +820,7 @@ def weich_fein(a, sigma):
 
 
 def raum_fertig(args):
-    """raum.webp aus dem entwickelten Bild (ue-raum.png), auch ohne neu zu rendern."""
+    """raum.avif aus dem entwickelten Bild (ue-raum.png), auch ohne neu zu rendern."""
     a = np.asarray(Image.open(sz.WORK / "ue-raum.png").convert("RGB"), np.float32)
     grau = a @ np.array([0.25, 0.65, 0.10], np.float32)
     a = grau[..., None] + (a - grau[..., None]) * 0.8      # ruhigere Farben
@@ -817,7 +829,7 @@ def raum_fertig(args):
     # sehr feines Rauschen (ohne Farbstich) gegen Farbstufen
     a += np.random.default_rng(3).normal(0, 1.1, a.shape[:2])[..., None]
     bild = Image.fromarray(a.clip(0, 255).round().astype(np.uint8))
-    sz.als_webp(bild, BILDER / "raum.webp", 90, 90)
+    sz.als_bild(bild, BILDER / "raum.avif", 90, 90)
 
 
 # ---------------------------------------------------------------- Auto
@@ -957,7 +969,7 @@ def drehbilder(name, bauen, anzahl, kante, spalten, args, qualitaet, max_kb):
         halter.rotation_euler.y = -2 * math.pi * i / anzahl
         bild = klein(rendern(f"{name}-{i}", args), args, kante, kante)
         blatt.paste(bild, (i % spalten * k, i // spalten * k))
-    sz.als_webp(blatt, BILDER / f"{name}.webp", qualitaet, max_kb)
+    sz.als_bild(blatt, BILDER / f"{name}.avif", qualitaet, max_kb)
 
 
 def bild_auto(args):
@@ -973,7 +985,7 @@ def bild_schatten(args):
     a = np.clip(kern * 120 + hof * 95, 0, 200)
     bild = Image.new("RGBA", (w, h), (24, 14, 6, 0))
     bild.putalpha(Image.fromarray(a.round().astype(np.uint8)))
-    sz.als_webp(bild, BILDER / "schatten.webp", 90)
+    sz.als_bild(bild, BILDER / "schatten.webp", 90)
 
 
 # ---------------------------------------------------------------- Vorschaubild
@@ -996,33 +1008,36 @@ def bild_vorschau(args):
     fern = panorama(ZIMMER_BLICK - 0.03, *vorn.size, math.radians(52), horizont=60 * g, radius=11 * g)
     bild = fo.entwickeln(fern, "ue-vorschau-raum", 0.5).convert("RGBA")
     bild.alpha_composite(vorn)
-    sz.als_webp(bild.convert("RGB"), BILDER / "vorschau.webp", 90, 45)
+    sz.als_bild(bild.convert("RGB"), BILDER / "vorschau.avif", 90, 45)
 
 
 # ---------------------------------------------------------------- Masse
 def masse(args):
+    laengen = {n: {"start": 60, "ziel": 160}.get(n, 100) for n in STUETZEN}
+    hoehe = round((OBEN - UNTEN) * PPCM)
+    orte = bildformat.plaetze({n: (laenge * PPCM, hoehe) for n, laenge in laengen.items()})
+
     def teilbild(name):
-        laenge = {"start": 60, "ziel": 160}.get(name, 100)
-        return {"datei": f"bahn-{name}.webp", "breite": laenge * PPCM,
-                "hoehe": round((OBEN - UNTEN) * PPCM), "laenge": laenge}
+        x, y, breite, _ = orte[name]
+        return {"breite": breite, "hoehe": hoehe, "laenge": laengen[name], "x": x, "y": y}
 
     sz.masse_schreiben("ueberschlag", {
         "einheit": "cm, y nach oben; Bildpixel: (0|0) links oben",
         "ebenen": ["raum", "boden", "bahn", "schatten", "auto", "raeder"],
-        "bahn": {"pxJeCm": PPCM, "x0": 0, "yOben": OBEN, "yUnten": UNTEN, "bodenY": BODEN_Z,
+        "bahn": {"datei": "bahnen.avif", "pxJeCm": PPCM, "x0": 0, "yOben": OBEN, "yUnten": UNTEN, "bodenY": BODEN_Z,
                  "lage": "linke Bildkante = linke Kante des Teils; Zeile = (yOben - y) * pxJeCm",
                  "teile": {n: teilbild(n) for n in STUETZEN}},
-        "boden": {"datei": "boden.webp", "breite": round(BODEN_B * PPCM),
+        "boden": {"datei": "boden.avif", "breite": round(BODEN_B * PPCM),
                   "hoehe": round((BODEN_OBEN - BODEN_UNTEN) * PPCM), "pxJeCm": PPCM,
                   "yOben": BODEN_OBEN, "yUnten": BODEN_UNTEN, "wiederholung": "waagrecht alle 200 cm"},
-        "raum": {"datei": "raum.webp", "breite": 2400, "hoehe": 1000, "horizontZeile": 520,
+        "raum": {"datei": "raum.avif", "breite": 2400, "hoehe": 1000, "horizontZeile": 520,
                  "wiederholung": "waagrecht nahtlos",
                  "empfehlung": "auf Bildschirmhoehe skalieren, mit 0.15- bis 0.3-fachem Weg verschieben"},
-        "auto": {"datei": "auto.webp", "pxJeCm": AUTO_PX, "bildBreite": AUTO_KANTE, "bildHoehe": AUTO_KANTE,
+        "auto": {"datei": "auto.avif", "pxJeCm": AUTO_PX, "bildBreite": AUTO_KANTE, "bildHoehe": AUTO_KANTE,
                  "spalten": 4, "anzahl": 16, "drehpunkt": [AUTO_KANTE / 2, AUTO_KANTE / 2],
                  "drehpunktWelt": "Mitte zwischen den Achsen (Ride.x, Ride.y)",
                  "reihenfolge": "zeilenweise; Bild i = i * 22.5 Grad gegen den Uhrzeigersinn (Ride.angle)"},
-        "raeder": {"datei": "raeder.webp", "pxJeCm": AUTO_PX, "bildBreite": RAD_KANTE, "bildHoehe": RAD_KANTE,
+        "raeder": {"datei": "raeder.avif", "pxJeCm": AUTO_PX, "bildBreite": RAD_KANTE, "bildHoehe": RAD_KANTE,
                    "spalten": 6, "anzahl": 12, "radius": RAD_R,
                    "drehpunkt": [RAD_KANTE / 2, RAD_KANTE / 2], "achsen": [[-3.7, 0], [3.7, 0]],
                    "reihenfolge": "zeilenweise; Bild i = i * 30 Grad gegen den Uhrzeigersinn; "
@@ -1045,13 +1060,13 @@ def montage(args):
     def szenenbild(breite, hoehe, s, x_links, z_linie, teile, autos, ziel):
         """s = Schirmpixel je cm, z_linie = Zeile der Bahnhoehe 0."""
         bild = Image.new("RGBA", (breite, hoehe))
-        raum = lade("raum.webp")
+        raum = lade("raum.avif")
         horizont = round(z_linie - 9 * s)
         f = max(horizont / m["raum"]["horizontZeile"], (hoehe - horizont) / (1000 - m["raum"]["horizontZeile"]))
         raum = skaliert(raum, round(2400 * f), round(1000 * f))
         for x in range(-int(raum.width * 0.3), breite, raum.width):
             bild.alpha_composite(raum, (x, 0), (0, max(0, round(m["raum"]["horizontZeile"] * f - horizont))))
-        boden = lade("boden.webp")
+        boden = lade("boden.avif")
         bb, bh = round(200 * s), round(boden.height / boden.width * 200 * s)
         boden = skaliert(boden, bb, bh)
         oben = round(z_linie - BODEN_OBEN * s)
@@ -1065,10 +1080,13 @@ def montage(args):
             links = round((x - x_links) * s)
             rechts = round((x + laenge - x_links) * s)
             if rechts > 0 and links < breite:
-                t = skaliert(lade(f"bahn-{name}.webp"), rechts - links, round((OBEN - UNTEN) * s))
+                teil = m["bahn"]["teile"][name]
+                ausschnitt = lade("bahnen.avif").crop(
+                    (teil["x"], teil["y"], teil["x"] + teil["breite"], teil["y"] + teil["hoehe"]))
+                t = skaliert(ausschnitt, rechts - links, round((OBEN - UNTEN) * s))
                 bild.alpha_composite(t, (max(links, 0), round(z_linie - OBEN * s)), (max(-links, 0), 0))
             x += laenge
-        auto, rad, schatten = lade("auto.webp"), lade("raeder.webp"), lade("schatten.webp")
+        auto, rad, schatten = lade("auto.avif"), lade("raeder.avif"), lade("schatten.webp")
         k = round(auto.width / 4)
         r = round(rad.width / 6)
         for ax, ay, grad, boden_y in autos:
@@ -1119,6 +1137,7 @@ if __name__ == "__main__":
         if teil == "bahn":
             for name in nur:
                 bild_bahn(name, args)
+            bild_bahnen()
         else:
             {"boden": bild_boden, "raum": bild_raum, "auto": bild_auto, "schatten": bild_schatten,
              "vorschau": bild_vorschau, "masse": masse, "montage": montage}[teil](args)

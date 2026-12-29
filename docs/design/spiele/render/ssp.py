@@ -239,7 +239,7 @@ def main():
     bpy.context.scene.view_settings.exposure = 0.3
     sz.kamera_persp((5.4, -44, 46), (0.4, -0.9, 0.4), brennweite=72, blende=2.8, schaerfe=(1, -3, 1))
     pfad = sz.rendern("ssp-vorschau")
-    sz.als_webp(Image.open(pfad).convert("RGB"), sz.SPIELE / "ssp/bilder/vorschau.webp", 82, 45)
+    sz.als_bild(Image.open(pfad).convert("RGB"), sz.SPIELE / "ssp/bilder/vorschau.avif", 82, 45)
 
 
 if __name__ == "__main__":

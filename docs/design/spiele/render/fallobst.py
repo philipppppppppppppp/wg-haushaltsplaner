@@ -294,7 +294,7 @@ def bild_sprites(args):
             rahmen.append((name, i, bild.crop((x0, y0, x1, y1)), px / 2 - x0, px / 2 - y0))
     blatt = packen(rahmen, daten)
     blatt.save(sz.WORK / "fo-gegenstaende.png")
-    sz.als_webp(blatt, BILDER / "gegenstaende.webp", 88, 450)
+    sz.als_bild(blatt, BILDER / "gegenstaende.avif", 88, 450)
     (sz.WORK / "fo-sprites.json").write_text(json.dumps(daten))
 
 
@@ -416,7 +416,7 @@ def bild_schleuder(args):
         pfad = sz.rendern(f"fo-schleuder-{name}")
         ziel = tuple(round(v * args.groesse) for v in masse)
         bild = Image.open(pfad).convert("RGBa").resize(ziel, Image.LANCZOS).convert("RGBA")
-        sz.als_webp(sz.saeubern(bild, rand=0), BILDER / f"schleuder-{name}.webp", 88, 30)
+        sz.als_bild(sz.saeubern(bild, rand=0), BILDER / f"schleuder-{name}.webp", 88, 30)
     del s
 
 
@@ -427,7 +427,7 @@ def schatten():
     a = np.clip(1 - d, 0, 1) ** 1.3 * 200
     bild = Image.new("RGBA", (w, h), (12, 10, 6, 0))
     bild.putalpha(Image.fromarray(a.round().astype(np.uint8)))
-    sz.als_webp(bild, BILDER / "schatten.webp", 90)
+    sz.als_bild(bild, BILDER / "schatten.webp", 90)
 
 
 # ---------------------------------------------------------------- Buehne
@@ -531,7 +531,7 @@ def bild_buehne(args):
         zeichnen.ellipse((mx - 8 * f, my - 2.2 * f, mx + 12 * f, my + 2.2 * f), fill=205)
     bild.paste((10, 12, 5, 255), (0, 0), kontakt.filter(ImageFilter.GaussianBlur(1.6 * f)))
     bild.alpha_composite(vorn)
-    sz.als_webp(bild.convert("RGB"), BILDER / "buehne.webp", 92, 258)
+    sz.als_bild(bild.convert("RGB"), BILDER / "buehne.avif", 92, 258)
     del s
 
 
@@ -546,15 +546,15 @@ def masse_json():
     fx, fz = 8.0, 0.8
     punkt = lambda x, z: {"cm": [x, z], "px": [round((x + fx) * PX_SCHLEUDER), round((32 - fz - z) * PX_SCHLEUDER)]}
     sz.masse_schreiben("fallobst", {
-        "buehne": {"datei": "buehne.webp", "breite": round(gesamt * PPCM),
+        "buehne": {"datei": "buehne.avif", "breite": round(gesamt * PPCM),
                    "hoehe": round((OBEN + UNTEN) * PPCM), "pxJeCm": PPCM,
                    "x0": round(LINKS / gesamt, 6), "x170": round((LINKS + 170) / gesamt, 6),
                    "y0": round(OBEN / (OBEN + UNTEN), 6)},
-        "gegenstaende": {"datei": "gegenstaende.webp", "pxJeCm": PX,
+        "gegenstaende": {"datei": "gegenstaende.avif", "pxJeCm": PX,
                          "drehung": "Bild i ist um i*45 Grad gegen den Uhrzeigersinn gedreht",
                          "mittelpunkt": "mx/my: Drehmitte in Pixeln ab linker oberer Ecke des Ausschnitts x,y,w,h",
                          "teile": sprites},
-        "leder": {"datei": "gegenstaende.webp", "pxJeCm": PX, "breite": leder["breite"],
+        "leder": {"datei": "gegenstaende.avif", "pxJeCm": PX, "breite": leder["breite"],
                   "hoehe": leder["hoehe"], **leder["bilder"][0]},
         "schleuder": {"hinten": "schleuder-hinten.webp", "vorn": "schleuder-vorn.webp",
                       "pxJeCm": PX_SCHLEUDER, "breite": 160, "hoehe": 320, "x": 22,
@@ -582,7 +582,7 @@ def _cover(m, w, h, s, y0):
 
 def montage():
     m = json.loads((BILDER / "masse.json").read_text())
-    blatt = Image.open(BILDER / "gegenstaende.webp").convert("RGBA")
+    blatt = Image.open(BILDER / "gegenstaende.avif").convert("RGBA")
     schatt = Image.open(BILDER / "schatten.webp").convert("RGBA")
     # (Teil, x, y der Mitte in cm, Drehung in Grad)
     aufbau = [("kiste", 98, 7, 0), ("kiste", 126, 7, 0), ("dose", 92, 20.5, 0), ("dose2", 105, 21, 0),
@@ -675,7 +675,7 @@ def bild_vorschau(args):
     s.view_settings.exposure = 1.65
     sz.kamera_persp((72, -183, 47), (85, 0, 18), brennweite=72, blende=2.0, schaerfe=(88, -3, 22))
     pfad = sz.rendern("fo-vorschau")
-    sz.als_webp(Image.open(pfad).convert("RGB"), BILDER / "vorschau.webp", 82, 45)
+    sz.als_bild(Image.open(pfad).convert("RGB"), BILDER / "vorschau.avif", 82, 45)
     del s
 
 
