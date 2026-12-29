@@ -115,11 +115,12 @@ describe('Küchenfoto', () => {
     const css = readFileSync(`${import.meta.dirname}/../styles/${file}`, 'utf8');
     const name = (url: string) => url.slice(url.lastIndexOf('/') + 1);
     expect(css).toContain(`url('./fotos/${name(photo.wide)}')`);
-    expect(css).toMatch(
-      new RegExp(
-        `@media ${photo.narrowWhen.replace(/[()]/g, '\\$&')} \\{[^}]*\\{[^}]*${name(photo.narrow)}`,
-      ),
-    );
+    // Vom Kopf der Medienabfrage bis zur schließenden Klammer am Zeilenanfang.
+    const head = `@media ${photo.narrowWhen} {`;
+    const start = css.indexOf(head);
+    expect(start).toBeGreaterThanOrEqual(0);
+    const block = css.slice(start, css.indexOf('\n}', start));
+    expect(block).toContain(`url('./fotos/${name(photo.narrow)}')`);
   });
 });
 
