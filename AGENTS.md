@@ -9,8 +9,17 @@ Diese Datei gilt für alle Agenten im Projekt. GitHub Copilot lädt sie automati
 - **Sprache:** Deutsch in Doku, Issues, Pull Requests und Oberfläche. Code-Bezeichner auf Englisch.
 - **Qualität:** Q-Regeln nach ISO/IEC 25010:2023 in `docs/qualitaet/iso25010.md`.
 - **Mensch:** Philipp gibt Ziele vor, gibt frei und entscheidet. Er schreibt keinen Code.
-- **Agenten:** 10 Rollen (9 Fach-Agenten und der DOKU-Agent).
-- **Koordinator:** der Hauptthread bzw. der Agent `orchestrator`. Er startet die Agenten, legt Pull Requests an und merged. Er zählt nicht zu den 10 und schreibt keinen Code.
+- **Agenten:** ein Koordinations-Agent und 10 Entwicklungsbereiche mit je genau einem Subagenten. Alle laufen auf kleineren Modellen.
+
+## Wer macht was
+
+| Wer | Aufgaben |
+|---|---|
+| Hauptthread | Spricht mit Philipp, startet die Agenten nach den Aufträgen der Koordination, lädt hoch (Push, Pull Request) und merged nach der Merge-Regel. |
+| Koordinations-Agent (`orchestrator`) | Plant und verteilt die Aufgaben, schreibt die Aufträge, achtet auf Reihenfolge und Abhängigkeiten, löst Überschneidungen zwischen den Bereichen, nimmt Ergebnisse ab und führt den Stand. Er schreibt keinen Code und ersetzt kein Review. |
+| Bereichs-Subagenten | Arbeiten je in ihrem Bereich (Tabelle unter „Zuständigkeiten“). Sie mergen nie. |
+
+In Claude Code kann ein als Subagent gestarteter Koordinations-Agent keine weiteren Subagenten starten, deshalb startet sie der Hauptthread. In VS Code mit GitHub Copilot kann `orchestrator` sie laut seiner Datei selbst aufrufen (nicht getestet). Startet Philipp ihn dort direkt, ist er zugleich der Hauptthread ([Entscheidung 0005](docs/entscheidungen/0005-koordination-und-cyber-security.md)).
 
 ## Der Ablauf in 10 Schritten
 
@@ -21,20 +30,22 @@ Diese Datei gilt für alle Agenten im Projekt. GitHub Copilot lädt sie automati
 | 3 Freigabe | Philipp | Philipp entfernt `status:braucht-freigabe` und zieht die Karte nach **4 Bereit**. Vorher wird nicht gearbeitet. |
 | 4 Issue im Board | GitHub | Das Issue hat genau ein `rolle:`- und ein `prio:`-Label, einen Meilenstein und passende `iso:`-Labels. |
 | 5 Fach-Agent setzt um | Fach-Agent | Karte nach **5 In Arbeit**, ein Branch `<rolle>/<issue-nr>-<kurz>` je Issue, nur eigene Pfade ändern. |
-| ! Bei Konflikt entscheiden | Philipp, bei Bedarf | Der Koordinator legt ein Issue „4 · Entscheidung“ an und setzt `status:konflikt`. |
+| ! Bei Konflikt entscheiden | Philipp, bei Bedarf | Die Koordination legt ein Issue „4 · Entscheidung“ an und setzt `status:konflikt`. |
 | 6 Pull Request | Fach-Agent | PR mit Vorlage: `Closes #<nr>`, Integrationstest, Modell und Learning ausgefüllt. |
 | 7 Automatische Prüfung ✓ QK | GitHub | Checks `tests` und `quality-gate` müssen grün sein. Rot heißt: zurück zu Schritt 5. |
-| 8 Agenten-Review ✓ QK | QA, SEC | QA prüft jeden PR, SEC zusätzlich bei Sicherheitsthemen. Mängel: `status:nachbessern`, zurück zu Schritt 5. |
-| 9 Review & Merge ✓ QK | Koordinator, Philipp bei Bedarf | Karte nach **9 Review & Merge**. Sind die Checks grün und die Reviews bestanden, merged der Koordinator (Squash). |
+| 8 Agenten-Review ✓ QK | QA, SEC | QA prüft jeden PR, SEC zusätzlich bei Cyber-Security-Themen (Regel 6). Mängel: `status:nachbessern`, zurück zu Schritt 5. |
+| 9 Review & Merge ✓ QK | Hauptthread, Philipp bei Bedarf | Karte nach **9 Review & Merge**. Sind die Checks grün und die Reviews bestanden, merged der Hauptthread (Squash). |
 | 10 Doku & Logbuch | Fach-Agent, DOKU | Der Fach-Agent schreibt das Learning in den PR. DOKU führt die Einträge in `docs/logbuch.md` zusammen. |
 
-Danach nimmt der Koordinator das nächste Issue aus **4 Bereit**, dessen Abhängigkeiten erledigt sind, in der Reihenfolge der `docs/anforderungen/roadmap.md`.
+Danach nimmt die Koordination das nächste Issue aus **4 Bereit**, dessen Abhängigkeiten erledigt sind, in der Reihenfolge der `docs/anforderungen/roadmap.md`.
 
 **Merge-Regel:** Philipp hat am 26.12.2026 erlaubt: „Du darfst alles selbständig mergen“ ([Entscheidung 0001](docs/entscheidungen/0001-ein-branch-und-pr-je-issue.md)). Das ersetzt seine Abnahme in Schritt 9. Philipp kann jederzeit eingreifen: Ein Kommentar von ihm oder `status:konflikt` am Pull Request hält den Merge an.
 
 ## Zuständigkeiten: wer welche Pfade ändert
 
-| Rolle | Agent | Ändert | Liefert an |
+Je Entwicklungsbereich gibt es genau einen Subagenten:
+
+| Bereich | Subagent | Ändert | Liefert an |
 |---|---|---|---|
 | Produkt & Projekt | `pm` | `docs/anforderungen/`, `docs/entscheidungen/`, `docs/github-struktur.md`, `docs/bilder/`, `AGENTS.md`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`, Issues, Meilensteine | alle |
 | UI/UX-Design | `ux` | `docs/design/`, `docs/prototyp/`, `client/src/styles/` | FE |
@@ -42,7 +53,7 @@ Danach nimmt der Koordinator das nächste Issue aus **4 Bereit**, dessen Abhäng
 | Backend & Datenbank | `be` | `server/` (ohne `routes.ts`), `spiele/`, `docs/datenmodell/` | API, QA |
 | API & Schnittstellen | `api` | `docs/api/`, `server/src/**/routes.ts` | BE, FE |
 | Qualität & Tests | `qa` | `e2e/`, `docs/qa/`, Test-Konfiguration | alle (Review) |
-| Sicherheit & Datenschutz | `sec` | `docs/sicherheit/`, `SECURITY.md`, Login- und Prüf-Middleware im Server | alle (Review) |
+| Cyber Security & Datenschutz | `sec` | `docs/sicherheit/`, `SECURITY.md`, Login- und Prüf-Middleware im Server | alle (Review) |
 | DevOps & Release | `ops` | `.github/workflows/`, `Dockerfile`, Capacitor-Konfiguration, `docs/betrieb/deployment.md` | MAINT |
 | Wartung & Monitoring | `maint` | `docs/betrieb/` (außer Deployment), `.github/dependabot.yml`, Logging | OPS, PM |
 | Dokumentation | `doku` | `docs/logbuch.md`, `docs/kursdokumentation.md`, `docs/anleitung/`, `README.md` | Philipp |
@@ -56,9 +67,9 @@ In `docs/logbuch.md` schreibt nur DOKU, so entstehen keine Konflikte zwischen Br
 3. **Verträge zuerst.** `docs/api/openapi.yaml`, das Datenbank-Schema und die Design-Tokens entstehen vor dem Code. Änderungen daran nur über ein Issue „4 · Entscheidung“.
 4. **Vor dem Start prüfen.** Offene PRs und Karten in **5 In Arbeit** ansehen. Berührt jemand dieselben Dateien: warten oder Konflikt melden.
 5. **Höchstens eine Karte pro Rolle in „5 In Arbeit“.** Das hält PRs klein.
-6. **Kein Agent prüft sich selbst.** QA prüft jeden PR (eigene PRs von QA prüft SEC), SEC zusätzlich alles mit `iso:security`, Login, Berechtigungen oder persönlichen Daten.
-7. **Freigaben bleiben bei Philipp.** Agenten setzen `status:braucht-freigabe` oder `status:konflikt`, entfernen sie aber nicht ohne seine ausdrückliche Erlaubnis. Nur der Koordinator merged, nach der Merge-Regel oben. Fach-Agenten mergen nie.
-8. **Ausnahmen ohne neue Freigabe:** Übergaben zu einer bereits freigegebenen Aufgabe und Mängel (`typ:mangel`) darf der Koordinator direkt nach **4 Bereit** ziehen.
+6. **Kein Agent prüft sich selbst.** QA prüft jeden PR (eigene PRs von QA prüft SEC), SEC ist fest für Cyber Security zuständig und prüft zusätzlich jede Änderung an Server, Anmeldung, Berechtigungen, persönlichen Daten, Daten auf dem Gerät (localStorage, Zwischenspeicher) und Abhängigkeiten, außerdem alles mit `iso:security`.
+7. **Freigaben bleiben bei Philipp.** Agenten setzen `status:braucht-freigabe` oder `status:konflikt`, entfernen sie aber nicht ohne seine ausdrückliche Erlaubnis. Nur der Hauptthread merged, nach der Merge-Regel oben. Koordinations-Agent und Fach-Agenten mergen nie.
+8. **Ausnahmen ohne neue Freigabe:** Übergaben zu einer bereits freigegebenen Aufgabe und Mängel (`typ:mangel`) darf die Koordination direkt nach **4 Bereit** ziehen.
 
 ## Integrationstests
 
