@@ -1,6 +1,6 @@
 {
   "buehne": {
-    "datei": "buehne.webp",
+    "datei": "buehne.avif",
     "breite": 1560,
     "hoehe": 2280,
     "pxJeCm": 6.0,
@@ -9,7 +9,7 @@
     "y0": 0.644737
   },
   "gegenstaende": {
-    "datei": "gegenstaende.webp",
+    "datei": "gegenstaende.avif",
     "pxJeCm": 9.0,
     "drehung": "Bild i ist um i*45 Grad gegen den Uhrzeigersinn gedreht",
     "mittelpunkt": "mx/my: Drehmitte in Pixeln ab linker oberer Ecke des Ausschnitts x,y,w,h",
@@ -730,7 +730,7 @@
     }
   },
   "leder": {
-    "datei": "gegenstaende.webp",
+    "datei": "gegenstaende.avif",
     "pxJeCm": 9.0,
     "breite": 6.0,
     "hoehe": 4.2,

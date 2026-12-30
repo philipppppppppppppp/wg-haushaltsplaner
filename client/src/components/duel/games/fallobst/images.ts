@@ -1,6 +1,6 @@
 /* Die Fotos des Spiels, geladen, bevor etwas gezeichnet wird. */
-import buehne from './bilder/buehne.webp';
-import gegenstaende from './bilder/gegenstaende.webp';
+import buehne from './bilder/buehne.avif';
+import gegenstaende from './bilder/gegenstaende.avif';
 import schatten from './bilder/schatten.webp';
 import hinten from './bilder/schleuder-hinten.webp';
 import vorn from './bilder/schleuder-vorn.webp';

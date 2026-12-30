@@ -17,6 +17,8 @@ import numpy
 from mathutils import Vector
 from PIL import Image
 
+import bildformat
+
 ABLAGE = Path(os.environ.get("SPIELE_RENDER", "/home/user/render"))
 ASSETS = ABLAGE / "assets"
 WORK = ABLAGE / "work"
@@ -387,9 +389,14 @@ def rendern(name):
     return pfad
 
 
-def als_webp(bild, ziel, qualitaet=82, max_kb=None):
-    """Speichert als WebP; senkt die Qualitaet, bis max_kb eingehalten ist."""
+def als_bild(bild, ziel, qualitaet=82, max_kb=None):
+    """Speichert als AVIF, wenn das Bild in bildformat.py steht (Stufe von dort). Sonst als WebP
+    und senkt die Qualitaet, bis max_kb eingehalten ist."""
     ziel = Path(ziel)
+    name = f"{ziel.parent.parent.name}/{ziel.stem}"
+    if name in bildformat.AVIF:
+        bildformat.speichern(bild, name)
+        return
     ziel.parent.mkdir(parents=True, exist_ok=True)
     while True:
         bild.save(ziel, "WEBP", quality=qualitaet, method=6, alpha_quality=90)

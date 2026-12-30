@@ -8,7 +8,7 @@ Server, Datenbank, Duelle-Seite, Dialoge und Spielrahmen sind allgemein. Ein neu
 | Vertrag | `docs/api/openapi.yaml`, Enum `MiniGameId` | die Kennung ergänzen, dann `npm run api:types`. Keine Migration. |
 | Komponente | `client/src/components/duel/games/<id>/` | Standard-Export mit den `GameProps` aus `games/types.ts`, Stile in `client/src/styles/spiele.css` |
 | Eintrag | `GAMES` in `games/registry.ts`, vor Schere, Stein, Papier | `id`, `name`, `text`, `rules` (2 bis 4 Sätze), `photo`, `photoAlt`, `Component: lazy(…)`, `preload` |
-| Bilder | `games/<id>/bilder/`, Skript in `render/`, Quellen in [quellen.md](quellen.md) | WebP, Vorschau 720 × 540 bis 45 KB, je Spiel höchstens 900 KB, nur CC0 |
+| Bilder | `games/<id>/bilder/`, Skript in `render/`, Quellen in [quellen.md](quellen.md) | AVIF (siehe unten), Vorschau 720 × 540 bis 45 KB, je Spiel höchstens 350 KB beim Start, nur CC0 |
 
 ## Was die Komponente tut
 
@@ -29,6 +29,15 @@ Die Typen stehen in `client/src/components/duel/games/types.ts`.
 | `gain` (in `onScore`) | Zugewinn, der kurz an der Stelle von „Punkte“ steht. Ohne Angabe ist es der Unterschied der Punkte. |
 | `preload` (im Eintrag) | Holt Code und Bilder, sobald das Fenster zum Spiel offen ist. |
 | `data-autofocus` (Attribut im Spiel) | Markiert die Spielfläche oder das erste Teil. Dorthin geht der Fokus beim Öffnen und nach „Abbrechen“. |
+
+## Bildformat
+
+`render/bildformat.py` legt je Bild Stufe und Farbabtastung fest. Die Render-Skripte speichern über `als_bild` gleich so; `python3 docs/design/spiele/render/umwandeln.py` erzeugt die Dateien neu aus den WebP-Bildern vor AVIF (aus der Git-Geschichte). Weil das Skript immer die alten Bilder aus 96fa763 nimmt, darf es nach neuem Rendern nicht laufen (die Render-Skripte speichern dann selbst richtig).
+
+- AVIF braucht Chrome, Firefox oder Safari ab 16.4. Das ist auch die Untergrenze des Vite-Builds.
+- Durchsicht fast verlustfrei, sonst gibt es helle Säume. Sehr kleine Bilder bleiben WebP, als AVIF wären sie kaum kleiner.
+- Eine neue Stufe nur nach Vergleich in 100 % und 200 %. Richtwert: PSNR ab etwa 42 dB oder SSIM ab 0,985.
+- „Überschlag“: Alle Bahnteile liegen in `bahnen.avif` (Lage in `masse.json`), jedes mit 8 px wiederholter Kante. `images.ts` schneidet sie wieder aus.
 
 ## Vorgehen für ein neues Spiel
 

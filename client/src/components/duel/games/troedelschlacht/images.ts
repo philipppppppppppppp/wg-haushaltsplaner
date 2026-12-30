@@ -1,12 +1,15 @@
 /* Die Fotos des Spiels, geladen und dekodiert, bevor etwas gezeichnet wird. */
-const files = import.meta.glob<string>(['./bilder/*.webp', '!./bilder/vorschau.webp'], {
+const files = import.meta.glob<string>(['./bilder/*.{avif,webp}', '!./bilder/vorschau.avif'], {
   eager: true,
   import: 'default',
 });
 
 /** Name ohne Endung → Adresse, z. B. `figuren`. */
 export const SOURCES: Readonly<Record<string, string>> = Object.fromEntries(
-  Object.entries(files).map(([path, url]) => [path.slice('./bilder/'.length, -'.webp'.length), url]),
+  Object.entries(files).map(([path, url]) => [
+    path.slice('./bilder/'.length, path.lastIndexOf('.')),
+    url,
+  ]),
 );
 
 export type Atlas = 'buehne' | 'figuren' | 'schatten' | 'scheiben' | 'uhren' | 'kugel';
@@ -60,5 +63,11 @@ export async function loadImages(): Promise<Images> {
   const [buehne, figuren, scheiben, uhren, kugel] = await Promise.all(
     ['buehne', 'figuren', 'scheiben', 'uhren', 'kugel'].map((name) => load(SOURCES[name]!)),
   );
-  return { buehne: buehne!, scheiben: scheiben!, uhren: uhren!, kugel: kugel!, ...split(figuren!) };
+  return {
+    buehne: buehne!,
+    scheiben: scheiben!,
+    uhren: uhren!,
+    kugel: kugel!,
+    ...split(figuren!),
+  };
 }

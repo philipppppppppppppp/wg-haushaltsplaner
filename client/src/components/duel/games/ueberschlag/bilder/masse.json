@@ -2,6 +2,7 @@
   "einheit": "cm, y nach oben; Bildpixel: (0|0) links oben",
   "ebenen": ["raum", "boden", "bahn", "schatten", "auto", "raeder"],
   "bahn": {
+    "datei": "bahnen.avif",
     "pxJeCm": 10,
     "x0": 0,
     "yOben": 23.0,
@@ -10,93 +11,107 @@
     "lage": "linke Bildkante = linke Kante des Teils; Zeile = (yOben - y) * pxJeCm",
     "teile": {
       "welle": {
-        "datei": "bahn-welle.webp",
         "breite": 1000,
         "hoehe": 370,
-        "laenge": 100
+        "laenge": 100,
+        "x": 8,
+        "y": 8
       },
       "huegel": {
-        "datei": "bahn-huegel.webp",
         "breite": 1000,
         "hoehe": 370,
-        "laenge": 100
+        "laenge": 100,
+        "x": 1024,
+        "y": 8
       },
       "doppelhuegel": {
-        "datei": "bahn-doppelhuegel.webp",
         "breite": 1000,
         "hoehe": 370,
-        "laenge": 100
+        "laenge": 100,
+        "x": 2040,
+        "y": 8
       },
       "schanze": {
-        "datei": "bahn-schanze.webp",
         "breite": 1000,
         "hoehe": 370,
-        "laenge": 100
+        "laenge": 100,
+        "x": 3056,
+        "y": 8
       },
       "hochschanze": {
-        "datei": "bahn-hochschanze.webp",
         "breite": 1000,
         "hoehe": 370,
-        "laenge": 100
+        "laenge": 100,
+        "x": 8,
+        "y": 394
       },
       "mulde": {
-        "datei": "bahn-mulde.webp",
         "breite": 1000,
         "hoehe": 370,
-        "laenge": 100
+        "laenge": 100,
+        "x": 1024,
+        "y": 394
       },
       "muldenschanze": {
-        "datei": "bahn-muldenschanze.webp",
         "breite": 1000,
         "hoehe": 370,
-        "laenge": 100
+        "laenge": 100,
+        "x": 2040,
+        "y": 394
       },
       "wellblech": {
-        "datei": "bahn-wellblech.webp",
         "breite": 1000,
         "hoehe": 370,
-        "laenge": 100
+        "laenge": 100,
+        "x": 3056,
+        "y": 394
       },
       "plateau": {
-        "datei": "bahn-plateau.webp",
         "breite": 1000,
         "hoehe": 370,
-        "laenge": 100
+        "laenge": 100,
+        "x": 8,
+        "y": 780
       },
       "stufe": {
-        "datei": "bahn-stufe.webp",
         "breite": 1000,
         "hoehe": 370,
-        "laenge": 100
+        "laenge": 100,
+        "x": 1024,
+        "y": 780
       },
       "weitsprung": {
-        "datei": "bahn-weitsprung.webp",
         "breite": 1000,
         "hoehe": 370,
-        "laenge": 100
+        "laenge": 100,
+        "x": 2040,
+        "y": 780
       },
       "halfpipe": {
-        "datei": "bahn-halfpipe.webp",
         "breite": 1000,
         "hoehe": 370,
-        "laenge": 100
+        "laenge": 100,
+        "x": 3056,
+        "y": 780
       },
       "start": {
-        "datei": "bahn-start.webp",
         "breite": 600,
         "hoehe": 370,
-        "laenge": 60
+        "laenge": 60,
+        "x": 8,
+        "y": 1166
       },
       "ziel": {
-        "datei": "bahn-ziel.webp",
         "breite": 1600,
         "hoehe": 370,
-        "laenge": 160
+        "laenge": 160,
+        "x": 1024,
+        "y": 1166
       }
     }
   },
   "boden": {
-    "datei": "boden.webp",
+    "datei": "boden.avif",
     "breite": 2000,
     "hoehe": 680,
     "pxJeCm": 10,
@@ -105,7 +120,7 @@
     "wiederholung": "waagrecht alle 200 cm"
   },
   "raum": {
-    "datei": "raum.webp",
+    "datei": "raum.avif",
     "breite": 2400,
     "hoehe": 1000,
     "horizontZeile": 520,
@@ -113,7 +128,7 @@
     "empfehlung": "auf Bildschirmhoehe skalieren, mit 0.15- bis 0.3-fachem Weg verschieben"
   },
   "auto": {
-    "datei": "auto.webp",
+    "datei": "auto.avif",
     "pxJeCm": 18,
     "bildBreite": 236,
     "bildHoehe": 236,
@@ -124,7 +139,7 @@
     "reihenfolge": "zeilenweise; Bild i = i * 22.5 Grad gegen den Uhrzeigersinn (Ride.angle)"
   },
   "raeder": {
-    "datei": "raeder.webp",
+    "datei": "raeder.avif",
     "pxJeCm": 18,
     "bildBreite": 68,
     "bildHoehe": 68,

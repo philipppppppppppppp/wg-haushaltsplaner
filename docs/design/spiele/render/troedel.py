@@ -538,7 +538,7 @@ def zusammen(args):
     bild.alpha_composite(vorn)
     bild = bild.convert("RGB").filter(ImageFilter.UnsharpMask(radius=1.0, percent=25, threshold=3))
     bild.save(sz.WORK / "td-buehne.png")
-    sz.als_webp(bild, BILDER / "buehne.webp", 90, 318)
+    sz.als_bild(bild, BILDER / "buehne.avif", 90, 318)
 
 
 # ---------------------------------------------------------------- Ausschnitte
@@ -579,7 +579,7 @@ def bogen(rahmen, datei, breite, qualitaet, max_kb, args):
     for x, y, bild in lagen:
         blatt.paste(bild, (x, y))
     blatt.save(sz.WORK / f"td-{Path(datei).stem}.png")
-    sz.als_webp(blatt, BILDER / datei, qualitaet, max_kb)
+    sz.als_bild(blatt, BILDER / datei, qualitaet, max_kb)
     daten = {n: [d[i] for i in sorted(d)] for n, d in daten.items()}
     (sz.WORK / f"td-{Path(datei).stem}.json").write_text(json.dumps(daten))
 
@@ -598,7 +598,7 @@ def bild_figuren(args):
         for o in netze:
             o.rotation_euler.z = math.radians(-12)
         rahmen.append((name, i, schnitt(sz.rendern(f"td-falle-{i}"), 160, args)))
-    bogen(rahmen, "figuren.webp", 768, 90, 235, args)
+    bogen(rahmen, "figuren.avif", 768, 90, 235, args)
 
 
 # ---------------------------------------------------------------- Scheiben
@@ -658,7 +658,7 @@ def bild_scheiben(args):
             sprite_szene(px, args, samples=64)
             scheibe(seite, d)
             rahmen.append((name, i, schnitt(sz.rendern(f"td-scheibe-{seite}-{i}"), px, args)))
-    bogen(rahmen, "scheiben.webp", 384, 86, 40, args)
+    bogen(rahmen, "scheiben.avif", 384, 86, 40, args)
 
 
 # ---------------------------------------------------------------- Uhren, Kugel
@@ -694,7 +694,7 @@ def bild_uhren(args):
                 forme(netze, Matrix.Rotation(math.radians(-17), 4, "X"))
                 forme(netze, Matrix.Translation((0, 0, -punkte(netze)[:, 2].min())))
             rahmen.append((name, i, schnitt(sz.rendern(f"td-{name}-{i}"), 240, args)))
-    bogen(rahmen, "uhren.webp", 384, 92, 60, args)
+    bogen(rahmen, "uhren.avif", 384, 92, 60, args)
 
 
 def bild_kugel(args):
@@ -705,7 +705,7 @@ def bild_kugel(args):
     bpy.ops.object.shade_smooth()
     o.data.materials.append(eisen)
     bild, fx, fy = schnitt(sz.rendern("td-kugel"), 48, args)
-    sz.als_webp(bild, BILDER / "kugel.webp", 90)
+    sz.als_bild(bild, BILDER / "kugel.webp", 90)
     (sz.WORK / "td-kugel.json").write_text(json.dumps(
         {"w": bild.width, "h": bild.height, "fx": round(fx, 1), "fy": round(fy, 1)}))
 
@@ -794,7 +794,7 @@ def bild_karten(args):
         blatt.paste(Image.open(sz.WORK / f"td-karte-{name}-k.png"),
                     (round(240 * args.groesse) * (i % 3), round(320 * args.groesse) * (i // 3)))
     blatt.save(sz.WORK / "td-karten.png")
-    sz.als_webp(blatt, BILDER / "karten.webp", 92, 75)
+    sz.als_bild(blatt, BILDER / "karten.avif", 92, 75)
 
 
 # ---------------------------------------------------------------- Vorschaubild
@@ -821,7 +821,7 @@ def bild_vorschau(args):
     ziel = (15.0, 58.0, 4.0)
     sz.kamera_persp((38.0, 2.0, 30.0), ziel, brennweite=74, blende=3.0, schaerfe=(14.0, 57.0, 6.0))
     bild = Image.open(sz.rendern("td-vorschau")).convert("RGB")
-    sz.als_webp(bild, BILDER / "vorschau.webp", 92, 45)
+    sz.als_bild(bild, BILDER / "vorschau.avif", 92, 45)
 
 
 # ---------------------------------------------------------------- Masse
@@ -833,7 +833,7 @@ def masse_json():
     daten = {
         "massstab": {"pxJeFach": PXF, "pxJeFachTiefe": round(PXF * SIN, 4), "pxJeFachHoehe": round(PXF * COS, 4),
                      "cmJeFach": FACH, "kameraGrad": NEIGUNG},
-        "buehne": {"datei": "buehne.webp", "breite": BREITE, "hoehe": HOEHE, "x0": X0, "y0": round(Y0, 2),
+        "buehne": {"datei": "buehne.avif", "breite": BREITE, "hoehe": HOEHE, "x0": X0, "y0": round(Y0, 2),
                    "formel": "px = x0 + x * pxJeFach; py = y0 - y * pxJeFachTiefe - z * pxJeFachHoehe "
                              "(x, y, z in Faechern, y = 0 unten beim Spieler)"},
         "hoehen": {"brett": hoch(BRETT_Z), "scheibe": hoch(SCHEIBE_Z),
@@ -842,14 +842,14 @@ def masse_json():
         "fusspunkt": "fx/fy: Punkt am Boden unter der Mitte, in Pixeln ab linker oberer Ecke des Ausschnitts",
         "blickrichtungen": ["oben", "oben-rechts", "rechts", "unten-rechts", "unten", "unten-links", "links",
                             "oben-links"],
-        "figuren": {"datei": "figuren.webp", "teile": lies("figuren"),
+        "figuren": {"datei": "figuren.avif", "teile": lies("figuren"),
                     "falle": "Bild 0 gespannt, Bild 1 zugeschnappt; Namen: elefant, pferd, ente, katze, kanone, falle"},
-        "scheiben": {"datei": "scheiben.webp", "durchmesserFach": list(SCHEIBEN), "teile": lies("scheiben")},
-        "uhren": {"datei": "uhren.webp", "teile": lies("uhren"), "reihenfolge": "Bild 0 steht, Bild 1 umgefallen"},
+        "scheiben": {"datei": "scheiben.avif", "durchmesserFach": list(SCHEIBEN), "teile": lies("scheiben")},
+        "uhren": {"datei": "uhren.avif", "teile": lies("uhren"), "reihenfolge": "Bild 0 steht, Bild 1 umgefallen"},
         "kugel": {"datei": "kugel.webp", **lies("kugel")},
-        "karten": {"datei": "karten.webp", "breite": 240, "hoehe": 320,
+        "karten": {"datei": "karten.avif", "breite": 240, "hoehe": 320,
                    "teile": {n: {"x": 240 * (i % 3), "y": 320 * (i // 3)} for i, (n, _) in enumerate(KARTEN)}},
-        "vorschau": {"datei": "vorschau.webp", "breite": 720, "hoehe": 540},
+        "vorschau": {"datei": "vorschau.avif", "breite": 720, "hoehe": 540},
     }
     sz.masse_schreiben("troedelschlacht", daten)
 
@@ -872,10 +872,11 @@ def aus(blatt, r):
 def spielbild():
     """Die Buehne in voller Groesse mit Uhren, Scheiben und Figuren, wie im Spiel."""
     m = json.loads((BILDER / "masse.json").read_text())
-    bild = Image.open(BILDER / "buehne.webp").convert("RGBA")
+    bild = Image.open(BILDER / "buehne.avif").convert("RGBA")
     if bild.width != BREITE:
         bild = bild.resize((BREITE, HOEHE), Image.LANCZOS)
-    blaetter = {n: Image.open(BILDER / f"{n}.webp").convert("RGBA") for n in ("figuren", "scheiben", "uhren", "kugel")}
+    blaetter = {n: Image.open(BILDER / (f"{n}.webp" if n == "kugel" else f"{n}.avif")).convert("RGBA")
+                for n in ("figuren", "scheiben", "uhren", "kugel")}
     k = m["massstab"]
 
     def ort(x, y):
@@ -904,7 +905,7 @@ def spielbild():
 
 
 def kartenreihe(m, breite, abstand):
-    blatt = Image.open(BILDER / "karten.webp").convert("RGB")
+    blatt = Image.open(BILDER / "karten.avif").convert("RGB")
     karten = []
     for name, _ in KARTEN:
         t = m["karten"]["teile"][name]
@@ -940,7 +941,7 @@ def montage(ordner):
     reihe = kartenreihe(m, 96, 10)
     quer.paste(reihe, ((1280 - reihe.width) // 2, voll.height + 6))
     quer.save(ordner / "montage-quer.png")
-    gesamt = sum(p.stat().st_size for p in BILDER.glob("*.webp"))
+    gesamt = sum(p.stat().st_size for p in BILDER.iterdir() if p.suffix in (".avif", ".webp"))
     print(f"Bilder zusammen {gesamt / 1000:.0f} KB")
 
 

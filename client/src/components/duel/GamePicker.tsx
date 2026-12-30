@@ -14,7 +14,14 @@ export function GamePicker({ value, onChange }: { value: string; onChange: (id: 
             checked={value === game.id}
             onChange={() => onChange(game.id)}
           />
-          <img className="wg-photo" src={game.photo} alt="" width="720" height="540" />
+          <img
+            className="wg-photo"
+            src={game.photo}
+            alt=""
+            width="720"
+            height="540"
+            decoding="async"
+          />
           <span>{game.name}</span>
         </label>
       ))}

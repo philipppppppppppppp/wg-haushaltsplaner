@@ -175,6 +175,9 @@ test('Ansicht per Tastatur gewechselt: Der Fokus bleibt auf dem Knopf', async ({
   await page.goto('/kosten');
   await page.waitForLoadState('networkidle');
   await view('Übersicht').click();
+  // Der Klick allein reicht nicht: Kommt der Tastendruck vor dem Wechsel, ist „Ausgaben“ noch nicht weg,
+  // dann wird nichts neu geladen und nichts gesperrt. Deshalb auf den Wechsel warten.
+  await expect(view('Übersicht')).toHaveAttribute('aria-pressed', 'true');
   const release = await hold(page, /\/api\/expenses(\?|$)/);
   await view('Ausgaben').press('Enter');
   await expect(page.locator('.wg-page')).toHaveAttribute('inert');

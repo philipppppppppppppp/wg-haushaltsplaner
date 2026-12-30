@@ -16,7 +16,7 @@ FELD = 5.79                     # cm
 BRETT = 55.32
 BRETT_Z = 1.73
 BREITE, HOEHE = 1600, 2900
-BILD_CM = 68.6                  # Bildbreite von brett.webp in cm
+BILD_CM = 68.6                  # Bildbreite von brett.avif in cm
 PX_CM = BREITE / BILD_CM
 # Querformat (PC, Handy quer): derselbe Massstab, nur ein anderer Ausschnitt des Tischs
 QUER = (2900, 1600)
@@ -164,7 +164,7 @@ def bild_brett(args, breite=BREITE, hoehe=HOEHE, name="brett"):
     leeren(schachsatz())
     sz.kamera_ortho(breite / PX_CM, ziel=(0, 0, BRETT_Z), neigung=NEIGUNG)
     pfad = sz.rendern(f"es-{name}")
-    sz.als_webp(Image.open(pfad).convert("RGB"), sz.SPIELE / f"endspiel/bilder/{name}.webp", 76, 230)
+    sz.als_bild(Image.open(pfad).convert("RGB"), sz.SPIELE / f"endspiel/bilder/{name}.avif")
 
 
 def bild_quer(args):
@@ -195,7 +195,7 @@ def masse():
                   "hinweis": "Anteile von Bildbreite (x) und Bildhoehe (y); ursprung = linke obere "
                              "Ecke von a8, spalte = ein Feld nach h, reihe = ein Feld nach Reihe 1"},
         "quer": lage(*QUER),
-        "figuren": {"datei": "figuren.webp", "zelle": list(ZELLE), "fuss": list(FUSS),
+        "figuren": {"datei": "figuren.avif", "zelle": list(ZELLE), "fuss": list(FUSS),
                     "spalten": ["K", "Q", "R", "B", "N", "P"], "zeilen": ["weiss", "schwarz"],
                     "massstab": FIGUR,
                     "feldbreitePx": round(FELD * PX_CM, 3),
@@ -229,7 +229,7 @@ def bild_figuren(args):
             blatt.paste(sz.saeubern(bild, rand=26), (spalte * ZELLE[0], zeile * ZELLE[1]))
             bpy.data.objects.remove(o)
     blatt.save(sz.WORK / "es-figuren.png")
-    sz.als_webp(blatt, sz.SPIELE / "endspiel/bilder/figuren.webp", 84, 280)
+    sz.als_bild(blatt, sz.SPIELE / "endspiel/bilder/figuren.avif", 84, 280)
 
 
 PARTIE = ["..r..rk.", "pp...ppp", "..n.pn..", "...p....", "...P.B..", "..PBPN..", "P....PPP",
@@ -255,7 +255,7 @@ def bild_vorschau(args):
     ziel = (6, -9, 4.5)
     sz.kamera_persp((34, -92, 52), ziel, brennweite=75, blende=2.8, schaerfe=(8, -15, 6))
     pfad = sz.rendern("es-vorschau")
-    sz.als_webp(Image.open(pfad).convert("RGB"), sz.SPIELE / "endspiel/bilder/vorschau.webp", 82, 45)
+    sz.als_bild(Image.open(pfad).convert("RGB"), sz.SPIELE / "endspiel/bilder/vorschau.avif", 82, 45)
 
 
 if __name__ == "__main__":

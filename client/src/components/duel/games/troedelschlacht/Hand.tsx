@@ -15,7 +15,7 @@ const NAMES: Readonly<Record<CardId, string>> = {
   falle: 'Mause\u00adfalle',
 };
 
-/** Die sechs Fotos liegen in karten.webp: drei nebeneinander, zwei Reihen (Spalte, Reihe). */
+/** Die sechs Fotos liegen in karten.avif: drei nebeneinander, zwei Reihen (Spalte, Reihe). */
 const PHOTO: Readonly<Record<CardId, readonly [string, number]>> = {
   elefant: ['0%', 0],
   pferd: ['50%', 0],

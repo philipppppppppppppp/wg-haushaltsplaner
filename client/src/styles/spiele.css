@@ -221,7 +221,7 @@ html:has(.wg-game[open]) {
 
 /* Setzkasten */
 .wg-kasten {
-  /* Mittel aus tisch.webp: steht da, solange die Bilder laden. */
+  /* Mittel aus tisch.avif: steht da, solange die Bilder laden. */
   --holz: #b19983;
   height: 100%;
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -628,7 +628,7 @@ button.wg-ablage__platz {
   position: relative;
   height: 100%;
   overflow: hidden;
-  /* Mittel aus raum.webp: steht da, solange die Bilder laden. */
+  /* Mittel aus raum.avif: steht da, solange die Bilder laden. */
   background: #d6cfbf;
 }
 .wg-bahn__flaeche {

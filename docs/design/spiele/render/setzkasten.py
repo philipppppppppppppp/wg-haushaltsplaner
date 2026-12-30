@@ -17,7 +17,7 @@ RAHMEN = 1.9
 RASTER = FACH + STEG
 INNEN = 8 * FACH + 7 * STEG
 AUSSEN = INNEN + 2 * RAHMEN
-BILD = AUSSEN + 1.8          # Bildbreite von kasten.webp
+BILD = AUSSEN + 1.8          # Bildbreite von kasten.avif
 BODEN = 0.6                  # Oberseite der Fachboeden
 STEG_H = 0.55                # Stege ueber dem Boden
 RAHMEN_H = BODEN + 1.0
@@ -234,7 +234,7 @@ def bild_tisch(args):
     sz.tisch()
     sz.kamera_ortho(1800 / (1400 / BILD))
     pfad = sz.rendern("sk-tisch")
-    sz.als_webp(Image.open(pfad).convert("RGB"), sz.SPIELE / "setzkasten/bilder/tisch.webp", 74, 260)
+    sz.als_bild(Image.open(pfad).convert("RGB"), sz.SPIELE / "setzkasten/bilder/tisch.avif", 74, 260)
     del s
 
 
@@ -270,7 +270,7 @@ def bild_kasten(args):
     pfad = sz.rendern("sk-kasten")
     bild = sz.saeubern(Image.open(pfad), rand=max(2, round(10 * args.groesse)))
     bild = schatten_mildern(bild)
-    sz.als_webp(bild, sz.SPIELE / "setzkasten/bilder/kasten.webp", 82, 330)
+    sz.als_bild(bild, sz.SPIELE / "setzkasten/bilder/kasten.avif", 82, 330)
 
 
 def bild_steine(args):
@@ -292,7 +292,7 @@ def bild_steine(args):
             blatt.paste(sz.saeubern(bild.convert("RGBA"), rand=7), (v * SPRITE, art * SPRITE))
             bpy.data.objects.remove(o)
     blatt.save(sz.WORK / "sk-steine.png")
-    sz.als_webp(blatt, sz.SPIELE / "setzkasten/bilder/steine.webp", 84, 230)
+    sz.als_bild(blatt, sz.SPIELE / "setzkasten/bilder/steine.avif", 84, 230)
 
 
 def masse():
@@ -302,7 +302,7 @@ def masse():
     sz.masse_schreiben("setzkasten", {
         "kasten": {"groesse": 1400, "faecher": 8, "ursprung": [rund(ursprung), rund(ursprung)],
                    "fach": rund(FACH / BILD), "raster": rund(RASTER / BILD)},
-        "steine": {"datei": "steine.webp", "bild": SPRITE, "spalten": "variante 0-2",
+        "steine": {"datei": "steine.avif", "bild": SPRITE, "spalten": "variante 0-2",
                    "zeilen": MATERIALIEN,
                    "rand": {"links": rund(RAND_LO / FACH_PX), "oben": rund(RAND_LO / FACH_PX),
                             "rechts": rund(rechts / FACH_PX), "unten": rund(rechts / FACH_PX)},
@@ -344,7 +344,7 @@ def bild_vorschau(args):
     ziel = (2.6, -4.5, 0.3)
     sz.kamera_persp((16, -63, 49), ziel, brennweite=72, blende=2.2, schaerfe=(3.5, -9, 1.6))
     pfad = sz.rendern("sk-vorschau")
-    sz.als_webp(Image.open(pfad).convert("RGB"), sz.SPIELE / "setzkasten/bilder/vorschau.webp", 82, 45)
+    sz.als_bild(Image.open(pfad).convert("RGB"), sz.SPIELE / "setzkasten/bilder/vorschau.avif", 82, 45)
 
 
 if __name__ == "__main__":
