@@ -32,7 +32,7 @@ Die Typen stehen in `client/src/components/duel/games/types.ts`.
 
 ## Bildformat
 
-`render/bildformat.py` legt je Bild Stufe und Farbabtastung fest. Die Render-Skripte speichern über `als_bild` gleich so; `python3 docs/design/spiele/render/umwandeln.py` erzeugt die Dateien neu aus den WebP-Bildern vor AVIF (aus der Git-Geschichte).
+`render/bildformat.py` legt je Bild Stufe und Farbabtastung fest. Die Render-Skripte speichern über `als_bild` gleich so; `python3 docs/design/spiele/render/umwandeln.py` erzeugt die Dateien neu aus den WebP-Bildern vor AVIF (aus der Git-Geschichte). Weil das Skript immer die alten Bilder aus 96fa763 nimmt, darf es nach neuem Rendern nicht laufen (die Render-Skripte speichern dann selbst richtig).
 
 - AVIF braucht Chrome, Firefox oder Safari ab 16.4. Das ist auch die Untergrenze des Vite-Builds.
 - Durchsicht fast verlustfrei, sonst gibt es helle Säume. Sehr kleine Bilder bleiben WebP, als AVIF wären sie kaum kleiner.

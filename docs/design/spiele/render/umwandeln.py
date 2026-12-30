@@ -3,6 +3,7 @@
 Aufruf im Repo: python3 docs/design/spiele/render/umwandeln.py [git-stand]
 Ohne Angabe der letzte Stand vor AVIF (#95). Format und Stufen stehen in bildformat.py. Frisch
 gerenderte Bilder brauchen dieses Skript nicht: Die Render-Skripte speichern gleich richtig.
+Nach neuem Rendern darf es nicht laufen, es nimmt immer die alten Bilder aus 96fa763.
 """
 
 import io

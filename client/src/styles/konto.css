@@ -182,7 +182,8 @@
 }
 /*
  * Einspaltig wächst die WG beim Laden und schiebt das Konto darunter weg. So viel Platz hält sie
- * frei, dass der Sprung unter dem sichtbaren Rand liegt.
+ * frei, dass der Sprung am Handy unter dem sichtbaren Rand liegt. Auf hohen Fenstern wie Tablets
+ * hochkant bleibt ein kleiner Sprung sichtbar.
  */
 @media (max-width: 999px) {
   .wg-more section.wg-more__wg {

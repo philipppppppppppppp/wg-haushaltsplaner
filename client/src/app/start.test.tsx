@@ -124,6 +124,17 @@ describe('Küchenfoto', () => {
   });
 });
 
+describe('Schmaler Zuschnitt des Küchenfotos', () => {
+  it('nimmt links denselben Anteil weg, auf den plan.css das Foto stellt', () => {
+    const read = (path: string) => readFileSync(`${import.meta.dirname}/${path}`, 'utf8');
+    const cut = /links = round\(0\.(\d+) \*/.exec(
+      read('../../../docs/design/spiele/render/bildformat.py'),
+    )?.[1];
+    expect(cut).toBeDefined();
+    expect(read('../styles/plan.css')).toContain(`background-position: ${cut}% 0;`);
+  });
+});
+
 describe('Erstes Bild ohne JavaScript', () => {
   it('ist genau die Ladeanzeige, die React als Erstes zeichnet', () => {
     const html = readFileSync(`${import.meta.dirname}/../../index.html`, 'utf8');
