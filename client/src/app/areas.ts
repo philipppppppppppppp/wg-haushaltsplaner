@@ -4,8 +4,10 @@
  * bei ihrem Eintrag nur diese eine Zeile.
  */
 import type { ComponentType } from 'react';
+import type { PathWith } from '../api/client';
 import type { IconName } from '../components/Icons';
 import type { RequestCounts } from '../lib/counts';
+import { preload } from '../lib/preloadable';
 
 export type AreaId =
   | 'mein-plan'
@@ -37,6 +39,15 @@ export interface Area {
   badge?: (counts: RequestCounts) => number;
   /** Lädt die Seite erst beim ersten Öffnen. */
   load?: () => Promise<{ default: ComponentType }>;
+  /** Was die Seite als Erstes abfragt; wird beim Start vorab angefordert (app/start.ts). */
+  data?: readonly PathWith<'get'>[];
+}
+
+export const loadAuthPage = () => import('../features/auth/AuthPage');
+
+/** Schlägt das fehl, meldet es erst das Öffnen. */
+export function preloadArea(area: Area): void {
+  if (area.load) void preload(area.load).catch(() => {});
 }
 
 export const AREAS: readonly Area[] = [
@@ -56,6 +67,7 @@ export const AREAS: readonly Area[] = [
     icon: 'list',
     placement: 'main',
     load: () => import('../features/wg-plan/WgPlanPage'),
+    data: ['/api/tasks'],
   },
   {
     id: 'kosten',
@@ -64,6 +76,7 @@ export const AREAS: readonly Area[] = [
     icon: 'card',
     placement: 'main',
     load: () => import('../features/kosten/KostenPage'),
+    data: ['/api/expense-stats', '/api/expenses'],
   },
   {
     id: 'einkauf',
@@ -73,6 +86,7 @@ export const AREAS: readonly Area[] = [
     placement: 'main',
     narrow: true,
     load: () => import('../features/einkauf/EinkaufPage'),
+    data: ['/api/shopping'],
   },
   {
     id: 'anwesenheit',
@@ -82,6 +96,7 @@ export const AREAS: readonly Area[] = [
     placement: 'extra',
     description: 'Wer ist wann nicht da?',
     load: () => import('../features/anwesenheit/AnwesenheitPage'),
+    data: ['/api/absences'],
   },
   {
     id: 'duelle',
@@ -93,6 +108,7 @@ export const AREAS: readonly Area[] = [
     narrow: true,
     badge: (c) => c.incomingDuels,
     load: () => import('../features/duelle/DuellePage'),
+    data: ['/api/duels', '/api/tasks'],
   },
   {
     id: 'tausch',
@@ -104,6 +120,7 @@ export const AREAS: readonly Area[] = [
     narrow: true,
     badge: (c) => c.incomingSwaps,
     load: () => import('../features/tausch/TauschPage'),
+    data: ['/api/swaps', '/api/tasks'],
   },
   {
     id: 'datenschutz',

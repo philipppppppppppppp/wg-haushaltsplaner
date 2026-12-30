@@ -68,7 +68,7 @@ function counts(list: ShoppingList | null): string | undefined {
 type Open = { kind: 'remove'; item: ShoppingItem } | { kind: 'checkout' } | null;
 
 export default function EinkaufPage() {
-  const { data, error, loading, reload, refresh } = useLoad(getShoppingList);
+  const { data, error, loading, reload, refresh } = useLoad(getShoppingList, true);
   useRefreshOnReturn(refresh);
   useOnDataChange(reload);
   const { toggle, remove, isBusy } = useItemActions(data);

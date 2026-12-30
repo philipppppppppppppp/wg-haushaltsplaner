@@ -11,7 +11,13 @@
     <script src="/theme.js"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Gleich wie <Loading> in React (test: app/start.test.tsx), damit nichts aufblitzt. -->
+    <div id="root">
+      <div class="wg-state" role="status">
+        <div class="wg-spinner" aria-hidden="true"></div>
+        <p>WG-Planer startet …</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

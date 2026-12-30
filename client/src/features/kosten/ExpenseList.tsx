@@ -106,6 +106,9 @@ interface Actions {
   onCreate: () => void;
 }
 
+/** Die erste Ansicht. Als feste Funktion, damit ihr Stand gemerkt werden kann. */
+const loadRecent = () => loadExpenses(null, false);
+
 function Empty({ filtered, onCreate }: { filtered: boolean; onCreate: () => void }) {
   return (
     <EmptyState
@@ -120,10 +123,15 @@ function Empty({ filtered, onCreate }: { filtered: boolean; onCreate: () => void
   );
 }
 
+function useExpenses(category: Category | null, all: boolean) {
+  const custom = useCallback(() => loadExpenses(category, all), [category, all]);
+  const first = category === null && !all;
+  return useLoad(first ? loadRecent : custom, first);
+}
+
 function Months({ category, onEdit, onCreate }: Actions & { category: Category | null }) {
   const [all, setAll] = useState(false);
-  const loader = useCallback(() => loadExpenses(category, all), [category, all]);
-  const { data, error, loading, reload, refresh } = useLoad(loader);
+  const { data, error, loading, reload, refresh } = useExpenses(category, all);
   useRefreshOnReturn(refresh);
   useOnDataChange(reload);
 

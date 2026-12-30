@@ -1,55 +1,27 @@
 /* Die Duell-Dialoge einer Seite: Spiel ansehen, üben, herausfordern, spielen, Ergebnis. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FinishedDuel, Id, UnresolvedDuel } from '../../api/types';
-import { ChallengeDialog } from './ChallengeDialog';
-import { GameDialog } from './GameDialog';
-import { PracticeGame } from './games/PracticeGame';
-import type { GameEntry, MiniGameEntry } from './games/registry';
-import { PlayDialog } from './PlayDialog';
-import { ResultDialog } from './ResultDialog';
+import { whenIdle } from '../../lib/idle';
+import { preload } from '../../lib/preloadable';
+import type { GameEntry } from './games/registry';
+import { LazyDuelDialogs, loadDuelDialogs } from './LazyDuelDialogs';
+import type { OpenDialog } from './openDialog';
 
-type Open =
-  | { kind: 'game'; game: GameEntry }
-  | { kind: 'practice'; game: MiniGameEntry }
-  | { kind: 'challenge'; taskId?: Id; gameId?: string }
-  | { kind: 'play'; duel: UnresolvedDuel }
-  | { kind: 'result'; duel: FinishedDuel }
-  | null;
+/** Kurz nach der Seite, damit das erste Antippen nicht auf den Code wartet. */
+const PRELOAD_AFTER_MS = 200;
 
 export function useDuelDialogs() {
-  const [open, setOpen] = useState<Open>(null);
-  const close = () => setOpen(null);
-  const show = (duel: FinishedDuel) => setOpen({ kind: 'result', duel });
-
-  function dialog() {
-    switch (open?.kind) {
-      case 'game':
-        return (
-          <GameDialog
-            game={open.game}
-            onChallenge={() => setOpen({ kind: 'challenge', gameId: open.game.id })}
-            onPractice={(game) => setOpen({ kind: 'practice', game })}
-            onClose={close}
-          />
-        );
-      case 'practice':
-        return <PracticeGame game={open.game} onClose={close} />;
-      case 'challenge':
-        return <ChallengeDialog taskId={open.taskId} gameId={open.gameId} onClose={close} />;
-      case 'play':
-        return <PlayDialog duel={open.duel} onClose={close} onPlayed={show} />;
-      case 'result':
-        return <ResultDialog duel={open.duel} onClose={close} />;
-      default:
-        return null;
-    }
-  }
+  const [open, setOpen] = useState<OpenDialog | null>(null);
+  useEffect(
+    () => whenIdle(() => void preload(loadDuelDialogs).catch(() => {}), PRELOAD_AFTER_MS),
+    [],
+  );
 
   return {
     showGame: (game: GameEntry) => setOpen({ kind: 'game', game }),
     challenge: (taskId?: Id) => setOpen({ kind: 'challenge', taskId }),
     play: (duel: UnresolvedDuel) => setOpen({ kind: 'play', duel }),
-    show,
-    dialog: dialog(),
+    show: (duel: FinishedDuel) => setOpen({ kind: 'result', duel }),
+    dialog: open && <LazyDuelDialogs open={open} onChange={setOpen} />,
   };
 }

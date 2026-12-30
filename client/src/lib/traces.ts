@@ -6,6 +6,11 @@ import { clientKind } from './platform';
 
 const KEEP = 'wg.theme';
 export const LAST_PAYER_PREFIX = 'wg-last-payer-';
+/*
+ * Steuert, was beim Start vorab geladen wird, und sagt anderen Tabs, dass sich die Anmeldung
+ * geändert hat. Zufallswert je Anmeldung, ohne Angaben zur Person.
+ */
+const SIGNED_IN = 'wg-angemeldet';
 const EXPORT_FILE = /^wg-planer-daten-.*\.json$/;
 
 function removeKeys(matches: (key: string) => boolean): void {
@@ -13,6 +18,35 @@ function removeKeys(matches: (key: string) => boolean): void {
     Object.keys(localStorage).filter(matches).forEach((key) => localStorage.removeItem(key));
   } catch {
     // Ohne Speicher (privater Modus) liegt dort auch nichts.
+  }
+}
+
+/** `renewed`: gerade erst angemeldet oder einer WG beigetreten, also ein neuer Wert. */
+export function rememberSignedIn(signedIn: boolean, renewed = false): void {
+  try {
+    if (!signedIn) localStorage.removeItem(SIGNED_IN);
+    else if (renewed || localStorage.getItem(SIGNED_IN) === null) {
+      localStorage.setItem(SIGNED_IN, Math.random().toString(36).slice(2));
+    }
+  } catch {
+    // Ohne Speicher wird beim Start nur weniger vorab geladen.
+  }
+}
+
+/** Meldet, wenn ein anderer Tab an- oder abmeldet. Der eigene Tab löst `storage` nicht aus. */
+export function onSignInElsewhere(listener: () => void): () => void {
+  const onStorage = ({ key }: StorageEvent) => {
+    if (key === SIGNED_IN || key === null) listener();
+  };
+  window.addEventListener('storage', onStorage);
+  return () => window.removeEventListener('storage', onStorage);
+}
+
+export function wasSignedIn(): boolean {
+  try {
+    return localStorage.getItem(SIGNED_IN) !== null;
+  } catch {
+    return false;
   }
 }
 

@@ -7,7 +7,7 @@ import { Avatar } from '../Avatar';
 import { Button } from '../Button';
 import { Chip } from '../Chip';
 import { Icon } from '../Icons';
-import { findGame } from './games/registry';
+import { findInCatalog } from './games/catalog';
 
 /** Warum „Spielen“ gerade scheitern wird (R4). */
 function useAwayHint({ challenger }: UnresolvedDuel): string | null {
@@ -31,13 +31,14 @@ export function DuelRequest({ duel, actions, onPlay }: Props) {
   const busy = actions.isBusy(duel);
   const { challenger, challengerStake, game } = duel;
   // Ein Spiel, das diese App noch nicht kennt, lässt sich nur ablehnen.
-  const entry = findGame(game);
+  const entry = findInCatalog(game);
   return (
     <li className="wg-request wg-request--duel">
       <div className="wg-request__body">
         <Avatar person={challenger} />
         <p>
-          {entry?.Component && (
+          {/* „Schere, Stein, Papier“ hat kein Foto an der Anfrage. */}
+          {entry && game !== 'ssp' && (
             <img className="wg-photo wg-request__photo" src={entry.photo} alt="" />
           )}
           <Chip tone="accent">

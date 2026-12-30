@@ -1,4 +1,6 @@
 /* Abläufe mit einem Minispiel: ansehen, üben, herausfordern, annehmen. */
+import { loadDuelDialogs } from '../../components/duel/LazyDuelDialogs';
+import { preload } from '../../lib/preloadable';
 import { screen, within } from '@testing-library/react';
 import { createState, score } from 'spiele/setzkasten';
 import { describe, expect, it } from 'vitest';
@@ -54,6 +56,9 @@ async function startChallenge(routes: Routes = {}) {
   await view.actor.click(dialog('Herausfordern').getByRole('button', { name: 'Spielen' }));
   return view;
 }
+
+// Die Dialoge laden sonst beim ersten Öffnen nach; das prüft lazy.test.tsx.
+beforeAll(() => preload(loadDuelDialogs));
 
 describe('Spiel ansehen und üben', () => {
   it('zeigt Foto, Regeln und beide Knöpfe; Schere, Stein, Papier ohne „Üben“', async () => {

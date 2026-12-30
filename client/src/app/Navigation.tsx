@@ -1,7 +1,7 @@
 import { NavLink, useLocation } from 'react-router';
 import { Icon } from '../components/Icons';
 import { useRequestCounts, type RequestCounts } from '../lib/counts';
-import type { Area } from './areas';
+import { preloadArea, type Area } from './areas';
 
 function linkClass(area: Area, current: Area | undefined): string {
   const classes = ['wg-nav__link'];
@@ -24,7 +24,14 @@ function Badge({ count }: { count: number }) {
 
 function AreaLink({ area, className, counts }: { area: Area; className: string; counts: RequestCounts }) {
   return (
-    <NavLink className={className} to={area.path} end={area.path === '/'}>
+    <NavLink
+      className={className}
+      to={area.path}
+      end={area.path === '/'}
+      onPointerEnter={() => preloadArea(area)}
+      onPointerDown={() => preloadArea(area)}
+      onFocus={() => preloadArea(area)}
+    >
       <span className="wg-nav__icon">
         <Icon name={area.icon} />
       </span>

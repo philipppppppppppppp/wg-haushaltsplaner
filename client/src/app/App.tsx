@@ -4,11 +4,12 @@ import { RequestError } from '../api/client';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { ErrorState, Loading } from '../components/States';
 import { ToastProvider } from '../components/ToastProvider';
+import { preloadable } from '../lib/preloadable';
 import { SessionProvider, useSession } from '../lib/session';
 import { AppShell } from './AppShell';
-import { AREAS } from './areas';
+import { AREAS, loadAuthPage } from './areas';
 
-const AuthPage = lazy(() => import('../features/auth/AuthPage'));
+const AuthPage = preloadable(loadAuthPage);
 const OnboardingPage = lazy(() => import('../features/onboarding/OnboardingPage'));
 const DatenschutzPage = lazy(() => import('../features/datenschutz/DatenschutzPage'));
 
@@ -59,7 +60,7 @@ function Screens() {
     case 'noWg':
       return (
         <Routes>
-          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/onboarding" element={<OnboardingPage key={state.user.id} />} />
           {/* Auskunft und Löschen gehen auch ohne WG (US-D-1, US-D-2). */}
           <Route
             path="/datenschutz"
@@ -75,7 +76,8 @@ function Screens() {
         </Routes>
       );
     case 'ready':
-      return <AppShell areas={AREAS} />;
+      // Eine andere Person oder WG beginnt von vorn: nichts Angezeigtes oder Getipptes bleibt.
+      return <AppShell key={`${state.user.id}:${state.wg.id}`} areas={AREAS} />;
   }
 }
 

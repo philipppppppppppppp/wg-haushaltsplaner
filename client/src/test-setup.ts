@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
+import { forget } from './lib/memory';
 
 /* jsdom kennt showModal/close nicht: kleiner Ersatz, samt Escape wie im Browser. */
 function escape(this: HTMLDialogElement, event: KeyboardEvent) {
@@ -22,6 +23,8 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  // Lebt im Modul, sonst reichte Gemerktes in den nächsten Test.
+  forget();
   delete document.documentElement.dataset.theme;
   window.history.replaceState(null, '', '/');
   vi.unstubAllGlobals();
