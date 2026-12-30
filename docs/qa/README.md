@@ -8,6 +8,7 @@ Hier zeigt sich, ob die App hält, was die Kriterien versprechen. Der QA-Agent p
 |---|---|
 | [`integrationstests/m0.md`](integrationstests/m0.md), [`m1.md`](integrationstests/m1.md), [`m2.md`](integrationstests/m2.md), [`m3.md`](integrationstests/m3.md), [`m4.md`](integrationstests/m4.md), [`minispiele.md`](integrationstests/minispiele.md) | Ein Protokoll je Meilenstein (und für die Minispiele): Stand, Abläufe, „bestanden“ oder „nicht bestanden“ mit Beleg, Mängel, nicht Geprüftes |
 | [`berichte/2026-12-28-gesamtpruefung.md`](berichte/2026-12-28-gesamtpruefung.md) | Qualitätsbericht: je Q-Regel Soll, Ist, Status, Beleg, mit Bildschirmfotos |
+| [`leistung/README.md`](leistung/README.md) | Ladezeit und Tempo vor und nach der Optimierung, Durchgang aller Seiten, Messskript |
 | [`teststrategie.md`](teststrategie.md) | Ebenen, was wo geprüft wird, Umgebungen, was nicht automatisch geht |
 | [`testfaelle.md`](testfaelle.md) | Je Akzeptanzkriterium der Test oder die begründete Lücke |
 

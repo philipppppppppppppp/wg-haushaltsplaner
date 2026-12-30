@@ -1,0 +1,2395 @@
+{
+  "umgebung": {
+    "datum": "2026-12-30T12:31:03.520Z",
+    "node": "v24.24.0",
+    "kerne": 4,
+    "laeufe": 3
+  },
+  "lighthouse": {
+    "/anmelden": {
+      "median": {
+        "performance": 99,
+        "accessibility": 100,
+        "fcp": 964,
+        "lcp": 2211,
+        "tbt": 35,
+        "cls": 0,
+        "speedIndex": 964,
+        "bytes": 326177,
+        "anfragen": 12,
+        "hinweise": [
+          {
+            "id": "lcp-discovery-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "LCP": 0
+            }
+          },
+          {
+            "id": "network-dependency-tree-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "LCP": 0
+            }
+          },
+          {
+            "id": "render-blocking-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "FCP": 250,
+              "LCP": 0
+            },
+            "anzeige": "Est savings of 270 ms"
+          },
+          {
+            "id": "unused-javascript",
+            "ms": 150,
+            "bytes": 31497,
+            "ersparnis": {
+              "FCP": 0,
+              "LCP": 150
+            },
+            "anzeige": "Est savings of 31 KiB"
+          },
+          {
+            "id": "bf-cache",
+            "ms": null,
+            "bytes": null,
+            "anzeige": "2 failure reasons"
+          }
+        ],
+        "a11yFehler": []
+      },
+      "laeufe": [
+        {
+          "performance": 98,
+          "accessibility": 100,
+          "fcp": 1030,
+          "lcp": 2282,
+          "tbt": 59,
+          "cls": 0,
+          "speedIndex": 1030,
+          "bytes": 326177,
+          "anfragen": 12,
+          "hinweise": [
+            {
+              "id": "lcp-discovery-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 250,
+                "LCP": 0
+              },
+              "anzeige": "Est savings of 270 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 150,
+              "bytes": 31497,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 150
+              },
+              "anzeige": "Est savings of 31 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "fcp": 964,
+          "lcp": 2203,
+          "tbt": 18,
+          "cls": 0,
+          "speedIndex": 964,
+          "bytes": 326177,
+          "anfragen": 12,
+          "hinweise": [
+            {
+              "id": "lcp-discovery-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 0
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 150,
+              "bytes": 29605,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 150
+              },
+              "anzeige": "Est savings of 29 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "fcp": 963,
+          "lcp": 2211,
+          "tbt": 35,
+          "cls": 0,
+          "speedIndex": 963,
+          "bytes": 326177,
+          "anfragen": 12,
+          "hinweise": [
+            {
+              "id": "lcp-discovery-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 0
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 150,
+              "bytes": 29605,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 150
+              },
+              "anzeige": "Est savings of 29 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        }
+      ]
+    },
+    "/": {
+      "median": {
+        "performance": 98,
+        "accessibility": 100,
+        "fcp": 957,
+        "lcp": 2089,
+        "tbt": 37,
+        "cls": 0.063,
+        "speedIndex": 957,
+        "bytes": 296317,
+        "anfragen": 19,
+        "hinweise": [
+          {
+            "id": "lcp-discovery-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "LCP": 0
+            }
+          },
+          {
+            "id": "network-dependency-tree-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "LCP": 0
+            }
+          },
+          {
+            "id": "render-blocking-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "FCP": 300,
+              "LCP": 0
+            },
+            "anzeige": "Est savings of 290 ms"
+          },
+          {
+            "id": "unused-javascript",
+            "ms": 0,
+            "bytes": 24671,
+            "ersparnis": {
+              "FCP": 0,
+              "LCP": 0
+            },
+            "anzeige": "Est savings of 24 KiB"
+          },
+          {
+            "id": "bf-cache",
+            "ms": null,
+            "bytes": null,
+            "anzeige": "2 failure reasons"
+          }
+        ],
+        "a11yFehler": []
+      },
+      "laeufe": [
+        {
+          "performance": 97,
+          "accessibility": 100,
+          "fcp": 957,
+          "lcp": 2089,
+          "tbt": 117,
+          "cls": 0.063,
+          "speedIndex": 957,
+          "bytes": 296317,
+          "anfragen": 19,
+          "hinweise": [
+            {
+              "id": "lcp-discovery-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 0
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 0,
+              "bytes": 24671,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 0
+              },
+              "anzeige": "Est savings of 24 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        },
+        {
+          "performance": 98,
+          "accessibility": 100,
+          "fcp": 974,
+          "lcp": 2103,
+          "tbt": 34,
+          "cls": 0.063,
+          "speedIndex": 974,
+          "bytes": 296317,
+          "anfragen": 19,
+          "hinweise": [
+            {
+              "id": "lcp-discovery-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 0
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 0,
+              "bytes": 24510,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 0
+              },
+              "anzeige": "Est savings of 24 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        },
+        {
+          "performance": 98,
+          "accessibility": 100,
+          "fcp": 949,
+          "lcp": 2080,
+          "tbt": 37,
+          "cls": 0.063,
+          "speedIndex": 949,
+          "bytes": 296317,
+          "anfragen": 19,
+          "hinweise": [
+            {
+              "id": "lcp-discovery-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 0
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 0,
+              "bytes": 24510,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 0
+              },
+              "anzeige": "Est savings of 24 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        }
+      ]
+    },
+    "/wg-plan": {
+      "median": {
+        "performance": 100,
+        "accessibility": 100,
+        "fcp": 958,
+        "lcp": 1911,
+        "tbt": 0,
+        "cls": 0,
+        "speedIndex": 958,
+        "bytes": 151907,
+        "anfragen": 14,
+        "hinweise": [
+          {
+            "id": "network-dependency-tree-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "LCP": 0
+            }
+          },
+          {
+            "id": "render-blocking-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "FCP": 300,
+              "LCP": 300
+            },
+            "anzeige": "Est savings of 290 ms"
+          },
+          {
+            "id": "unused-javascript",
+            "ms": 300,
+            "bytes": 27344,
+            "ersparnis": {
+              "FCP": 0,
+              "LCP": 300
+            },
+            "anzeige": "Est savings of 27 KiB"
+          },
+          {
+            "id": "bf-cache",
+            "ms": null,
+            "bytes": null,
+            "anzeige": "2 failure reasons"
+          }
+        ],
+        "a11yFehler": []
+      },
+      "laeufe": [
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "fcp": 907,
+          "lcp": 2001,
+          "tbt": 5,
+          "cls": 0,
+          "speedIndex": 907,
+          "bytes": 151907,
+          "anfragen": 14,
+          "hinweise": [
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 300,
+              "bytes": 27344,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 27 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "fcp": 965,
+          "lcp": 1911,
+          "tbt": 0,
+          "cls": 0,
+          "speedIndex": 965,
+          "bytes": 151907,
+          "anfragen": 14,
+          "hinweise": [
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 150,
+              "bytes": 27344,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 150
+              },
+              "anzeige": "Est savings of 27 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "fcp": 958,
+          "lcp": 1907,
+          "tbt": 0,
+          "cls": 0,
+          "speedIndex": 958,
+          "bytes": 151907,
+          "anfragen": 14,
+          "hinweise": [
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 280 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 150,
+              "bytes": 27344,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 150
+              },
+              "anzeige": "Est savings of 27 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        }
+      ]
+    },
+    "/kosten": {
+      "median": {
+        "performance": 99,
+        "accessibility": 100,
+        "fcp": 951,
+        "lcp": 2151,
+        "tbt": 22,
+        "cls": 0.007,
+        "speedIndex": 951,
+        "bytes": 157761,
+        "anfragen": 15,
+        "hinweise": [
+          {
+            "id": "network-dependency-tree-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "LCP": 0
+            }
+          },
+          {
+            "id": "render-blocking-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "FCP": 300,
+              "LCP": 300
+            },
+            "anzeige": "Est savings of 290 ms"
+          },
+          {
+            "id": "unused-javascript",
+            "ms": 150,
+            "bytes": 23849,
+            "ersparnis": {
+              "FCP": 0,
+              "LCP": 150
+            },
+            "anzeige": "Est savings of 23 KiB"
+          },
+          {
+            "id": "bf-cache",
+            "ms": null,
+            "bytes": null,
+            "anzeige": "2 failure reasons"
+          }
+        ],
+        "a11yFehler": []
+      },
+      "laeufe": [
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "fcp": 951,
+          "lcp": 2115,
+          "tbt": 22,
+          "cls": 0,
+          "speedIndex": 951,
+          "bytes": 157761,
+          "anfragen": 15,
+          "hinweise": [
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 150,
+              "bytes": 23849,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 150
+              },
+              "anzeige": "Est savings of 23 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "fcp": 905,
+          "lcp": 2212,
+          "tbt": 13,
+          "cls": 0.007,
+          "speedIndex": 905,
+          "bytes": 157761,
+          "anfragen": 15,
+          "hinweise": [
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 200,
+              "bytes": 24610,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 200
+              },
+              "anzeige": "Est savings of 24 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "fcp": 964,
+          "lcp": 2151,
+          "tbt": 52,
+          "cls": 0.007,
+          "speedIndex": 964,
+          "bytes": 157761,
+          "anfragen": 15,
+          "hinweise": [
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 150,
+              "bytes": 27232,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 150
+              },
+              "anzeige": "Est savings of 27 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        }
+      ]
+    },
+    "/einkauf": {
+      "median": {
+        "performance": 99,
+        "accessibility": 100,
+        "fcp": 959,
+        "lcp": 1948,
+        "tbt": 33,
+        "cls": 0.006,
+        "speedIndex": 959,
+        "bytes": 152442,
+        "anfragen": 14,
+        "hinweise": [
+          {
+            "id": "network-dependency-tree-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "LCP": 0
+            }
+          },
+          {
+            "id": "render-blocking-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "FCP": 300,
+              "LCP": 300
+            },
+            "anzeige": "Est savings of 290 ms"
+          },
+          {
+            "id": "unused-javascript",
+            "ms": 150,
+            "bytes": 24127,
+            "ersparnis": {
+              "FCP": 0,
+              "LCP": 150
+            },
+            "anzeige": "Est savings of 24 KiB"
+          },
+          {
+            "id": "bf-cache",
+            "ms": null,
+            "bytes": null,
+            "anzeige": "2 failure reasons"
+          }
+        ],
+        "a11yFehler": []
+      },
+      "laeufe": [
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "fcp": 970,
+          "lcp": 1944,
+          "tbt": 20,
+          "cls": 0.006,
+          "speedIndex": 970,
+          "bytes": 152442,
+          "anfragen": 14,
+          "hinweise": [
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 150,
+              "bytes": 24127,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 150
+              },
+              "anzeige": "Est savings of 24 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "fcp": 906,
+          "lcp": 2039,
+          "tbt": 33,
+          "cls": 0.006,
+          "speedIndex": 906,
+          "bytes": 152442,
+          "anfragen": 14,
+          "hinweise": [
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 250,
+                "LCP": 250
+              },
+              "anzeige": "Est savings of 270 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 150,
+              "bytes": 23967,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 150
+              },
+              "anzeige": "Est savings of 23 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "fcp": 959,
+          "lcp": 1948,
+          "tbt": 35,
+          "cls": 0.006,
+          "speedIndex": 959,
+          "bytes": 152442,
+          "anfragen": 14,
+          "hinweise": [
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 150,
+              "bytes": 26672,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 150
+              },
+              "anzeige": "Est savings of 26 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        }
+      ]
+    },
+    "/anwesenheit": {
+      "median": {
+        "performance": 100,
+        "accessibility": 100,
+        "fcp": 955,
+        "lcp": 1908,
+        "tbt": 0,
+        "cls": 0,
+        "speedIndex": 955,
+        "bytes": 153110,
+        "anfragen": 14,
+        "hinweise": [
+          {
+            "id": "network-dependency-tree-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "LCP": 0
+            }
+          },
+          {
+            "id": "render-blocking-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "FCP": 300,
+              "LCP": 300
+            },
+            "anzeige": "Est savings of 290 ms"
+          },
+          {
+            "id": "unused-javascript",
+            "ms": 150,
+            "bytes": 27415,
+            "ersparnis": {
+              "FCP": 0,
+              "LCP": 150
+            },
+            "anzeige": "Est savings of 27 KiB"
+          },
+          {
+            "id": "bf-cache",
+            "ms": null,
+            "bytes": null,
+            "anzeige": "2 failure reasons"
+          }
+        ],
+        "a11yFehler": []
+      },
+      "laeufe": [
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "fcp": 957,
+          "lcp": 1908,
+          "tbt": 0,
+          "cls": 0,
+          "speedIndex": 957,
+          "bytes": 153110,
+          "anfragen": 14,
+          "hinweise": [
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 150,
+              "bytes": 27415,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 150
+              },
+              "anzeige": "Est savings of 27 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "fcp": 955,
+          "lcp": 1952,
+          "tbt": 41,
+          "cls": 0,
+          "speedIndex": 955,
+          "bytes": 153110,
+          "anfragen": 14,
+          "hinweise": [
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 150,
+              "bytes": 27255,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 150
+              },
+              "anzeige": "Est savings of 27 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "fcp": 953,
+          "lcp": 1898,
+          "tbt": 0,
+          "cls": 0,
+          "speedIndex": 953,
+          "bytes": 153110,
+          "anfragen": 14,
+          "hinweise": [
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 150,
+              "bytes": 27415,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 150
+              },
+              "anzeige": "Est savings of 27 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        }
+      ]
+    },
+    "/duelle": {
+      "median": {
+        "performance": 99,
+        "accessibility": 100,
+        "fcp": 958,
+        "lcp": 2149,
+        "tbt": 12,
+        "cls": 0,
+        "speedIndex": 1047,
+        "bytes": 288984,
+        "anfragen": 26,
+        "hinweise": [
+          {
+            "id": "image-delivery-insight",
+            "ms": null,
+            "bytes": 84321,
+            "ersparnis": {
+              "FCP": 0,
+              "LCP": 100
+            },
+            "anzeige": "Est savings of 82 KiB"
+          },
+          {
+            "id": "lcp-discovery-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "LCP": 0
+            }
+          },
+          {
+            "id": "network-dependency-tree-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "LCP": 0
+            }
+          },
+          {
+            "id": "render-blocking-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "FCP": 300,
+              "LCP": 0
+            },
+            "anzeige": "Est savings of 290 ms"
+          },
+          {
+            "id": "unused-javascript",
+            "ms": 0,
+            "bytes": 24062,
+            "ersparnis": {
+              "FCP": 0,
+              "LCP": 0
+            },
+            "anzeige": "Est savings of 23 KiB"
+          },
+          {
+            "id": "bf-cache",
+            "ms": null,
+            "bytes": null,
+            "anzeige": "2 failure reasons"
+          }
+        ],
+        "a11yFehler": []
+      },
+      "laeufe": [
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "fcp": 962,
+          "lcp": 2151,
+          "tbt": 10,
+          "cls": 0,
+          "speedIndex": 1047,
+          "bytes": 288984,
+          "anfragen": 26,
+          "hinweise": [
+            {
+              "id": "image-delivery-insight",
+              "ms": null,
+              "bytes": 84321,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 100
+              },
+              "anzeige": "Est savings of 82 KiB"
+            },
+            {
+              "id": "lcp-discovery-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 0
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 0,
+              "bytes": 24062,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 0
+              },
+              "anzeige": "Est savings of 23 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "fcp": 958,
+          "lcp": 2149,
+          "tbt": 21,
+          "cls": 0,
+          "speedIndex": 1074,
+          "bytes": 288984,
+          "anfragen": 26,
+          "hinweise": [
+            {
+              "id": "image-delivery-insight",
+              "ms": null,
+              "bytes": 84321,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 100
+              },
+              "anzeige": "Est savings of 82 KiB"
+            },
+            {
+              "id": "lcp-discovery-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 0
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 0,
+              "bytes": 24045,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 0
+              },
+              "anzeige": "Est savings of 23 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "fcp": 956,
+          "lcp": 2077,
+          "tbt": 12,
+          "cls": 0,
+          "speedIndex": 956,
+          "bytes": 288984,
+          "anfragen": 26,
+          "hinweise": [
+            {
+              "id": "image-delivery-insight",
+              "ms": null,
+              "bytes": 84321,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 100
+              },
+              "anzeige": "Est savings of 82 KiB"
+            },
+            {
+              "id": "lcp-discovery-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 0
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 0,
+              "bytes": 24509,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 0
+              },
+              "anzeige": "Est savings of 24 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        }
+      ]
+    },
+    "/mehr": {
+      "median": {
+        "performance": 99,
+        "accessibility": 100,
+        "fcp": 909,
+        "lcp": 2160,
+        "tbt": 0,
+        "cls": 0,
+        "speedIndex": 909,
+        "bytes": 152097,
+        "anfragen": 13,
+        "hinweise": [
+          {
+            "id": "network-dependency-tree-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "LCP": 0
+            }
+          },
+          {
+            "id": "render-blocking-insight",
+            "ms": null,
+            "bytes": null,
+            "ersparnis": {
+              "FCP": 300,
+              "LCP": 300
+            },
+            "anzeige": "Est savings of 290 ms"
+          },
+          {
+            "id": "unused-javascript",
+            "ms": 300,
+            "bytes": 27401,
+            "ersparnis": {
+              "FCP": 0,
+              "LCP": 300
+            },
+            "anzeige": "Est savings of 27 KiB"
+          },
+          {
+            "id": "bf-cache",
+            "ms": null,
+            "bytes": null,
+            "anzeige": "2 failure reasons"
+          }
+        ],
+        "a11yFehler": []
+      },
+      "laeufe": [
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "fcp": 907,
+          "lcp": 2160,
+          "tbt": 0,
+          "cls": 0,
+          "speedIndex": 907,
+          "bytes": 152097,
+          "anfragen": 13,
+          "hinweise": [
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 300,
+              "bytes": 27401,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 27 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "fcp": 909,
+          "lcp": 2151,
+          "tbt": 0,
+          "cls": 0,
+          "speedIndex": 909,
+          "bytes": 152097,
+          "anfragen": 13,
+          "hinweise": [
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 300 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 300,
+              "bytes": 27401,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 27 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "fcp": 912,
+          "lcp": 2164,
+          "tbt": 14,
+          "cls": 0,
+          "speedIndex": 912,
+          "bytes": 152097,
+          "anfragen": 13,
+          "hinweise": [
+            {
+              "id": "network-dependency-tree-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "LCP": 0
+              }
+            },
+            {
+              "id": "render-blocking-insight",
+              "ms": null,
+              "bytes": null,
+              "ersparnis": {
+                "FCP": 300,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 290 ms"
+            },
+            {
+              "id": "unused-javascript",
+              "ms": 300,
+              "bytes": 27401,
+              "ersparnis": {
+                "FCP": 0,
+                "LCP": 300
+              },
+              "anzeige": "Est savings of 27 KiB"
+            },
+            {
+              "id": "bf-cache",
+              "ms": null,
+              "bytes": null,
+              "anzeige": "2 failure reasons"
+            }
+          ],
+          "a11yFehler": []
+        }
+      ]
+    }
+  },
+  "laden": {
+    "/anmelden": {
+      "median": {
+        "erster": {
+          "bytes": 326177,
+          "anfragen": 12,
+          "nichtGeaendert": 0,
+          "ausCache": 0,
+          "inhaltMs": 2783,
+          "fotoMs": 3423
+        },
+        "zweiter": {
+          "bytes": 4448,
+          "anfragen": 12,
+          "nichtGeaendert": 3,
+          "ausCache": 0,
+          "inhaltMs": 1931,
+          "fotoMs": 1294
+        }
+      },
+      "laeufe": [
+        {
+          "erster": {
+            "bytes": 326177,
+            "anfragen": 12,
+            "nichtGeaendert": 0,
+            "ausCache": 0,
+            "inhaltMs": 2783,
+            "fotoMs": 3423
+          },
+          "zweiter": {
+            "bytes": 4448,
+            "anfragen": 12,
+            "nichtGeaendert": 3,
+            "ausCache": 0,
+            "inhaltMs": 1931,
+            "fotoMs": 1292
+          }
+        },
+        {
+          "erster": {
+            "bytes": 326177,
+            "anfragen": 12,
+            "nichtGeaendert": 0,
+            "ausCache": 0,
+            "inhaltMs": 2749,
+            "fotoMs": 3397
+          },
+          "zweiter": {
+            "bytes": 4448,
+            "anfragen": 12,
+            "nichtGeaendert": 3,
+            "ausCache": 0,
+            "inhaltMs": 1919,
+            "fotoMs": 1294
+          }
+        },
+        {
+          "erster": {
+            "bytes": 326177,
+            "anfragen": 12,
+            "nichtGeaendert": 0,
+            "ausCache": 0,
+            "inhaltMs": 2816,
+            "fotoMs": 3438
+          },
+          "zweiter": {
+            "bytes": 4448,
+            "anfragen": 12,
+            "nichtGeaendert": 3,
+            "ausCache": 0,
+            "inhaltMs": 1965,
+            "fotoMs": 1337
+          }
+        }
+      ]
+    },
+    "/": {
+      "median": {
+        "erster": {
+          "bytes": 329048,
+          "anfragen": 28,
+          "nichtGeaendert": 1,
+          "ausCache": 0,
+          "inhaltMs": 3478,
+          "fotoMs": 4639
+        },
+        "zweiter": {
+          "bytes": 7619,
+          "anfragen": 19,
+          "nichtGeaendert": 4,
+          "ausCache": 0,
+          "inhaltMs": 2151,
+          "fotoMs": 1317
+        }
+      },
+      "laeufe": [
+        {
+          "erster": {
+            "bytes": 329048,
+            "anfragen": 28,
+            "nichtGeaendert": 1,
+            "ausCache": 0,
+            "inhaltMs": 3476,
+            "fotoMs": 4639
+          },
+          "zweiter": {
+            "bytes": 7619,
+            "anfragen": 19,
+            "nichtGeaendert": 4,
+            "ausCache": 0,
+            "inhaltMs": 2151,
+            "fotoMs": 1317
+          }
+        },
+        {
+          "erster": {
+            "bytes": 329048,
+            "anfragen": 28,
+            "nichtGeaendert": 1,
+            "ausCache": 0,
+            "inhaltMs": 3516,
+            "fotoMs": 4667
+          },
+          "zweiter": {
+            "bytes": 7619,
+            "anfragen": 19,
+            "nichtGeaendert": 4,
+            "ausCache": 0,
+            "inhaltMs": 2184,
+            "fotoMs": 1358
+          }
+        },
+        {
+          "erster": {
+            "bytes": 329048,
+            "anfragen": 28,
+            "nichtGeaendert": 1,
+            "ausCache": 0,
+            "inhaltMs": 3478,
+            "fotoMs": 4627
+          },
+          "zweiter": {
+            "bytes": 7619,
+            "anfragen": 19,
+            "nichtGeaendert": 4,
+            "ausCache": 0,
+            "inhaltMs": 2055,
+            "fotoMs": 1283
+          }
+        }
+      ]
+    },
+    "/kosten": {
+      "median": {
+        "erster": {
+          "bytes": 160011,
+          "anfragen": 16,
+          "nichtGeaendert": 1,
+          "ausCache": 0,
+          "inhaltMs": 3414,
+          "fotoMs": null
+        },
+        "zweiter": {
+          "bytes": 11188,
+          "anfragen": 15,
+          "nichtGeaendert": 4,
+          "ausCache": 0,
+          "inhaltMs": 2126,
+          "fotoMs": null
+        }
+      },
+      "laeufe": [
+        {
+          "erster": {
+            "bytes": 160011,
+            "anfragen": 16,
+            "nichtGeaendert": 1,
+            "ausCache": 0,
+            "inhaltMs": 3414,
+            "fotoMs": null
+          },
+          "zweiter": {
+            "bytes": 11188,
+            "anfragen": 15,
+            "nichtGeaendert": 4,
+            "ausCache": 0,
+            "inhaltMs": 2126,
+            "fotoMs": null
+          }
+        },
+        {
+          "erster": {
+            "bytes": 160011,
+            "anfragen": 16,
+            "nichtGeaendert": 1,
+            "ausCache": 0,
+            "inhaltMs": 3403,
+            "fotoMs": null
+          },
+          "zweiter": {
+            "bytes": 11188,
+            "anfragen": 15,
+            "nichtGeaendert": 4,
+            "ausCache": 0,
+            "inhaltMs": 2160,
+            "fotoMs": null
+          }
+        },
+        {
+          "erster": {
+            "bytes": 160011,
+            "anfragen": 16,
+            "nichtGeaendert": 1,
+            "ausCache": 0,
+            "inhaltMs": 3440,
+            "fotoMs": null
+          },
+          "zweiter": {
+            "bytes": 11188,
+            "anfragen": 15,
+            "nichtGeaendert": 4,
+            "ausCache": 0,
+            "inhaltMs": 2055,
+            "fotoMs": null
+          }
+        }
+      ]
+    },
+    "/duelle": {
+      "median": {
+        "erster": {
+          "bytes": 322687,
+          "anfragen": 35,
+          "nichtGeaendert": 1,
+          "ausCache": 0,
+          "inhaltMs": 3393,
+          "fotoMs": null
+        },
+        "zweiter": {
+          "bytes": 10618,
+          "anfragen": 26,
+          "nichtGeaendert": 4,
+          "ausCache": 0,
+          "inhaltMs": 2040,
+          "fotoMs": null
+        }
+      },
+      "laeufe": [
+        {
+          "erster": {
+            "bytes": 322687,
+            "anfragen": 35,
+            "nichtGeaendert": 1,
+            "ausCache": 0,
+            "inhaltMs": 3393,
+            "fotoMs": null
+          },
+          "zweiter": {
+            "bytes": 10618,
+            "anfragen": 26,
+            "nichtGeaendert": 4,
+            "ausCache": 0,
+            "inhaltMs": 2040,
+            "fotoMs": null
+          }
+        },
+        {
+          "erster": {
+            "bytes": 322687,
+            "anfragen": 35,
+            "nichtGeaendert": 1,
+            "ausCache": 0,
+            "inhaltMs": 3387,
+            "fotoMs": null
+          },
+          "zweiter": {
+            "bytes": 10618,
+            "anfragen": 26,
+            "nichtGeaendert": 4,
+            "ausCache": 0,
+            "inhaltMs": 2012,
+            "fotoMs": null
+          }
+        },
+        {
+          "erster": {
+            "bytes": 322687,
+            "anfragen": 35,
+            "nichtGeaendert": 1,
+            "ausCache": 0,
+            "inhaltMs": 3749,
+            "fotoMs": null
+          },
+          "zweiter": {
+            "bytes": 10618,
+            "anfragen": 26,
+            "nichtGeaendert": 4,
+            "ausCache": 0,
+            "inhaltMs": 2060,
+            "fotoMs": null
+          }
+        }
+      ]
+    }
+  },
+  "spiele": {
+    "setzkasten": {
+      "median": {
+        "bytes": 296766,
+        "anfragen": 13,
+        "spielbarMs": 2588
+      },
+      "laeufe": [
+        {
+          "bytes": 296766,
+          "anfragen": 13,
+          "spielbarMs": 2640
+        },
+        {
+          "bytes": 296766,
+          "anfragen": 13,
+          "spielbarMs": 2588
+        },
+        {
+          "bytes": 296766,
+          "anfragen": 13,
+          "spielbarMs": 2559
+        }
+      ]
+    },
+    "endspiel": {
+      "median": {
+        "bytes": 238821,
+        "anfragen": 11,
+        "spielbarMs": 2023
+      },
+      "laeufe": [
+        {
+          "bytes": 238821,
+          "anfragen": 11,
+          "spielbarMs": 2023
+        },
+        {
+          "bytes": 238821,
+          "anfragen": 11,
+          "spielbarMs": 2020
+        },
+        {
+          "bytes": 238821,
+          "anfragen": 11,
+          "spielbarMs": 2061
+        }
+      ]
+    },
+    "fallobst": {
+      "median": {
+        "bytes": 378282,
+        "anfragen": 15,
+        "spielbarMs": 3180,
+        "fps": {
+          "bilder": 195,
+          "medianMs": 16.7,
+          "p95Ms": 33.4,
+          "ueber34": 1.5,
+          "zuEnde": false
+        }
+      },
+      "laeufe": [
+        {
+          "bytes": 378282,
+          "anfragen": 15,
+          "spielbarMs": 3154,
+          "fps": {
+            "bilder": 194,
+            "medianMs": 16.7,
+            "p95Ms": 33.4,
+            "ueber34": 1.5,
+            "zuEnde": false
+          }
+        },
+        {
+          "bytes": 378282,
+          "anfragen": 15,
+          "spielbarMs": 3180,
+          "fps": {
+            "bilder": 195,
+            "medianMs": 16.7,
+            "p95Ms": 33.4,
+            "ueber34": 1,
+            "zuEnde": false
+          }
+        },
+        {
+          "bytes": 378282,
+          "anfragen": 15,
+          "spielbarMs": 3204,
+          "fps": {
+            "bilder": 195,
+            "medianMs": 16.7,
+            "p95Ms": 33.4,
+            "ueber34": 2.1,
+            "zuEnde": false
+          }
+        }
+      ]
+    },
+    "ueberschlag": {
+      "median": {
+        "bytes": 361615,
+        "anfragen": 17,
+        "spielbarMs": 3283,
+        "fps": {
+          "bilder": 204,
+          "medianMs": 16.7,
+          "p95Ms": 33.4,
+          "ueber34": 0.5,
+          "zuEnde": false
+        }
+      },
+      "laeufe": [
+        {
+          "bytes": 361615,
+          "anfragen": 17,
+          "spielbarMs": 3751,
+          "fps": {
+            "bilder": 204,
+            "medianMs": 16.7,
+            "p95Ms": 33.4,
+            "ueber34": 0,
+            "zuEnde": false
+          }
+        },
+        {
+          "bytes": 361615,
+          "anfragen": 17,
+          "spielbarMs": 3283,
+          "fps": {
+            "bilder": 202,
+            "medianMs": 16.7,
+            "p95Ms": 33.4,
+            "ueber34": 1,
+            "zuEnde": false
+          }
+        },
+        {
+          "bytes": 361615,
+          "anfragen": 17,
+          "spielbarMs": 3206,
+          "fps": {
+            "bilder": 209,
+            "medianMs": 16.7,
+            "p95Ms": 33.4,
+            "ueber34": 0.5,
+            "zuEnde": false
+          }
+        }
+      ]
+    },
+    "troedelschlacht": {
+      "median": {
+        "bytes": 308098,
+        "anfragen": 16,
+        "spielbarMs": 2854,
+        "fps": {
+          "bilder": 241,
+          "medianMs": 16.7,
+          "p95Ms": 16.7,
+          "ueber34": 0,
+          "zuEnde": false
+        }
+      },
+      "laeufe": [
+        {
+          "bytes": 308098,
+          "anfragen": 16,
+          "spielbarMs": 2851,
+          "fps": {
+            "bilder": 241,
+            "medianMs": 16.7,
+            "p95Ms": 16.7,
+            "ueber34": 0,
+            "zuEnde": false
+          }
+        },
+        {
+          "bytes": 308098,
+          "anfragen": 16,
+          "spielbarMs": 3401,
+          "fps": {
+            "bilder": 241,
+            "medianMs": 16.7,
+            "p95Ms": 16.7,
+            "ueber34": 0,
+            "zuEnde": false
+          }
+        },
+        {
+          "bytes": 308098,
+          "anfragen": 16,
+          "spielbarMs": 2854,
+          "fps": {
+            "bilder": 241,
+            "medianMs": 16.7,
+            "p95Ms": 16.8,
+            "ueber34": 0,
+            "zuEnde": false
+          }
+        }
+      ]
+    }
+  },
+  "wechsel": {
+    "median": {
+      "erster /wg-plan": {
+        "ms": 684,
+        "bytes": 5401,
+        "anfragen": 4
+      },
+      "erster /kosten": {
+        "ms": 672,
+        "bytes": 7576,
+        "anfragen": 5
+      },
+      "erster /einkauf": {
+        "ms": 651,
+        "bytes": 5249,
+        "anfragen": 4
+      },
+      "zurueck /wg-plan": {
+        "ms": 88,
+        "bytes": 5401,
+        "anfragen": 4
+      },
+      "zurueck /kosten": {
+        "ms": 72,
+        "bytes": 7576,
+        "anfragen": 5
+      },
+      "zurueck /einkauf": {
+        "ms": 81,
+        "bytes": 5249,
+        "anfragen": 4
+      }
+    },
+    "laeufe": [
+      {
+        "erster /wg-plan": {
+          "ms": 666,
+          "bytes": 5401,
+          "anfragen": 4
+        },
+        "erster /kosten": {
+          "ms": 669,
+          "bytes": 7576,
+          "anfragen": 5
+        },
+        "erster /einkauf": {
+          "ms": 650,
+          "bytes": 5249,
+          "anfragen": 4
+        },
+        "zurueck /wg-plan": {
+          "ms": 107,
+          "bytes": 5401,
+          "anfragen": 4
+        },
+        "zurueck /kosten": {
+          "ms": 72,
+          "bytes": 7576,
+          "anfragen": 5
+        },
+        "zurueck /einkauf": {
+          "ms": 93,
+          "bytes": 5249,
+          "anfragen": 4
+        }
+      },
+      {
+        "erster /wg-plan": {
+          "ms": 690,
+          "bytes": 5401,
+          "anfragen": 4
+        },
+        "erster /kosten": {
+          "ms": 690,
+          "bytes": 7576,
+          "anfragen": 5
+        },
+        "erster /einkauf": {
+          "ms": 651,
+          "bytes": 5249,
+          "anfragen": 4
+        },
+        "zurueck /wg-plan": {
+          "ms": 70,
+          "bytes": 5401,
+          "anfragen": 4
+        },
+        "zurueck /kosten": {
+          "ms": 71,
+          "bytes": 7576,
+          "anfragen": 5
+        },
+        "zurueck /einkauf": {
+          "ms": 81,
+          "bytes": 5249,
+          "anfragen": 4
+        }
+      },
+      {
+        "erster /wg-plan": {
+          "ms": 684,
+          "bytes": 5401,
+          "anfragen": 4
+        },
+        "erster /kosten": {
+          "ms": 672,
+          "bytes": 7576,
+          "anfragen": 5
+        },
+        "erster /einkauf": {
+          "ms": 665,
+          "bytes": 5249,
+          "anfragen": 4
+        },
+        "zurueck /wg-plan": {
+          "ms": 88,
+          "bytes": 5401,
+          "anfragen": 4
+        },
+        "zurueck /kosten": {
+          "ms": 80,
+          "bytes": 7576,
+          "anfragen": 5
+        },
+        "zurueck /einkauf": {
+          "ms": 70,
+          "bytes": 5249,
+          "anfragen": 4
+        }
+      }
+    ]
+  },
+  "server": {
+    "/api/overview": {
+      "p50": 3.73,
+      "p95": 7.96,
+      "bytesRoh": 3508,
+      "bytesUebertragen": 835,
+      "kodierung": "br"
+    },
+    "/api/tasks": {
+      "p50": 2.21,
+      "p95": 3.65,
+      "bytesRoh": 3276,
+      "bytesUebertragen": 469,
+      "kodierung": "br"
+    },
+    "/api/expenses": {
+      "p50": 2.62,
+      "p95": 3.8,
+      "bytesRoh": 7959,
+      "bytesUebertragen": 776,
+      "kodierung": "br"
+    },
+    "/api/wg": {
+      "p50": 1.54,
+      "p95": 2.36,
+      "bytesRoh": 510,
+      "bytesUebertragen": 510,
+      "kodierung": null
+    },
+    "/api/auth/me": {
+      "p50": 1.35,
+      "p95": 1.76,
+      "bytesRoh": 136,
+      "bytesUebertragen": 136,
+      "kodierung": null
+    }
+  }
+}
